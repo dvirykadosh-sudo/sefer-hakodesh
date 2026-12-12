@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+*.db
+*.db-journal
+.env*.local
+next-env.d.ts
+*.tsbuildinfo
+data/extracted
+
+# גיבויי מסד הנתונים (npm run db:backup)
+backups/
+
+# סודות, תוצרי אריזה ובדיקות
+.env
+dist-app/
+.playwright-mcp/

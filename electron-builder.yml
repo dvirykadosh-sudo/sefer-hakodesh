@@ -1,0 +1,44 @@
+appId: com.seferhakodesh.desktop
+productName: ספר הקודש
+copyright: ספר הקודש
+
+directories:
+  output: dist-app
+  buildResources: build
+
+# מה נכנס ל-asar (קוד ה-Electron בלבד; שרת ה-Next נארז כמשאב חיצוני)
+files:
+  - electron/**/*
+  - build/icon.png
+  - build/icon.ico
+  - "!**/*.map"
+
+asar: true
+
+# שרת ה-Next העצמאי מועתק ב-afterPack (electron-builder מסנן node_modules מ-extraResources)
+afterPack: scripts/after-pack.cjs
+
+# מסד הזרע — מחוץ ל-asar; מועתק בהפעלה הראשונה לתיקיית המשתמש
+extraResources:
+  - from: prisma/dev.db
+    to: seed/dev.db
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  executableName: SeferHaKodesh
+  artifactName: SeferHaKodesh-Setup-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ספר הקודש
+  installerLanguages:
+    - he_IL
+    - en_US

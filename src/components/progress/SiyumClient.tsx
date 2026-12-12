@@ -1,0 +1,175 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { burstConfetti } from "@/components/fun/confetti";
+import { CERT_DESIGN_LABELS, renderCertificate, shareOrDownload, type CertDesign } from "@/lib/browser-tools";
+import { createLocalStore } from "@/lib/local-store";
+import { copyText } from "@/lib/toast";
+
+const nameStore = createLocalStore<string>("sefer:name", "", (raw) => (typeof raw === "string" ? raw : ""));
+
+/** הפסקה הפותחת של ההדרן, עם שם החיבור שהסתיים */
+export function hadranText(title: string): string {
+  return `הַדְרָן עֲלָךְ ${title} וְהַדְרָךְ עֲלָן,\nדַּעְתָּן עֲלָךְ ${title} וְדַעְתָּךְ עֲלָן,\nלָא נִתְנְשֵׁי מִינָּךְ ${title} וְלָא תִתְנְשֵׁי מִינָּן,\nלָא בְּעָלְמָא הָדֵין וְלָא בְּעָלְמָא דְאָתֵי.`;
+}
+
+export default function SiyumClient({ title, detail, at }: { title: string; detail?: string; at?: number }) {
+  const savedName = nameStore.use();
+  const [name, setName] = useState<string | null>(null);
+  const shownName = name ?? savedName;
+  const [url, setUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [design, setDesign] = useState<CertDesign>("parchment");
+  const blobRef = useRef<Blob | null>(null);
+
+  useEffect(() => {
+    burstConfetti(window.innerWidth / 2, window.innerHeight / 3, 120);
+  }, []);
+
+  useEffect(() => {
+    if (!title) return;
+    let alive = true;
+    let objectUrl: string | null = null;
+    const t = setTimeout(async () => {
+      const blob = await renderCertificate({ title, name: shownName.trim(), date: at ? new Date(at) : new Date(), detail, design });
+      if (!alive) return;
+      blobRef.current = blob;
+      objectUrl = URL.createObjectURL(blob);
+      setUrl(objectUrl);
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [title, shownName, at, detail, design]);
+
+  if (!title)
+    return (
+      <main className="mx-auto max-w-xl px-4 py-20 text-center">
+        <p className="text-5xl">📜</p>
+        <h1 className="mt-3 font-serif text-3xl font-bold">תעודות סיום</h1>
+        <p className="mt-2 text-muted">כשתסיימו פרק, מסכת או תוכנית — התעודה תחכה לכם בדף הלימוד שלי.</p>
+        <Link href="/me" className="mt-4 inline-block font-semibold text-accent hover:underline">
+          להתקדמות שלי ←
+        </Link>
+      </main>
+    );
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-8 text-center">
+      <p className="animate-pop text-6xl">🎉</p>
+      <h1 className="orn-h animate-fade-up mt-2 font-serif text-4xl font-bold">
+        מזל טוב! <span className="text-gradient">הדרן עלך {title}</span>
+      </h1>
+      <p className="mt-2 text-muted">כתבו את שמכם, והורידו או שתפו את התעודה.</p>
+      <div className="no-print mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-2">
+        <input
+          value={shownName}
+          onChange={(e) => {
+            setName(e.target.value);
+            nameStore.set(e.target.value.slice(0, 40));
+          }}
+          maxLength={40}
+          placeholder="השם שיופיע בתעודה"
+          className="min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 py-2 outline-none focus:border-accent"
+          aria-label="שם בתעודה"
+        />
+        <button
+          disabled={!blobRef.current || busy}
+          onClick={async () => {
+            if (!blobRef.current) return;
+            setBusy(true);
+            await shareOrDownload(blobRef.current, `siyum-${title.replace(/\s+/g, "-")}.png`, `סיימתי את ${title}!`);
+            setBusy(false);
+          }}
+          className="press rounded-xl bg-gradient-to-l from-bavli to-yerushalmi px-4 py-2 font-bold text-white shadow"
+        >
+          ⬇️ הורדה / שיתוף
+        </button>
+        <button onClick={() => window.print()} className="press rounded-xl border-2 border-line px-4 py-2">
+          🖨️ הדפסה
+        </button>
+        <button
+          type="button"
+          disabled={!url}
+          onClick={() => {
+            // רק התעודה, לרוחב דף A4 — בחלון ההדפסה בוחרים "שמירה כ-PDF"
+            const st = document.createElement("style");
+            st.textContent = "@page{size:A4 landscape;margin:6mm}";
+            document.head.appendChild(st);
+            document.body.classList.add("printing-cert");
+            const done = () => (document.body.classList.remove("printing-cert"), st.remove(), window.removeEventListener("afterprint", done));
+            window.addEventListener("afterprint", done);
+            window.print();
+          }}
+          className="press rounded-xl border-2 border-line px-4 py-2 disabled:opacity-50"
+          title="בחלון ההדפסה בחרו ״שמירה כ-PDF״"
+          data-cert-pdf
+        >
+          📄 תעודה כ-PDF
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            const text = `סיימתי את ${title}! 🎉 הדרן עלך ${title}`;
+            const url = location.href;
+            if (navigator.share) await navigator.share({ title: "סיום", text, url }).catch(() => {});
+            else copyText(`${text}\n${url}`, "הודעת הסיום הועתקה");
+          }}
+          className="press rounded-xl border-2 border-line px-4 py-2"
+          data-siyum-share
+        >
+          ↗ שיתוף הסיום
+        </button>
+      </div>
+      <fieldset className="no-print mx-auto mt-3 flex flex-wrap justify-center gap-2" data-cert-design>
+        <legend className="sr-only">עיצוב התעודה</legend>
+        {(Object.keys(CERT_DESIGN_LABELS) as CertDesign[]).map((d) => (
+          <label key={d} className={`press cursor-pointer rounded-full border-2 px-3 py-1 text-sm ${design === d ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+            <input type="radio" name="cert-design" className="sr-only" checked={design === d} onChange={() => setDesign(d)} />
+            {CERT_DESIGN_LABELS[d]}
+          </label>
+        ))}
+      </fieldset>
+      <div className="cert-wrap mt-6 overflow-hidden rounded-2xl border border-line shadow-2xl">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt={`תעודת סיום: ${title}`} className="w-full" />
+        ) : (
+          <div className="shimmer aspect-[2000/1414] w-full" />
+        )}
+      </div>
+      <section className="mx-auto mt-8 max-w-2xl rounded-3xl border-2 border-line bg-surface p-6 text-start" aria-labelledby="hadran-title">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="hadran-title" className="font-serif text-2xl font-bold">
+            נוסח ההדרן
+          </h2>
+          <button onClick={() => copyText(hadranText(title), "נוסח ההדרן הועתק")} className="no-print press rounded-full border border-line px-3 py-1 text-sm hover:border-accent">
+            ⧉ העתקה
+          </button>
+        </div>
+        <p className="mt-3 whitespace-pre-line font-serif text-xl leading-loose">{hadranText(title)}</p>
+        <details className="mt-4 rounded-2xl border border-line p-3" data-kaddish>
+          <summary className="cursor-pointer font-semibold">קדיש דרבנן</summary>
+          <p className="mt-2 whitespace-pre-line font-serif text-lg leading-loose">{KADDISH_DERABBANAN}</p>
+          <p className="mt-1 text-xs text-muted">
+            נאמר בעשרה (מניין) אחרי לימוד תורה שבעל פה — נוסח אשכנז. בסיום מסכת נוהגים לומר את הקדיש הארוך (״דהוא עתיד לאתחדתא״) שבסוף כל מסכת בש״ס.
+          </p>
+          <button type="button" onClick={() => copyText(KADDISH_DERABBANAN, "הקדיש הועתק")} className="no-print press mt-2 rounded-full border border-line px-3 py-1 text-sm hover:border-accent">
+            ⧉ העתקה
+          </button>
+        </details>
+        <p className="mt-2 text-xs text-muted">אומרים שלוש פעמים. הנוסח המלא (עם ״יהי רצון״ והקדיש) — בסידור או בסוף כל מסכת בש״ס וילנא.</p>
+      </section>
+    </main>
+  );
+}
+
+const KADDISH_DERABBANAN = `יתגדל ויתקדש שמה רבא. בעלמא די ברא כרעותה, וימליך מלכותה, בחייכון וביומיכון ובחיי דכל בית ישראל, בעגלא ובזמן קריב, ואמרו אמן.
+יהא שמה רבא מברך לעלם ולעלמי עלמיא.
+יתברך וישתבח ויתפאר ויתרומם ויתנשא ויתהדר ויתעלה ויתהלל שמה דקדשא בריך הוא, לעלא מן כל ברכתא ושירתא, תשבחתא ונחמתא, דאמירן בעלמא, ואמרו אמן.
+על ישראל ועל רבנן ועל תלמידיהון ועל כל תלמידי תלמידיהון, ועל כל מאן דעסקין באוריתא, די באתרא הדין ודי בכל אתר ואתר, יהא להון ולכון שלמא רבא, חנא וחסדא ורחמין, וחיין אריכין, ומזונא רויחא, ופורקנא, מן קדם אבוהון די בשמיא וארעא, ואמרו אמן.
+יהא שלמא רבא מן שמיא, וחיים טובים עלינו ועל כל ישראל, ואמרו אמן.
+עושה שלום במרומיו, הוא ברחמיו יעשה שלום עלינו ועל כל ישראל, ואמרו אמן.`;

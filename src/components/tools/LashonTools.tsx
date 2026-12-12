@@ -1,0 +1,103 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { albam, atbash, gematria, GEMATRIA_LABELS, hebrewDateParts, omerDay, omerSefira, omerText, textCounts, transliterate, type GematriaMethod } from "@/lib/lashon";
+import { copyText } from "@/lib/toast";
+import ShabbatTimes from "./ShabbatTimes";
+
+const card = "rounded-3xl border-2 border-line bg-surface p-5 shadow-sm";
+const input = "w-full rounded-2xl border-2 border-line bg-bg px-4 py-3 font-serif text-lg outline-none transition focus:border-accent";
+
+function Result({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-accent-soft/50 px-3 py-2">
+      <span className="text-sm text-muted">{label}</span>
+      <span className="flex items-center gap-2">
+        <b className="font-serif text-xl" dir="auto">
+          {value}
+        </b>
+        <button type="button" onClick={() => copyText(String(value), `${label} הועתק`)} className="press rounded-full px-2 text-xs text-muted hover:text-accent" aria-label={`העתקת ${label}`}>
+          ⧉
+        </button>
+      </span>
+    </div>
+  );
+}
+
+function toInputDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export default function LashonTools({ initialText = "" }: { initialText?: string }) {
+  const [text, setText] = useState(initialText || "ספר הקודש");
+  const [date, setDate] = useState(() => toInputDate(new Date()));
+
+  const g = useMemo(() => (Object.keys(GEMATRIA_LABELS) as GematriaMethod[]).map((m) => [GEMATRIA_LABELS[m], gematria(text, m)] as const), [text]);
+  const counts = useMemo(() => textCounts(text), [text]);
+  const d = useMemo(() => {
+    const [y, m, day] = date.split("-").map(Number);
+    return y && m && day ? new Date(y, m - 1, day) : null;
+  }, [date]);
+  const heb = d ? hebrewDateParts(d) : null;
+  const omer = d ? omerDay(d) : null;
+
+  return (
+    <div className="mt-6 grid gap-5 lg:grid-cols-2">
+      <section className={card} aria-labelledby="t-text">
+        <h2 id="t-text" className="font-serif text-2xl font-bold">
+          🔢 גימטריה, אתב״ש ותעתיק
+        </h2>
+        <label htmlFor="lashon-input" className="mt-3 block text-sm text-muted">
+          מילה, פסוק או שם (אפשר עם ניקוד)
+        </label>
+        <textarea id="lashon-input" value={text} onChange={(e) => setText(e.target.value.slice(0, 2000))} rows={3} className={`${input} mt-1 resize-y`} dir="rtl" />
+        <div className="mt-3 grid gap-2" aria-live="polite">
+          {g.map(([label, v]) => (
+            <Result key={label} label={label} value={v} />
+          ))}
+          <Result label="אתב״ש" value={atbash(text) || "—"} />
+          <Result label="אלב״ם" value={albam(text) || "—"} />
+          <Result label="תעתיק לטיני (משוער)" value={transliterate(text) || "—"} />
+          <p className="text-xs text-muted">
+            {counts.words} מילים · {counts.letters} אותיות עבריות · {counts.chars} תווים. סופיות נספרות כרגילות (ך=20).
+          </p>
+        </div>
+      </section>
+
+      <section className={card} aria-labelledby="t-date">
+        <h2 id="t-date" className="font-serif text-2xl font-bold">
+          📅 תאריך עברי וספירת העומר
+        </h2>
+        <label htmlFor="lashon-date" className="mt-3 block text-sm text-muted">
+          תאריך לועזי
+        </label>
+        <div className="mt-1 flex gap-2">
+          <input id="lashon-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} />
+          <button type="button" onClick={() => setDate(toInputDate(new Date()))} className="press shrink-0 rounded-2xl border-2 border-line px-4 text-sm hover:border-accent">
+            היום
+          </button>
+        </div>
+        <div className="mt-3 grid gap-2" aria-live="polite">
+          <Result label="תאריך עברי (היום שמתחיל בבוקר)" value={heb?.text ?? "—"} />
+          {d && (
+            <Result
+              label="ובערב שלפניו"
+              value={hebrewDateParts(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))?.text ?? "—"}
+            />
+          )}
+          {omer ? (
+            <div className="rounded-2xl border-2 border-accent/60 bg-accent-soft p-3">
+              <p className="text-sm text-muted">ספירת העומר — נספרת בערב שלפני (כאן: היום {omer})</p>
+              <p className="mt-1 font-serif text-xl font-bold">{omerText(omer)}</p>
+              <p className="text-sm text-muted">{omerSefira(omer)}</p>
+            </div>
+          ) : (
+            <p className="text-sm text-muted">התאריך אינו בימי ספירת העומר (ט״ז בניסן – ה׳ בסיון).</p>
+          )}
+          <p className="text-xs text-muted">החישוב לפי הלוח העברי של הדפדפן; היום העברי מתחלף בשקיעה, ולכן בערב כדאי לבדוק את התאריך של מחר.</p>
+        </div>
+      </section>
+      <ShabbatTimes />
+    </div>
+  );
+}

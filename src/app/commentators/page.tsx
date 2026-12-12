@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getCommentatorProfiles} from "@/lib/commentator-profiles";
+import { ERA_LABELS, type Era } from "@/lib/commentators";
+import Avatar from "@/components/fun/Avatar";
+import CommentatorTimeline from "@/components/commentators/CommentatorTimeline";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "המפרשים — ציר זמן", description: "ציר הזמן של המפרשים במפת המחלוקות: מתי חיו, היכן, ובכמה מחלוקות הם משתתפים." };
+
+const ERA_COLOR: Record<Era, string> = {
+  TANNAIM_AMORAIM: "var(--c-mishnah)",
+  TARGUM: "var(--c-tanakh)",
+  GEONIM: "var(--sky)",
+  RISHONIM: "var(--c-bavli)",
+  ACHARONIM: "var(--c-yerushalmi)",
+  OTHER: "var(--muted)",
+};
+
+export default async function CommentatorsPage() {
+  const all = await getCommentatorProfiles();
+  const dated = all.filter((c) => c.years).sort((a, b) => a.years!.from - b.years!.from);
+  const undated = all.filter((c) => !c.years);
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-8">
+      <header className="animate-fade-up mb-8">
+        <h1 className="orn-h font-serif text-4xl font-bold">🕰️ המפרשים לאורך הדורות</h1>
+        <p className="mt-2 max-w-2xl text-muted">
+          כל מי שמשתתף במפת המחלוקות, על ציר זמן אחד — מבית שמאי ובית הלל ועד האחרונים. השנים והביוגרפיות מגיעות מ-Sefaria; שנים מסומנות ב״~״ הן משוערות.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+          {(Object.keys(ERA_COLOR) as Era[])
+            .filter((e) => all.some((c) => c.era === e))
+            .map((e) => (
+              <span key={e} className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: ERA_COLOR[e] }} /> {ERA_LABELS[e]}
+              </span>
+            ))}
+        </div>
+      </header>
+
+      <CommentatorTimeline rows={dated.map(({ slug, nameHe, era, disputes, years }) => ({ slug, nameHe, era, disputes, years }))} />
+
+      {undated.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 font-semibold text-muted">ללא שנים ידועות</h2>
+          <div className="flex flex-wrap gap-2">
+            {undated.map((c) => (
+              <Link key={c.slug} href={`/commentators/${encodeURIComponent(c.slug)}`} className="press lift flex items-center gap-2 rounded-full border border-line bg-surface py-1 pe-3 ps-1 text-sm">
+                <Avatar name={c.nameHe} colorKey={c.slug} size="sm" /> {c.nameHe}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

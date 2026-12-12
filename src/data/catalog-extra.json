@@ -1,0 +1,1654 @@
+{
+ "generatedAt": "2026-12-06",
+ "source": "Sefaria /api/shape + /api/index",
+ "books": [
+  {
+   "en": "Tosefta Berakhot",
+   "he": "תוספתא ברכות",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 6,
+   "aliases": [
+    "תוספתא מסכת ברכות"
+   ]
+  },
+  {
+   "en": "Tosefta Peah",
+   "he": "תוספתא פאה",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 4,
+   "aliases": [
+    "תוספתא מסכת פאה"
+   ]
+  },
+  {
+   "en": "Tosefta Demai",
+   "he": "תוספתא דמאי",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 8,
+   "aliases": [
+    "תוספתא מסכת דמאי"
+   ]
+  },
+  {
+   "en": "Tosefta Sheviit",
+   "he": "תוספתא שביעית",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 8,
+   "aliases": [
+    "תוספתא מסכת שביעית"
+   ]
+  },
+  {
+   "en": "Tosefta Terumot",
+   "he": "תוספתא תרומות",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 10,
+   "aliases": [
+    "תוספתא מסכת תרומות"
+   ]
+  },
+  {
+   "en": "Tosefta Maasrot",
+   "he": "תוספתא מעשרות",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת מעשרות"
+   ]
+  },
+  {
+   "en": "Tosefta Maaser Sheni",
+   "he": "תוספתא מעשר שני",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 5,
+   "aliases": [
+    "תוספתא מסכת מעשר שני"
+   ]
+  },
+  {
+   "en": "Tosefta Challah",
+   "he": "תוספתא חלה",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 2,
+   "aliases": [
+    "תוספתא מסכת חלה"
+   ]
+  },
+  {
+   "en": "Tosefta Orlah",
+   "he": "תוספתא ערלה",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 1,
+   "aliases": [
+    "תוספתא מסכת ערלה"
+   ]
+  },
+  {
+   "en": "Tosefta Kilayim",
+   "he": "תוספתא כלאים",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 5,
+   "aliases": [
+    "תוספתא מסכת כלאים"
+   ]
+  },
+  {
+   "en": "Tosefta Bikkurim",
+   "he": "תוספתא ביכורים",
+   "corpus": "TOSEFTA",
+   "group": "סדר זרעים",
+   "chapters": 2,
+   "aliases": [
+    "תוספתא מסכת ביכורים"
+   ]
+  },
+  {
+   "en": "Tosefta Shabbat",
+   "he": "תוספתא שבת",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 18,
+   "aliases": [
+    "תוספתא מסכת שבת"
+   ]
+  },
+  {
+   "en": "Tosefta Eruvin",
+   "he": "תוספתא עירובין",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 8,
+   "aliases": [
+    "תוספתא מסכת עירובין"
+   ]
+  },
+  {
+   "en": "Tosefta Pesachim",
+   "he": "תוספתא פסחים",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 10,
+   "aliases": [
+    "תוספתא מסכת פסחים"
+   ]
+  },
+  {
+   "en": "Tosefta Shekalim",
+   "he": "תוספתא שקלים",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת שקלים"
+   ]
+  },
+  {
+   "en": "Tosefta Yoma",
+   "he": "תוספתא יומא",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 4,
+   "aliases": [
+    "תוספתא מסכת יומא"
+   ]
+  },
+  {
+   "en": "Tosefta Sukkah",
+   "he": "תוספתא סוכה",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 4,
+   "aliases": [
+    "תוספתא מסכת סוכה"
+   ]
+  },
+  {
+   "en": "Tosefta Bava Metzia",
+   "he": "תוספתא בבא מציעא",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 11,
+   "aliases": [
+    "תוספתא מסכת בבא מציעא"
+   ]
+  },
+  {
+   "en": "Tosefta Avodah Zarah",
+   "he": "תוספתא עבודה זרה",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 9,
+   "aliases": [
+    "תוספתא מסכת עבודה זרה"
+   ]
+  },
+  {
+   "en": "Tosefta Megillah",
+   "he": "תוספתא מגילה",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת מגילה"
+   ]
+  },
+  {
+   "en": "Tosefta Beitzah",
+   "he": "תוספתא ביצה",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 4,
+   "aliases": [
+    "תוספתא מסכת ביצה"
+   ]
+  },
+  {
+   "en": "Tosefta Rosh Hashanah",
+   "he": "תוספתא ראש השנה",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 2,
+   "aliases": [
+    "תוספתא מסכת ראש השנה"
+   ]
+  },
+  {
+   "en": "Tosefta Ta'anit",
+   "he": "תוספתא תענית",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת תענית"
+   ]
+  },
+  {
+   "en": "Tosefta Moed Katan",
+   "he": "תוספתא מועד קטן",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 2,
+   "aliases": [
+    "תוספתא מסכת מועד קטן"
+   ]
+  },
+  {
+   "en": "Tosefta Chagigah",
+   "he": "תוספתא חגיגה",
+   "corpus": "TOSEFTA",
+   "group": "סדר מועד",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת חגיגה"
+   ]
+  },
+  {
+   "en": "Tosefta Yevamot",
+   "he": "תוספתא יבמות",
+   "corpus": "TOSEFTA",
+   "group": "סדר נשים",
+   "chapters": 14,
+   "aliases": [
+    "תוספתא מסכת יבמות"
+   ]
+  },
+  {
+   "en": "Tosefta Ketubot",
+   "he": "תוספתא כתובות",
+   "corpus": "TOSEFTA",
+   "group": "סדר נשים",
+   "chapters": 12,
+   "aliases": [
+    "תוספתא מסכת כתובות"
+   ]
+  },
+  {
+   "en": "Tosefta Nedarim",
+   "he": "תוספתא נדרים",
+   "corpus": "TOSEFTA",
+   "group": "סדר נשים",
+   "chapters": 7,
+   "aliases": [
+    "תוספתא מסכת נדרים"
+   ]
+  },
+  {
+   "en": "Tosefta Nazir",
+   "he": "תוספתא נזיר",
+   "corpus": "TOSEFTA",
+   "group": "סדר נשים",
+   "chapters": 6,
+   "aliases": [
+    "תוספתא מסכת נזיר"
+   ]
+  },
+  {
+   "en": "Tosefta Sotah",
+   "he": "תוספתא סוטה",
+   "corpus": "TOSEFTA",
+   "group": "סדר נשים",
+   "chapters": 15,
+   "aliases": [
+    "תוספתא מסכת סוטה"
+   ]
+  },
+  {
+   "en": "Tosefta Gittin",
+   "he": "תוספתא גיטין",
+   "corpus": "TOSEFTA",
+   "group": "סדר נשים",
+   "chapters": 7,
+   "aliases": [
+    "תוספתא מסכת גיטין"
+   ]
+  },
+  {
+   "en": "Tosefta Kiddushin",
+   "he": "תוספתא קידושין",
+   "corpus": "TOSEFTA",
+   "group": "סדר נשים",
+   "chapters": 5,
+   "aliases": [
+    "תוספתא מסכת קידושין"
+   ]
+  },
+  {
+   "en": "Tosefta Bava Kamma",
+   "he": "תוספתא בבא קמא",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 11,
+   "aliases": [
+    "תוספתא מסכת בבא קמא"
+   ]
+  },
+  {
+   "en": "Tosefta Bava Batra",
+   "he": "תוספתא בבא בתרא",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 11,
+   "aliases": [
+    "תוספתא מסכת בבא בתרא"
+   ]
+  },
+  {
+   "en": "Tosefta Sanhedrin",
+   "he": "תוספתא סנהדרין",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 14,
+   "aliases": [
+    "תוספתא מסכת סנהדרין"
+   ]
+  },
+  {
+   "en": "Tosefta Makkot",
+   "he": "תוספתא מכות",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 4,
+   "aliases": [
+    "תוספתא מסכת מכות"
+   ]
+  },
+  {
+   "en": "Tosefta Shevuot",
+   "he": "תוספתא שבועות",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 6,
+   "aliases": [
+    "תוספתא מסכת שבועות"
+   ]
+  },
+  {
+   "en": "Tosefta Eduyot",
+   "he": "תוספתא עדויות",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת עדויות"
+   ]
+  },
+  {
+   "en": "Tosefta Horayot",
+   "he": "תוספתא הוריות",
+   "corpus": "TOSEFTA",
+   "group": "סדר נזיקין",
+   "chapters": 2,
+   "aliases": [
+    "תוספתא מסכת הוריות"
+   ]
+  },
+  {
+   "en": "Tosefta Zevachim",
+   "he": "תוספתא זבחים",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 13,
+   "aliases": [
+    "תוספתא מסכת זבחים"
+   ]
+  },
+  {
+   "en": "Tosefta Menachot",
+   "he": "תוספתא מנחות",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 13,
+   "aliases": [
+    "תוספתא מסכת מנחות"
+   ]
+  },
+  {
+   "en": "Tosefta Chullin",
+   "he": "תוספתא חולין",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 10,
+   "aliases": [
+    "תוספתא מסכת חולין"
+   ]
+  },
+  {
+   "en": "Tosefta Bekhorot",
+   "he": "תוספתא בכורות",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 7,
+   "aliases": [
+    "תוספתא מסכת בכורות"
+   ]
+  },
+  {
+   "en": "Tosefta Arakhin",
+   "he": "תוספתא ערכין",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 5,
+   "aliases": [
+    "תוספתא מסכת ערכין"
+   ]
+  },
+  {
+   "en": "Tosefta Temurah",
+   "he": "תוספתא תמורה",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 4,
+   "aliases": [
+    "תוספתא מסכת תמורה"
+   ]
+  },
+  {
+   "en": "Tosefta Keritot",
+   "he": "תוספתא כריתות",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 4,
+   "aliases": [
+    "תוספתא מסכת כריתות"
+   ]
+  },
+  {
+   "en": "Tosefta Meilah",
+   "he": "תוספתא מעילה",
+   "corpus": "TOSEFTA",
+   "group": "סדר קדשים",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת מעילה"
+   ]
+  },
+  {
+   "en": "Tosefta Kelim Kamma",
+   "he": "תוספתא כלים קמא",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 7,
+   "aliases": [
+    "תוספתא מסכת כלים קמא"
+   ]
+  },
+  {
+   "en": "Tosefta Kelim Metzia",
+   "he": "תוספתא כלים מציעא",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 11,
+   "aliases": [
+    "תוספתא מסכת כלים מציעא"
+   ]
+  },
+  {
+   "en": "Tosefta Kelim Batra",
+   "he": "תוספתא כלים בתרא",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 7,
+   "aliases": [
+    "תוספתא מסכת כלים בתרא"
+   ]
+  },
+  {
+   "en": "Tosefta Oholot",
+   "he": "תוספתא אהלות",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 18,
+   "aliases": [
+    "תוספתא מסכת אהלות"
+   ]
+  },
+  {
+   "en": "Tosefta Negaim",
+   "he": "תוספתא נגעים",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 9,
+   "aliases": [
+    "תוספתא מסכת נגעים"
+   ]
+  },
+  {
+   "en": "Tosefta Parah",
+   "he": "תוספתא פרה",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 12,
+   "aliases": [
+    "תוספתא מסכת פרה"
+   ]
+  },
+  {
+   "en": "Tosefta Tahorot",
+   "he": "תוספתא טהרות",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 11,
+   "aliases": [
+    "תוספתא מסכת טהרות"
+   ]
+  },
+  {
+   "en": "Tosefta Mikvaot",
+   "he": "תוספתא מקוואות",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 8,
+   "aliases": [
+    "תוספתא מסכת מקוואות"
+   ]
+  },
+  {
+   "en": "Tosefta Niddah",
+   "he": "תוספתא נדה",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 9,
+   "aliases": [
+    "תוספתא מסכת נדה"
+   ]
+  },
+  {
+   "en": "Tosefta Makhshirin",
+   "he": "תוספתא מכשירין",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת מכשירין"
+   ]
+  },
+  {
+   "en": "Tosefta Zavim",
+   "he": "תוספתא זבים",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 5,
+   "aliases": [
+    "תוספתא מסכת זבים"
+   ]
+  },
+  {
+   "en": "Tosefta Tevul Yom",
+   "he": "תוספתא טבול יום",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 2,
+   "aliases": [
+    "תוספתא מסכת טבול יום"
+   ]
+  },
+  {
+   "en": "Tosefta Yadayim",
+   "he": "תוספתא ידים",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 2,
+   "aliases": [
+    "תוספתא מסכת ידים"
+   ]
+  },
+  {
+   "en": "Tosefta Oktsin",
+   "he": "תוספתא עוקצין",
+   "corpus": "TOSEFTA",
+   "group": "סדר טהרות",
+   "chapters": 3,
+   "aliases": [
+    "תוספתא מסכת עוקצין"
+   ]
+  },
+  {
+   "en": "Bereshit Rabbah",
+   "he": "בראשית רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על התורה",
+   "chapters": 100
+  },
+  {
+   "en": "Shemot Rabbah",
+   "he": "שמות רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על התורה",
+   "chapters": 52
+  },
+  {
+   "en": "Vayikra Rabbah",
+   "he": "ויקרא רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על התורה",
+   "chapters": 37
+  },
+  {
+   "en": "Bamidbar Rabbah",
+   "he": "במדבר רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על התורה",
+   "chapters": 23
+  },
+  {
+   "en": "Devarim Rabbah",
+   "he": "דברים רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על התורה",
+   "chapters": 11
+  },
+  {
+   "en": "Shir HaShirim Rabbah",
+   "he": "שיר השירים רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על חמש המגילות",
+   "chapters": 8
+  },
+  {
+   "en": "Ruth Rabbah",
+   "he": "רות רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על חמש המגילות",
+   "chapters": 8
+  },
+  {
+   "en": "Esther Rabbah",
+   "he": "אסתר רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על חמש המגילות",
+   "chapters": 10
+  },
+  {
+   "en": "Kohelet Rabbah",
+   "he": "קוהלת רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על חמש המגילות",
+   "chapters": 12
+  },
+  {
+   "en": "Eikhah Rabbah",
+   "he": "איכה רבה",
+   "corpus": "MIDRASH",
+   "group": "רבות על חמש המגילות",
+   "chapters": 5
+  },
+  {
+   "en": "Mishneh Torah, Foundations of the Torah",
+   "he": "רמב״ם הלכות יסודי התורה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר מדע",
+   "chapters": 10,
+   "aliases": [
+    "הלכות יסודי התורה",
+    "משנה תורה הלכות יסודי התורה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Human Dispositions",
+   "he": "רמב״ם הלכות דעות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר מדע",
+   "chapters": 7,
+   "aliases": [
+    "הלכות דעות",
+    "משנה תורה הלכות דעות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Torah Study",
+   "he": "רמב״ם הלכות תלמוד תורה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר מדע",
+   "chapters": 7,
+   "aliases": [
+    "הלכות תלמוד תורה",
+    "משנה תורה הלכות תלמוד תורה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Foreign Worship and Customs of the Nations",
+   "he": "רמב״ם הלכות עבודה זרה וחוקות הגויים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר מדע",
+   "chapters": 12,
+   "aliases": [
+    "הלכות עבודה זרה וחוקות הגויים",
+    "משנה תורה הלכות עבודה זרה וחוקות הגויים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Repentance",
+   "he": "רמב״ם הלכות תשובה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר מדע",
+   "chapters": 10,
+   "aliases": [
+    "הלכות תשובה",
+    "משנה תורה הלכות תשובה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Reading the Shema",
+   "he": "רמב״ם הלכות קריאת שמע",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר אהבה",
+   "chapters": 4,
+   "aliases": [
+    "הלכות קריאת שמע",
+    "משנה תורה הלכות קריאת שמע"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Prayer and the Priestly Blessing",
+   "he": "רמב״ם הלכות תפילה וברכת כהנים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר אהבה",
+   "chapters": 15,
+   "aliases": [
+    "הלכות תפילה וברכת כהנים",
+    "משנה תורה הלכות תפילה וברכת כהנים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Tefillin, Mezuzah and the Torah Scroll",
+   "he": "רמב״ם הלכות תפילין ומזוזה וספר תורה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר אהבה",
+   "chapters": 10,
+   "aliases": [
+    "הלכות תפילין ומזוזה וספר תורה",
+    "משנה תורה הלכות תפילין ומזוזה וספר תורה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Fringes",
+   "he": "רמב״ם הלכות ציצית",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר אהבה",
+   "chapters": 3,
+   "aliases": [
+    "הלכות ציצית",
+    "משנה תורה הלכות ציצית"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Blessings",
+   "he": "רמב״ם הלכות ברכות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר אהבה",
+   "chapters": 11,
+   "aliases": [
+    "הלכות ברכות",
+    "משנה תורה הלכות ברכות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Circumcision",
+   "he": "רמב״ם הלכות מילה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר אהבה",
+   "chapters": 3,
+   "aliases": [
+    "הלכות מילה",
+    "משנה תורה הלכות מילה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, The Order of Prayer",
+   "he": "רמב״ם סדר התפילה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר אהבה",
+   "chapters": 5,
+   "aliases": [
+    "סדר התפילה",
+    "משנה תורה סדר התפילה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Sabbath",
+   "he": "רמב״ם הלכות שבת",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 30,
+   "aliases": [
+    "הלכות שבת",
+    "משנה תורה הלכות שבת"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Eruvin",
+   "he": "רמב״ם הלכות עירובין",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 8,
+   "aliases": [
+    "הלכות עירובין",
+    "משנה תורה הלכות עירובין"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Rest on the Tenth of Tishrei",
+   "he": "רמב״ם הלכות שביתת עשור",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 3,
+   "aliases": [
+    "הלכות שביתת עשור",
+    "משנה תורה הלכות שביתת עשור"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Rest on a Holiday",
+   "he": "רמב״ם הלכות שביתת יום טוב",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 8,
+   "aliases": [
+    "הלכות שביתת יום טוב",
+    "משנה תורה הלכות שביתת יום טוב"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Leavened and Unleavened Bread",
+   "he": "רמב״ם הלכות חמץ ומצה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 9,
+   "aliases": [
+    "הלכות חמץ ומצה",
+    "משנה תורה הלכות חמץ ומצה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Shofar, Sukkah and Lulav",
+   "he": "רמב״ם הלכות שופר וסוכה ולולב",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 8,
+   "aliases": [
+    "הלכות שופר וסוכה ולולב",
+    "משנה תורה הלכות שופר וסוכה ולולב"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Sheqel Dues",
+   "he": "רמב״ם הלכות שקלים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 4,
+   "aliases": [
+    "הלכות שקלים",
+    "משנה תורה הלכות שקלים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Sanctification of the New Month",
+   "he": "רמב״ם הלכות קידוש החודש",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 19,
+   "aliases": [
+    "הלכות קידוש החודש",
+    "משנה תורה הלכות קידוש החודש"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Fasts",
+   "he": "רמב״ם הלכות תעניות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 5,
+   "aliases": [
+    "הלכות תעניות",
+    "משנה תורה הלכות תעניות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Scroll of Esther and Hanukkah",
+   "he": "רמב״ם הלכות מגילה וחנוכה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זמנים",
+   "chapters": 4,
+   "aliases": [
+    "הלכות מגילה וחנוכה",
+    "משנה תורה הלכות מגילה וחנוכה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Marriage",
+   "he": "רמב״ם הלכות אישות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נשים",
+   "chapters": 25,
+   "aliases": [
+    "הלכות אישות",
+    "משנה תורה הלכות אישות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Divorce",
+   "he": "רמב״ם הלכות גירושין",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נשים",
+   "chapters": 13,
+   "aliases": [
+    "הלכות גירושין",
+    "משנה תורה הלכות גירושין"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Levirate Marriage and Release",
+   "he": "רמב״ם הלכות יבום וחליצה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נשים",
+   "chapters": 8,
+   "aliases": [
+    "הלכות יבום וחליצה",
+    "משנה תורה הלכות יבום וחליצה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Virgin Maiden",
+   "he": "רמב״ם הלכות נערה בתולה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נשים",
+   "chapters": 3,
+   "aliases": [
+    "הלכות נערה בתולה",
+    "משנה תורה הלכות נערה בתולה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Woman Suspected of Infidelity",
+   "he": "רמב״ם הלכות סוטה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נשים",
+   "chapters": 4,
+   "aliases": [
+    "הלכות סוטה",
+    "משנה תורה הלכות סוטה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Forbidden Intercourse",
+   "he": "רמב״ם הלכות איסורי ביאה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קדושה",
+   "chapters": 22,
+   "aliases": [
+    "הלכות איסורי ביאה",
+    "משנה תורה הלכות איסורי ביאה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Forbidden Foods",
+   "he": "רמב״ם הלכות מאכלות אסורות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קדושה",
+   "chapters": 17,
+   "aliases": [
+    "הלכות מאכלות אסורות",
+    "משנה תורה הלכות מאכלות אסורות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Ritual Slaughter",
+   "he": "רמב״ם הלכות שחיטה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קדושה",
+   "chapters": 14,
+   "aliases": [
+    "הלכות שחיטה",
+    "משנה תורה הלכות שחיטה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Oaths",
+   "he": "רמב״ם הלכות שבועות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר הפלאה",
+   "chapters": 12,
+   "aliases": [
+    "הלכות שבועות",
+    "משנה תורה הלכות שבועות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Vows",
+   "he": "רמב״ם הלכות נדרים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר הפלאה",
+   "chapters": 13,
+   "aliases": [
+    "הלכות נדרים",
+    "משנה תורה הלכות נדרים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Nazariteship",
+   "he": "רמב״ם הלכות נזירות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר הפלאה",
+   "chapters": 10,
+   "aliases": [
+    "הלכות נזירות",
+    "משנה תורה הלכות נזירות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Appraisals and Devoted Property",
+   "he": "רמב״ם הלכות ערכים וחרמין",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר הפלאה",
+   "chapters": 8,
+   "aliases": [
+    "הלכות ערכים וחרמין",
+    "משנה תורה הלכות ערכים וחרמין"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Diverse Species",
+   "he": "רמב״ם הלכות כלאים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זרעים",
+   "chapters": 10,
+   "aliases": [
+    "הלכות כלאים",
+    "משנה תורה הלכות כלאים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Gifts to the Poor",
+   "he": "רמב״ם הלכות מתנות עניים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זרעים",
+   "chapters": 10,
+   "aliases": [
+    "הלכות מתנות עניים",
+    "משנה תורה הלכות מתנות עניים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Heave Offerings",
+   "he": "רמב״ם הלכות תרומות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זרעים",
+   "chapters": 15,
+   "aliases": [
+    "הלכות תרומות",
+    "משנה תורה הלכות תרומות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Tithes",
+   "he": "רמב״ם הלכות מעשרות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זרעים",
+   "chapters": 14,
+   "aliases": [
+    "הלכות מעשרות",
+    "משנה תורה הלכות מעשרות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Second Tithes and Fourth Year's Fruit",
+   "he": "רמב״ם הלכות מעשר שני ונטע רבעי",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זרעים",
+   "chapters": 11,
+   "aliases": [
+    "הלכות מעשר שני ונטע רבעי",
+    "משנה תורה הלכות מעשר שני ונטע רבעי"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, First Fruits and other Gifts to Priests Outside the Sanctuary",
+   "he": "רמב״ם הלכות ביכורים ושאר מתנות כהונה שבגבולין",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זרעים",
+   "chapters": 12,
+   "aliases": [
+    "הלכות ביכורים ושאר מתנות כהונה שבגבולין",
+    "משנה תורה הלכות ביכורים ושאר מתנות כהונה שבגבולין"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Sabbatical Year and the Jubilee",
+   "he": "רמב״ם הלכות שמיטה ויובל",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר זרעים",
+   "chapters": 13,
+   "aliases": [
+    "הלכות שמיטה ויובל",
+    "משנה תורה הלכות שמיטה ויובל"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, The Chosen Temple",
+   "he": "רמב״ם הלכות בית הבחירה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 8,
+   "aliases": [
+    "הלכות בית הבחירה",
+    "משנה תורה הלכות בית הבחירה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Vessels of the Sanctuary and Those Who Serve Therein",
+   "he": "רמב״ם הלכות כלי המקדש והעובדין בו",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 10,
+   "aliases": [
+    "הלכות כלי המקדש והעובדין בו",
+    "משנה תורה הלכות כלי המקדש והעובדין בו"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Admission into the Sanctuary",
+   "he": "רמב״ם הלכות ביאת מקדש",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 9,
+   "aliases": [
+    "הלכות ביאת מקדש",
+    "משנה תורה הלכות ביאת מקדש"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Things Forbidden on the Altar",
+   "he": "רמב״ם הלכות איסורי המזבח",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 7,
+   "aliases": [
+    "הלכות איסורי המזבח",
+    "משנה תורה הלכות איסורי המזבח"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Sacrificial Procedure",
+   "he": "רמב״ם הלכות מעשה הקרבנות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 19,
+   "aliases": [
+    "הלכות מעשה הקרבנות",
+    "משנה תורה הלכות מעשה הקרבנות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Daily Offerings and Additional Offerings",
+   "he": "רמב״ם הלכות תמידים ומוספין",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 10,
+   "aliases": [
+    "הלכות תמידים ומוספין",
+    "משנה תורה הלכות תמידים ומוספין"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Sacrifices Rendered Unfit",
+   "he": "רמב״ם הלכות פסולי המוקדשין",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 19,
+   "aliases": [
+    "הלכות פסולי המוקדשין",
+    "משנה תורה הלכות פסולי המוקדשין"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Service on the Day of Atonement",
+   "he": "רמב״ם הלכות עבודת יום הכפורים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 5,
+   "aliases": [
+    "הלכות עבודת יום הכפורים",
+    "משנה תורה הלכות עבודת יום הכפורים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Trespass",
+   "he": "רמב״ם הלכות מעילה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר עבודה",
+   "chapters": 8,
+   "aliases": [
+    "הלכות מעילה",
+    "משנה תורה הלכות מעילה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Paschal Offering",
+   "he": "רמב״ם הלכות קרבן פסח",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קורבנות",
+   "chapters": 10,
+   "aliases": [
+    "הלכות קרבן פסח",
+    "משנה תורה הלכות קרבן פסח"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Festival Offering",
+   "he": "רמב״ם הלכות חגיגה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קורבנות",
+   "chapters": 3,
+   "aliases": [
+    "הלכות חגיגה",
+    "משנה תורה הלכות חגיגה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Firstlings",
+   "he": "רמב״ם הלכות בכורות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קורבנות",
+   "chapters": 8,
+   "aliases": [
+    "הלכות בכורות",
+    "משנה תורה הלכות בכורות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Offerings for Unintentional Transgressions",
+   "he": "רמב״ם הלכות שגגות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קורבנות",
+   "chapters": 15,
+   "aliases": [
+    "הלכות שגגות",
+    "משנה תורה הלכות שגגות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Offerings for Those with Incomplete Atonement",
+   "he": "רמב״ם הלכות מחוסרי כפרה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קורבנות",
+   "chapters": 5,
+   "aliases": [
+    "הלכות מחוסרי כפרה",
+    "משנה תורה הלכות מחוסרי כפרה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Substitution",
+   "he": "רמב״ם הלכות תמורה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קורבנות",
+   "chapters": 4,
+   "aliases": [
+    "הלכות תמורה",
+    "משנה תורה הלכות תמורה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Defilement by a Corpse",
+   "he": "רמב״ם הלכות טומאת מת",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 25,
+   "aliases": [
+    "הלכות טומאת מת",
+    "משנה תורה הלכות טומאת מת"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Red Heifer",
+   "he": "רמב״ם הלכות פרה אדומה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 15,
+   "aliases": [
+    "הלכות פרה אדומה",
+    "משנה תורה הלכות פרה אדומה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Defilement by Leprosy",
+   "he": "רמב״ם הלכות טומאת צרעת",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 16,
+   "aliases": [
+    "הלכות טומאת צרעת",
+    "משנה תורה הלכות טומאת צרעת"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Those Who Defile Bed or Seat",
+   "he": "רמב״ם הלכות מטמאי משכב ומושב",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 13,
+   "aliases": [
+    "הלכות מטמאי משכב ומושב",
+    "משנה תורה הלכות מטמאי משכב ומושב"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Other Sources of Defilement",
+   "he": "רמב״ם הלכות שאר אבות הטומאות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 20,
+   "aliases": [
+    "הלכות שאר אבות הטומאות",
+    "משנה תורה הלכות שאר אבות הטומאות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Defilement of Foods",
+   "he": "רמב״ם הלכות טומאת אוכלים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 16,
+   "aliases": [
+    "הלכות טומאת אוכלים",
+    "משנה תורה הלכות טומאת אוכלים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Vessels",
+   "he": "רמב״ם הלכות כלים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 28,
+   "aliases": [
+    "הלכות כלים",
+    "משנה תורה הלכות כלים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Immersion Pools",
+   "he": "רמב״ם הלכות מקואות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר טהרה",
+   "chapters": 11,
+   "aliases": [
+    "הלכות מקואות",
+    "משנה תורה הלכות מקואות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Damages to Property",
+   "he": "רמב״ם הלכות נזקי ממון",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נזיקין",
+   "chapters": 14,
+   "aliases": [
+    "הלכות נזקי ממון",
+    "משנה תורה הלכות נזקי ממון"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Theft",
+   "he": "רמב״ם הלכות גניבה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נזיקין",
+   "chapters": 9,
+   "aliases": [
+    "הלכות גניבה",
+    "משנה תורה הלכות גניבה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Robbery and Lost Property",
+   "he": "רמב״ם הלכות גזילה ואבידה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נזיקין",
+   "chapters": 18,
+   "aliases": [
+    "הלכות גזילה ואבידה",
+    "משנה תורה הלכות גזילה ואבידה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, One Who Injures a Person or Property",
+   "he": "רמב״ם הלכות חובל ומזיק",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נזיקין",
+   "chapters": 8,
+   "aliases": [
+    "הלכות חובל ומזיק",
+    "משנה תורה הלכות חובל ומזיק"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Murderer and the Preservation of Life",
+   "he": "רמב״ם הלכות רוצח ושמירת נפש",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר נזיקין",
+   "chapters": 13,
+   "aliases": [
+    "הלכות רוצח ושמירת נפש",
+    "משנה תורה הלכות רוצח ושמירת נפש"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Sales",
+   "he": "רמב״ם הלכות מכירה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קניין",
+   "chapters": 30,
+   "aliases": [
+    "הלכות מכירה",
+    "משנה תורה הלכות מכירה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Ownerless Property and Gifts",
+   "he": "רמב״ם הלכות זכייה ומתנה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קניין",
+   "chapters": 12,
+   "aliases": [
+    "הלכות זכייה ומתנה",
+    "משנה תורה הלכות זכייה ומתנה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Neighbors",
+   "he": "רמב״ם הלכות שכנים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קניין",
+   "chapters": 14,
+   "aliases": [
+    "הלכות שכנים",
+    "משנה תורה הלכות שכנים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Agents and Partners",
+   "he": "רמב״ם הלכות שלוחין ושותפין",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קניין",
+   "chapters": 10,
+   "aliases": [
+    "הלכות שלוחין ושותפין",
+    "משנה תורה הלכות שלוחין ושותפין"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Slaves",
+   "he": "רמב״ם הלכות עבדים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר קניין",
+   "chapters": 9,
+   "aliases": [
+    "הלכות עבדים",
+    "משנה תורה הלכות עבדים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Hiring",
+   "he": "רמב״ם הלכות שכירות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר משפטים",
+   "chapters": 13,
+   "aliases": [
+    "הלכות שכירות",
+    "משנה תורה הלכות שכירות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Borrowing and Deposit",
+   "he": "רמב״ם הלכות שאלה ופיקדון",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר משפטים",
+   "chapters": 8,
+   "aliases": [
+    "הלכות שאלה ופיקדון",
+    "משנה תורה הלכות שאלה ופיקדון"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Creditor and Debtor",
+   "he": "רמב״ם הלכות מלווה ולווה",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר משפטים",
+   "chapters": 27,
+   "aliases": [
+    "הלכות מלווה ולווה",
+    "משנה תורה הלכות מלווה ולווה"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Plaintiff and Defendant",
+   "he": "רמב״ם הלכות טוען ונטען",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר משפטים",
+   "chapters": 16,
+   "aliases": [
+    "הלכות טוען ונטען",
+    "משנה תורה הלכות טוען ונטען"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Inheritances",
+   "he": "רמב״ם הלכות נחלות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר משפטים",
+   "chapters": 11,
+   "aliases": [
+    "הלכות נחלות",
+    "משנה תורה הלכות נחלות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, The Sanhedrin and the Penalties within Their Jurisdiction",
+   "he": "רמב״ם הלכות סנהדרין והעונשין המסורין להם",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר שופטים",
+   "chapters": 26,
+   "aliases": [
+    "הלכות סנהדרין והעונשין המסורין להם",
+    "משנה תורה הלכות סנהדרין והעונשין המסורין להם"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Testimony",
+   "he": "רמב״ם הלכות עדות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר שופטים",
+   "chapters": 22,
+   "aliases": [
+    "הלכות עדות",
+    "משנה תורה הלכות עדות"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Rebels",
+   "he": "רמב״ם הלכות ממרים",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר שופטים",
+   "chapters": 7,
+   "aliases": [
+    "הלכות ממרים",
+    "משנה תורה הלכות ממרים"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Mourning",
+   "he": "רמב״ם הלכות אבל",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר שופטים",
+   "chapters": 14,
+   "aliases": [
+    "הלכות אבל",
+    "משנה תורה הלכות אבל"
+   ]
+  },
+  {
+   "en": "Mishneh Torah, Kings and Wars",
+   "he": "רמב״ם הלכות מלכים ומלחמות",
+   "corpus": "HALAKHA",
+   "group": "משנה תורה — ספר שופטים",
+   "chapters": 12,
+   "aliases": [
+    "הלכות מלכים ומלחמות",
+    "משנה תורה הלכות מלכים ומלחמות"
+   ]
+  },
+  {
+   "en": "Shulchan Arukh, Orach Chayim",
+   "he": "שולחן ערוך אורח חיים",
+   "corpus": "HALAKHA",
+   "group": "שולחן ערוך",
+   "chapters": 697,
+   "aliases": [
+    "אורח חיים",
+    "או״ח"
+   ]
+  },
+  {
+   "en": "Shulchan Arukh, Yoreh De'ah",
+   "he": "שולחן ערוך יורה דעה",
+   "corpus": "HALAKHA",
+   "group": "שולחן ערוך",
+   "chapters": 403,
+   "aliases": [
+    "יורה דעה",
+    "יו״ד"
+   ]
+  },
+  {
+   "en": "Shulchan Arukh, Even HaEzer",
+   "he": "שולחן ערוך אבן העזר",
+   "corpus": "HALAKHA",
+   "group": "שולחן ערוך",
+   "chapters": 178,
+   "aliases": [
+    "אבן העזר",
+    "אה״ע"
+   ]
+  },
+  {
+   "en": "Shulchan Arukh, Choshen Mishpat",
+   "he": "שולחן ערוך חושן משפט",
+   "corpus": "HALAKHA",
+   "group": "שולחן ערוך",
+   "chapters": 427,
+   "aliases": [
+    "חושן משפט",
+    "חו״מ"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+# בדיקות בכל push ו-pull request: טיפוסים, בדיקות יחידה, בנייה, ובדיקת קישורים פנימיים על שרת אמיתי.
+# בלי גישה ל-Sefaria — הבדיקות עובדות מהקלטות (fixtures).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: "file:./dev.db"
+      ADMIN_PASSWORD: "ci-only-password"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: מסד נתונים מקומי
+        run: npx prisma db push --skip-generate && npx prisma db seed
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run verify:seed
+      - run: npm run build
+      - name: בדיקת קישורים פנימיים
+        run: |
+          PORT=3100 npx next start > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:3100/api/health > /dev/null && break; sleep 1; done
+          npm run check:links -- http://localhost:3100
+      - if: failure()
+        run: tail -n 100 server.log || true

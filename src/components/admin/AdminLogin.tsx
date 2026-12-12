@@ -1,0 +1,41 @@
+"use client";
+
+import { useState } from "react";
+
+export default function AdminLogin({ disabled }: { disabled: boolean }) {
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (disabled)
+    return (
+      <div className="mx-auto max-w-md rounded-3xl border border-line bg-surface p-8 text-center">
+        <p className="text-4xl">🔒</p>
+        <h1 className="mt-3 font-serif text-2xl font-bold">העריכה כבויה בשרת זה</h1>
+        <p className="mt-2 text-sm text-muted">כדי להפעיל את לוח העורך, הגדירו את משתנה הסביבה <code dir="ltr">ADMIN_PASSWORD</code> והפעילו את השרת מחדש.</p>
+      </div>
+    );
+  return (
+    <form
+      className="animate-pop mx-auto max-w-sm space-y-4 rounded-3xl border border-line bg-surface p-8 shadow-lg"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setErr("");
+        const r = await fetch("/api/admin/login", { method: "POST", body: JSON.stringify({ password: pw }) });
+        if (r.ok) window.location.reload();
+        else {
+          setErr(((await r.json()) as { error?: string }).error ?? "הכניסה נכשלה");
+          setBusy(false);
+        }
+      }}
+    >
+      <p className="text-center text-4xl">🗝️</p>
+      <h1 className="text-center font-serif text-2xl font-bold">כניסת עורכים</h1>
+      <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus placeholder="סיסמה" className="w-full rounded-xl border-2 border-line bg-bg px-3 py-2 outline-none focus:border-accent" />
+      {err && <p className="text-sm text-[var(--c-bavli)]">{err}</p>}
+      <button disabled={busy || !pw} className="press w-full rounded-xl bg-accent py-2 font-semibold text-bg disabled:opacity-50">
+        כניסה
+      </button>
+    </form>
+  );
+}

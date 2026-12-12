@@ -1,0 +1,176 @@
+// הסכמה נמנעת מתכונות ייחודיות ל-SQLite (enum, טיפוסים מיוחדים),
+// כך שמעבר ל-PostgreSQL דורש רק שינוי provider ו-DATABASE_URL.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// מפרש (רש"י, תוספות, רמב"ן ...)
+model Commentator {
+  id        String   @id @default(cuid())
+  slug      String   @unique // מזהה יציב באנגלית, תואם collectiveTitle.en של Sefaria
+  nameHe    String
+  nameEn    String
+  /// RISHONIM | ACHARONIM | TARGUM | GEONIM | TANNAIM_AMORAIM
+  era       String
+  /// שם הספר/החיבור ב-Sefaria (אופציונלי), לדוגמה "Rashi on Berakhot"
+  sefariaHint String?
+  views     PositionCommentator[]
+}
+
+/// מחלוקת בקטע מסוים
+model Dispute {
+  id         String     @id @default(cuid())
+  /// מראה מקום ברמת פרק/עמוד בפורמט Sefaria URL, לדוגמה "Berakhot.2a"
+  ref        String
+  /// מספר הקטע (1..N) בתוך ה-ref
+  segment    Int
+  /// קטע טקסט קצר מתוך המקור לעיגון: אם חלוקת הקטעים ב-Sefaria שונה, המחלוקת מוצמדת לקטע שמכיל טקסט זה
+  anchorText String?
+  /// TANAKH | MISHNAH | BAVLI | YERUSHALMI
+  corpus     String
+  /// שם הספר באנגלית (Sefaria), לדוגמה "Berakhot"
+  book       String
+  bookHe     String
+  heRef      String
+  topic      String
+  question   String
+  nafkaMina  String
+  /// סיכום הפסיקה להלכה (אופציונלי, עריכתי)
+  halakha    String?
+  /// EDITORIAL (צוות האתר) | COMMUNITY (הצעת קהילה שאושרה)
+  origin     String     @default("EDITORIAL")
+  /// שם המציע (להצעות קהילה)
+  credit     String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  positions  Position[]
+  /// נמחקה מהתצוגה הציבורית (מחיקה רכה — אפשר לשחזר)
+  hidden       Boolean   @default(false)
+  /// הערה פנימית לעורכים (לא מוצגת לציבור)
+  internalNote String?
+  /// פרסום מתוזמן: לא מוצגת לציבור לפני התאריך הזה
+  publishAt    DateTime?
+  /// "מחלוקת היום" ידנית — תאריך בפורמט YYYY-MM-DD
+  featuredOn   String?
+
+  @@unique([ref, segment, topic])
+  @@index([ref])
+  @@index([corpus, book])
+}
+
+/// שיטה בתוך מחלוקת (שיטה א׳, שיטה ב׳ ...)
+model Position {
+  id          String   @id @default(cuid())
+  disputeId   String
+  dispute     Dispute  @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  order       Int
+  label       String
+  summary     String
+  holders     PositionCommentator[]
+
+  @@index([disputeId])
+}
+
+/// שיוך מפרש לשיטה + ציטוט/תמצית ומראה המקום המדויק בפירושו
+model PositionCommentator {
+  id            String      @id @default(cuid())
+  positionId    String
+  position      Position    @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  commentatorId String
+  commentator   Commentator @relation(fields: [commentatorId], references: [id])
+  /// תמצית/ציטוט מתוך הפירוש
+  quote         String
+  /// מראה מקום של הפירוש ב-Sefaria, לדוגמה "Rashi on Berakhot 2a:1:1"
+  sourceRef     String?
+  /// כותרת הדיבור המתחיל
+  dibur         String?
+
+  @@index([commentatorId])
+  @@index([positionId])
+}
+
+/// מטמון קבוע של תשובות Sefaria (מצומצמות). מאפשר טעינה מהירה ועבודה גם כש-Sefaria לא זמינה.
+model SefariaCache {
+  key       String   @id
+  value     String
+  fetchedAt DateTime @default(now())
+}
+
+/// הצעת מחלוקת מהקהילה — ממתינה לבדיקת עורך
+model Suggestion {
+  id          String    @id @default(cuid())
+  ref         String
+  segment     Int
+  heRef       String
+  topic       String
+  /// גוף ההצעה כ-JSON (פורמט SeedDispute)
+  payload     String
+  /// תוצאת האימות מול Sefaria בזמן ההגשה (JSON)
+  validation  String?
+  authorName  String
+  /// PENDING | APPROVED | REJECTED
+  status      String    @default("PENDING")
+  reviewNote  String?
+  /// אם ההצעה מתקנת מחלוקת קיימת
+  disputeId   String?
+  createdAt   DateTime  @default(now())
+  reviewedAt  DateTime?
+
+  @@index([status, createdAt])
+}
+
+/// חדר חברותא — לימוד משותף בזמן אמת (מיקום משותף + צ׳אט)
+model ChavrutaRoom {
+  id        String            @id
+  urlRef    String
+  segment   Int               @default(1)
+  /// מי הזיז את המיקום לאחרונה
+  movedBy   String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  messages  ChavrutaMessage[]
+}
+
+model ChavrutaMessage {
+  id        String       @id @default(cuid())
+  roomId    String
+  room      ChavrutaRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  name      String
+  text      String
+  /// קטע שהודעה מתייחסת אליו (אופציונלי), ובאיזה דף
+  segment   Int?
+  urlRef    String?
+  createdAt DateTime     @default(now())
+
+  @@index([roomId, createdAt])
+}
+
+/// יומן פעולות עורכים
+model AuditLog {
+  id       String   @id @default(cuid())
+  at       DateTime @default(now())
+  action   String
+  targetId String?
+  summary  String
+
+  @@index([at])
+}
+
+/// דיווח קוראים על טעות במחלוקת
+model Report {
+  id        String   @id @default(cuid())
+  disputeId String
+  topic     String
+  text      String
+  contact   String?
+  /// OPEN | CLOSED
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+}

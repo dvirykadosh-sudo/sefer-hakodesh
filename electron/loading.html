@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:;" />
+<title>ספר הקודש</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    display: grid; place-items: center;
+    background: radial-gradient(120% 120% at 50% 35%, #241a10 0%, #14100B 55%, #0d0a06 100%);
+    color: #E2B65C; font-family: "Segoe UI", "Heebo", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; overflow: hidden;
+  }
+  .wrap { text-align: center; }
+  .book {
+    width: 120px; height: 120px; margin: 0 auto 28px;
+    border-radius: 26px;
+    background: radial-gradient(circle at 50% 42%, rgba(246,217,138,.18), transparent 60%);
+    display: grid; place-items: center;
+    animation: float 3.2s ease-in-out infinite;
+  }
+  .book svg { width: 92px; height: 92px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.5)); }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: .5px; color: #F6D98A; }
+  p { margin-top: 10px; font-size: 15px; color: #c9a24a; opacity: .85; }
+  .dots { margin-top: 22px; display: flex; gap: 9px; justify-content: center; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #E2B65C; opacity: .35; animation: pulse 1.2s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; }
+  .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  @keyframes pulse { 0%,100% { opacity: .3; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
+  #err { display: none; }
+  :target#err { display: block; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="book" id="loader">
+      <svg viewBox="0 0 512 512" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D98A"/><stop offset="1" stop-color="#B9842E"/></linearGradient>
+          <linearGradient id="p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFBF0"/><stop offset="1" stop-color="#E7D4A8"/></linearGradient>
+        </defs>
+        <path d="M256 150C210 122 158 120 118 136 112 138 108 144 108 150L108 358C108 366 116 372 124 369 160 355 208 358 248 384 252 387 256 385 256 380Z" fill="url(#p)" stroke="url(#g)" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M256 150C302 122 354 120 394 136 400 138 404 144 404 150L404 358C404 366 396 372 388 369 352 355 304 358 264 384 260 387 256 385 256 380Z" fill="url(#p)" stroke="url(#g)" stroke-width="7" stroke-linejoin="round"/>
+        <rect x="247" y="142" width="18" height="236" rx="9" fill="url(#g)"/>
+      </svg>
+    </div>
+    <h1>ספר הקודש</h1>
+    <p id="msg">טוען את הספרייה…</p>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </div>
+  <script>
+    // אם נטען עם ‎#error — מציגים הודעת תקלה
+    if (location.hash === "#error") {
+      document.getElementById("msg").textContent = "לא הצלחנו להפעיל את האתר. נסו לסגור ולפתוח מחדש.";
+      document.querySelector(".dots").style.display = "none";
+    }
+  </script>
+</body>
+</html>

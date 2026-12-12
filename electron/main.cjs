@@ -1,0 +1,214 @@
+// תהליך ראשי של Electron — עוטף את שרת ה-Next (פלט standalone) בחלון מחשב.
+const { app, BrowserWindow, Menu, shell, dialog } = require("electron");
+const path = require("node:path");
+const fs = require("node:fs");
+const net = require("node:net");
+const { spawn } = require("node:child_process");
+
+const HOST = "127.0.0.1";
+let serverProc = null;
+let mainWindow = null;
+let chosenPort = 0;
+
+/** נתיב למשאב — באפליקציה ארוזה מתוך resources, בפיתוח מתוך תיקיית הפרויקט */
+function projectRoot() {
+  return app.isPackaged ? process.resourcesPath : path.join(__dirname, "..");
+}
+function standaloneDir() {
+  return app.isPackaged ? path.join(process.resourcesPath, "standalone") : path.join(__dirname, "..", ".next", "standalone");
+}
+
+/** מסד נתונים שמיש לכתיבה — מועתק מהזרע לתיקיית המשתמש בהפעלה הראשונה */
+function ensureDatabase() {
+  const dbPath = path.join(app.getPath("userData"), "dev.db");
+  if (!fs.existsSync(dbPath)) {
+    const seed = app.isPackaged ? path.join(process.resourcesPath, "seed", "dev.db") : path.join(__dirname, "..", "prisma", "dev.db");
+    if (fs.existsSync(seed)) fs.copyFileSync(seed, dbPath);
+  }
+  return dbPath;
+}
+
+/** מוצא פורט פנוי */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on("error", reject);
+    srv.listen(0, HOST, () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
+/** ממתין עד שהשרת מקשיב (או נכשל) */
+function waitForServer(port, timeoutMs = 45000) {
+  const start = Date.now();
+  return new Promise((resolve, reject) => {
+    const tryOnce = () => {
+      const sock = net.connect(port, HOST);
+      sock.on("connect", () => { sock.destroy(); resolve(); });
+      sock.on("error", () => {
+        sock.destroy();
+        if (Date.now() - start > timeoutMs) reject(new Error("השרת לא עלה בזמן"));
+        else setTimeout(tryOnce, 300);
+      });
+    };
+    tryOnce();
+  });
+}
+
+async function startServer() {
+  // מצב פיתוח מהיר: אם הוגדר ELECTRON_START_URL (למשל next dev על 3000) — לא מריצים שרת משלנו
+  if (process.env.ELECTRON_START_URL) {
+    chosenPort = new URL(process.env.ELECTRON_START_URL).port || 80;
+    return process.env.ELECTRON_START_URL;
+  }
+  const port = await freePort();
+  chosenPort = port;
+  const dir = standaloneDir();
+  const serverJs = path.join(dir, "server.js");
+  if (!fs.existsSync(serverJs)) throw new Error("לא נמצא server.js של Next. הריצו קודם: npm run build");
+  const dbPath = ensureDatabase();
+
+  serverProc = spawn(process.execPath, [serverJs], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      ELECTRON_RUN_AS_NODE: "1",
+      NODE_ENV: "production",
+      PORT: String(port),
+      HOSTNAME: HOST,
+      DATABASE_URL: "file:" + dbPath.replace(/\\/g, "/"),
+      NEXT_PUBLIC_SITE_URL: `http://${HOST}:${port}`,
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  serverProc.stdout.on("data", (d) => console.log("[next]", String(d).trim()));
+  serverProc.stderr.on("data", (d) => console.error("[next]", String(d).trim()));
+  serverProc.on("exit", (code) => {
+    serverProc = null;
+    if (code && code !== 0 && !app.isQuitting) {
+      dialog.showErrorBox("ספר הקודש", "שרת האתר נסגר באופן בלתי צפוי (קוד " + code + ").");
+    }
+  });
+
+  await waitForServer(port);
+  return `http://${HOST}:${port}`;
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1240,
+    height: 840,
+    minWidth: 720,
+    minHeight: 560,
+    backgroundColor: "#14100B",
+    title: "ספר הקודש",
+    icon: path.join(__dirname, "..", "build", "icon.png"),
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      spellcheck: false,
+    },
+  });
+
+  // מסך טעינה מקומי בזמן שהשרת עולה
+  mainWindow.loadFile(path.join(__dirname, "loading.html"));
+  mainWindow.once("ready-to-show", () => mainWindow.show());
+
+  // קישורים חיצוניים (למשל ל-Sefaria) — נפתחים בדפדפן ברירת המחדל
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("http://" + HOST)) return { action: "allow" };
+    shell.openExternal(url);
+    return { action: "deny" };
+  });
+  mainWindow.webContents.on("will-navigate", (e, url) => {
+    if (!url.startsWith("http://" + HOST) && !url.startsWith("file://")) {
+      e.preventDefault();
+      shell.openExternal(url);
+    }
+  });
+
+  mainWindow.on("closed", () => { mainWindow = null; });
+}
+
+function buildMenu() {
+  const isMac = process.platform === "darwin";
+  const template = [
+    ...(isMac ? [{ role: "appMenu" }] : []),
+    {
+      label: "קובץ",
+      submenu: [isMac ? { role: "close" } : { role: "quit", label: "יציאה" }],
+    },
+    {
+      label: "עריכה",
+      submenu: [
+        { role: "undo", label: "בטל" }, { role: "redo", label: "בצע שוב" }, { type: "separator" },
+        { role: "cut", label: "גזור" }, { role: "copy", label: "העתק" }, { role: "paste", label: "הדבק" },
+        { role: "selectAll", label: "בחר הכל" },
+      ],
+    },
+    {
+      label: "תצוגה",
+      submenu: [
+        { role: "reload", label: "רענן" }, { role: "forceReload", label: "רענון מלא" }, { type: "separator" },
+        { role: "resetZoom", label: "גודל רגיל" }, { role: "zoomIn", label: "הגדל" }, { role: "zoomOut", label: "הקטן" },
+        { type: "separator" }, { role: "togglefullscreen", label: "מסך מלא" },
+      ],
+    },
+    {
+      label: "ניווט",
+      submenu: [
+        { label: "דף הבית", accelerator: "Alt+Home", click: () => mainWindow && mainWindow.loadURL(`http://${HOST}:${chosenPort}/`) },
+        { label: "אחורה", accelerator: "Alt+Left", click: () => mainWindow && mainWindow.webContents.navigationHistory.canGoBack() && mainWindow.webContents.navigationHistory.goBack() },
+        { label: "קדימה", accelerator: "Alt+Right", click: () => mainWindow && mainWindow.webContents.navigationHistory.canGoForward() && mainWindow.webContents.navigationHistory.goForward() },
+      ],
+    },
+    {
+      label: "עזרה",
+      submenu: [
+        { label: "על האתר", click: () => mainWindow && mainWindow.loadURL(`http://${HOST}:${chosenPort}/about`) },
+        { label: "פתח בדפדפן", click: () => shell.openExternal(`http://${HOST}:${chosenPort}/`) },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+// מופע יחיד בלבד
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); }
+  });
+
+  app.whenReady().then(async () => {
+    buildMenu();
+    createWindow();
+    try {
+      const url = await startServer();
+      if (mainWindow) await mainWindow.loadURL(url);
+      console.log("[electron] loaded", url);
+      if (process.env.SEFER_SMOKE) { console.log("[smoke] OK"); setTimeout(() => app.quit(), 1500); }
+    } catch (err) {
+      if (process.env.SEFER_SMOKE) { console.error("[smoke] FAIL", err && err.message); setTimeout(() => app.exit(1), 500); }
+      if (mainWindow) {
+        await mainWindow.loadFile(path.join(__dirname, "loading.html"), { hash: "error" });
+      }
+      dialog.showErrorBox("ספר הקודש", "האתר לא עלה: " + (err && err.message ? err.message : err));
+    }
+    app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  });
+}
+
+app.on("before-quit", () => { app.isQuitting = true; });
+app.on("window-all-closed", () => {
+  if (serverProc) { try { serverProc.kill(); } catch {} }
+  if (process.platform !== "darwin") app.quit();
+});
+app.on("quit", () => { if (serverProc) { try { serverProc.kill(); } catch {} } });

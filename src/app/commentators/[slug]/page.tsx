@@ -1,0 +1,149 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getCommentatorPage } from "@/lib/commentator-profiles";
+import { commentatorForTopic, ERA_LABELS } from "@/lib/commentators";
+import { positionColor } from "@/lib/disputes";
+import { studyHref } from "@/lib/refs";
+import Avatar from "@/components/fun/Avatar";
+import CommentatorEntries, { StartWith, type EntryItem } from "@/components/commentators/CommentatorEntries";
+import { BOOKS } from "@/lib/catalog";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const slug = decodeURIComponent((await params).slug);
+  return { title: `${slug} — מפרש`, description: `השיטות של ${slug} במפת המחלוקות, עם ביוגרפיה מ-Sefaria.` };
+}
+
+const yr = (y: number) => (y < 0 ? `${-y} לפנה״ס` : String(y));
+
+export default async function CommentatorPage({ params }: Params) {
+  const slug = decodeURIComponent((await params).slug);
+  // קישור לפי מזהה הנושא ב-Sefaria (מכרטיס המחבר) — מפנים לשם המפרש
+  const fromTopic = commentatorForTopic(slug);
+  if (fromTopic && fromTopic !== slug) redirect(`/commentators/${encodeURIComponent(fromTopic)}`);
+  const c = await getCommentatorPage(slug);
+  if (!c) notFound();
+  const p = c.profile;
+  const items: EntryItem[] = c.entries.map(({ dispute: d, position }) => {
+    const pos = d.positions[position];
+    const bi = BOOKS.findIndex((b) => b.en === d.book || d.ref.startsWith(`${b.en.replace(/ /g, "_")}.`));
+    return {
+      id: d.id,
+      topic: d.topic,
+      heRef: d.heRef,
+      href: studyHref(`${d.ref}.${d.segment}`),
+      book: bi >= 0 ? BOOKS[bi].he : d.heRef.split(" ")[0],
+      order: (bi >= 0 ? bi : 9999) * 10000 + d.segment,
+      position,
+      label: pos.label,
+      summary: pos.summary,
+      quote: pos.holders.find((h) => h.slug === c.slug)?.quote ?? "",
+      others: d.positions.filter((_, j) => j !== position).flatMap((o) => o.holders.map((h) => h.nameHe)),
+    };
+  });
+
+  return (
+    <main className="mx-auto max-w-5xl px-4 py-8">
+      <Link href="/commentators" className="text-sm text-muted hover:text-ink">→ כל המפרשים</Link>
+      <header className="animate-pop mt-3 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:flex-row">
+        {p?.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.image} alt="" className="h-32 w-32 shrink-0 rounded-3xl object-cover shadow" />
+        ) : (
+          <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-3xl bg-surface-2 text-5xl">
+            <Avatar name={c.nameHe} colorKey={c.slug} />
+          </div>
+        )}
+        <div className="min-w-0">
+          <h1 className="orn-h font-serif text-4xl font-bold">{c.nameHe}</h1>
+          <p className="mt-1 text-sm text-muted">
+            {[ERA_LABELS[c.era], c.years && `${c.years.approx ? "~" : ""}${yr(c.years.from)}-${yr(c.years.to)}`, p?.birthPlace, p?.deathPlace !== p?.birthPlace ? p?.deathPlace : null].filter(Boolean).join(" · ")}
+          </p>
+          {p?.bioHe ? <p className="mt-3 leading-relaxed">{p.bioHe}</p> : <p className="mt-3 text-muted">אין ביוגרפיה ב-Sefaria עבור {c.nameHe}.</p>}
+          {items[0] && (
+            <div className="mt-3">
+              <StartWith slug={c.slug} nameHe={c.nameHe} href={[...items].sort((a, b) => a.order - b.order)[0].href} />
+            </div>
+          )}
+          <div className="mt-3 flex gap-4 text-sm">
+            {p?.heWiki && (
+              <a href={p.heWiki} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                ויקיפדיה ↗
+              </a>
+            )}
+            {p && (
+              <a href={`https://www.sefaria.org/topics/${p.slug}`} target="_blank" rel="noreferrer" className="text-muted hover:underline">
+                ב-Sefaria ↗
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
+        <section>
+          <h2 className="mb-3 font-serif text-2xl font-bold">⚖️ השיטות של {c.nameHe} ({c.entries.length})</h2>
+          <CommentatorEntries items={items} nameHe={c.nameHe} />
+        </section>
+        <aside>
+          <h2 className="mb-3 font-serif text-xl font-bold">🤝 שותפים ויריבים</h2>
+          {(() => {
+            const rival = [...c.relations].sort((x, y) => y.disagree - x.disagree)[0];
+            const ally = [...c.relations].sort((x, y) => y.agree - x.agree)[0];
+            return rival && rival.disagree > 0 ? (
+              <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-sm" data-top-rival>
+                ⚔️ חולק הכי הרבה עם{" "}
+                <Link href={`/disputes?a=${encodeURIComponent(c.slug)}&b=${encodeURIComponent(rival.slug)}`} className="font-bold text-accent hover:underline">
+                  {rival.nameHe}
+                </Link>{" "}
+                ({rival.disagree})
+                {ally && ally.agree > 0 && (
+                  <>
+                    <br />
+                    🤝 מסכים הכי הרבה עם <b>{ally.nameHe}</b> ({ally.agree})
+                  </>
+                )}
+              </p>
+            ) : null;
+          })()}
+          {c.relations.length === 0 ? (
+            <p className="text-sm text-muted">—</p>
+          ) : (
+            <ul className="space-y-2">
+              {c.relations.map((r) => {
+                const total = r.agree + r.disagree;
+                return (
+                  <li key={r.slug}>
+                    <Link href={`/commentators/${encodeURIComponent(r.slug)}`} className="group block rounded-xl p-2 transition hover:bg-surface">
+                      <span className="flex items-center justify-between text-sm">
+                        <span className="flex items-center gap-2 font-medium group-hover:text-accent">
+                          <Avatar name={r.nameHe} colorKey={r.slug} size="sm" /> {r.nameHe}
+                        </span>
+                        <span className="text-xs text-muted">
+                          {r.agree} מסכים · {r.disagree} חולק
+                        </span>
+                      </span>
+                      <span className="mt-1 flex h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                        <span className="bg-[var(--c-mishnah)]" style={{ width: `${(r.agree / total) * 100}%` }} />
+                        <span className="bg-[var(--c-bavli)]" style={{ width: `${(r.disagree / total) * 100}%` }} />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {c.entries.length > 0 && (
+            <Link href={`/disputes?a=${encodeURIComponent(c.slug)}`} className="mt-4 inline-block text-sm font-semibold text-accent hover:underline">
+              השוואה במפת המחלוקות ←
+            </Link>
+          )}
+        </aside>
+      </div>
+    </main>
+  );
+}

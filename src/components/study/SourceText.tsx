@@ -1,0 +1,481 @@
+"use client";
+
+import { memo, useEffect, useRef, useState } from "react";
+import type { CommentatorGroup, StudyText } from "@/lib/sefaria";
+import { applyDivineName, applyNikud, HIGHLIGHT_COLORS, segNumLabel, settingsStore, type ReaderSettings, type SegmentNote } from "@/lib/reader";
+import SegmentActions from "./SegmentActions";
+import SegmentLayers from "./SegmentLayers";
+import { isChazal } from "@/lib/study-layers";
+import { parseUrlRef, sectionLabelHe, toHebrewNumeral } from "@/lib/refs";
+import { parseAmud } from "@/lib/catalog";
+import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
+import { colorTeamim, commentLang, glossify, markSages, markTalmudStructure, markTanakh, pickedGroups, resolveDafSides } from "@/lib/reading-tools";
+
+export interface SourceProps {
+  text: StudyText;
+  selected: number;
+  onSelect: (n: number) => void;
+  disputeCounts: Record<number, number>;
+  settings: ReaderSettings;
+  notes: Record<string, SegmentNote>;
+  /** קטעים שתואמים לחיפוש (להבלטה) */
+  matches?: Set<number>;
+  /** הקטע שמוקרא כרגע */
+  speaking?: number | null;
+  commentaryLoading?: boolean;
+  onSpeak?: (n: number) => void;
+  /** קטעים שכבר נקראו (לנקודה ליד המספר) */
+  seen?: Set<number>;
+  /** מצב שינון: הקטעים שנחשפו */
+  revealed?: Set<number>;
+  /** בחירה מרובה של קטעים */
+  multi?: Set<number> | null;
+  /** הקטעים עם הכי הרבה פירושים */
+  hot?: Set<number>;
+}
+
+/** ה-HTML של קטע לתצוגה: ניקוד, שם ה׳, סימני פרשה וקרי/כתיב, מבנה הגמרא וראשי תיבות */
+export function displayHtml(text: StudyText, html: string, settings: ReaderSettings, first: boolean): string {
+  let h = applyDivineName(applyNikud(html, settings.nikud), settings.godName);
+  if (text.corpus === "TANAKH") h = markTanakh(h);
+  if (text.isTalmud && settings.talmudMarks !== false) h = markTalmudStructure(h);
+  if (settings.sages !== false && isChazal(text.corpus)) h = markSages(h);
+  if (settings.gloss !== false) h = glossify(h, { aramaic: text.isTalmud });
+  h = first ? withTevah(h) : h;
+  return settings.teamimColor && settings.nikud === "full" ? colorTeamim(h) : h;
+}
+
+/** סינון גלובלי לפי תקופה (תרגומים תמיד מוצגים) */
+export function eraAllowed(era: string, settings: Pick<ReaderSettings, "eraOnly">): boolean {
+  return !settings.eraOnly || settings.eraOnly === "all" || era === settings.eraOnly || era === "TARGUM";
+}
+
+/** שורת תרגום (אונקלוס/יונתן) מתחת לפסוק */
+function TargumLine({ text, n }: { text: StudyText; n: number }) {
+  const groups = (text.commentary[n] ?? []).filter((g) => g.era === "TARGUM" && g.comments.length);
+  const g = groups.find((x) => x.en === "Onkelos") ?? groups[0];
+  if (!g) return null;
+  return (
+    <span className="targum-line mt-1.5 block text-[0.88em] text-ink/75" data-targum-line>
+      <span className="me-1 rounded bg-surface-2 px-1.5 font-sans text-[10px] text-muted">{g.he}</span>
+      <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: g.comments.map((c) => c.bodyHtml).join(" ") }} />
+    </span>
+  );
+}
+
+function commentCount(text: StudyText, n: number): number {
+  const loaded = (text.commentary[n] ?? []).reduce((s, g) => s + g.comments.length, 0);
+  const pending = (text.pending[n] ?? []).reduce((t, g) => t + g.refs.length, 0);
+  return loaded + pending;
+}
+
+const hlCss = (note?: SegmentNote) => HIGHLIGHT_COLORS.find((c) => c.id === note?.color)?.css;
+
+/** מגלגל את הקטע הנבחר לתצוגה */
+function useScrollToSelected(selected: number) {
+  const refs = useRef<Record<number, HTMLElement | null>>({});
+  useEffect(() => {
+    const el = refs.current[selected];
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    // קטע שמחוץ למסך — ממורכז; קטע שכבר נראה — תנועה מינימלית
+    const outside = r.bottom < 80 || r.top > window.innerHeight - 40;
+    el.scrollIntoView({ block: outside ? "center" : "nearest", behavior: "smooth" });
+  }, [selected]);
+  return refs;
+}
+
+function openDepth(n: number, tab: DepthTab) {
+  window.dispatchEvent(new CustomEvent<OpenDepthDetail>(OPEN_DEPTH_EVENT, { detail: { n, tab } }));
+}
+
+function Badges({ text, n, disputes, isSel, connections, hot }: { text: StudyText; n: number; disputes: number; isSel: boolean; connections: number; hot?: boolean }) {
+  const comments = commentCount(text, n);
+  if (!disputes && !comments && !connections) return null;
+  const chip = "press rounded-full px-3 py-1 transition hover:-translate-y-0.5";
+  return (
+    <span className="seg-badges mt-2 flex flex-wrap gap-2 text-xs">
+      {hot && (
+        <span className="rounded-full border border-sun/60 px-2.5 py-1 font-semibold" title="אחד הקטעים עם הכי הרבה פירושים בפרק" data-hot>
+          🔥 קטע חם
+        </span>
+      )}
+      {disputes > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openDepth(n, "map");
+          }}
+          className={`${chip} inline-flex items-center gap-1 bg-gradient-to-l from-bavli to-yerushalmi font-semibold text-white shadow-sm ${isSel ? "animate-bounce-thrice" : ""}`}
+        >
+          ⚖️ {disputes === 1 ? "מחלוקת אחת ממופה" : `${disputes} מחלוקות ממופות`}
+        </button>
+      )}
+      {comments > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openDepth(n, "all");
+          }}
+          className={`${chip} bg-surface-2 text-muted hover:text-ink`}
+        >
+          💬 {comments} פירושים
+        </button>
+      )}
+      {connections > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openDepth(n, "links");
+          }}
+          className={`${chip} bg-surface-2 text-muted hover:text-ink`}
+        >
+          🔗 {connections} קשרים
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** תצוגת לימוד נקייה: קטעים מופרדים עם תגיות מחלוקות, הדגשות והערות */
+export const CleanView = memo(function CleanView({ text, selected, onSelect, disputeCounts, settings, notes, matches, speaking, onSpeak, seen, revealed, multi, hot }: SourceProps) {
+  const refs = useScrollToSelected(selected);
+  return (
+    <ol className="space-y-2">
+      {text.segments.map((s) => {
+        const isSel = s.n === selected;
+        const note = notes[s.ref];
+        const bg = hlCss(note);
+        return (
+          <li
+            key={s.n}
+            ref={(el) => void (refs.current[s.n] = el)}
+            className="animate-fade-up print-break"
+            style={{ ["--i" as string]: Math.min(s.n, 14) }}
+            data-revealed={settings.memorize && (revealed?.has(s.n) || isSel) ? "" : undefined}
+            data-multi={multi?.has(s.n) ? "" : undefined}
+          >
+            <div
+              onClick={() => onSelect(s.n)}
+              data-match={matches?.has(s.n) ? "" : undefined}
+              className={`group relative flex w-full cursor-pointer gap-4 rounded-2xl border-2 px-4 py-3 text-start transition-all duration-300 focus-within:ring-2 focus-within:ring-accent/40 ${
+                isSel ? "border-accent bg-surface shadow-[0_10px_30px_-12px_var(--glow)]" : "border-transparent hover:-translate-y-0.5 hover:bg-surface hover:shadow-sm"
+              } ${matches?.has(s.n) && !isSel ? "border-dashed !border-sun" : ""} ${speaking === s.n ? "tts-active" : ""} ${isSel ? "seg-enter" : ""} ${multi?.has(s.n) ? "!border-accent !border-dashed bg-accent-soft/60" : ""}`}
+            >
+              {isSel && <span aria-hidden className="absolute inset-y-3 start-0 w-1 rounded-full bg-gold" />}
+              {/* הפקד הנגיש של הקטע: מספר הקטע (מקלדת וקוראי מסך); לחיצה בכל מקום בקטע עושה את אותו הדבר */}
+              <button
+                type="button"
+                onClick={(e) => (e.stopPropagation(), onSelect(s.n))}
+                aria-pressed={isSel}
+                aria-label={`קטע ${segNumLabel(s, settings)}${disputeCounts[s.n] ? ` — ${disputeCounts[s.n]} מחלוקות` : ""}`}
+                className={`seg-num mt-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-serif text-sm transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                  isSel ? "seal scale-110 font-bold" : "bg-surface-2 text-muted group-hover:bg-accent-soft group-hover:text-accent"
+                } ${seen?.has(s.n) && !isSel ? "seg-read" : ""}`}
+              >
+                {segNumLabel(s, settings)}
+              </button>
+              <span className="min-w-0 flex-1">
+                <span
+                  data-ref={s.ref}
+                  data-seg={s.n}
+                  className="text-source sefaria-html reader-source block rounded-lg transition-colors"
+                  style={bg ? { background: bg, boxShadow: `0 0 0 4px ${bg}` } : undefined}
+                  dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1) }}
+                />
+                {settings.targumLine && <TargumLine text={text} n={s.n} />}
+                <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />
+                {settings.english && s.en && <span lang="en" dir="ltr" className="en-text sefaria-html mt-2 block border-s-2 border-line ps-3 text-ink/80" dangerouslySetInnerHTML={{ __html: s.en }} />}
+                {note?.note && (
+                  <span className="mt-2 flex items-start gap-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm">
+                    <span aria-hidden>📝</span>
+                    <span className="whitespace-pre-wrap">{note.note}</span>
+                  </span>
+                )}
+                <Badges text={text} n={s.n} disputes={disputeCounts[s.n] ?? 0} isSel={isSel} connections={text.connectionCounts[s.n] ?? 0} hot={hot?.has(s.n)} />
+                {isSel && <SegmentActions text={text} segment={s} note={note} onSpeak={onSpeak} />}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+});
+
+/** קריאה רציפה: המקור והפירושים המרכזיים זה תחת זה, כמו ספר */
+export const ContinuousView = memo(function ContinuousView({ text, selected, onSelect, settings, notes, speaking, commentaryLoading, onSpeak }: SourceProps) {
+  const refs = useScrollToSelected(selected);
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const picked = settings.contPick ?? [];
+  return (
+    <>
+      <ContChooser text={text} picked={picked} />
+    <article className="space-y-7">
+      {text.segments.map((s) => {
+        const groups = pickedGroups((text.commentary[s.n] ?? []).filter((g) => eraAllowed(g.era, settings)), picked);
+        const isSel = s.n === selected;
+        const note = notes[s.ref];
+        const bg = hlCss(note);
+        return (
+          <section
+            key={s.n}
+            ref={(el) => void (refs.current[s.n] = el)}
+            onClick={() => onSelect(s.n)}
+            className={`print-break rounded-3xl p-2 transition ${isSel ? "bg-surface shadow-[0_10px_30px_-16px_var(--glow)]" : ""} ${speaking === s.n ? "tts-active" : ""}`}
+          >
+            <p className="text-source reader-source text-justify">
+              <span className="seg-num me-2 rounded-full bg-surface-2 px-2 py-0.5 align-middle font-sans text-xs text-muted">{segNumLabel(s, settings)}</span>
+              <span data-ref={s.ref}
+                  data-seg={s.n} className="sefaria-html" style={bg ? { background: bg } : undefined} dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1) }} />
+            </p>
+            {settings.targumLine && <TargumLine text={text} n={s.n} />}
+            <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />
+            {settings.english && s.en && <p lang="en" dir="ltr" className="en-text sefaria-html mt-2 text-ink/75" dangerouslySetInnerHTML={{ __html: s.en }} />}
+            {note?.note && <p className="mt-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm">📝 {note.note}</p>}
+            {commentaryLoading && isSel && <div className="shimmer mt-3 h-16 rounded-2xl" />}
+            {groups.length > 0 && (
+              <div className="comment-body mt-3 space-y-2 border-s-2 border-double border-gold/40 ps-4 text-[0.92rem] leading-relaxed">
+                {groups.slice(0, isSel || expanded.has(s.n) ? groups.length : 3).map((g) => (
+                  <InlineGroup key={g.en} g={g} />
+                ))}
+                {!isSel && groups.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setExpanded((x) => {
+                        const n = new Set(x);
+                        if (n.has(s.n)) n.delete(s.n);
+                        else n.add(s.n);
+                        return n;
+                      });
+                    }}
+                    className="press text-xs text-gold underline"
+                    data-cont-more
+                  >
+                    {expanded.has(s.n) ? "הצג פחות" : `עוד ${groups.length - 3} מפרשים`}
+                  </button>
+                )}
+              </div>
+            )}
+            {isSel && <SegmentActions text={text} segment={s} note={note} onSpeak={onSpeak} />}
+          </section>
+        );
+      })}
+    </article>
+    </>
+  );
+});
+
+/** בחירת המפרשים שמוצגים בתצוגה הרציפה */
+function ContChooser({ text, picked }: { text: StudyText; picked: string[] }) {
+  if (text.commentators.length < 2) return null;
+  const toggle = (en: string) =>
+    settingsStore.set((s) => {
+      const cur = new Set(s.contPick ?? []);
+      if (cur.has(en)) cur.delete(en);
+      else cur.add(en);
+      return { ...s, contPick: [...cur] };
+    });
+  return (
+    <details className="no-print mb-3 rounded-2xl border border-line bg-surface px-3 py-2 text-sm" data-cont-chooser>
+      <summary className="cursor-pointer select-none">🗂️ מפרשים להצגה {picked.length ? `(${picked.length} נבחרו)` : "(כולם)"}</summary>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {text.commentators.map((c) => (
+          <button key={c.en} type="button" onClick={() => toggle(c.en)} aria-pressed={picked.includes(c.en)} className={`press rounded-full border px-2.5 py-0.5 text-xs ${picked.includes(c.en) ? "border-accent bg-accent-soft font-semibold" : "border-line"}`}>
+            {c.he}
+          </button>
+        ))}
+        {picked.length > 0 && (
+          <button type="button" onClick={() => settingsStore.set((s) => ({ ...s, contPick: [] }))} className="press rounded-full px-2.5 py-0.5 text-xs text-gold underline" data-cont-all>
+            הצג את כולם
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
+/** תג שפת הפירוש: ארמית / עברית */
+export function LangBadge({ html }: { html: string }) {
+  const lang = commentLang(html);
+  return (
+    <span className="me-1 rounded bg-surface-2 px-1 align-middle font-sans text-[10px] text-muted" data-lang={lang} title={lang === "aramaic" ? "הפירוש כתוב בארמית" : "הפירוש כתוב בעברית"}>
+      {lang === "aramaic" ? "ארמית" : "עברית"}
+    </span>
+  );
+}
+
+function InlineGroup({ g }: { g: CommentatorGroup }) {
+  return (
+    <p>
+      <b className="font-serif text-gold">{g.he}: </b>
+      {g.comments.length > 0 && <LangBadge html={g.comments.map((c) => c.bodyHtml).join(" ")} />}
+      {g.comments.map((c, i) => (
+        <span key={c.id}>
+          {i > 0 && " · "}
+          {c.dibur && <b className="comment-dibur font-serif">{c.dibur}. </b>}
+          <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: c.bodyHtml }} />
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function pickSides(text: StudyText): { inner: string | null; outer: string | null } {
+  const names = text.commentators.map((c) => c.en);
+  const inner = names.includes("Rashi") ? "Rashi" : names.find((n) => n === "Bartenura") ?? names.find((n) => n === "Penei Moshe") ?? names[0] ?? null;
+  const outerPref = ["Tosafot", "Tosafot Yom Tov", "Korban HaEdah", "Ramban", "Onkelos", "Ibn Ezra", "Metzudat David", "Penei Moshe"];
+  const outer = outerPref.find((n) => names.includes(n) && n !== inner) ?? names.find((n) => n !== inner) ?? null;
+  return { inner, outer };
+}
+
+/** כותרת רצה כמו בדפוס וילנא: שם הספר במרכז, מספר הדף בפינה החיצונית (ע״א — . , ע״ב — :) */
+export function runningHead(urlRef: string, fallbackTitle: string): { title: string; folio: string; amudB: boolean; amudLabel: string } {
+  const p = parseUrlRef(urlRef);
+  const title = p?.book?.he ?? fallbackTitle;
+  const amud = p ? parseAmud(p.section) : null;
+  if (amud) {
+    const daf = toHebrewNumeral(amud.daf, false);
+    return { title, folio: `${daf}${amud.amud === "a" ? "." : ":"}`, amudB: amud.amud === "b", amudLabel: `דף ${daf} ${amud.amud === "a" ? "עמוד א" : "עמוד ב"}` };
+  }
+  const label = p ? sectionLabelHe(p.book, p.section) : "";
+  return { title, folio: label, amudB: false, amudLabel: label };
+}
+
+/** עוטף את המילה הראשונה ב"תיבה" מוגדלת וממוסגרת (רק בתחילת פרק/דף) */
+export function withTevah(html: string): string {
+  return html.replace(/^((?:\s|<[^>]+>)*)([^\s<]+)/, '$1<span class="tevah">$2</span>');
+}
+
+function SideColumn({ text, commentator, selected, onSelect, loading, hovered, onHover }: { text: StudyText; commentator: string | null; selected: number; onSelect: (n: number) => void; loading?: boolean; hovered: number | null; onHover: (n: number | null) => void }) {
+  if (!commentator) return <div className="daf-col" />;
+  const he = text.commentators.find((c) => c.en === commentator)?.he ?? commentator;
+  return (
+    <section aria-label={he} className="daf-col min-w-0 px-3 sm:px-4">
+      <h2 className="daf-col-head mb-2 pb-1 text-center text-base sm:text-lg">{he}</h2>
+      {loading ? (
+        <div className="space-y-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="shimmer h-12 rounded" />
+          ))}
+        </div>
+      ) : (
+        <div className="daf-rashi space-y-1">
+          {text.segments.map((s) => {
+            const g = text.commentary[s.n]?.find((x) => x.en === commentator);
+            if (!g) return null;
+            return g.comments.map((c) => (
+              <p
+                key={c.id}
+                onClick={() => onSelect(s.n)}
+                onMouseEnter={() => onHover(s.n)}
+                onMouseLeave={() => onHover(null)}
+                className={`cursor-pointer px-1 transition-colors duration-300 ${s.n === selected ? "seg-selected" : s.n === hovered ? "seg-hover" : "hover:bg-surface-2"}`}
+              >
+                {c.dibur && <b>{c.dibur}. </b>}
+                <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: c.bodyHtml }} />
+              </p>
+            ));
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * צורת הדף בסגנון וילנא: מסגרת דף, כותרת רצה, הגמרא במרכז, ורש״י תמיד בצד הכריכה —
+ * מימין בעמוד א׳ ומשמאל בעמוד ב׳ (כמו בגמרא מודפסת), והמפרש השני בצד החיצוני.
+ */
+export const DafView = memo(function DafView({ text, selected, onSelect, settings, notes, commentaryLoading }: SourceProps) {
+  const names = text.commentators.map((c) => c.en);
+  const { inner, outer } = resolveDafSides(names, settings.dafPick, pickSides(text));
+  const center = settings.dafCenter ?? 1.7;
+  // הדגשה הדדית: מעבר עכבר על פירוש מדגיש את הקטע שלו, ועל קטע — את הפירושים עליו
+  const [hovered, setHovered] = useState<number | null>(null);
+  const head = runningHead(text.urlRef, text.heTitle);
+  // RTL: העמודה הראשונה ברשת היא הימנית
+  const [right, left] = head.amudB ? [outer, inner] : [inner, outer];
+  const folio = (
+    <span className="font-serif text-lg font-black text-gold sm:text-xl" aria-label={head.amudLabel}>
+      {head.folio}
+    </span>
+  );
+  return (
+    <div className="daf-page animate-fade-up overflow-hidden rounded-sm">
+      <div className="daf-runninghead grid grid-cols-[5rem_1fr_5rem] items-center px-4 py-2 sm:px-6">
+        <span className="justify-self-start">{!head.amudB ? null : folio}</span>
+        <p className="text-center font-serif text-xl font-black tracking-wide text-gold sm:text-2xl">
+          <span className="orn-mark" aria-hidden>❖ </span>
+          {head.title}
+          <span className="orn-mark" aria-hidden> ❖</span>
+        </p>
+        <span className="justify-self-end">{head.amudB ? null : folio}</span>
+      </div>
+      <div className="daf-pick no-print flex flex-wrap items-center justify-center gap-2 px-3 pt-2 text-xs text-muted" data-daf-pick>
+        {(
+          [
+            ["inner", "פירוש פנימי", inner],
+            ["outer", "פירוש חיצוני", outer],
+          ] as const
+        ).map(([k, label, cur]) => (
+          <label key={k} className="flex items-center gap-1">
+            {label}
+            <select
+              value={cur ?? ""}
+              onChange={(e) => settingsStore.set((s) => ({ ...s, dafPick: { ...s.dafPick, [k]: e.target.value || undefined } }))}
+              className="rounded-md border border-line bg-bg px-1 py-0.5 text-ink"
+              data-daf-pick-select={k}
+            >
+              {names.map((n) => (
+                <option key={n} value={n}>
+                  {text.commentators.find((c) => c.en === n)?.he ?? n}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      <div className="grid py-4 sm:py-5" style={{ gridTemplateColumns: `1fr ${center}fr 1fr` }} data-daf-grid>
+        <SideColumn text={text} commentator={right} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />
+        <section aria-label={text.heRef} className="daf-col min-w-0 px-3 sm:px-5">
+          <h2 className="daf-col-head mb-2 pb-1 text-center text-base sm:text-lg">{text.isTalmud ? "גמרא" : text.heTitle}</h2>
+          <div className="text-source reader-source-daf daf-main">
+            {text.segments.map((s, i) => {
+              const bg = hlCss(notes[s.ref]);
+              const html = displayHtml(text, s.html, settings, false);
+              return (
+                <span
+                  key={s.n}
+                  data-ref={s.ref}
+                  data-seg={s.n}
+                  onClick={() => onSelect(s.n)}
+                  onMouseEnter={() => setHovered(s.n)}
+                  onMouseLeave={() => setHovered(null)}
+                  className={`sefaria-html cursor-pointer transition-colors duration-300 ${s.n === selected ? "seg-selected" : s.n === hovered ? "seg-hover" : ""}`}
+                  style={bg && s.n !== selected ? { background: bg } : undefined}
+                  dangerouslySetInnerHTML={{ __html: (i === 0 ? withTevah(html) : html) + " " }}
+                />
+              );
+            })}
+          </div>
+        </section>
+        <SideColumn text={text} commentator={left} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />
+      </div>
+      {!inner && !outer && <p className="pb-4 text-center text-sm text-muted">אין מפרשים זמינים לפריסה הקלאסית בפרק זה.</p>}
+    </div>
+  );
+});
+
+export function ScaleIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3v18M5 21h14M7 7h10M7 7l-3 7a3 3 0 0 0 6 0L7 7Zm10 0-3 7a3 3 0 0 0 6 0l-3-7Z" />
+    </svg>
+  );
+}

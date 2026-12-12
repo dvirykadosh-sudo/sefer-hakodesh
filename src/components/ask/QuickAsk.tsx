@@ -1,0 +1,149 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { AskAnswer, AskSection } from "@/lib/ask";
+import { studyHref } from "@/lib/refs";
+import { stripHtml } from "@/lib/text-utils";
+import { rememberQuestion } from "./AskForm";
+
+type Line = { text: string; href?: string; sub?: string };
+
+/** תקציר של כל חלק בתשובה — שורות קצרות עם קישור */
+function linesOf(s: AskSection): { title: string; icon: string; lines: Line[] } {
+  switch (s.kind) {
+    case "ref":
+      return { title: s.heRef, icon: "📜", lines: s.segments.slice(0, 2).map((x) => ({ text: stripHtml(x.html).slice(0, 140), href: studyHref(`${s.urlRef}.${x.n}`), sub: x.label })) };
+    case "comments":
+      return { title: `${s.commentators.join(" ו")} על ${s.heRef}`, icon: "✒️", lines: s.comments.slice(0, 2).map((c) => ({ text: stripHtml(c.html).slice(0, 140), href: studyHref(`${s.urlRef}.${s.segment}`), sub: c.commentator })) };
+    case "disputes":
+      return { title: s.title, icon: "⚖️", lines: s.items.slice(0, 4).map((d) => ({ text: d.topic, sub: d.heRef, href: `/disputes/${encodeURIComponent(d.id)}` })) };
+    case "commentator":
+      return { title: s.he, icon: "🕰️", lines: [{ text: s.bio?.slice(0, 160) ?? s.era, sub: s.years ?? undefined, href: s.href ?? undefined }] };
+    case "topic":
+      return { title: s.topic.titleHe, icon: "🏷️", lines: [{ text: s.topic.description?.slice(0, 160) ?? "" }, ...s.topic.sources.slice(0, 3).map((x) => ({ text: x.title ?? x.ref, sub: x.ref, href: x.studyRef ? studyHref(x.studyRef) : undefined }))] };
+    case "search":
+      return { title: `חיפוש: ${s.query} (${s.total})`, icon: "🔎", lines: s.hits.slice(0, 4).map((h) => ({ text: stripHtml(h.snippet).slice(0, 120), sub: h.heRef, href: h.studyRef ? studyHref(h.studyRef) : h.sefariaUrl })) };
+    case "sources":
+      return { title: s.title, icon: "📚", lines: s.items.slice(0, 5).map((x) => ({ text: x.label, sub: x.heRef, href: studyHref(x.ref) })) };
+    case "word":
+      return { title: s.word, icon: "📖", lines: s.entries.slice(0, 2).map((e) => ({ text: stripHtml(e.definitions[0] ?? "").slice(0, 160), sub: e.headword })) };
+    case "daily":
+      return { title: s.label, icon: "📅", lines: [{ text: s.display, href: s.studyRef ? studyHref(s.studyRef) : undefined }] };
+    case "fact":
+      return { title: s.title, icon: "💡", lines: s.rows.slice(0, 4).map((r) => ({ text: r.value, sub: r.label, href: s.href })) };
+  }
+}
+
+/** Ctrl/⌘+K מכל דף: חלון צף עם תשובה מקוצרת — בלי לעזוב את הדף */
+export default function QuickAsk({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [q, setQ] = useState("");
+  const [state, setState] = useState<{ status: "idle" | "loading" | "done" | "error"; ans?: AskAnswer; error?: string }>({ status: "idle" });
+  const input = useRef<HTMLInputElement>(null);
+  const ctl = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    input.current?.focus();
+    input.current?.select();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open, onClose]);
+  if (!open) return null;
+
+  const ask = async () => {
+    const v = q.trim();
+    if (!v) return;
+    ctl.current?.abort();
+    ctl.current = new AbortController();
+    setState({ status: "loading" });
+    try {
+      const r = await fetch(`/api/ask?q=${encodeURIComponent(v)}`, { signal: ctl.current.signal });
+      const j = (await r.json()) as AskAnswer & { error?: string };
+      if (!r.ok) throw new Error(j.error ?? "לא הצלחנו לענות כרגע");
+      rememberQuestion(v);
+      setState({ status: "done", ans: j });
+    } catch (e) {
+      if ((e as Error).name === "AbortError") return;
+      setState({ status: "error", error: navigator.onLine ? (e as Error).message : "אין חיבור לאינטרנט" });
+    }
+  };
+  const full = `/ask?q=${encodeURIComponent(q.trim())}`;
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-start justify-center bg-black/40 p-3 pt-[10vh] backdrop-blur-sm" onClick={onClose} data-quick-ask>
+      <div role="dialog" aria-modal aria-label="שאל — חלון מהיר" className="animate-pop w-full max-w-2xl overflow-hidden rounded-3xl border-2 border-gold bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <form
+          className="flex items-center gap-2 border-b border-line p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ask();
+          }}
+        >
+          <span aria-hidden className="text-xl">✦</span>
+          <input
+            ref={input}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="שאלו משהו: רש״י על בראשית א, הדף היומי, תפילין…"
+            className="min-w-0 flex-1 bg-transparent text-lg outline-none"
+            aria-label="שאלה מהירה"
+            data-quick-ask-input
+          />
+          <button type="submit" className="press rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-bg">
+            שאל
+          </button>
+          <kbd className="hidden text-[11px] text-muted sm:inline">Esc</kbd>
+        </form>
+        <div className="max-h-[60vh] overflow-y-auto p-3" aria-live="polite">
+          {state.status === "idle" && <p className="p-4 text-center text-sm text-muted">Enter לשאלה · התשובה המלאה בעמוד ״שאל״</p>}
+          {state.status === "loading" && <div className="shimmer h-24 rounded-2xl" />}
+          {state.status === "error" && (
+            <p role="alert" className="rounded-2xl bg-accent-soft p-3 text-sm">
+              😕 {state.error}{" "}
+              <button type="button" onClick={ask} className="font-semibold underline">
+                נסו שוב
+              </button>
+            </p>
+          )}
+          {state.status === "done" && state.ans && (
+            <div className="space-y-3" data-quick-ask-answer>
+              {state.ans.brief && <p className="rounded-2xl bg-accent-soft px-3 py-2 text-sm font-semibold">{state.ans.brief}</p>}
+              {!state.ans.sections.length && <p className="text-sm text-muted">לא נמצאה תשובה. {state.ans.suggestions[0] && `אולי: ${state.ans.suggestions[0]}`}</p>}
+              {state.ans.sections.slice(0, 4).map((s, i) => {
+                const b = linesOf(s);
+                return (
+                  <section key={i} className="rounded-2xl border border-line p-3" data-quick-ask-section={s.kind}>
+                    <h3 className="mb-1 font-serif font-bold">
+                      {b.icon} {b.title}
+                    </h3>
+                    <ul className="space-y-1 text-sm">
+                      {b.lines.filter((l) => l.text).map((l, k) => (
+                        <li key={k}>
+                          {l.href ? (
+                            <Link href={l.href} onClick={onClose} className="block rounded-lg px-1 hover:bg-surface-2">
+                              {l.sub && <b className="text-xs text-accent">{l.sub} · </b>}
+                              {l.text}
+                            </Link>
+                          ) : (
+                            <span>
+                              {l.sub && <b className="text-xs text-accent">{l.sub} · </b>}
+                              {l.text}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+              <Link href={full} onClick={onClose} className="block text-center text-sm font-semibold text-accent hover:underline" data-quick-ask-full>
+                לתשובה המלאה ({state.ans.sections.length} חלקים) ←
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

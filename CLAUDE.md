@@ -1,0 +1,111 @@
+# ספר הקודש — פלטפורמת ספריית קודש
+
+## מטרה
+אתר ספריית קודש מודרני בעברית מלאה (RTL) המרכז תנ״ך, משנה, תלמוד בבלי ותלמוד ירושלמי, תוספתא, מדרש רבה, משנה תורה ושולחן ערוך עם המפרשים הקלאסיים,
+ופיצ׳ר ייחודי: **מפת מחלוקות לפי מפרש**.
+
+## טכנולוגיה
+- Next.js (App Router) + TypeScript + Tailwind CSS v4. `<html lang="he" dir="rtl">`.
+- פונטים: `Frank Ruhl Libre` (400–900) לטקסט מקור מנוקד (`line-height: 1.9`), `Heebo` לממשק, `Noto Rashi Hebrew` (`--font-rashi`, `.font-rashi`) לכתב רש״י —
+  כולם מ-Google Fonts ב-`<link>` ב-layout.
+- ערכות נושא: **לילה = ברירת המחדל** (עור וזהב: רקע `#14100B`, זהב `#E2B65C`), יום `#FAF8F5`, ספיה/קלף `#F4ECD8` — משתני CSS על `html[data-theme]`, נשמר ב-`localStorage`.
+  `--gold` כהה יותר ביום/קלף (ניגודיות AA לטקסט). מחלקות עיטור ב-globals.css: `orn-title`, `orn-h`, `orn-rule`, `sefer-frame`, `tevah`, `gilt`, `seal`, `daf-*`.
+- מסד נתונים: Prisma 6 + SQLite (`file:./dev.db`). הסכמה ללא תכונות ייחודיות ל-SQLite (ללא enum, מחרוזות בלבד) — מעבר ל-PostgreSQL = שינוי `provider` ו-`DATABASE_URL` בלבד.
+
+## מקורות נתונים (Sefaria, ללא AI)
+- דף יומי: `https://www.sefaria.org/api/calendars` → הפריט שבו `title.en === "Daf Yomi"` (`displayValue.he`, `url`).
+  פריטי לוח שאינם מספרי הספרייה (רמב״ם יומי, הלכה יומית...) מסוננים.
+- טקסטים ומפרשים — שלושה שלבים (נבדק מול ה-API החי; `texts?commentary=1` מחזיר מגה-בייטים של הלכה/חסידות ונופל ב-504 בפרקים עמוסים):
+  1. טקסט המקור: `/api/texts/{ref}?context=0&pad=0` → `he` משוטח לקטעים ממוספרים 1..N (ירושלמי: עומק 3).
+  2. רשימת המפרשים: `/api/links/{ref}?with_text=0`, מסונן ל-`category` ∈ {`Commentary`, `Targum`}, מוצמד לקטע לפי `anchorRef`
+     (טווח → תחילתו; עוגן עמוק מהקטע → הקטע המכיל). פירוש המקושר לכמה פסוקים מופיע בכל אחד מהם (כמו ב-Sefaria).
+  3. טקסטי הפירושים: `/api/bulktext/{ref1|ref2|...}` לפי ה-`sourceRef` המדויק, במנות של ~1800 תווים, מקביליות 4.
+     המפרשים המרכזיים (`PRIMARY` ב-`commentators.ts`) + המצוטטים במפת המחלוקות נטענים מראש; השאר — לפי דרישה דרך `/api/commentary/{ref}?segment=N&names=...`.
+- Sefaria מגבילה קצב (429): `getJson` מגביל ל-4 בקשות במקביל, ממתין ומנסה שוב (`Retry-After`), ומדווח על פירושים שלא נטענו (`failedRefs`, `warning`) — לא מסתיר.
+- דיבור המתחיל: `splitDibur` ב-`text-utils.ts` — הדגשה, מקף, תוויות מיקום (בד״ה, במשנה), כותרות פרק, ונקודה (רק באימות מול טקסט המקור).
+  התאמת טקסט: `normalizeHebrew` / `diburMatches` (ניקוד, מקף עליון, שם ה׳, אותיות סופיות, חילופי נוסח).
+- מקורות חיצוניים במפת המחלוקות (משנה תורה, סוגיה אחרת): `/api/quote?ref=` — רק refs שרשומים במסד.
+- כל הלוגיקה ב-`src/lib/sefaria.ts` (ללא תלות ב-Next, משמשת גם את הסקריפטים).
+- מצב בדיקה ללא רשת: `SEFARIA_MOCK=1` קורא תשובות אמיתיות מוקלטות מ-`fixtures/http/` (הקלטה: `npm run fixtures:record`, שמפעיל `SEFARIA_RECORD=1`).
+
+## מבנה
+- `src/app/page.tsx` — דף הבית (דף יומי, קפיצה למראה מקום, מדפי ספרייה, "המשך מאיפה שעצרת").
+- `src/app/study/[ref]/page.tsx` — מסך לימוד: ניווט | טקסט (נקי/צורת הדף) | חלונית עומק (מפת מחלוקות / כל המפרשים).
+- `src/app/disputes/page.tsx` — חקר מחלוקות רוחבי + השוואת זוגות מפרשים.
+- `src/lib/catalog.ts` — קטלוג כל הספרים (שמות Sefaria, שמות עבריים, מספר פרקים/דפים). ארבעת הקורפוסים הראשונים ידניים;
+  תוספתא/מדרש/הלכה ב-`src/data/catalog-extra.json`, שנוצר ב-`scripts/gen-catalog-extra.ts` (ספרים מורכבים → הצומת הראשי, פרקים ריקים בסוף מושמטים).
+- `src/lib/refs.ts` — המרת מראי מקום (עברית ↔ Sefaria), גימטריה, נרמול כתובות.
+- `src/lib/commentators.ts` — סיווג מפרשים (ראשונים/אחרונים/תרגומים).
+- `prisma/schema.prisma`, `prisma/seed.ts`, `src/data/disputes-seed.ts` — מחלוקות מוכנות מראש.
+- `scripts/extract-disputes.ts` — CLI: משיכת קטעים ומפרשים ממראה מקום, פלט JSON מובנה, וייבוא למסד.
+- מחלוקות מהקהילה: `/disputes/new` → `Suggestion` → אישור ב-`/admin` (cookie HMAC לפי `ADMIN_PASSWORD`; בלי סיסמה: פתוח בפיתוח, חסום בייצור).
+  אימות חי משותף: `src/lib/dispute-validate.ts` (עורך, הצעות, verify-seed).
+- התקדמות ונתונים אישיים — בדפדפן בלבד (`createLocalStore`): `stats.ts`, `plans.ts`, `reminders.ts`, `reader.ts` (הגדרות, הערות, דף מקורות).
+- חברותא: `ChavrutaRoom`/`ChavrutaMessage` + `/api/chavruta` (סקירה כל 2.5 שניות; נוכחות בזיכרון המופע). דף מקורות: `/sheet`, שיתוף דחוס ב-`#s=`.
+- PWA: `public/sw.js` (נרשם רק בייצור), `src/app/manifest.ts`, `/offline`. שינוי באסטרטגיית המטמון → לשנות את שמות ה-caches ב-sw.js.
+- השוואת נוסחים: `/compare/[ref]?a=&b=` — `src/lib/versions.ts` (ניקוי, LCS על מילים, 3 רמות) + `getHebrewVersions`/`getVersionSegments` ב-`sefaria.ts`
+  (`/api/texts/versions/{index}`, `/api/texts/{ref}?vhe=`; בלי תרגומים ובלי מהדורות Copyright). כל המהדורות ב-Sefaria חולקות את מבנה האינדקס — מיישרים לפי path.
+- "שאל" (`/ask`, `/api/ask`, Ctrl+K): `src/lib/ask.ts` — **בלי AI**. ניתוח טהור (`parseQuestion`, `findRef`, `scoreDispute`, נבדק ב-selftest) מזהה מפרשים
+  (שמות KNOWN + כינויים, גם עם אותיות שימוש), מראה מקום (חלון מילים שמתחיל בשם ספר; שם ספר לבד = מקום רק אם הוא כל השאלה), ומילות תוכן.
+  התשובה: טקסט + `getSegmentCommentary`, מחלוקות (לפי מקום / שני מפרשים בשיטות שונות / מילים), פרופיל מפרש, נושא Sefaria (`getNameInfo` → `/api/name`,
+  `getTopic` → `/api/v2/topics/{slug}?with_refs=1`, נשמר מצומצם), `lookupWord`, `searchLibrary`. כל חלק נכשל בנפרד ומדווח ב-`problems`.
+- שלב 11 (`UPGRADES.md`): `src/lib/extras.ts` (עזרים טהורים: זמן קריאה, פריט היום, יחידה אקראית, ברכה), `src/lib/toast.ts` + `<Toaster/>`
+  (הודעות; `copyText`), `src/lib/bookmarks.ts` (`sefer:bookmarks`), `/random` (פרק/מחלוקת אקראיים), `src/components/ui/*` (BackToTop, OnlineStatus,
+  GlobalPrefs — `reduce-motion` על html, BookLoader). `applyTheme`/`cycleTheme` ב-ThemeSwitcher. שאל: `specialIntent` (לימוד יומי/אקראי, שימו לב — `askNorm`
+  ממיר אותיות סופיות, לכן בביטויים רגולריים כותבים "דפ", "רמבמ"), `segmentNoun`, `relatedQuestions`. כותרות אבטחה ב-`next.config.ts`.
+- שלב 12 (`ROADMAP-700.md`, בסבבים — `[x]` רק למה שבוצע ונבדק): `src/lib/lashon.ts` (גימטריה, אתב״ש/אלב״ם, תעתיק, תאריך עברי ועומר דרך Intl,
+  `suggestBooks` — מרחק עריכה), `src/data/glossary.ts` (מילון מובנה, עריכתי), `src/lib/dispute-extras.ts` (דומות, שאלות לדיון, CSV, RSS),
+  `src/lib/achievements.ts`, `src/lib/library-prefs.ts` (מועדפים, "לקרוא אחר כך"). דפים: `/tools`, `/dictionary`, `/library`, `/book/[name]`,
+  `/disputes/[id]`, `/about`, `/help`, `/accessibility`, `/credits`; API: `/api/disputes` (JSON/CSV, CORS), `/disputes/feed.xml`, `/api/health`.
+  שאל: `toolIntent` (חישוב מקומי — חוזר מיד, בלי רשת), ראשי תיבות מהמילון, תיקון כתיב בשם ספר לפני סימן. `SiteFooter` מוסתר במסך הלימוד/ההשוואה.
+  `DisputeDTO.createdAt` (ISO, אופציונלי). `tooMany(sec)` שולח Retry-After.
+- 12ב: `src/lib/zmanim.ts` (שקיעה/צאת הכוכבים באלגוריתם Almanac, 15 ערים, `shabbatTimes`), `applyDivineName` ב-`reader.ts` (שם הוי״ה → ה׳/ד׳, בכל `SourceText`),
+  הגדרות חדשות ב-`ReaderSettings` (godName, letterSpacing, ruler, warm, autoNight, gilt, uiScale) שמוחלות ב-`GlobalPrefs` (data-gilt, warm-eyes, --reader-ls, סרגל קריאה);
+  `/settings`, `/disputes/stats` (`pairStats`, `commentatorStats`, `rivalsOf`), `/changelog` (`src/data/changelog.ts` — לעדכן בכל סבב),
+  `components/search/SearchExtras.tsx` (ספרים/מחלוקות/מפרשים/הערות/סימניות/דף מקורות בחיפוש). `src/proxy.ts` (Next 16 — במקום middleware):
+  `MAINTENANCE_MODE=1`, `ACCESS_LOG=1`. `src/instrumentation.ts`: `envWarnings` בעלייה + `onRequestError`. `scripts/check-links.ts` (`npm run check:links -- <url>`),
+  `.github/workflows/ci.yml`, `Dockerfile`, `DEVELOPERS.md`. manifest `share_target` → `/ask?q=`.
+  `createLocalStore`: מערך בלי migrate נשמר כמערך (באג שתוקן — קודם חזר תמיד ריק); אובייקט מתמזג עם ברירת המחדל.
+- 12ג: `src/data/parashot.ts` (`parashaOf`, `parashotInChapter`, `findParasha` — דורש המילה פרשת/פרשה), `src/data/holidays.ts` (`findHoliday`; כל ref חייב לעבור `parseUrlRef`),
+  `dayTimes`/`DAY_TIME_LABELS` ב-`zmanim.ts` (שעות זמניות גר״א), `parseDateExpr` ב-`extras.ts`, `getDailyLearning(date?)` (בלי תאריך — אותו URL, ה-fixtures תקפים).
+  שאל: `AskAnswer.brief` (`briefOf`), סוג סעיף `sources`, `search.exact`, `whereWritten`, כוונת `daytimes`; `askMetaStore` (`sefer:ask-meta`) לזמן ולשאלות פופולריות.
+  `dispute-extras`: `eraTimeline`, `quizQuestion` (rand מוזרק לבדיקות), `disputesInParasha`, `disputesOnDaf`. `/disputes/quiz` (`sefer:quiz`).
+  `stats.hours` + `hourProfile`/`studiedOnDay`/`monthlyReport`; `PlanProgress.paceEta`; `src/lib/search-utils.ts`; `src/lib/error-log.ts` (`sefer:client-errors`, מאזינים ב-`GlobalPrefs`).
+  הגדרות חדשות: `celebrate`, `toastLong`.
+- 12ד: `src/data/authors.ts` (`bookAuthor`), `whoWrote`/`differenceTerms` ב-`ask.ts`, `src/lib/ask-cache.ts` (`cachedAnswer` — דף שאל ו-`/api/ask` עוברים דרכו), `src/lib/progress-extras.ts` (טהור: רמות, פסיפס, חזרות, `yearSummary`, `noteTags`, `mergeBackupValue`…),
+  `src/lib/sheet-extras.ts`, `holidayOn`/`nextHoliday`/`ORDINAL_DAY` ב-`holidays.ts` (לוח ארץ ישראל), `suggestParasha` (מקבל פונקציית מרחק — `editDistance`), `glossaryQuestion`, `possibleDuplicates` ב-`dispute-extras`, `latinBooks` ב-`search-utils`.
+  `parseHebrewRef` מחזיר `rangeEnd` לטווח פרקים; `normalizeHebrew` משמר מקף אחרון. `/calendar`, `/open` (protocol handler), `/embed/disputes/[id]` (ב-`next.config.ts` רק `/embed/` בלי XFO), `/disputes/cards`, `/api/admin/suggestions/export`, `/api/daily?date=`.
+  `src/proxy.ts`: `overGlobalLimit` לכל `/api/` חוץ מ-health. הגדרות חדשות: `uiFont`, `colorblind`, `bigTargets`, `haptics`, `autoFocus`, `numerals` (`segNumLabel`). `haptic()` ב-`reader.ts`.
+  מאגרים חדשים: `sefer:journal`, `sefer:dispute-cards`, `sefer:fav-pairs`, `sefer:sheets`, `sefer:search-meta`, `sefer:jump-history`, `sefer:dedications`, `sefer:library-view`, `sefer:glossary-quiz-best`, `sefer:install-dismissed`, `sefer:dispute-draft` (localStorage ישיר). `Bookmark.note`, `ReminderSettings.text`, `stats.books`.
+- 12ה: `src/lib/study-extras.ts` (כוכבים + חזרה מרווחת `nextReviewAt`/`dueStars`, מחברת `chapterNotesStore`, ביקורים `visitsStore`/`mostRepeated`, העדפות `commentPrefsStore`/`depthTabStore`/`lastSegmentStore`/`scaleByViewStore`/`viewByCorpusStore`, `highlightKeywords`, `mySuggestionsStore`, `backupDue`),
+  ב-`plans.ts`: `TEHILLIM_MONTH`/`hebrewMonthDays`, `avotChapterForShabbat`, `skipToday`, `planToIcs`; ב-`progress.ts`: הקפאת רצף (`freezeCandidate`, `streakOf`); `wordCountQuestion`/`halakhaQuestion` ב-`ask.ts`; `diffReport` ב-`versions.ts`; `bookSearchPaths` ב-`search.ts` (חיפוש בספר — `book=`).
+  API: `GET /api/suggestions?ids=` (מצב הצעות), `POST /api/admin/disputes/import`. CSP ב-`next.config.ts` (`'unsafe-inline'` נשאר — Next מזריק סקריפטים מוטמעים). `npm run db:backup`, `npm run test:e2e` (`BASE_URL`).
+  חיפוש Sefaria מדפדף לפי `start` (שולחים גם `from`). שמות קבצים להורדה — באותיות לטיניות (בדפדפנים מסוימים שם עברי הופך ל-"download").
+- 12ז: `src/lib/search-ops.ts` (אופרטורי חיפוש), `src/lib/audit.ts` (יומן פעולות מנהל), `reading-tools.ts` (`colorTeamim`, `partialNikud`, `commentLang`, `quickDafJump`…), `dispute-extras.ts` (תחומים/תגיות/רשת/מחלוקת השבוע); מודלים חדשים `AuditLog`, `Report`; מחיקת מחלוקת היא הסתרה (`?hard=1` למחיקה סופית),
+- 12ו: `src/lib/reading-tools.ts` (טהור: `glossify`, `markTalmudStructure`, `markTanakh`, `heatLevels`, `timelineWindow`, `battleRounds`, `liveQuoteCheck` — מרכאות ASCII בלבד כמו בשרת, `DISPUTE_TEMPLATES`, `parseNoteQuery`, `handQueue`…),
+  `src/lib/share-links.ts`, `src/lib/dispute-prefs.ts` (`sefer:dispute-parchment`), ב-`offline.ts`: `offlineMetaStore`/`offlinePrefsStore` ו-`offlineMaintenance` (רץ מ-`PwaRegister`), ב-`sheet-extras.ts`: `safeSheetImage`/`versionDiff`, ב-`reminders.ts`: `reminderTimes`/`dueReminderSlot`.
+  API: `/api/context?ref=&n=`, `/api/admin/verify`. `QuickAsk` מרונדר מ-`SiteHeader` (Ctrl+K). `bareDaf` ב-`refs.ts`; "חיפוש: …" בשאל = חיפוש בלי זיהוי. `filterMenu` ב-`search-utils.ts` (תפריט טלפון).
+  `cleanSnippet` (search.ts) חייב להחזיר HTML מאוזן — `<b>` פתוח שובר hydration ברשימות. `highlightMatches` (browser-tools) מתאים על פני כמה צמתי טקסט.
+- פריסה: `DEPLOY.md`.
+
+## כתובות (refs)
+- פורמט URL של Sefaria: רווחים → `_`, הנקודה הראשונה מפרידה ספר/סימן (ונקודות נוספות = מיקוד בפסוק/קטע): `Bava_Metzia.2a`, `Genesis.1`, `Jerusalem_Talmud_Berakhot.1`.
+- מחלוקות נשמרות לפי `ref` ברמת פרק/עמוד + מספר `segment`.
+
+## הנחיות עבודה
+- בסוף כל שלב: `npx tsc --noEmit` ו-`npm run build` חייבים לעבור; סימון `[x]` ב-`PROGRESS.md`; `git commit`.
+- דפים שתלויים ב-Sefaria הם דינמיים (לא נשלפים בזמן build).
+- אין קוד חלקי או TODO. כל שגיאת רשת מוצגת למשתמש בצורה ידידותית עם אפשרות לנסות שוב.
+- תוכן מחלוקות הוא סיכום עריכתי; הציטוט המלא נטען חי מ-Sefaria לפי `sourceRef`.
+- בדיקות ללא רשת: `npm test` (מנתח מראי מקום + צנרת Sefaria מול הקלטות אמיתיות). שינוי בצורת הבקשות ל-Sefaria מחייב
+  `SEFARIA_PERSIST=0 npm run fixtures:record` (בלי המטמון הקבוע, אחרת לא מוקלט כלום).
+- שינויי סכמה: רק `npx prisma db push` (תוספתי). לא להריץ `db:reset` / `--force-reset` בלי אישור המשתמש.
+- בדיקות חיות מול Sefaria: `npm run verify:live` (הדף היומי ו-16 פרקים/דפים מכל הקורפוסים: עוגנים, בדיקה צולבת מול sourceRef,
+  טקסטים חסרים, ושיעור הדיבורים המצוטטים בפועל בטקסט) ו-`npm run verify:seed` (עיגון המחלוקות המוכנות ומקורותיהן, וכל טקסט בתוך מירכאות בציטוט — אות באות מול ה-sourceRef או הדיבור הסמוך, `checkQuotes`).
+- מאחורי פרוקסי (סביבות ענן): `NODE_USE_ENV_PROXY=1` כדי ש-`fetch` של Node יכבד את `HTTPS_PROXY`.
+
+## סקילים קבועים ו-PROGRESS.md
+- אחרי שינוי קוד או תוכן: להריץ את הסקיל `sefer-hakodesh-qa`.
+- עבודה כבדה (סריקות, טסטים, סקירה): `multi-agent-orchestrator`. מחקר ברשת: `agent-reach-research`. אבטחה (לפי בקשה בלבד): `strix-security-audit`.
+- לקרוא את `PROGRESS.md` לפני עבודה ולעדכן בסוף (`[x]` רק למה שבוצע ונבדק).
+- הסקילים נמצאים ב-`~/.claude/skills/`.

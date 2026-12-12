@@ -1,0 +1,110 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo } from "react";
+import { statsStore } from "@/lib/stats";
+import { favoriteBooksStore, readLaterStore, toggleFavoriteBook, toggleReadLater } from "@/lib/library-prefs";
+import { heRefFromUrl, studyHref } from "@/lib/refs";
+import { toast } from "@/lib/toast";
+import OfflineBookButton from "@/components/pwa/OfflineBookButton";
+
+interface Item {
+  section: string;
+  urlRef: string;
+  label: string;
+  disputes: number;
+}
+
+/** תוכן העניינים של ספר: התקדמות אישית לכל פרק/עמוד, מפת חום של מחלוקות, מועדפים ו"לקרוא אחר כך" */
+export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; bookHe: string; items: Item[] }) {
+  const stats = statsStore.use();
+  const favs = favoriteBooksStore.use();
+  const later = readLaterStore.use();
+  const fav = favs.includes(bookEn);
+  const maxDisputes = Math.max(1, ...items.map((i) => i.disputes));
+
+  const progress = useMemo(() => {
+    let studied = 0;
+    let done = 0;
+    const per: Record<string, number> = {};
+    for (const it of items) {
+      const r = stats.refs[it.urlRef];
+      if (!r) continue;
+      studied++;
+      if (r.completedAt) done++;
+      per[it.urlRef] = r.completedAt ? 1 : r.total ? Math.min(1, r.seen.length / r.total) : 0;
+    }
+    return { studied, done, per, pct: items.length ? Math.round((done / items.length) * 100) : 0 };
+  }, [stats, items]);
+
+  const next = items.find((it) => !stats.refs[it.urlRef]?.completedAt);
+
+  return (
+    <>
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={fav}
+          onClick={() => toast(toggleFavoriteBook(bookEn) ? `${bookHe} נוסף למועדפים` : `${bookHe} הוסר מהמועדפים`, "★")}
+          className={`press rounded-full border-2 px-4 py-1.5 text-sm ${fav ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
+        >
+          {fav ? "★ במועדפים" : "☆ הוספה למועדפים"}
+        </button>
+        <OfflineBookButton urlRefs={items.map((i) => i.urlRef)} bookHe={bookHe} />
+        {next && progress.studied > 0 && (
+          <Link href={studyHref(next.urlRef)} className="press rounded-full border-2 border-accent px-4 py-1.5 text-sm font-bold">
+            להמשיך: {next.label} ←
+          </Link>
+        )}
+      </div>
+
+      <section aria-labelledby="bk-progress" className="mt-5 rounded-3xl border-2 border-line bg-surface p-5">
+        <h2 id="bk-progress" className="font-bold">
+          🌱 ההתקדמות שלי
+        </h2>
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.pct} aria-label={`הושלמו ${progress.pct}% מ${bookHe}`}>
+          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progress.pct}%` }} />
+        </div>
+        <p className="mt-1 text-sm text-muted">
+          {progress.done} הושלמו · {progress.studied} התחלתם · מתוך {items.length} ({progress.pct}%)
+        </p>
+      </section>
+
+      <section aria-labelledby="bk-toc" className="mt-6">
+        <h2 id="bk-toc" className="font-serif text-2xl font-bold">
+          תוכן עניינים
+        </h2>
+        <p className="text-xs text-muted">מסגרת מוזהבת = הושלם · פס תחתון = התקדמות · ⚖️ = מחלוקות ממופות (כהה יותר = יותר)</p>
+        <ol className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
+          {items.map((it) => {
+            const p = progress.per[it.urlRef] ?? 0;
+            const inLater = later.some((l) => l.urlRef === it.urlRef);
+            return (
+              <li key={it.section} className="group relative">
+                <Link
+                  href={studyHref(it.urlRef)}
+                  className={`press relative flex h-full flex-col items-center overflow-hidden rounded-xl border-2 px-2 pb-2.5 pt-2 text-center font-serif transition hover:-translate-y-0.5 hover:shadow-md ${p === 1 ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
+                  style={it.disputes ? { boxShadow: `inset 0 0 0 999px color-mix(in srgb, var(--accent) ${Math.round((it.disputes / maxDisputes) * 18)}%, transparent)` } : undefined}
+                >
+                  <span className="text-lg">{it.label}</span>
+                  {it.disputes > 0 && <span className="text-[11px] text-muted">⚖️ {it.disputes}</span>}
+                  {p > 0 && <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" style={{ width: `${Math.round(p * 100)}%` }} aria-hidden />}
+                  <span className="sr-only">{p === 1 ? " — הושלם" : p > 0 ? ` — ${Math.round(p * 100)}% נלמד` : ""}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => toast(toggleReadLater({ urlRef: it.urlRef, heRef: heRefFromUrl(it.urlRef) }) ? "נוסף ל'לקרוא אחר כך'" : "הוסר מ'לקרוא אחר כך'", "🔖")}
+                  aria-pressed={inLater}
+                  aria-label={`${inLater ? "הסרה מ" : "הוספה ל"}לקרוא אחר כך: ${it.label}`}
+                  className={`absolute end-1 top-1 rounded-full px-1 text-xs transition ${inLater ? "opacity-100" : "opacity-0 focus:opacity-100 group-hover:opacity-70"}`}
+                >
+                  🔖
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    </>
+  );
+}

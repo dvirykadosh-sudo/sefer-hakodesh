@@ -1,0 +1,57 @@
+{
+  "name": "sefer-hakodesh-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ספריית קודש ומפת מחלוקות — תנ״ך, משנה, תלמוד והמפרשים",
+  "author": "Sefer HaKodesh",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "predev": "node scripts/ensure-db.mjs",
+    "dev": "next dev",
+    "prebuild": "prisma generate",
+    "build": "next build",
+    "prestart": "node scripts/ensure-db.mjs",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:setup": "prisma db push && prisma db seed",
+    "db:reset": "prisma db push --force-reset && prisma db seed",
+    "extract": "tsx scripts/extract-disputes.ts",
+    "postinstall": "prisma generate",
+    "test": "tsx scripts/selftest.ts && tsx scripts/selftest-process.ts",
+    "verify:live": "tsx scripts/verify-live.ts",
+    "verify:seed": "tsx scripts/verify-seed.ts",
+    "fixtures:record": "tsx scripts/record-fixtures.ts",
+    "check:links": "tsx scripts/check-links.ts",
+    "db:backup": "node scripts/db-backup.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "icons": "node scripts/gen-icons.mjs",
+    "app:build": "npm run build && node scripts/prep-standalone.mjs",
+    "app": "npm run app:build && electron .",
+    "dist": "npm run app:build && electron-builder --win"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "png-to-ico": "^3.0.2",
+    "postcss": "^8.5.34",
+    "prisma": "^6.19.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

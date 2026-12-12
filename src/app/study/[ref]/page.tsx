@@ -1,0 +1,117 @@
+import { siteUrl } from "@/lib/site";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getStudyBase, SefariaError, type CommentaryData, type StudyBase } from "@/lib/sefaria";
+import { getDisputesForRef } from "@/lib/disputes-server";
+import { reanchorDisputes } from "@/lib/disputes";
+import { heRefFromUrl, parseUrlRef, studyHref } from "@/lib/refs";
+import StudyClient from "@/components/study/StudyClient";
+import RetryButton from "@/components/RetryButton";
+import RefJumpBar from "@/components/RefJumpBar";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ ref: string }>; searchParams: Promise<{ view?: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { ref } = await params;
+  const p = parseUrlRef(ref);
+  if (!p?.book) return { title: "לימוד" };
+  const he = heRefFromUrl(p.base);
+  return {
+    title: he,
+    description: `לימוד ${he} עם המפרשים, מפת מחלוקות לפי מפרש, הלכה ומקבילות — ספר הקודש`,
+    openGraph: { title: `${he} · ספר הקודש`, locale: "he_IL", type: "article" },
+    alternates: { canonical: studyHref(p.base) },
+  };
+}
+
+export default async function StudyPage({ params, searchParams }: Params) {
+  const { ref } = await params;
+  const { view } = await searchParams;
+  const parsed = parseUrlRef(ref);
+
+  if (!parsed?.book) {
+    return (
+      <Problem title="מראה המקום לא זוהה" detail={`לא מצאנו ספר בשם "${decodeURIComponent(ref)}". נסו לחפש שוב:`}>
+        <div className="mx-auto mt-6 max-w-xl text-start">
+          <RefJumpBar compact autoFocus />
+        </div>
+      </Problem>
+    );
+  }
+
+  // המפרשים שמצוטטים במפת המחלוקות נטענים תמיד, גם אם אינם בין המפרשים המרכזיים
+  const rawDisputes = await getDisputesForRef(parsed.base).catch(() => []);
+  const cited = [...new Set(rawDisputes.flatMap((d) => d.positions.flatMap((p) => p.holders.map((h) => h.slug))))];
+  let text: StudyBase;
+  let commentary: Promise<CommentaryData>;
+  try {
+    // הזרמה: הטקסט מוצג מיד, טקסטי הפירושים מגיעים כ-Promise ומוזרמים ללקוח כשהם מוכנים
+    const res = await getStudyBase(parsed.base, { alsoLoad: cited });
+    text = res.base;
+    commentary = res.loadCommentary();
+    commentary.catch(() => undefined); // השגיאה מוצגת בלקוח
+  } catch (e) {
+    const msg = e instanceof SefariaError ? e.message : "שגיאה לא צפויה בטעינת הטקסט";
+    return (
+      <Problem title={`לא הצלחנו לטעון את ${heRefFromUrl(parsed.base)}`} detail={msg}>
+        <div className="mt-6 flex justify-center gap-3">
+          <RetryButton />
+          <Link href="/" className="rounded-xl border border-line px-4 py-2 hover:border-accent">לספרייה</Link>
+        </div>
+      </Problem>
+    );
+  }
+
+  if (text.segments.length === 0) {
+    return (
+      <Problem title={`אין טקסט עבור ${heRefFromUrl(parsed.base)}`} detail="ייתכן שהפרק או הדף אינם קיימים בספר זה.">
+        <div className="mt-6 flex justify-center gap-3">
+          {text.next && <Link href={studyHref(text.next)} className="rounded-xl bg-accent px-4 py-2 font-semibold text-bg">להמשך</Link>}
+          <Link href="/" className="rounded-xl border border-line px-4 py-2">לספרייה</Link>
+        </div>
+      </Problem>
+    );
+  }
+
+  const disputes = reanchorDisputes(rawDisputes, text.segments);
+  let initialSegment = 1;
+  if (parsed.focus.length) {
+    const hit = text.segments.find((s) => parsed.focus.every((f, i) => s.path[i] === f));
+    if (hit) initialSegment = hit.n;
+  } else if (disputes.length) {
+    initialSegment = Math.min(...disputes.map((d) => d.segment));
+  }
+
+  const initialView = view === "daf" || view === "continuous" ? view : "clean";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: text.heRef,
+    inLanguage: "he",
+    isPartOf: { "@type": "Book", name: parsed.book.he, alternateName: parsed.book.en },
+    citation: text.ref,
+    url: `${siteUrl()}${studyHref(text.urlRef)}`,
+    isAccessibleForFree: true,
+    publisher: { "@type": "Organization", name: "ספר הקודש" },
+    sourceOrganization: { "@type": "Organization", name: "Sefaria", url: "https://www.sefaria.org" },
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <StudyClient key={text.urlRef} base={text} commentary={commentary} disputes={disputes} initialSegment={initialSegment} initialView={initialView} />
+    </>
+  );
+}
+
+function Problem({ title, detail, children }: { title: string; detail: string; children?: React.ReactNode }) {
+  return (
+    <main className="animate-pop mx-auto max-w-2xl px-4 py-20 text-center">
+      <p className="animate-float text-6xl" style={{ ["--dur" as string]: "4s" }}>📚</p>
+      <h1 className="mt-4 font-serif text-3xl font-bold">{title}</h1>
+      <p className="mt-3 text-muted">{detail}</p>
+      {children}
+    </main>
+  );
+}

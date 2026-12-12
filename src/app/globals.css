@@ -1,0 +1,967 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
+
+:root,
+[data-theme="day"] {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface-2: #f2eee8;
+  --ink: #1d1b18;
+  --muted: #6b6459;
+  --line: #e4ddd2;
+  --accent: #7a4b1e;
+  --accent-soft: #f1e4d3;
+  --gold: #7f5a1c;
+  --pos-a: #2f6f8f;
+  --pos-b: #9a4a2c;
+  --pos-c: #4f7a3a;
+  --pos-d: #6d4c8f;
+  --c-tanakh: #3b7dd8;
+  --c-mishnah: #2f9e6e;
+  --c-bavli: #e08a1e;
+  --c-yerushalmi: #d4537e;
+  --c-tosefta: #2f9e8f;
+  --c-midrash: #8a63d2;
+  --c-halakha: #b0772a;
+  --pink: #f4a6c0;
+  --sky: #9fd3f5;
+  --mint: #a8e6c9;
+  --sun: #ffd166;
+  --wood: #b07a45;
+  --wood-dark: #7d5230;
+  --glow: rgba(224, 138, 30, 0.35);
+  --hl-sun: rgba(255, 209, 102, 0.45);
+  --hl-mint: rgba(120, 214, 170, 0.4);
+  --hl-sky: rgba(120, 190, 240, 0.38);
+  --hl-pink: rgba(244, 150, 186, 0.4);
+  --hl-peach: rgba(255, 160, 100, 0.42);
+  --hl-lilac: rgba(180, 150, 240, 0.4);
+  --hl-stone: rgba(150, 150, 150, 0.35);
+  --hl-rose: rgba(240, 100, 100, 0.35);
+  --search: rgba(255, 170, 40, 0.55);
+}
+
+[data-theme="sepia"] {
+  --bg: #f4ecd8;
+  --surface: #faf3e3;
+  --surface-2: #eadfc4;
+  --ink: #3b2f1e;
+  --muted: #6a5b42;
+  --line: #d9caa6;
+  --accent: #7a4b1e;
+  --accent-soft: #ead7b5;
+  --gold: #7d5819;
+  --pos-a: #2d5f78;
+  --pos-b: #8f4123;
+  --pos-c: #4a6b31;
+  --pos-d: #5f4380;
+  --c-tanakh: #346fb8;
+  --c-mishnah: #2b8a60;
+  --c-bavli: #c9761a;
+  --c-yerushalmi: #bd4a70;
+  --c-tosefta: #2b8a7e;
+  --c-midrash: #7a58b8;
+  --c-halakha: #9c6a24;
+  --pink: #e9a2b4;
+  --sky: #a9cde4;
+  --mint: #b3dcb9;
+  --sun: #f2c45a;
+  --wood: #a06c3a;
+  --wood-dark: #6e4524;
+  --glow: rgba(201, 118, 26, 0.35);
+  --hl-sun: rgba(242, 196, 90, 0.5);
+  --hl-mint: rgba(120, 190, 140, 0.42);
+  --hl-sky: rgba(110, 170, 215, 0.4);
+  --hl-pink: rgba(225, 140, 170, 0.42);
+  --hl-peach: rgba(230, 150, 90, 0.42);
+  --hl-lilac: rgba(165, 135, 215, 0.4);
+  --hl-stone: rgba(140, 130, 120, 0.35);
+  --hl-rose: rgba(215, 95, 95, 0.36);
+  --search: rgba(230, 150, 30, 0.55);
+}
+
+[data-theme="night"] {
+  /* עור כהה ומוזהב — כמו כריכת גמרא ישנה */
+  --bg: #14100b;
+  --surface: #1d1812;
+  --surface-2: #29221a;
+  --ink: #efe6d2;
+  --muted: #b5a78c;
+  --line: #3b3126;
+  --accent: #e2b65c;
+  --accent-soft: #3a2d17;
+  --gold: #e2b65c;
+  --pos-a: #7fbad8;
+  --pos-b: #e8957a;
+  --pos-c: #a3c98a;
+  --pos-d: #c0a3e3;
+  --c-tanakh: #7fb0ef;
+  --c-mishnah: #6fcf9f;
+  --c-bavli: #f0b456;
+  --c-yerushalmi: #ee93b4;
+  --c-tosefta: #5fc7b8;
+  --c-midrash: #b498ea;
+  --c-halakha: #d9a35a;
+  --pink: #7d4258;
+  --sky: #2c4e66;
+  --mint: #2c5543;
+  --sun: #85651f;
+  --wood: #5a3d24;
+  --wood-dark: #3a2614;
+  --glow: rgba(226, 182, 92, 0.28);
+  --hl-sun: rgba(200, 160, 50, 0.35);
+  --hl-mint: rgba(70, 160, 120, 0.35);
+  --hl-sky: rgba(70, 130, 190, 0.38);
+  --hl-pink: rgba(190, 90, 130, 0.38);
+  --hl-peach: rgba(200, 110, 50, 0.38);
+  --hl-lilac: rgba(130, 100, 190, 0.4);
+  --hl-stone: rgba(150, 150, 150, 0.3);
+  --hl-rose: rgba(190, 60, 60, 0.38);
+  --search: rgba(226, 182, 92, 0.48);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-pos-a: var(--pos-a);
+  --color-pos-b: var(--pos-b);
+  --color-pos-c: var(--pos-c);
+  --color-pos-d: var(--pos-d);
+  --color-tanakh: var(--c-tanakh);
+  --color-mishnah: var(--c-mishnah);
+  --color-bavli: var(--c-bavli);
+  --color-yerushalmi: var(--c-yerushalmi);
+  --color-tosefta: var(--c-tosefta);
+  --color-midrash: var(--c-midrash);
+  --color-halakha: var(--c-halakha);
+  --color-pink: var(--pink);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-sun: var(--sun);
+  --color-wood: var(--wood);
+  --font-sans: "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
+  --font-serif: "Frank Ruhl Libre", "David", "Times New Roman", serif;
+  --font-rashi: "Noto Rashi Hebrew", "Frank Ruhl Libre", "David", serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-image: var(--vignette, none);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* טקסט מקור מנוקד */
+.text-source {
+  font-family: var(--font-serif);
+  line-height: 1.9;
+}
+
+/* טקסטים מ-Sefaria מכילים HTML בסיסי */
+.sefaria-html b,
+.sefaria-html strong {
+  font-weight: 700;
+}
+.sefaria-html i {
+  font-style: normal;
+  color: var(--muted);
+}
+.sefaria-html sup,
+.sefaria-html .footnote-marker,
+.sefaria-html .footnote {
+  display: none;
+}
+.sefaria-html big {
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* ═══════════════════════ אנימציות ═══════════════════════ */
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.85); }
+  60% { opacity: 1; transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 6deg)); }
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.08); }
+  66% { transform: translate(-20px, 15px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0); }
+  50% { opacity: 1; transform: scale(1) rotate(90deg); }
+}
+@keyframes flame {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  50% { transform: scale(1.15) rotate(3deg); }
+}
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+@keyframes page-flip {
+  0% { transform: rotateY(0); }
+  50%, 100% { transform: rotateY(-180deg); }
+}
+@keyframes bounce-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes ring {
+  0% { box-shadow: 0 0 0 0 var(--glow); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+
+.animate-fade-up { animation: fade-up 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+/* מעבר דפים: שקיפות בלבד, כדי לא לשבור אלמנטים fixed בתוך הדף */
+.animate-page { animation: fade-in 0.4s ease-out; }
+.animate-pop { animation: pop-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.animate-float { animation: float var(--dur, 7s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.animate-drift { animation: drift var(--dur, 18s) ease-in-out infinite; }
+.animate-wiggle:hover { animation: wiggle 0.4s ease-in-out; }
+.animate-flame { animation: flame 1.2s ease-in-out infinite; display: inline-block; }
+.animate-bounce-soft { animation: bounce-soft 1.8s ease-in-out infinite; }
+.animate-ring { animation: ring 1.6s ease-out infinite; }
+
+.text-gradient {
+  background: linear-gradient(90deg, var(--c-tanakh), var(--c-yerushalmi), var(--c-bavli), var(--c-mishnah), var(--c-tanakh));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 10s ease-in-out infinite;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* כרטיס "חמוד" שמתרומם במעבר עכבר */
+.lift {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px -12px var(--glow);
+}
+
+.press { transition: transform 0.12s ease; }
+.press:active { transform: scale(0.95); }
+
+/* כרטיסיות עם פס צבע עליון */
+.candy {
+  position: relative;
+  overflow: hidden;
+}
+.candy::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--c-tanakh), var(--c-mishnah), var(--c-bavli), var(--c-yerushalmi));
+}
+
+/* מדף עץ */
+.wood-shelf {
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+  box-shadow: 0 6px 10px -4px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* שדרת ספר */
+.book-spine {
+  position: relative;
+  line-height: 1.02;
+  border-radius: 4px 4px 2px 2px;
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.3s ease, filter 0.2s;
+  box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.12), inset 3px 0 0 rgba(255, 255, 255, 0.18);
+  transform-origin: bottom center;
+}
+.book-spine::before,
+.book-spine::after {
+  content: "";
+  position: absolute;
+  inset-inline: 4px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 2px;
+}
+.book-spine::before { top: 10px; }
+.book-spine::after { bottom: 10px; }
+.book-spine:hover { transform: translateY(-8px) rotate(-2deg); filter: brightness(1.06); }
+.book-spine[aria-expanded="true"] { transform: translateY(-16px); box-shadow: 0 10px 20px -6px var(--glow), inset -4px 0 0 rgba(0, 0, 0, 0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ---------------- כלי קריאה ---------------- */
+::highlight(dh) { background-color: color-mix(in oklab, var(--gold) 45%, transparent); color: inherit; }
+::highlight(search) {
+  background-color: var(--search);
+  color: inherit;
+}
+::highlight(search-current) {
+  background-color: var(--accent);
+  color: var(--bg);
+}
+.reader-source {
+  font-size: calc(var(--reader-scale, 1) * 1.35rem);
+  line-height: var(--reader-leading, 1.9);
+}
+.reader-source-daf {
+  font-size: calc(var(--reader-scale, 1) * 1.15rem);
+  line-height: var(--reader-leading, 1.9);
+}
+.reader-sans .text-source,
+.reader-sans.text-source {
+  font-family: var(--font-heebo, "Heebo"), system-ui, sans-serif;
+}
+.reader-noto .text-source,
+.reader-noto.text-source {
+  font-family: "Noto Serif Hebrew", serif;
+}
+.reader-david .text-source,
+.reader-david.text-source {
+  font-family: "David Libre", "David", serif;
+}
+/* קריאה בציבור: אותיות גדולות במיוחד, ממורכז */
+.reader-public .reader-source {
+  font-size: calc(var(--reader-scale, 1) * 2.1rem);
+  line-height: 2.1;
+  text-align: center;
+}
+.reader-public .seg-badges,
+.reader-public .en-text {
+  display: none;
+}
+/* תצוגה נקייה צפופה */
+.reader-compact ol > li > div {
+  padding-block: 0.35rem;
+}
+.reader-compact .seg-num {
+  margin-top: 0.25rem;
+}
+.reader-compact .seg-badges {
+  margin-top: 0.25rem;
+}
+/* קטע שכבר נקרא */
+.seg-read {
+  position: relative;
+}
+.seg-read::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-end: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c-mishnah);
+  border: 2px solid var(--bg);
+}
+/* חיפוש בדף: רק קטעים עם תוצאה */
+.only-matches li:not(:has([data-match])) {
+  display: none;
+}
+/* אותיות מרחפות בזהב בערכת הלילה */
+[data-theme="night"] .float-letter {
+  color: var(--gold) !important;
+  opacity: 0.3 !important;
+  text-shadow: 0 0 12px color-mix(in oklab, var(--gold) 45%, transparent);
+}
+@keyframes dice-roll {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(400deg) scale(1.35); }
+  100% { transform: rotate(720deg) scale(1); }
+}
+.dice-roll { animation: dice-roll 0.65s cubic-bezier(.2,.9,.3,1.2); }
+
+/* "תעודה כ-PDF": בהדפסה רק התעודה */
+@media print {
+  body.printing-cert header, body.printing-cert footer, body.printing-cert nav { display: none !important; }
+  body.printing-cert main > :not(.cert-wrap) { display: none !important; }
+  body.printing-cert .cert-wrap { margin: 0 !important; border: 0 !important; box-shadow: none !important; }
+}
+
+mark.kw-mark { background: color-mix(in oklab, var(--gold) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+@keyframes vs-in {
+  0% { transform: scale(0) rotate(-200deg); opacity: 0; }
+  70% { transform: scale(1.25) rotate(12deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+.vs-badge { animation: vs-in 0.7s cubic-bezier(.2,.9,.3,1.3) 0.25s both; }
+@media (prefers-reduced-motion: reduce) { .vs-badge { animation: none; } }
+
+/* מפת המחלוקות בהדפסה: הרשימה המסוננת ברוחב מלא, כל כרטיס שלם בעמוד */
+@media print {
+  .disputes-grid { display: block !important; }
+  .disputes-grid article, .disputes-grid li { break-inside: avoid; box-shadow: none !important; }
+}
+
+/* ניווט: פרק/עמוד שנלמד */
+.learned-cell { position: relative; border-color: color-mix(in oklab, var(--c-mishnah) 60%, var(--line)) !important; background: color-mix(in oklab, var(--c-mishnah) 14%, var(--surface)); }
+.learned-cell::after { content: "✓"; position: absolute; top: -2px; inset-inline-end: 2px; font-size: 0.6rem; color: var(--c-mishnah); font-family: var(--font-sans, sans-serif); }
+
+@keyframes anchor-flash { 0%, 60% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 70%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.anchor-flash { animation: anchor-flash 2.4s ease-out; }
+
+/* מצב ריכוז במסך הלימוד: גם כותרת האתר נעלמת */
+html.study-focus [data-site-header] { display: none; }
+
+/* ---- 12ו: עזרי קריאה ---- */
+.print-cover { display: none; }
+@media print {
+  html.print-designed .print-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 92vh; page-break-after: always; break-after: page; border: 4px double #9a7b2f; padding: 3rem; text-align: center; color: #111; }
+  html.print-designed .print-cover h1 { font-family: var(--font-serif, serif); font-size: 2.6rem; font-weight: 900; margin: 1rem 0; }
+  html.print-designed .print-cover-orn { font-size: 2.4rem; color: #9a7b2f; }
+  html.print-designed .print-cover-sub { letter-spacing: .3em; color: #555; }
+  html.print-designed .print-cover-ded { margin-top: 2rem; font-style: italic; }
+  html.print-designed .print-cover-date { margin-top: 2rem; color: #666; font-size: .9rem; }
+  html.print-designed [data-study-scroll] ol, html.print-designed [data-study-scroll] article { border: 2px double #9a7b2f; padding: 1rem 1.25rem; }
+  html.print-designed .seg-badges { display: none !important; }
+}
+
+/* מצב מינימלי: בלי עיטורים, אותיות מרחפות וצללים מפוארים */
+html.minimal .float-letter, html.minimal .orn-mark, html.minimal [data-candle] { display: none !important; }
+html.minimal .sefer-frame { border: 1px solid var(--line) !important; box-shadow: none !important; background-image: none !important; }
+html.minimal .sefer-frame::before, html.minimal .sefer-frame::after { display: none !important; }
+html.minimal .gilt, html.minimal .text-gradient { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--ink) !important; }
+/* מרקם קלף: גרעיניות עדינה ברקע (בעיקר בערכת הקלף) */
+html.parchment-tex body { background-image: radial-gradient(circle at 20% 15%, color-mix(in oklab, var(--gold) 9%, transparent) 0, transparent 45%), radial-gradient(circle at 80% 70%, color-mix(in oklab, var(--ink) 5%, transparent) 0, transparent 50%), repeating-radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--ink) 3%, transparent) 0 1px, transparent 1px 3px); background-attachment: fixed; }
+/* גוון לפי שעה ועונה — שכבה דקורטיבית שקופה */
+html[data-daypart] body::before, html[data-season] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+html[data-daypart="dawn"] body::before { background: linear-gradient(180deg, color-mix(in oklab, #f6b38a 12%, transparent), transparent 40%); }
+html[data-daypart="day"] body::before { background: linear-gradient(180deg, color-mix(in oklab, #9cc9ff 8%, transparent), transparent 35%); }
+html[data-daypart="dusk"] body::before { background: linear-gradient(180deg, color-mix(in oklab, #e07a5f 12%, transparent), transparent 45%); }
+html[data-daypart="night"] body::before { background: radial-gradient(ellipse at 50% -10%, color-mix(in oklab, #6c7bd8 10%, transparent), transparent 55%); }
+html[data-season="yamim-noraim"] body::after { box-shadow: inset 0 4px 0 #f5f1e6; }
+html[data-season="sukkot"] body::after { box-shadow: inset 0 4px 0 #7cb342; }
+html[data-season="chanukah"] body::after { box-shadow: inset 0 4px 0 #f2a541; background: radial-gradient(ellipse at 50% 100%, color-mix(in oklab, #f2a541 8%, transparent), transparent 50%); }
+html[data-season="pesach"] body::after { box-shadow: inset 0 4px 0 #8bc34a; }
+html[data-season="shavuot"] body::after { box-shadow: inset 0 4px 0 #66bb6a; }
+html[data-season="bein-hametzarim"] body::after { box-shadow: inset 0 4px 0 #78909c; }
+/* נר בלילה בדף הבית */
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(-2deg); opacity: .95; } 30% { transform: scale(1.08, .94) rotate(2deg); opacity: 1; } 60% { transform: scale(.94, 1.06) rotate(-1deg); opacity: .85; } }
+.candle { display: none; }
+html[data-theme="night"] .candle { display: inline-flex; }
+.candle-flame { width: .55rem; height: .9rem; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff6c8 0, #ffcc4d 45%, #f08c2a 75%, transparent 80%); box-shadow: 0 0 14px 4px color-mix(in oklab, #ffb347 55%, transparent); animation: flicker 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+.candle-body { width: .5rem; height: 1.4rem; margin-top: 1px; border-radius: 2px; background: linear-gradient(90deg, #efe3c8, #fffaf0, #e0d2b0); }
+
+@keyframes logo-spin { to { transform: rotate(360deg); } }
+.logo-ring { background: conic-gradient(from 0deg, transparent 0 55%, var(--gold) 80%, transparent 100%); -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%); mask: radial-gradient(circle, transparent 58%, #000 60%); animation: logo-spin 1.2s linear infinite; }
+
+.heat-cell { background: var(--surface-2); border-radius: 1px; transition: transform .2s; }
+.heat-cell:hover { transform: scaleY(1.6); }
+.heat-1 { background: color-mix(in oklab, var(--gold) 25%, var(--surface-2)); }
+.heat-2 { background: color-mix(in oklab, var(--gold) 50%, var(--surface-2)); }
+.heat-3 { background: color-mix(in oklab, var(--gold) 75%, var(--surface-2)); }
+.heat-4 { background: var(--gold); }
+.parasha-mark { display: inline-block; margin-inline: .4em; padding: 0 .45em; border: 1px solid color-mix(in oklab, var(--gold) 60%, transparent); border-radius: .4em; font-family: var(--font-sans, inherit); font-size: .55em; vertical-align: middle; color: var(--muted); }
+.parasha-mark[data-kind="פתוחה"] { display: block; width: max-content; margin: .6em auto .2em; }
+.ketiv { color: var(--muted); font-size: .85em; }
+.qere { color: var(--accent); }
+.tmark { border-bottom: 2px solid color-mix(in oklab, var(--gold) 70%, transparent); }
+.tmark::before { content: attr(data-tmark); display: inline-block; margin-inline-end: .25em; padding: 0 .35em; border-radius: .35em; background: var(--surface-2); color: var(--muted); font-family: var(--font-sans, inherit); font-size: .5em; font-weight: 600; vertical-align: super; line-height: 1.4; }
+.tmark[data-kind="question"] { border-color: var(--c-tanakh); }
+.tmark[data-kind="objection"], .tmark[data-kind="refutation"] { border-color: var(--c-bavli); }
+.tmark[data-kind="conclusion"], .tmark[data-kind="halakha"] { border-color: var(--c-mishnah); }
+abbr.gloss { text-decoration: underline dotted color-mix(in oklab, var(--gold) 70%, transparent); text-underline-offset: .3em; cursor: help; }
+.reader-memorize li:not([data-revealed]) .reader-source { filter: blur(7px); user-select: none; }
+.reader-memorize li .reader-source { transition: filter .35s; }
+.reader-dyslexia .text-source { letter-spacing: .06em !important; word-spacing: .3em; text-align: start !important; line-height: 2.3 !important; }
+.reader-dyslexia .comment-body { letter-spacing: .03em; word-spacing: .2em; line-height: 2; }
+.reader-frame > ol, .reader-frame > article { padding: 1.25rem; border: 3px double color-mix(in oklab, var(--gold) 65%, transparent); border-radius: 1.25rem; box-shadow: inset 0 0 0 6px var(--bg), inset 0 0 0 7px color-mix(in oklab, var(--gold) 35%, transparent); }
+@keyframes seg-enter { from { transform: scale(.985); } to { transform: none; } }
+.seg-enter { animation: seg-enter .35s cubic-bezier(.2,.9,.3,1.2); }
+mark.vw-mark { background: color-mix(in oklab, var(--gold) 28%, transparent); color: inherit; border-radius: .2em; }
+.comment-read { opacity: .78; }
+.dh-flash { background: color-mix(in oklab, var(--gold) 40%, transparent); border-radius: .2em; transition: background 1.2s; }
+
+.word-hover .text-source span:hover,
+.dict-mode .reader-source {
+  cursor: help;
+}
+.tts-active {
+  box-shadow: 0 0 0 3px var(--c-mishnah), 0 10px 30px -12px var(--glow);
+}
+.en-text {
+  font-family: Georgia, "Times New Roman", serif;
+  direction: ltr;
+  text-align: left;
+  font-size: calc(var(--reader-scale, 1) * 0.98rem);
+  line-height: 1.65;
+}
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .print-break {
+    break-inside: avoid;
+  }
+  .print-plain {
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    padding: 0 0 0.9rem !important;
+  }
+}
+
+/* הדגשת מילות החיפוש בתוצאות */
+.search-snippet b {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  border-radius: 0.25rem;
+  padding: 0 0.1rem;
+  font-weight: 700;
+}
+
+/* גיליון תחתון (טלפון) */
+@keyframes sheet-in {
+  from { translate: 0 100%; }
+  to { translate: 0 0; }
+}
+.sheet-in { animation: sheet-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.05); }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in { animation: none; }
+}
+.animate-bounce-thrice { animation: bounce-soft 0.9s ease-in-out 3; }
+
+/* השוואת נוסחים */
+:root { --diff-del: #b3261e; --diff-ins: #166132; }
+[data-theme="sepia"] { --diff-del: #a1281f; --diff-ins: #1f6b35; }
+[data-theme="night"] { --diff-del: #ff8a80; --diff-ins: #7ee2a0; }
+.diff-del { color: var(--diff-del); background: color-mix(in oklab, var(--diff-del) 12%, transparent); text-decoration: line-through; text-decoration-thickness: 1.5px; border-radius: 0.3em; padding: 0 0.15em; }
+.diff-ins { color: var(--diff-ins); background: color-mix(in oklab, var(--diff-ins) 14%, transparent); text-decoration: underline; text-underline-offset: 0.25em; border-radius: 0.3em; padding: 0 0.15em; }
+.diff-del-chip { color: var(--diff-del); background: color-mix(in oklab, var(--diff-del) 12%, transparent); }
+.diff-ins-chip { color: var(--diff-ins); background: color-mix(in oklab, var(--diff-ins) 14%, transparent); }
+
+/* ═══════════════════════ מראה של ספר / גמרא ═══════════════════════ */
+:root, [data-theme="day"] { --page: #fffdf8; }
+[data-theme="sepia"] { --page: #fbf4e2; }
+[data-theme="night"] {
+  --vignette: radial-gradient(ellipse 120% 80% at 50% 0%, rgba(226, 182, 92, 0.07), transparent 60%),
+    radial-gradient(ellipse 140% 100% at 50% 120%, rgba(0, 0, 0, 0.55), transparent 60%);
+  --page: #1a150f;
+  color-scheme: dark;
+}
+
+/* כתב רש״י */
+.font-rashi { font-family: var(--font-rashi); }
+
+/* כותרת עם קווי זהב כפולים ומשני צדיה ❖ */
+.orn-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+.orn-title::before,
+.orn-title::after {
+  content: "";
+  flex: 1 1 2rem;
+  max-width: 7rem;
+  height: 5px;
+  border-block: 1px solid color-mix(in oklab, var(--gold) 75%, transparent);
+}
+.orn-mark { color: var(--gold); font-size: 0.75em; }
+
+/* מסגרת כפולה של שער ספר */
+.sefer-frame {
+  position: relative;
+  border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--gold) 30%, transparent);
+  outline-offset: 5px;
+  background: var(--page);
+}
+.sefer-frame::before,
+.sefer-frame::after {
+  content: "❦";
+  position: absolute;
+  top: -0.85em;
+  padding-inline: 0.4em;
+  background: var(--bg);
+  color: var(--gold);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+.sefer-frame::before { inset-inline-start: 1.25rem; }
+.sefer-frame::after { inset-inline-end: 1.25rem; transform: scaleX(-1); }
+
+/* תיבה פותחת — המילה הראשונה בפרק, מוגדלת וממוסגרת כמו בדפוס */
+.tevah {
+  display: inline-block;
+  padding: 0.05em 0.35em 0.12em;
+  margin-inline-end: 0.2em;
+  font-size: 1.55em;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--gold);
+  border: 1px solid color-mix(in oklab, var(--gold) 60%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--gold) 30%, transparent);
+  outline-offset: 2px;
+  background: color-mix(in oklab, var(--gold) 8%, transparent);
+  vertical-align: baseline;
+}
+.daf-page .sefaria-html big,
+.daf-page .sefaria-html big strong,
+.daf-page .sefaria-html strong:first-child {
+  color: var(--gold);
+}
+
+/* דף בסגנון וילנא */
+.daf-page {
+  background: var(--page);
+  border: 1px solid color-mix(in oklab, var(--gold) 45%, var(--line));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.6);
+}
+.daf-runninghead {
+  border-bottom: 3px double color-mix(in oklab, var(--gold) 60%, transparent);
+}
+.daf-col + .daf-col { border-inline-start: 1px solid color-mix(in oklab, var(--gold) 30%, var(--line)); }
+.daf-col-head {
+  font-family: var(--font-serif);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 35%, transparent);
+}
+.daf-rashi {
+  font-family: var(--font-rashi);
+  font-size: calc(var(--reader-scale, 1) * 0.86rem);
+  line-height: 1.75;
+  text-align: justify;
+}
+.daf-rashi b,
+.daf-rashi strong {
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+.daf-main { text-align: justify; }
+.seg-selected {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 12%, transparent), transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 35%, transparent);
+}
+
+/* כותרת האתר: זהב בלילה, חום-דיו ביום ובקלף */
+:root .gilt, [data-theme="day"] .gilt, [data-theme="sepia"] .gilt {
+  background: none;
+  color: var(--accent);
+}
+[data-theme="night"] .gilt {
+  background: linear-gradient(180deg, #f6dc98 0%, #e2b65c 45%, #b8873a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.seal {
+  background: radial-gradient(circle at 35% 30%, #f3d58c, #c9963f 55%, #7d5626);
+  color: #2a1d0c;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 0 0 3px color-mix(in oklab, var(--gold) 35%, transparent), 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* קו מפריד מעוטר */
+.orn-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--gold);
+}
+.orn-rule::before,
+.orn-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 60%, transparent), transparent);
+}
+.rashi-comments .comment-body {
+  font-family: var(--font-rashi);
+  font-size: 0.95em;
+  line-height: 1.8;
+}
+.rashi-comments .comment-body b,
+.rashi-comments .comment-body strong { font-family: var(--font-serif); }
+/* כותרת דף: קו זהב כפול מתחתיה, כמו בראש פרק בספר מודפס */
+.orn-h::after {
+  content: "";
+  display: block;
+  width: min(9rem, 40%);
+  height: 5px;
+  margin-top: 0.55rem;
+  border-block: 1px solid color-mix(in oklab, var(--gold) 70%, transparent);
+}
+.text-center .orn-h::after,
+.orn-h.text-center::after { margin-inline: auto; }
+/* בלילה: הפס הצבעוני של הכרטיסים הופך לפס זהב, כמו חיתוך מוזהב של ספר */
+[data-theme="night"] .candy::before {
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #b8873a 15%, #f6dc98 50%, #b8873a 85%, transparent);
+}
+
+/* ═══════════════════════ שלב 11 ═══════════════════════ */
+/* טבעת מיקוד מוזהבת וברורה */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* סרגל גלילה וסימון טקסט בזהב */
+html { scrollbar-color: color-mix(in oklab, var(--gold) 45%, var(--line)) transparent; }
+::selection { background: color-mix(in oklab, var(--gold) 32%, transparent); color: inherit; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--gold) 40%, var(--line)); border-radius: 10px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+/* צל לכותרת בגלילה */
+.hdr-scrolled { box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.7); }
+/* מעבר חלק בין ערכות נושא */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, fill 0.35s ease !important;
+}
+/* פס ההתקדמות */
+.progress-fill { background: linear-gradient(90deg, var(--c-bavli), var(--c-yerushalmi), var(--c-tanakh)); }
+[data-theme="night"] .progress-fill { background: linear-gradient(90deg, #8a6424, #f6dc98, #b8873a); }
+/* דיבור המתחיל במפרשים בזהב */
+.daf-rashi b, .daf-rashi strong, .comment-dibur { color: var(--gold); }
+
+/* הגדרות קריאה */
+.reader-ragged .text-source, .reader-ragged .daf-main, .reader-ragged .daf-rashi, .reader-ragged .text-justify { text-align: start !important; }
+.reader-no-numbers .seg-num { display: none !important; }
+.reader-no-badges .seg-badges { display: none !important; }
+.reader-contrast { --ink: #ffffff; --muted: #e4dccb; --line: #6a5a42; }
+[data-theme="day"] .reader-contrast, :root:not([data-theme="night"]) .reader-contrast { --ink: #000000; --muted: #2f2a22; --line: #8c7f6a; }
+.reader-contrast .sefaria-html i { color: var(--ink); }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; }
+.daf-rashi { font-size: calc(var(--comment-scale, 1) * var(--reader-scale, 1) * 0.86rem); }
+.comment-body, .inline-comments { font-size: calc(var(--comment-scale, 1) * 1em); }
+
+/* צורת הדף: הדגשה הדדית במעבר עכבר */
+.seg-hover { background: color-mix(in oklab, var(--gold) 16%, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* הדפסה: צורת הדף נשארת בשלוש עמודות */
+@media print {
+  .daf-page { border: 0 !important; box-shadow: none !important; background: #fff !important; }
+  .daf-page .grid { display: grid !important; }
+  .daf-page .daf-col-head, .daf-page .text-gold, .daf-rashi b { color: #000 !important; }
+  .daf-rashi { font-size: 8.5pt !important; }
+  .reader-source-daf { font-size: 11pt !important; }
+  .seg-selected, .seg-hover { background: none !important; box-shadow: none !important; }
+}
+
+/* --- שלב 12ב: העדפות תצוגה גלובליות --- */
+.text-source,
+.sefaria-html { letter-spacing: var(--reader-ls, 0); }
+/* "עיניים עייפות": גוון חם ופחות כחול */
+html.warm-eyes body { filter: sepia(0.28) saturate(0.9) brightness(0.97); }
+/* צבע העיטורים בלילה: כסף / נחושת */
+html[data-theme="night"][data-gilt="silver"] { --gold: #c9ced6; --accent: #c9ced6; --accent-soft: #2c2e33; }
+html[data-theme="night"][data-gilt="copper"] { --gold: #e0956a; --accent: #e0956a; --accent-soft: #3a2418; }
+
+/* גופן ממשק לבחירה (הגדרות) */
+html[data-ui-font="serif"] body { font-family: var(--font-serif); }
+html[data-ui-font="system"] body { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+/* פלטת Okabe–Ito לשיטות — מובחנת גם בעיוורון צבעים */
+html.colorblind { --pos-a: #0068a5; --pos-b: #a64b00; --pos-c: #00785a; --pos-d: #a0507e; }
+html.colorblind[data-theme="night"] { --pos-a: #56b4e9; --pos-b: #e69f00; --pos-c: #3fd0a5; --pos-d: #e3a3c9; }
+/* אזורי לחיצה גדולים */
+html.big-targets button, html.big-targets a.press, html.big-targets select, html.big-targets input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { min-height: 44px; }
+html.big-targets input[type="checkbox"], html.big-targets input[type="radio"] { width: 1.4rem; height: 1.4rem; }
+
+/* הדפסת פרק כחוברת A5 (מסך הלימוד → עוד → הדפסה כחוברת; גודל העמוד מוזרק בזמן ההדפסה) */
+@media print {
+  html.print-a5 { font-size: 11pt; }
+}
+
+/* ---- 12ו: כרטיסי מחלוקת בעיצוב קלף (יום ולילה) ותצוגת קרב ---- */
+html.dispute-parchment .dispute-card {
+  --parch-1: #f6ead0;
+  --parch-2: #e9d6ab;
+  --parch-ink: #3b2a14;
+  background:
+    radial-gradient(120% 80% at 50% 0%, transparent 60%, rgb(120 80 30 / 0.18)),
+    repeating-linear-gradient(0deg, rgb(120 80 30 / 0.035) 0 2px, transparent 2px 5px),
+    linear-gradient(160deg, var(--parch-1), var(--parch-2));
+  color: var(--parch-ink);
+  border: 1px solid #b8955a;
+  box-shadow: inset 0 0 28px rgb(120 80 30 / 0.28), 0 6px 18px rgb(60 40 10 / 0.25);
+  font-family: var(--font-serif, serif);
+}
+html.dispute-parchment .dispute-card :where(section, p, .bg-surface, .bg-surface-2\/70) {
+  background-color: transparent;
+}
+html.dispute-parchment .dispute-card :where(.text-muted) {
+  color: color-mix(in oklab, var(--parch-ink) 72%, transparent);
+}
+html.dispute-parchment .dispute-card :where(.text-accent) {
+  color: #8a3b12;
+}
+html.dispute-parchment[data-theme="night"] .dispute-card {
+  --parch-1: #3a2c19;
+  --parch-2: #2a1f11;
+  --parch-ink: #f1e2c0;
+  border-color: #8b6a35;
+  box-shadow: inset 0 0 32px rgb(0 0 0 / 0.55), 0 6px 18px rgb(0 0 0 / 0.45);
+}
+html.dispute-parchment[data-theme="night"] .dispute-card :where(.text-accent) {
+  color: #f0b860;
+}
+.battle-in-start {
+  animation: battle-in-start 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.battle-in-end {
+  animation: battle-in-end 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.battle-vs {
+  animation: battle-vs 1.4s ease-in-out infinite;
+}
+.battle-hit {
+  animation: battle-hit 0.45s ease-out both;
+}
+@keyframes battle-in-start {
+  from { transform: translateX(60%); opacity: 0; }
+}
+@keyframes battle-in-end {
+  from { transform: translateX(-60%); opacity: 0; }
+}
+@keyframes battle-vs {
+  50% { transform: scale(1.15) rotate(-6deg); }
+}
+@keyframes battle-hit {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-in-start, .battle-in-end, .battle-vs, .battle-hit { animation: none; }
+}
+
+/* 12ז — טעמי המקרא בצבע עדין */
+.teamim {
+  color: color-mix(in oklab, var(--gold) 80%, var(--ink));
+}
+html[data-theme="night"] .teamim {
+  color: color-mix(in oklab, var(--gold) 70%, var(--ink));
+}
+
+/* 12ז — גרף רשת המפרשים: אדום להסכמה-שלילית (מחלוקת), ירוק להסכמה; קריאים בכל ערכה */
+:root {
+  --net-bad: #b3261e;
+  --net-ok: #1f6b3c;
+}
+html[data-theme="night"] {
+  --net-bad: #ff8a80;
+  --net-ok: #7ed6a0;
+}
+
+/* ---------------- 12ז: Windows High Contrast / ניגודיות מערכת (N428, N449) ---------------- */
+@media (forced-colors: active) {
+  a { text-decoration: underline; }
+  button, [role="button"], input, select, textarea { border: 1px solid ButtonText; }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .teamim { color: inherit !important; }
+  mark, ::highlight(search), ::highlight(dh) { background: Highlight; color: HighlightText; }
+}
+@media (prefers-contrast: more) {
+  :root { --muted: var(--ink); --line: currentColor; }
+  .teamim { color: inherit !important; }
+}
+
+/* N384: אות פותחת מעוטרת */
+.reader-dropcap > ol > li:first-child .sefaria-html::first-letter,
+.reader-dropcap > article:first-child::first-letter {
+  float: inline-start;
+  font-size: 3.1em;
+  line-height: 0.9;
+  font-weight: 700;
+  color: var(--gold);
+  padding-inline-end: 0.12em;
+}
+
+/* ---------------- 12ח: ערכות נוספות ---------------- */
+/* N377: עיטורי תכלת (בשבת או לפי בחירה) */
+html[data-gilt="tekhelet"] { --gold: #6bb6ec; --accent: #6bb6ec; --accent-soft: #14283a; }
+html[data-theme="day"][data-gilt="tekhelet"], html[data-theme="sepia"][data-gilt="tekhelet"] { --gold: #1d5f8c; --accent: #1d5f8c; --accent-soft: #dcebf6; }
+/* N378: ניגודיות גבוהה מלאה — בכל ערכה */
+html.hc-theme[data-theme="night"] { --bg: #000; --surface: #0a0a0a; --surface-2: #141414; --ink: #fff; --muted: #f0f0f0; --line: #fff; --accent: #ffe14d; --gold: #ffe14d; --accent-soft: #2a2500; }
+html.hc-theme[data-theme="day"], html.hc-theme[data-theme="sepia"] { --bg: #fff; --surface: #fff; --surface-2: #f2f2f2; --ink: #000; --muted: #1a1a1a; --line: #000; --accent: #0b3d91; --gold: #0b3d91; --accent-soft: #e6eefc; }
+html.hc-theme a { text-decoration: underline; }
+html.hc-theme :where(button, input, select, textarea) { border-color: var(--ink); }
+/* N449: AAA — טקסט משני בניגודיות 7:1 */
+html.aaa-contrast[data-theme="night"] { --muted: #e6dfd0; }
+html.aaa-contrast[data-theme="day"], html.aaa-contrast[data-theme="sepia"] { --muted: #3a342b; --accent: #5e3510; }
+/* N397: ספר כיס */
+html.pocket-mode main { padding-inline: 0.5rem; }
+html.pocket-mode .sefaria-html { font-size: 1.12em; line-height: 1.8; }
+html.pocket-mode header nav, html.pocket-mode footer { font-size: 0.9em; }
+
+/* סבב 9: חכמים, מרקר */
+.sage-link { cursor: pointer; color: var(--gold); border-bottom: 1px dotted currentColor; }
+.sage-link:hover, .sage-link:focus-visible { background: color-mix(in oklab, var(--gold) 18%, transparent); }
+::highlight(mark-yellow) { background-color: color-mix(in oklab, #facc15 42%, transparent); }
+::highlight(mark-green) { background-color: color-mix(in oklab, #4ade80 38%, transparent); }
+::highlight(mark-pink) { background-color: color-mix(in oklab, #f472b6 38%, transparent); }

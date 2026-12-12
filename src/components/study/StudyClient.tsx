@@ -1,0 +1,1103 @@
+"use client";
+
+import { parashaOf } from "@/data/parashot";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { copyText, toast } from "@/lib/toast";
+import { toggleBookmark, bookmarksStore, bookmarkKey } from "@/lib/bookmarks";
+import { countWords, readingMinutes } from "@/lib/extras";
+import { cycleTheme, themeLabel } from "@/components/ThemeSwitcher";
+import { fromHebrewNumeral } from "@/lib/refs";
+import ChavrutaPanel, { ChavrutaLauncher } from "./ChavrutaPanel";
+import OfflineSaveButton from "@/components/pwa/OfflineSaveButton";
+import { chavrutaStore, ensureClientId } from "@/lib/chavruta";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { CommentaryData, StudyBase, StudyText } from "@/lib/sefaria";
+import type { DisputeDTO } from "@/lib/disputes";
+import { findBook } from "@/lib/catalog";
+import { heRefFromUrl, parseUrlRef, studyHref } from "@/lib/refs";
+import { bookUnits, type Book } from "@/lib/catalog";
+import { saveLastPlace } from "@/lib/progress";
+import { markCompleted, recordStudy, statsStore, tickStudyMinute, unmarkCompleted } from "@/lib/stats";
+import { createPlan, planProgress, plansStore } from "@/lib/plans";
+import { lastSegmentStore, scaleByViewStore } from "@/lib/study-extras";
+import { haptic, notesStore, settingsStore, type ViewMode } from "@/lib/reader";
+import { highlightMatches, speakSequence, textIncludes } from "@/lib/browser-tools";
+import { stripHtml } from "@/lib/text-utils";
+import { addVisit, chapterNotesStore, starKey, starredStore, toggleStar, viewByCorpusStore, visitsStore } from "@/lib/study-extras";
+import { dayKey } from "@/lib/stats";
+import TtsBar from "./TtsBar";
+import NavPanel from "./NavPanel";
+import { CleanView, ContinuousView, DafView, type SourceProps } from "./SourceText";
+import { burstConfetti } from "@/components/fun/confetti";
+import StudyMore from "./StudyMore";
+import DepthPanel from "./DepthPanel";
+import ReaderToolbar from "./ReaderToolbar";
+import DepthSheet from "./DepthSheet";
+import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
+import WordPopover from "./WordPopover";
+import SageCard from "./SageCard";
+import Marker from "./Marker";
+import SideBySide from "./SideBySide";
+import { AudioOnly, Captions, CardMode, ChapterMap, GoalRing, MultiSelectBar, UnitSlider, WordMagnifier } from "./ReadingAids";
+import { hotSegments, isLongSwipe, rangeBetween } from "@/lib/reading-tools";
+import { ttsRateByBookStore } from "@/lib/study-extras";
+
+type MobileTab = "nav" | "text" | "depth";
+
+interface Props {
+  base: StudyBase;
+  /** טקסטי הפירושים — מגיעים בהזרמה אחרי שהטקסט כבר מוצג */
+  commentary: Promise<CommentaryData>;
+  disputes: DisputeDTO[];
+  initialSegment: number;
+  initialView: ViewMode;
+}
+
+const EMPTY: CommentaryData = { commentary: {} };
+
+function subscribeDesktop(cb: () => void) {
+  const mq = window.matchMedia("(min-width: 1024px)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+const useIsDesktop = () =>
+  useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => true,
+  );
+
+export default function StudyClient({ base, commentary: commentaryPromise, disputes, initialSegment, initialView }: Props) {
+  const [loaded, setLoaded] = useState<CommentaryData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    commentaryPromise.then(
+      (d) => alive && setLoaded(d),
+      (e: unknown) => alive && (setLoaded(EMPTY), setLoadError(e instanceof Error && e.message ? e.message : "טעינת הפירושים נכשלה")),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [commentaryPromise]);
+  const commentaryLoading = loaded === null;
+  const text: StudyText = useMemo(() => ({ ...base, ...(loaded ?? EMPTY) }), [base, loaded]);
+  const warning = loadError ? `הפירושים לא נטענו (${loadError}). הטקסט זמין במלואו — נסו לרענן.` : text.warning;
+  // טעינה חוזרת של הפירושים בלבד, בלי לרענן את הדף. פירושים שכבר נטענו שמורים במטמון השרת,
+  // כך שבפועל רק החסרים נשלפים שוב מ-Sefaria
+  const [retrying, setRetrying] = useState(false);
+  const retryCommentary = useCallback(async () => {
+    setRetrying(true);
+    try {
+      const res = await fetch(`/api/text/${encodeURIComponent(base.urlRef)}?retry=${Date.now()}`, { cache: "no-store" });
+      const j = (await res.json().catch(() => null)) as (CommentaryData & { error?: string }) | null;
+      if (!res.ok || !j?.commentary) throw new Error(j?.error || `שגיאה ${res.status}`);
+      setLoaded({ commentary: j.commentary, warning: j.warning, failedRefs: j.failedRefs });
+      setLoadError(null);
+      toast(j.failedRefs?.length ? `${j.failedRefs.length} פירושים עדיין חסרים — אפשר לנסות שוב בעוד רגע` : "כל הפירושים נטענו", j.failedRefs?.length ? "⏳" : "✅");
+    } catch (e) {
+      toast(`הטעינה החוזרת נכשלה: ${e instanceof Error ? e.message : "שגיאת רשת"}`, "⚠️");
+    } finally {
+      setRetrying(false);
+    }
+  }, [base.urlRef]);
+
+  const [segment, setSegment] = useState(initialSegment);
+  const [view, setView] = useState<ViewMode>(initialView);
+  const [navOpen, setNavOpen] = useState(true);
+  const [focusMode, setFocusMode] = useState(false);
+  // מצב ריכוז מסתיר גם את כותרת האתר העליונה
+  useEffect(() => {
+    document.documentElement.classList.toggle("study-focus", focusMode);
+    return () => document.documentElement.classList.remove("study-focus");
+  }, [focusMode]);
+  const router = useRouter();
+  const [mobileTab, setMobileTab] = useState<MobileTab>("text");
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // שמירת מיקום הגלילה בכל לשונית בטלפון (טקסט / מפרשים / ניווט)
+  const tabScroll = useRef<Record<string, number>>({});
+  const tabFirst = useRef(true);
+  const switchTab = useCallback(
+    (t: MobileTab) => {
+      tabScroll.current[mobileTab] = window.scrollY;
+      setMobileTab(t);
+    },
+    [mobileTab],
+  );
+  useEffect(() => {
+    if (tabFirst.current) {
+      tabFirst.current = false;
+      return;
+    }
+    window.scrollTo(0, tabScroll.current[mobileTab] ?? 0);
+  }, [mobileTab]);
+  const [depthTab, setDepthTab] = useState<DepthTab>("map");
+  const isDesktop = useIsDesktop();
+  const settings = settingsStore.use();
+  /** קישור לפרק אחר ששומר על התצוגה הנוכחית */
+  const navHref = useCallback((r: string) => studyHref(r) + (view !== "clean" ? `?view=${view}` : ""), [view]);
+
+  // התצוגה האחרונה לכל קורפוס: בלי ?view בכתובת — חוזרים לתצוגה שבחרתם בפעם הקודמת בקורפוס הזה
+  const viewRestored = useRef(false);
+  useEffect(() => {
+    if (viewRestored.current) return;
+    viewRestored.current = true;
+    if (new URL(window.location.href).searchParams.has("view") || !base.corpus) return;
+    const v = viewByCorpusStore.get()[base.corpus];
+    if (v && v !== view) setView(v);
+  }, [base.corpus, view]);
+  useEffect(() => {
+    if (viewRestored.current && base.corpus) viewByCorpusStore.set((m) => (m[base.corpus!] === view ? m : { ...m, [base.corpus!]: view }));
+  }, [view, base.corpus]);
+
+  // מונה חזרות: כל יום שבו פתחתם את הפרק
+  const visits = visitsStore.use();
+  useEffect(() => {
+    visitsStore.set((all) => addVisit(all, base.urlRef, dayKey()));
+  }, [base.urlRef]);
+  const timesLearned = visits[base.urlRef]?.length ?? 0;
+  const notes = notesStore.use();
+
+  const book = findBook(text.title);
+  const heRef = heRefFromUrl(text.urlRef);
+  // בתורה: שם הפרשה של הפסוק הנוכחי
+  const chapterNum = Number(text.urlRef.split(".")[1]);
+  const parasha = book && chapterNum ? parashaOf(book.en, chapterNum, segment) : null;
+  const minutes = useMemo(() => readingMinutes(countWords(text.segments.map((s) => s.html))), [text.segments]);
+  const segLabel = text.segments.find((s) => s.n === segment)?.label ?? String(segment);
+  const bookmarks = bookmarksStore.use();
+  const isBookmarked = bookmarks.some((b) => b.key === bookmarkKey(text.urlRef, segment));
+
+  // טעינה מוקדמת של הפרק הבא והקודם — מעבר מיידי
+  useEffect(() => {
+    if (text.next) router.prefetch(navHref(text.next));
+    if (text.prev) router.prefetch(navHref(text.prev));
+  }, [router, text.next, text.prev, navHref]);
+
+  const disputeCounts = useMemo(() => {
+    const m: Record<number, number> = {};
+    for (const d of disputes) m[d.segment] = (m[d.segment] ?? 0) + 1;
+    return m;
+  }, [disputes]);
+
+  useEffect(() => {
+    saveLastPlace({ urlRef: text.urlRef, heRef, segment, excerpt: stripHtml(text.segments.find((x) => x.n === segment)?.html ?? "").slice(0, 110) });
+    recordStudy({ urlRef: text.urlRef, heRef, corpus: text.corpus, segment, total: text.segments.length });
+  }, [text.urlRef, heRef, segment, text.corpus, text.segments]);
+
+  // דקות לימוד פעילות (רק כשהלשונית גלויה) — לסטטיסטיקה האישית
+  useEffect(() => {
+    const bookEn = parseUrlRef(text.urlRef)?.book?.en;
+    const id = setInterval(() => document.visibilityState === "visible" && tickStudyMinute(bookEn), 60_000);
+    return () => clearInterval(id);
+  }, [text.urlRef]);
+
+  // סנכרון הכתובת (ללא ניווט) כדי שאפשר יהיה לשתף קישור לקטע
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.pathname = studyHref(segment > 1 ? `${text.urlRef}.${segment}` : text.urlRef);
+    if (view !== "clean") url.searchParams.set("view", view);
+    else url.searchParams.delete("view");
+    window.history.replaceState(null, "", url);
+  }, [segment, view, text.urlRef]);
+
+  // מצב שינון: קטעים שנחשפו; בחירה מרובה: Shift+לחיצה בוחר טווח, ובמצב בחירה כל לחיצה מוסיפה/מסירה
+  const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
+  const [multi, setMulti] = useState<Set<number> | null>(null);
+  const shiftRef = useRef(false);
+  const anchorRef = useRef(initialSegment);
+  useEffect(() => {
+    const on = (e: PointerEvent | KeyboardEvent) => void (shiftRef.current = e.shiftKey);
+    window.addEventListener("pointerdown", on, true);
+    window.addEventListener("keydown", on, true);
+    return () => (window.removeEventListener("pointerdown", on, true), window.removeEventListener("keydown", on, true));
+  }, []);
+  const select = useCallback((n: number) => {
+    if (shiftRef.current) {
+      const r = rangeBetween(anchorRef.current, n);
+      setMulti((m) => new Set([...(m ?? []), ...r]));
+      return;
+    }
+    setMulti((m) => {
+      if (!m) return m;
+      const next = new Set(m);
+      if (next.has(n)) next.delete(n);
+      else next.add(n);
+      return next;
+    });
+    anchorRef.current = n;
+    setRevealed((r) => (r.has(n) ? r : new Set(r).add(n)));
+    setSegment(n);
+  }, []);
+  const [cardMode, setCardMode] = useState(false);
+
+  // תגית בקטע (מחלוקות/פירושים/קשרים) → בוחרת את הקטע ופותחת את החלונית בלשונית המתאימה
+  useEffect(() => {
+    const on = (e: Event) => {
+      const { n, tab } = (e as CustomEvent<OpenDepthDetail>).detail;
+      setSegment(n);
+      setDepthTab(tab);
+      if (!isDesktop) setSheetOpen(true);
+    };
+    window.addEventListener(OPEN_DEPTH_EVENT, on);
+    return () => window.removeEventListener(OPEN_DEPTH_EVENT, on);
+  }, [isDesktop]);
+
+  // ---------------- חברותא ----------------
+  const [joining, setJoining] = useState(false);
+  useEffect(() => {
+    const room = new URL(window.location.href).searchParams.get("room");
+    if (room && /^[a-z0-9]{8}$/.test(room)) {
+      ensureClientId();
+      chavrutaStore.set((s) => ({ ...s, roomId: room }));
+      setJoining(true);
+    }
+  }, []);
+  const segmentLabel = useCallback((n: number) => text.segments.find((s) => s.n === n)?.label ?? String(n), [text.segments]);
+
+  // ---------------- חיפוש בדף ----------------
+  const [query, setQuery] = useState("");
+  const [matchIndex, setMatchIndex] = useState(0);
+  const [onlyMatches, setOnlyMatches] = useState(false);
+  const [searchComments, setSearchComments] = useState(false);
+  const matchList = useMemo(
+    () =>
+      query.trim().length < 2
+        ? []
+        : text.segments
+            .filter(
+              (s) =>
+                textIncludes(s.html, query) ||
+                (settings.english && s.en && textIncludes(s.en, query)) ||
+                (searchComments && (text.commentary[s.n] ?? []).some((g) => g.comments.some((c) => textIncludes(`${c.dibur ?? ""} ${c.plain}`, query)))),
+            )
+            .map((s) => s.n),
+    [query, text.segments, settings.english, searchComments, text.commentary],
+  );
+  const matchSet = useMemo(() => new Set(matchList), [matchList]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setMatchIndex(0);
+    if (matchList.length) setSegment(matchList[0]);
+  }, [matchList]);
+  useEffect(() => {
+    // אחרי כל רינדור רלוונטי — מסמנים מחדש (גם אחרי שהפירושים הגיעו)
+    const id = requestAnimationFrame(() => highlightMatches(rootRef.current, query));
+    return () => cancelAnimationFrame(id);
+  }, [query, view, settings, loaded, isDesktop, mobileTab, notes]);
+  // שם הלשונית כולל את הקטע הנוכחי, ומספר התוצאות כשמחפשים בדף
+  useEffect(() => {
+    const m = query.trim().length >= 2 ? `(${matchList.length}) ` : "";
+    document.title = `${m}${heRef}${text.segments.length > 1 ? ` · ${segLabel}` : ""} · ספר הקודש`;
+  }, [heRef, segLabel, text.segments.length, query, matchList.length]);
+
+  const stepMatch = (dir: 1 | -1) => {
+    if (!matchList.length) return;
+    const i = (matchIndex + dir + matchList.length) % matchList.length;
+    setMatchIndex(i);
+    setSegment(matchList[i]);
+  };
+
+  // ---------------- הקראה ----------------
+  const [speaking, setSpeaking] = useState<number | null>(null);
+  const [ttsLoop, setTtsLoop] = useState(false);
+  const [ttsStart, setTtsStart] = useState<number | null>(null);
+  const [sleepAt, setSleepAt] = useState<number | null>(null);
+  const stopRef = useRef<(() => void) | null>(null);
+  const bookEnForTts = parseUrlRef(base.urlRef)?.book?.en ?? "";
+  const rateByBook = ttsRateByBookStore.use();
+  const ttsRate = rateByBook[bookEnForTts] ?? settings.ttsRate;
+  const [audioOnly, setAudioOnly] = useState(false);
+  const speakFrom = useCallback(
+    (from: number, loop = ttsLoop, slow = false) => {
+      stopRef.current?.();
+      // בלולאה — חוזרים על הקטע הנוכחי בלבד; "לאט" — הקטע הנוכחי פעם אחת במהירות מופחתת
+      const segs = text.segments.filter((s) => (loop || slow ? s.n === from : s.n >= from));
+      const tc = settings.ttsCommentator;
+      const items = segs.flatMap((s) => {
+        const g = tc ? text.commentary[s.n]?.find((x) => x.en === tc) : undefined;
+        return [{ id: s.n, text: stripHtml(s.html) }, ...(g && !slow ? [{ id: s.n, text: `${g.he}: ${g.comments.map((c) => `${c.dibur ?? ""} ${c.plain}`).join(" ")}` }] : [])];
+      });
+      setTtsStart((t) => t ?? Date.now());
+      stopRef.current = speakSequence(
+        items,
+        slow ? ttsRate * 0.65 : ttsRate,
+        (id) => {
+          setSpeaking(id);
+          if (id !== null) setSegment(id);
+        },
+        {
+          voice: settings.ttsVoice || undefined,
+          pauseMs: (settings.ttsPause ?? 0) * 1000,
+          loop,
+          onDone: () => {
+            stopRef.current = null;
+            setTtsStart(null);
+            // מעבר אוטומטי לפרק הבא והמשך הקראה
+            if (settings.ttsAutoNext && text.next && !loop && !slow) {
+              const href = navHref(text.next);
+              router.push(`${href}${href.includes("?") ? "&" : "?"}speak=1`);
+            }
+          },
+        },
+      );
+    },
+    [text.segments, text.commentary, text.next, ttsRate, settings.ttsCommentator, settings.ttsVoice, settings.ttsPause, settings.ttsAutoNext, ttsLoop, navHref, router],
+  );
+  const stopSpeak = useCallback(() => {
+    stopRef.current?.();
+    stopRef.current = null;
+    setTtsStart(null);
+    setSleepAt(null);
+  }, []);
+  const toggleSpeak = () => {
+    if (speaking !== null) stopSpeak();
+    else speakFrom(segment);
+  };
+  useEffect(() => () => stopRef.current?.(), []);
+  // שינוי מהירות באמצע הקראה — ממשיכים מהקטע הנוכחי במהירות החדשה
+  const rateRef = useRef(ttsRate);
+  useEffect(() => {
+    if (rateRef.current === ttsRate) return;
+    rateRef.current = ttsRate;
+    if (speaking !== null) speakFrom(speaking);
+    // רק כשהמהירות משתנה
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ttsRate]);
+  // הגעה עם ?speak=1 (מעבר אוטומטי מהפרק הקודם) — ממשיכים להקריא
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("speak") !== "1") return;
+    url.searchParams.delete("speak");
+    window.history.replaceState(null, "", url);
+    speakFrom(1);
+    // רק בכניסה לדף
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // טיימר שינה
+  useEffect(() => {
+    if (!sleepAt || speaking === null) return;
+    const t = setTimeout(() => {
+      stopSpeak();
+      toast("ההקראה נעצרה (טיימר שינה)", "🌙");
+    }, Math.max(0, sleepAt - Date.now()));
+    return () => clearTimeout(t);
+  }, [sleepAt, speaking, stopSpeak]);
+
+  // ---------------- חגיגה קטנה כשמגיעים לקטע האחרון 🎉 ----------------
+  const [celebrate, setCelebrate] = useState(false);
+  const [celebrated, setCelebrated] = useState(false);
+  useEffect(() => {
+    if (!celebrated && text.segments.length > 1 && segment === text.segments.length) {
+      setCelebrated(true);
+      markCompleted({ urlRef: text.urlRef, heRef, corpus: text.corpus, total: text.segments.length });
+      setCelebrate(true);
+      burstConfetti(window.innerWidth / 2, window.innerHeight / 3, 60);
+      haptic([30, 60, 30]);
+      const t = setTimeout(() => setCelebrate(false), 4200);
+      return () => clearTimeout(t);
+    }
+  }, [segment, celebrated, text.segments.length, text.urlRef, heRef, text.corpus]);
+  const stats = statsStore.use();
+  const plans = plansStore.use();
+  const completedAt = stats.refs[text.urlRef]?.completedAt;
+  const seenList = stats.refs[text.urlRef]?.seen;
+  const seenSet = useMemo(() => new Set(seenList ?? []), [seenList]);
+  // "המשך מאיפה שעצרת": נכנסתם לפרק מההתחלה, ובפעם הקודמת הגעתם רחוק יותר
+  const [resumeShown, setResumeShown] = useState<number | null>(null);
+  useEffect(() => {
+    if (initialSegment !== 1 || new URL(window.location.href).searchParams.has("speak")) return;
+    const r = statsStore.get().refs[base.urlRef];
+    if (!r || r.completedAt) return;
+    // הקטע שבחרתם לאחרונה בפרק הזה; אם אין — הכי רחוק שהגעתם
+    const last = lastSegmentStore.get()[base.urlRef];
+    const far = last && last > 1 ? last : Math.max(...r.seen, 0);
+    if (far > 2) setResumeShown(far);
+  }, [base.urlRef, initialSegment]);
+  useEffect(() => {
+    if (segment > 1) lastSegmentStore.set((m) => (m[text.urlRef] === segment ? m : { ...Object.fromEntries(Object.entries(m).slice(-300)), [text.urlRef]: segment }));
+  }, [segment, text.urlRef]);
+  // גודל הטקסט נשמר לכל תצוגה בנפרד
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+    const saved = scaleByViewStore.get()[view];
+    if (saved && saved !== settingsStore.get().scale) settingsStore.set((x) => ({ ...x, scale: saved }));
+  }, [view]);
+  useEffect(() => {
+    scaleByViewStore.set((m) => (m[viewRef.current] === settings.scale ? m : { ...m, [viewRef.current]: settings.scale }));
+  }, [settings.scale]);
+  const inPlans = plans.filter((p) => p.units.includes(text.urlRef));
+  const progress = Math.round((segment / Math.max(1, text.segments.length)) * 100);
+
+  // ---------------- פעולות על הקטע ----------------
+  const currentSeg = text.segments.find((s) => s.n === segment);
+  const segmentUrl = () => `${window.location.origin}${studyHref(segment > 1 ? `${text.urlRef}.${segment}` : text.urlRef)}`;
+  const copySegment = () => currentSeg && copyText(`${stripHtml(currentSeg.html)}\n(${heRef}, ${currentSeg.label})`, `הקטע הועתק (${heRef}, ${currentSeg.label})`);
+  const copySegmentLink = () => copyText(segmentUrl(), "הקישור לקטע הועתק");
+  const bookmarkSegment = () => {
+    if (!currentSeg) return;
+    const added = toggleBookmark({ urlRef: text.urlRef, segment, heRef, label: currentSeg.label, excerpt: stripHtml(currentSeg.html).slice(0, 90) });
+    toast(added ? `נוספה סימנייה: ${heRef}, ${currentSeg.label}` : "הסימנייה הוסרה", added ? "🔖" : "🗑️");
+  };
+  const starred = starredStore.use();
+  const isStarred = !!starred[starKey(text.urlRef, segment)];
+  const starSegment = () => {
+    if (!currentSeg) return;
+    const added = toggleStar({ urlRef: text.urlRef, segment, heRef, label: currentSeg.label, excerpt: stripHtml(currentSeg.html).slice(0, 90) });
+    toast(added ? `סומן כחשוב: ${heRef}, ${currentSeg.label} — יופיע לחזרה ב״הלימוד שלי״` : "הכוכב הוסר", added ? "⭐" : "☆");
+  };
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen?.().catch(() => toast("מסך מלא לא זמין בדפדפן זה", "⚠️"));
+  };
+  const goToSegment = () => {
+    const raw = window.prompt(`לאיזה קטע לעבור? (1–${text.segments.length}, אפשר גם באותיות)`);
+    if (!raw) return;
+    const n = fromHebrewNumeral(raw.trim());
+    const bySeg = text.segments.find((s) => s.label === raw.trim())?.n;
+    const target = bySeg ?? n;
+    if (target && target >= 1 && target <= text.segments.length) setSegment(target);
+    else toast("אין קטע כזה בפרק", "⚠️");
+  };
+  const toggleSpeakRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    toggleSpeakRef.current = toggleSpeak;
+  });
+
+  // החלקה בטלפון: ימינה = הקטע הבא, שמאלה = הקודם (תנועה אופקית ברורה בלבד)
+  useEffect(() => {
+    if (isDesktop) return;
+    const el = rootRef.current;
+    if (!el) return;
+    let x0 = 0;
+    let y0 = 0;
+    let t0 = 0;
+    const start = (e: TouchEvent) => {
+      x0 = e.touches[0].clientX;
+      y0 = e.touches[0].clientY;
+      t0 = Date.now();
+    };
+    const end = (e: TouchEvent) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      const dy = e.changedTouches[0].clientY - y0;
+      if (Date.now() - t0 > 600 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+      if (window.getSelection()?.toString()) return;
+      // החלקה ארוכה במיוחד = פרק/עמוד הבא או הקודם
+      if (isLongSwipe(dx, window.innerWidth)) {
+        const target = dx > 0 ? text.next : text.prev;
+        if (target) {
+          haptic();
+          router.push(navHref(target));
+          return;
+        }
+      }
+      setSegment((s) => (dx > 0 ? Math.min(text.segments.length, s + 1) : Math.max(1, s - 1)));
+    };
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchend", end, { passive: true });
+    return () => {
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchend", end);
+    };
+  }, [isDesktop, text.segments.length, mobileTab, router, navHref, text.next, text.prev]);
+
+  // ---------------- מקלדת ----------------
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "ArrowDown" || e.key === "j") (e.preventDefault(), setSegment((s) => Math.min(text.segments.length, s + 1)));
+      else if (e.key === "ArrowUp" || e.key === "k") (e.preventDefault(), setSegment((s) => Math.max(1, s - 1)));
+      else if (e.key === "Home") setSegment(1);
+      else if (e.key === "End") setSegment(text.segments.length);
+      else if (e.key === "1") setView("clean");
+      else if (e.key === "2") setView("continuous");
+      else if (e.key === "3") setView("daf");
+      else if (e.key === "+" || e.key === "=") settingsStore.set((s) => ({ ...s, scale: Math.min(1.8, +(s.scale + 0.05).toFixed(2)) }));
+      else if (e.key === "-") settingsStore.set((s) => ({ ...s, scale: Math.max(0.8, +(s.scale - 0.05).toFixed(2)) }));
+      else if (e.key === "n" && text.next) router.push(navHref(text.next));
+      else if (e.key === "p" && text.prev) router.push(navHref(text.prev));
+      else if (e.key === "i") window.dispatchEvent(new Event("sefer:share-segment"));
+      else if (e.key === "s") starSegment();
+      else if (e.key === "r") toggleSpeakRef.current();
+      else if (e.key === "z") setFocusMode((f) => !f);
+      else if (e.key === "Escape" && focusMode) setFocusMode(false);
+      else if (e.key === "f") toggleFullscreen();
+      else if (e.key === "c") copySegment();
+      else if (e.key === "l") copySegmentLink();
+      else if (e.key === "b") bookmarkSegment();
+      else if (e.key === "t") toast(`ערכת נושא: ${themeLabel(cycleTheme())}`, "🎨");
+      else if (e.key === "e" && text.hasEnglish) settingsStore.set((s) => ({ ...s, english: !s.english }));
+      else if (e.key === "[") setNavOpen((o) => !o);
+      else if (e.key === "g") goToSegment();
+      else if (e.key === "v") setCardMode((c) => !c);
+      else if (e.key === "Escape" && multi) setMulti(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const hot = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const s of text.segments) counts[s.n] = (text.commentary[s.n] ?? []).reduce((t, g) => t + g.comments.length, 0) + (text.pending[s.n] ?? []).reduce((t, g) => t + g.refs.length, 0);
+    return new Set(hotSegments(counts));
+  }, [text.segments, text.commentary, text.pending]);
+  const [depthW, setDepthWState] = useState(settings.depthWidth ?? 440);
+  useEffect(() => setDepthWState(settings.depthWidth ?? 440), [settings.depthWidth]);
+  const setDepthW = (w: number, save = false) => {
+    setDepthWState(w);
+    if (save) settingsStore.set((x) => ({ ...x, depthWidth: w }));
+  };
+  const segDisputes = disputeCounts[segment] ?? 0;
+  const segComments =
+    (text.commentary[segment] ?? []).reduce((s, g) => s + g.comments.length, 0) + (text.pending[segment] ?? []).reduce((s, g) => s + g.refs.length, 0);
+
+  const header = (
+    <div className={`no-print border-b border-line bg-bg/90 backdrop-blur-md ${isDesktop ? "sticky top-0 z-10" : ""}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {text.prev ? (
+            <Link href={navHref(text.prev)} className="press flex h-9 w-9 items-center justify-center rounded-full border-2 border-line transition hover:translate-x-0.5 hover:border-accent" title={`הקודם: ${heRefFromUrl(text.prev)} (p)`}>
+              →
+            </Link>
+          ) : (
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-line opacity-30">→</span>
+          )}
+          <h1 className="whitespace-nowrap font-serif text-xl font-bold sm:text-2xl">{heRef}</h1>
+          {text.next ? (
+            <Link href={navHref(text.next)} className="press flex h-9 w-9 items-center justify-center rounded-full border-2 border-line transition hover:-translate-x-0.5 hover:border-accent" title={`הבא: ${heRefFromUrl(text.next)} (n)`}>
+              ←
+            </Link>
+          ) : (
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-line opacity-30">←</span>
+          )}
+          <span className="hidden whitespace-nowrap text-xs text-muted md:inline" title={`זמן קריאה משוער: כ-${minutes} דקות`}>
+            {parasha && <span data-parasha>פרשת {parasha.he} · </span>}
+            {text.segments.length > 1 && <>קטע {segLabel} מתוך {text.segments.length} · </>}⏱ {minutes} ד׳
+            {text.segments.length > 1 && segment > 1 && minutes > 1 && <span data-remaining> · נשארו כ-{Math.max(1, Math.round(minutes * (1 - (segment - 1) / text.segments.length)))} ד׳</span>}
+            {timesLearned > 1 && <span data-times-learned> · 🔁 למדתם {timesLearned} פעמים</span>}
+          </span>
+          <button
+            type="button"
+            onClick={starSegment}
+            aria-pressed={isStarred}
+            aria-label={isStarred ? "הסרת הכוכב מהקטע" : "סימון הקטע כחשוב (לחזרה)"}
+            title="קטע חשוב — לחזרה מרווחת (s)"
+            className={`press flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm transition ${isStarred ? "border-gold bg-accent-soft" : "border-line hover:border-accent"}`}
+            data-star
+          >
+            {isStarred ? "⭐" : "☆"}
+          </button>
+          <button
+            type="button"
+            onClick={bookmarkSegment}
+            aria-pressed={isBookmarked}
+            aria-label={isBookmarked ? "הסרת הסימנייה מהקטע" : "סימנייה לקטע"}
+            title="סימנייה לקטע (b)"
+            className={`press flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm transition ${isBookmarked ? "border-gold bg-accent-soft" : "border-line hover:border-accent"}`}
+          >
+            {isBookmarked ? "🔖" : "🏷️"}
+          </button>
+          <GoalRing />
+          {!settings.simple && (
+            <>
+              <button type="button" onClick={() => setCardMode(true)} className="press hidden h-8 w-8 items-center justify-center rounded-full border-2 border-line text-sm hover:border-accent sm:flex" title="כרטיסיות — קטע אחד בכל פעם (v)" aria-label="מצב כרטיסיות" data-card-btn>
+                🃏
+              </button>
+              <button
+                type="button"
+                onClick={() => setMulti((m) => (m ? null : new Set([segment])))}
+                aria-pressed={!!multi}
+                className={`press hidden h-8 w-8 items-center justify-center rounded-full border-2 text-sm sm:flex ${multi ? "border-accent bg-accent-soft" : "border-line hover:border-accent"}`}
+                title="בחירה מרובה של קטעים (גם Shift+לחיצה)"
+                aria-label="בחירה מרובה של קטעים"
+                data-multi-btn
+              >
+                ☑
+              </button>
+            </>
+          )}
+          <ChavrutaLauncher urlRef={text.urlRef} segment={segment} />
+          {!settings.simple && <OfflineSaveButton urlRef={text.urlRef} />}
+          {!settings.simple && <Link
+            href={`/compare/${text.urlRef}`}
+            aria-label="השוואת נוסחים ומהדורות"
+            title="השוואת נוסחים ומהדורות"
+            className="press no-print inline-flex items-center gap-1 rounded-full border-2 border-line px-3 py-1 text-xs font-semibold transition hover:border-accent hover:text-accent"
+          >
+            <span aria-hidden>🔀</span>
+            <span className="hidden sm:inline">נוסחים</span>
+          </Link>}
+          <StudyMore segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} />
+          {commentaryLoading && (
+            <span className="ms-1 inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted" role="status">
+              <span className="h-2 w-2 animate-ping rounded-full bg-accent" /> טוען פירושים
+            </span>
+          )}
+        </div>
+        <ReaderToolbar
+          view={view}
+          onView={setView}
+          settings={settings}
+          hasEnglish={text.hasEnglish}
+          query={query}
+          onQuery={setQuery}
+          matchCount={matchList.length}
+          matchIndex={matchIndex}
+          onMatchStep={stepMatch}
+          speaking={speaking !== null}
+          onToggleSpeak={toggleSpeak}
+          focus={focusMode}
+          onToggleFocus={() => setFocusMode((f) => !f)}
+        />
+      </div>
+      <div
+        className="h-2 w-full cursor-pointer bg-surface-2"
+        title={`קטע ${segment} מתוך ${text.segments.length} — לחיצה קופצת למקום`}
+        role="progressbar"
+        aria-label="ההתקדמות בפרק"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress}
+        data-progress-jump
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          // RTL: ההתחלה בצד ימין
+          const frac = (r.right - e.clientX) / r.width;
+          setSegment(Math.min(text.segments.length, Math.max(1, Math.ceil(frac * text.segments.length))));
+        }}
+      >
+        <div className="progress-fill h-full rounded-e-full transition-all duration-500 ease-out" style={{ width: `${progress}%` }} />
+      </div>
+      {!settings.simple && <ChapterMap text={text} segment={segment} disputeCounts={disputeCounts} onSelect={select} />}
+    </div>
+  );
+
+  const sourceProps: SourceProps = {
+    text,
+    selected: segment,
+    onSelect: select,
+    disputeCounts,
+    settings,
+    notes,
+    matches: matchSet,
+    speaking,
+    commentaryLoading,
+    onSpeak: speakFrom,
+    seen: settings.readDots === false ? undefined : seenSet,
+    revealed,
+    multi,
+    hot,
+  };
+  const body = view === "clean" ? <CleanView {...sourceProps} /> : view === "continuous" ? <ContinuousView {...sourceProps} /> : <DafView {...sourceProps} />;
+
+  const readerStyle = { ["--reader-scale" as string]: settings.scale, ["--reader-leading" as string]: settings.leading, ["--comment-scale" as string]: isDesktop ? settings.commentScale : +(settings.commentScale * (settings.mobileCommentScale ?? 1)).toFixed(3) };
+  const readerClass = [
+    settings.font === "sans" && "reader-sans",
+    settings.font === "noto" && "reader-noto",
+    settings.font === "david" && "reader-david",
+    settings.publicReading && "reader-public",
+    settings.compact && "reader-compact",
+    onlyMatches && matchList.length > 0 && "only-matches",
+    settings.rashi && "rashi-comments",
+    settings.width !== "normal" && `reader-${settings.width}`,
+    !settings.justify && "reader-ragged",
+    !settings.numbers && "reader-no-numbers",
+    !settings.badges && "reader-no-badges",
+    settings.contrast && "reader-contrast",
+    settings.memorize && "reader-memorize",
+    settings.dyslexia && "reader-dyslexia",
+    settings.frame && "reader-frame",
+    settings.dropCap && "reader-dropcap",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const footerNav = (
+    <>
+    <div className="no-print mt-10 flex flex-wrap items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-line p-4 text-sm">
+      {completedAt ? (
+        <span className="flex items-center gap-2">
+          <span className="text-xl">✅</span> סיימת את {heRef}!
+          <button onClick={() => unmarkCompleted(text.urlRef)} className="text-xs text-muted underline hover:text-ink">
+            ביטול
+          </button>
+        </span>
+      ) : (
+        <button
+          onClick={(e) => {
+            markCompleted({ urlRef: text.urlRef, heRef, corpus: text.corpus, total: text.segments.length });
+            const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+            burstConfetti(r.left + r.width / 2, r.top, 40);
+          }}
+          className="press rounded-full bg-gradient-to-l from-tanakh to-mishnah px-5 py-2 font-bold text-white shadow-md transition hover:scale-[1.03]"
+        >
+          ✓ סיימתי את {heRef}
+        </button>
+      )}
+      {inPlans.map((p) => {
+        const pr = planProgress(p, stats);
+        return (
+          <Link key={p.id} href="/plans" className="rounded-full bg-surface-2 px-3 py-1 text-xs hover:text-accent">
+            {p.emoji} {p.title}: {pr.doneCount}/{pr.total}
+          </Link>
+        );
+      })}
+    </div>
+    {book && !settings.simple && <UnitSlider units={bookUnits(book)} current={text.urlRef} navHref={navHref} />}
+    <ChapterNotebook urlRef={text.urlRef} heRef={heRef} />
+    <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-dashed border-line pt-5 text-sm">
+      {text.prev ? (
+        <Link href={navHref(text.prev)} className="press lift rounded-2xl border-2 border-line bg-surface px-4 py-2 font-medium">
+          → {heRefFromUrl(text.prev)}
+        </Link>
+      ) : (
+        <span />
+      )}
+      {text.next ? (
+        <Link href={navHref(text.next)} className="press group rounded-2xl bg-gradient-to-l from-bavli to-yerushalmi px-5 py-2.5 font-bold text-white shadow-md transition hover:scale-[1.03]">
+          ממשיכים ל{heRefFromUrl(text.next)} <span className="inline-block transition-transform group-hover:-translate-x-1">←</span>
+        </Link>
+      ) : (
+        <span />
+      )}
+    </div>
+    </>
+  );
+
+  const warningBox = warning && (
+    <div role="alert" className="no-print animate-pop mb-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-sun bg-surface px-4 py-3 text-sm">
+      <span>⏳ {warning}</span>
+      <span className="flex shrink-0 gap-2">
+        {(loadError || text.failedRefs?.length) && (
+          <button onClick={retryCommentary} disabled={retrying} className="press rounded-full border border-accent px-3 py-1 text-xs font-semibold disabled:opacity-60" data-retry-commentary>
+            {retrying ? "טוען…" : "טעינת החסרים"}
+          </button>
+        )}
+        <button onClick={() => window.location.reload()} className="press rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg">
+          רענון
+        </button>
+      </span>
+    </div>
+  );
+
+  const celebrateToast = celebrate && (
+    <div role="status" className="animate-pop fixed bottom-24 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-3xl border-2 border-gold bg-surface px-6 py-4 text-center shadow-2xl lg:bottom-8">
+      <p className="text-3xl">🎉</p>
+      <p className="mt-1 font-serif text-lg font-bold">כל הכבוד! הגעת לסוף {heRef}</p>
+      <p className="text-xs text-muted" data-finish-stats>
+        {text.segments.length} קטעים · {countWords(text.segments.map((x) => x.html)).toLocaleString("he-IL")} מילים
+        {timesLearned > 1 ? ` · פעם ${timesLearned} שאתם לומדים את הפרק` : ""}
+      </p>
+      {text.next && (
+        <Link href={navHref(text.next)} className="mt-2 inline-block text-sm font-semibold text-accent hover:underline">
+          ממשיכים ל{heRefFromUrl(text.next)} ←
+        </Link>
+      )}
+      {book && <AddRestToPlan book={book} urlRef={text.urlRef} />}
+    </div>
+  );
+
+  const reader = (
+    <div ref={rootRef} style={readerStyle} className={readerClass}>
+      {warningBox}
+      {resumeShown && segment === 1 && (
+        <div role="status" className="no-print animate-pop mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-gold/50 bg-accent-soft px-4 py-3 text-sm" data-resume>
+          <span>
+            📍 בפעם הקודמת הגעתם לקטע {segmentLabel(resumeShown)}
+            <span className="block truncate font-serif text-muted">{stripHtml(text.segments.find((x) => x.n === resumeShown)?.html ?? "").slice(0, 80)}…</span>
+          </span>
+          <button type="button" onClick={() => (setSegment(resumeShown), setResumeShown(null))} className="press rounded-full bg-accent px-4 py-1 font-semibold text-bg">
+            המשך משם ←
+          </button>
+          <button type="button" onClick={() => setResumeShown(null)} className="text-xs text-muted underline">
+            להתחיל מההתחלה
+          </button>
+        </div>
+      )}
+      {query.trim().length >= 2 && !commentaryLoading && (
+        <label className="no-print mb-2 flex items-center gap-2 text-sm" data-search-comments>
+          <input type="checkbox" checked={searchComments} onChange={(e) => setSearchComments(e.target.checked)} className="h-4 w-4 accent-[var(--color-accent)]" />
+          לחפש גם בפירושים שנטענו
+        </label>
+      )}
+      {settings.memorize && (
+        <p className="no-print mb-3 rounded-2xl bg-accent-soft px-4 py-2 text-sm" data-memorize-hint>
+          🙈 מצב שינון: הקטעים מוסתרים — נסו לומר בעל פה, ולחצו על קטע כדי לחשוף.{" "}
+          <button type="button" onClick={() => setRevealed(new Set(text.segments.map((x) => x.n)))} className="font-semibold underline">
+            חשיפת הכול
+          </button>{" "}
+          ·{" "}
+          <button type="button" onClick={() => setRevealed(new Set())} className="font-semibold underline">
+            הסתרה מחדש
+          </button>
+        </p>
+      )}
+      {query.trim().length >= 2 && matchList.length > 0 && view !== "daf" && (
+        <label className="no-print mb-3 flex items-center gap-2 text-sm" data-only-matches>
+          <input type="checkbox" checked={onlyMatches} onChange={(e) => setOnlyMatches(e.target.checked)} className="h-4 w-4 accent-[var(--color-accent)]" />
+          רק קטעים עם תוצאה ({matchList.length})
+        </label>
+      )}
+      <SideBySide text={text}>{body}</SideBySide>
+      {footerNav}
+    </div>
+  );
+
+  const depth = (
+    <div className={readerClass} style={readerStyle}>
+      <DepthPanel text={text} segment={segment} disputes={disputes} onSelectSegment={select} commentaryLoading={commentaryLoading} initialTab={depthTab} />
+    </div>
+  );
+
+  return (
+    <>
+      {celebrateToast}
+      <SageCard />
+      <Marker />
+      {cardMode && <CardMode text={text} segment={segment} settings={settings} onSelect={select} onClose={() => setCardMode(false)} />}
+      {multi && <MultiSelectBar text={text} heRef={heRef} picked={multi} onClear={() => setMulti(null)} />}
+      {speaking !== null && settings.captions && <Captions html={text.segments.find((x) => x.n === speaking)?.html ?? ""} />}
+      {speaking !== null && audioOnly && <AudioOnly label={`${heRef} · קטע ${segmentLabel(speaking)}`} onStop={() => (stopSpeak(), setAudioOnly(false))} onExit={() => setAudioOnly(false)} />}
+      {speaking !== null && (
+        <TtsBar
+          rate={ttsRate}
+          onRate={(r) => ttsRateByBookStore.set((m) => ({ ...m, [bookEnForTts]: r }))}
+          onSlow={() => speakFrom(speaking, false, true)}
+          captions={!!settings.captions}
+          onCaptions={() => settingsStore.set((x) => ({ ...x, captions: !x.captions }))}
+          onAudioOnly={() => setAudioOnly(true)}
+          label={`קטע ${segmentLabel(speaking)}`}
+          startedAt={ttsStart}
+          loop={ttsLoop}
+          sleepAt={sleepAt}
+          onPrev={() => speakFrom(Math.max(1, speaking - 1))}
+          onNext={() => speaking < text.segments.length && speakFrom(speaking + 1)}
+          onStop={stopSpeak}
+          onLoop={() => {
+            const l = !ttsLoop;
+            setTtsLoop(l);
+            speakFrom(speaking, l);
+          }}
+          onSleep={(m) => setSleepAt(m ? Date.now() + m * 60_000 : null)}
+        />
+      )}
+      <ChavrutaPanel
+        urlRef={text.urlRef}
+        segment={segment}
+        segmentLabel={segmentLabel}
+        joining={joining}
+        onRemoteSegment={select}
+        className={isDesktop ? "bottom-4 end-[456px]" : "bottom-20 start-3"}
+      />
+      <WordPopover key={`${isDesktop}-${mobileTab}`} rootRef={rootRef} dictionaryMode={settings.dictionary} />
+      {settings.magnify && isDesktop && <WordMagnifier rootRef={rootRef} />}
+      {isDesktop ? (
+        <div
+          className={`grid ${focusMode ? "h-screen" : "h-[calc(100vh-3.5rem)]"} print:block print:h-auto`}
+          style={{
+            gridTemplateColumns: focusMode
+              ? "0 minmax(0,1fr) 0"
+              : settings.depthSide === "start"
+                ? `${depthW}px minmax(0,1fr) ${navOpen ? "280px" : "44px"}`
+                : `${navOpen ? "280px" : "44px"} minmax(0,1fr) ${depthW}px`,
+          }}
+          data-depth-side={settings.depthSide ?? "end"}
+        >
+          <aside aria-label="ניווט בספרייה" inert={focusMode} className="no-print relative overflow-hidden border-e border-line bg-surface/60" style={{ order: settings.depthSide === "start" ? 3 : 1 }}>
+            <button
+              onClick={() => setNavOpen((o) => !o)}
+              aria-label={navOpen ? "קיפול הניווט" : "פתיחת הניווט"}
+              className="absolute end-2 top-2 z-10 rounded-md border border-line bg-surface px-1.5 py-0.5 text-xs text-muted hover:text-ink"
+            >
+              {navOpen ? "⟩" : "⟨"}
+            </button>
+            {navOpen ? (
+              <div className="h-full pt-8">
+                <NavPanel currentBook={book} />
+              </div>
+            ) : (
+              <button onClick={() => setNavOpen(true)} className="mt-12 w-full text-xs text-muted [writing-mode:vertical-rl] hover:text-ink">
+                ניווט וחיפוש
+              </button>
+            )}
+          </aside>
+          <main data-study-scroll className="scrollbar-thin overflow-y-auto print:overflow-visible" style={{ order: 2 }}>
+            {header}
+            <div className={`mx-auto px-4 py-6 sm:px-6 ${view === "daf" ? "max-w-6xl" : ""}`} style={view === "daf" ? undefined : { maxWidth: settings.width === "narrow" ? "34rem" : settings.width === "wide" ? "60rem" : "48rem" }}>
+              {reader}
+            </div>
+          </main>
+          <aside aria-label="מפרשים ומחלוקות" inert={focusMode} className="no-print relative overflow-hidden border-s border-line bg-surface/60" style={{ order: settings.depthSide === "start" ? 1 : 3 }}>
+            <DepthResizer side={settings.depthSide ?? "end"} width={depthW} onWidth={setDepthW} />
+            {depth}
+          </aside>
+        </div>
+      ) : (
+        <main>
+          <div className="no-print sticky z-20 border-b border-line bg-bg transition-[top] duration-300" style={{ top: "var(--hdr, 3.5rem)" }}>
+          <div role="tablist" aria-label="מסך הלימוד" className="grid grid-cols-3 text-sm">
+            {(
+              [
+                ["nav", "🧭 ניווט"],
+                ["text", "📖 טקסט"],
+                ["depth", `⚖️ עומק${segDisputes ? ` · ${segDisputes}` : ""}`],
+              ] as const
+            ).map(([t, label]) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={mobileTab === t}
+                onClick={() => switchTab(t)}
+                className={`border-b-[3px] py-3 transition ${mobileTab === t ? "border-accent font-semibold text-accent" : "border-transparent text-muted"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {mobileTab === "text" && (
+            <div className="h-0.5 w-full bg-surface-2" aria-hidden>
+              <div className="progress-fill h-full transition-all duration-500" style={{ width: `${progress}%` }} />
+            </div>
+          )}
+          </div>
+          {mobileTab === "nav" && (
+            <div className="h-[calc(100vh-6.5rem)]">
+              <NavPanel currentBook={book} onNavigate={() => setMobileTab("text")} />
+            </div>
+          )}
+          {mobileTab === "text" && (
+            <div>
+              {header}
+              <div className="px-3 py-4 pb-28">{reader}</div>
+              {focusMode && <p className="sr-only" role="status">מצב ריכוז פעיל</p>}
+              <button
+                onClick={() => {
+                  setDepthTab(segDisputes ? "map" : "all");
+                  setSheetOpen(true);
+                }}
+                aria-haspopup="dialog"
+                aria-expanded={sheetOpen}
+                className={`no-print press animate-pop fixed inset-x-3 bottom-3 z-30 ${focusMode ? "!hidden" : ""} flex items-center justify-between rounded-3xl bg-gradient-to-l from-bavli to-yerushalmi px-4 py-3 text-white shadow-xl`}
+              >
+                <span className="text-sm">קטע {text.segments.find((s) => s.n === segment)?.label ?? segment}</span>
+                <span className="flex items-center gap-3 text-sm font-semibold">
+                  <span>⚖️ {segDisputes}</span>
+                  <span>{commentaryLoading ? "⏳" : segComments} פירושים</span>
+                  <span>←</span>
+                </span>
+              </button>
+            </div>
+          )}
+          {mobileTab === "text" && sheetOpen && <DepthSheet onClose={() => setSheetOpen(false)} title="מפרשים ומחלוקות">{depth}</DepthSheet>}
+          {mobileTab === "depth" && <div className="h-[calc(100dvh-6.5rem)]">{depth}</div>}
+        </main>
+      )}
+    </>
+  );
+}
+
+/** מחברת: סיכום אישי לפרק (נשמר בדפדפן) */
+function ChapterNotebook({ urlRef, heRef }: { urlRef: string; heRef: string }) {
+  const notes = chapterNotesStore.use();
+  const saved = notes[urlRef]?.text ?? "";
+  const [draft, setDraft] = useState(saved);
+  useEffect(() => setDraft(saved), [saved]);
+  return (
+    <details className="no-print mt-6 rounded-3xl border border-line bg-surface p-4" open={!!saved} data-notebook>
+      <summary className="cursor-pointer font-semibold">📓 המחברת שלי על {heRef}{saved ? " ✓" : ""}</summary>
+      <label htmlFor={`nb-${urlRef}`} className="sr-only">
+        סיכום אישי לפרק
+      </label>
+      <textarea
+        id={`nb-${urlRef}`}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value.slice(0, 4000))}
+        onBlur={() =>
+          draft !== saved &&
+          chapterNotesStore.set((m) => {
+            const next = { ...m };
+            if (draft.trim()) next[urlRef] = { text: draft, at: Date.now() };
+            else delete next[urlRef];
+            return next;
+          })
+        }
+        rows={4}
+        placeholder="מה למדתי בפרק? שאלות, חידושים, מה לזכור…"
+        className="mt-2 w-full rounded-xl border-2 border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
+      />
+      <p className="text-xs text-muted">נשמר אוטומטית כשיוצאים מהתיבה · כל הסיכומים ב״הלימוד שלי״.</p>
+    </details>
+  );
+}
+
+/** "סיימתי" → להמשיך את הספר כתוכנית: שאר הפרקים/העמודים, יחידה ביום */
+function AddRestToPlan({ book, urlRef }: { book: Book; urlRef: string }) {
+  const plans = plansStore.use();
+  const units = bookUnits(book);
+  const rest = units.slice(units.indexOf(urlRef) + 1);
+  const title = `${book.he} — עד הסוף`;
+  if (!rest.length || units.indexOf(urlRef) < 0) return null;
+  const exists = plans.some((p) => p.title === title);
+  return (
+    <button
+      type="button"
+      disabled={exists}
+      onClick={() => {
+        createPlan({ title, emoji: "📌", books: [], perDay: 1, units: rest });
+        toast(`נוצרה תוכנית: ${rest.length} יחידות, אחת ביום`, "📌");
+      }}
+      className="press mt-2 ms-3 inline-block text-sm text-muted underline hover:text-ink disabled:no-underline disabled:opacity-60"
+      data-rest-plan
+    >
+      {exists ? "✓ בתוכנית" : `📌 להמשיך כתוכנית (${rest.length} נותרו)`}
+    </button>
+  );
+}
+
+/** ידית גרירה לשינוי רוחב חלונית העומק (נשמר בהגדרות); מקלדת: חיצים */
+function DepthResizer({ side, width, onWidth }: { side: "end" | "start"; width: number; onWidth: (w: number, save?: boolean) => void }) {
+  const clamp = (w: number) => Math.round(Math.min(760, Math.max(320, w)));
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="רוחב חלונית המפרשים"
+      aria-valuemin={320}
+      aria-valuemax={760}
+      aria-valuenow={width}
+      tabIndex={0}
+      title="גרירה לשינוי הרוחב · לחיצה כפולה לאיפוס"
+      onDoubleClick={() => onWidth(440, true)}
+      onKeyDown={(e) => {
+        const step = e.key === "ArrowLeft" ? 20 : e.key === "ArrowRight" ? -20 : 0;
+        if (!step) return;
+        e.preventDefault();
+        // ב-RTL החלונית בצד שמאל (end) והידית בקצה הימני שלה: חץ ימינה מרחיב; בצד ימין (start) — ההפך
+        onWidth(clamp(width + (side === "end" ? -step : step)), true);
+      }}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        const x0 = e.clientX;
+        const w0 = width;
+        let last = w0;
+        const move = (ev: PointerEvent) => {
+          last = clamp(w0 + (side === "end" ? ev.clientX - x0 : x0 - ev.clientX));
+          onWidth(last);
+        };
+        const up = () => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          onWidth(last, true);
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+      }}
+      className={`absolute inset-y-0 ${side === "end" ? "end-auto start-0" : "start-auto end-0"} z-20 w-1.5 cursor-col-resize bg-transparent transition hover:bg-accent/40 focus-visible:bg-accent/60 focus-visible:outline-none`}
+      data-depth-resizer
+    />
+  );
+}

@@ -1,0 +1,19 @@
+# פריסה ל-Render (תוכנית חינמית). הדיסק זמני: המסד נבנה מחדש בכל פריסה, והמחלוקות המוכנות תמיד קיימות,
+# אבל הצעות מהקהילה, דיווחים וחדרי חברותא נמחקים כשהשירות נרדם. לשמירה קבועה צריך PostgreSQL (ראו DEPLOY.md).
+services:
+  - type: web
+    name: sefer-hakodesh
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npx prisma db push && npx prisma db seed && NEXT_PUBLIC_SITE_URL=$RENDER_EXTERNAL_URL npm run build
+    startCommand: npx next start -p $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: ELECTRON_SKIP_BINARY_DOWNLOAD
+        value: "1"
+      - key: ADMIN_PASSWORD
+        sync: false

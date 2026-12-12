@@ -157,7 +157,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
 
   return (
     <div className="disputes-grid grid gap-6 lg:grid-cols-[320px_1fr]">
-      <aside className="no-print space-y-5 lg:sticky lg:top-20 lg:self-start">
+      <aside className="no-print min-w-0 space-y-5 lg:sticky lg:top-20 lg:self-start">
         <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm">
           <h2 className="mb-3 font-semibold">🔍 סינון</h2>
           <div className="flex flex-wrap gap-1.5">

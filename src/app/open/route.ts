@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { localRedirect } from "@/lib/redirect";
 import { parseHebrewRef, parseUrlRef, makeUrlRef, studyHref } from "@/lib/refs";
 
 /**
@@ -12,18 +12,17 @@ export function GET(req: Request) {
     .replace(/^web\+sefer:(\/\/)?/i, "")
     .trim()
     .slice(0, 120);
-  const base = url.origin;
-  if (!raw) return NextResponse.redirect(`${base}/`);
+  if (!raw) return localRedirect(`/`);
   // קישור של sefaria.org (https://www.sefaria.org/Genesis.1.3?lang=he) → אותו מקום אצלנו
   const sef = /^(?:https?:\/\/)?(?:www\.)?sefaria\.org(?:\.il)?\/([^?#]+)/i.exec(raw);
   if (sef) {
     const parsed = parseUrlRef(decodeURIComponent(sef[1]).replace(/ /g, "_"));
-    if (parsed?.book) return NextResponse.redirect(`${base}${studyHref(makeUrlRef(parsed.book, parsed.section, parsed.focus[0]))}`);
-    return NextResponse.redirect(`${base}/search?q=${encodeURIComponent(decodeURIComponent(sef[1]).replace(/_/g, " "))}`);
+    if (parsed?.book) return localRedirect(`${studyHref(makeUrlRef(parsed.book, parsed.section, parsed.focus[0]))}`);
+    return localRedirect(`/search?q=${encodeURIComponent(decodeURIComponent(sef[1]).replace(/_/g, " "))}`);
   }
   const direct = parseUrlRef(raw.replace(/ /g, "_"));
-  if (direct?.book) return NextResponse.redirect(`${base}${studyHref(raw.replace(/ /g, "_"))}`);
+  if (direct?.book) return localRedirect(`${studyHref(raw.replace(/ /g, "_"))}`);
   const he = parseHebrewRef(raw);
-  if (he) return NextResponse.redirect(`${base}${studyHref(he.urlRef)}`);
-  return NextResponse.redirect(`${base}/ask?q=${encodeURIComponent(raw)}`);
+  if (he) return localRedirect(`${studyHref(he.urlRef)}`);
+  return localRedirect(`/ask?q=${encodeURIComponent(raw)}`);
 }

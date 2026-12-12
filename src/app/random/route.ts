@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { localRedirect } from "@/lib/redirect";
 import { randomUnit } from "@/lib/extras";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { studyHref } from "@/lib/refs";
@@ -17,10 +17,13 @@ export async function GET(req: Request) {
     const d = pool[Math.floor(Math.random() * pool.length)];
     if (d) {
       target = studyHref(`${d.ref}.${d.segment}`);
-      const res = NextResponse.redirect(new URL(target, u), { status: 307, headers: { "Cache-Control": "no-store" } });
+      const res = localRedirect(target);
+      res.headers.set("Cache-Control", "no-store");
       res.cookies.set("rnd-dispute", d.id, { maxAge: 3600, path: "/random", sameSite: "lax" });
       return res;
     }
   }
-  return NextResponse.redirect(new URL(target, u), { status: 307, headers: { "Cache-Control": "no-store" } });
+  const res = localRedirect(target);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
 }

@@ -23,6 +23,12 @@ const NAV = [
     match: (p: string) => p.startsWith("/search"),
   },
   {
+    href: "/sifrei",
+    label: "ספרי הקודש",
+    icon: "📖",
+    match: (p: string) => p.startsWith("/sifrei"),
+  },
+  {
     href: "/study/Berakhot.2a",
     label: "לימוד",
     icon: "📖",

@@ -27,7 +27,8 @@
     "icons": "node scripts/gen-icons.mjs",
     "app:build": "npm run build && node scripts/prep-standalone.mjs",
     "app": "npm run app:build && electron .",
-    "dist": "npm run app:build && electron-builder --win"
+    "dist": "npm run app:build && electron-builder --win",
+    "library": "node scripts/build-library.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

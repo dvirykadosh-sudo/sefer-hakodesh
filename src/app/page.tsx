@@ -140,6 +140,11 @@ export default async function HomePage() {
         </div>
 
         <div className="mt-16">
+          <Link href="/sifrei" className="press group mb-10 block rounded-3xl border-2 border-gold/60 bg-surface px-6 py-5 text-center transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md" data-home-sifrei>
+            <span className="orn-h font-serif text-3xl font-bold">ספרי הקודש</span>
+            <span className="mt-1 block text-muted">ספרי עיון על כל התנ״ך — לכל פרק מאמרים והמסר, והתורה לפי פרשות השבוע</span>
+            <span className="mt-2 inline-block font-bold text-accent">לקריאה <span className="inline-block transition-transform group-hover:-translate-x-1">←</span></span>
+          </Link>
           <LibraryShelves />
           <nav aria-label="עוד בספרייה" className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
             {[

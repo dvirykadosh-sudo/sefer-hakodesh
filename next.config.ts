@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   compress: true,
   // פלט עצמאי — שרת נייד לאריזה באפליקציית Electron למחשב
   output: "standalone",
+  // ספרי הקודש נקראים מהדיסק בזמן ריצה (content/library) — חייבים להיכנס לפלט העצמאי
+  outputFileTracingIncludes: { "/sifrei/**": ["./content/library/**/*"] },
   serverExternalPackages: ["@prisma/client"],
   async headers() {
     return [

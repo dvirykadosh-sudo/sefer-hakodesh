@@ -46,6 +46,10 @@ const pubDst = path.join(standalone, "public");
 rmSync(pubDst, { recursive: true, force: true });
 cpSync(pubSrc, pubDst, { recursive: true });
 
+// ספריית ספרי הקודש (נקראת מהדיסק בזמן ריצה)
+const libSrc = path.join(root, "content", "library");
+if (existsSync(libSrc)) cpSync(libSrc, path.join(standalone, "content", "library"), { recursive: true });
+
 // מחליפים symlinks בעותקים אמיתיים כדי שהאריזה תעבוד
 dereferenceSymlinks(standalone);
 

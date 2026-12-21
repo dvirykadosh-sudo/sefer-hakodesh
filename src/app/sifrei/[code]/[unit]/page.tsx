@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RichText from "@/components/sifrei/RichText";
+import ReaderTools from "@/components/sifrei/ReaderTools";
 import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
 
 type Props = { params: Promise<{ code: string; unit: string }> };
@@ -40,6 +41,7 @@ export default async function SifrUnitPage({ params }: Props) {
       <header className="mt-4 text-center">
         <h1 className="orn-h font-serif text-5xl font-bold">{list[i].title}</h1>
         <p className="mt-1 text-muted">{b.he}{parasha ? ` · ${parasha.items.length} פרקים` : ""}</p>
+        <ReaderTools code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} />
         {pdf && (
           <p className="mt-3 sifrei-noprint" data-parasha-pdf>
             <a href={`/pdf/${pdf}.pdf`} download={`${pdf}.pdf`} className="press inline-block rounded-xl border-2 border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent">📄 הורד את הפרשה כ-PDF</a>

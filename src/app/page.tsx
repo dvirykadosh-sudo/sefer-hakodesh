@@ -5,6 +5,7 @@ import RefJumpBar from "@/components/RefJumpBar";
 import AskForm from "@/components/ask/AskForm";
 import ContinueCard from "@/components/ContinueCard";
 import LibraryShelves from "@/components/LibraryShelves";
+import ContinueReading from "@/components/sifrei/ContinueReading";
 import HalachaYomitCard from "@/components/home/HalachaYomitCard";
 import { prisma } from "@/lib/db";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
@@ -149,6 +150,7 @@ export default async function HomePage() {
           <Suspense fallback={null}>
             <HalachaYomitCard />
           </Suspense>
+          <ContinueReading compact />
           <LibraryShelves />
           <nav aria-label="עוד בספרייה" className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
             {[

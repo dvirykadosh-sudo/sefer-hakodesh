@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RichText from "@/components/sifrei/RichText";
+import ScrollTitle from "@/components/motion/ScrollTitle";
 import ReaderTools from "@/components/sifrei/ReaderTools";
 import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
 import { countWords, readingMinutes } from "@/lib/extras";
@@ -41,8 +42,7 @@ export default async function SifrUnitPage({ params }: Props) {
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
       <header className="mt-4 text-center">
-        <h1 className="orn-h font-serif text-5xl font-bold">{list[i].title}</h1>
-        <p className="mt-1 text-muted">{b.he}{parasha ? ` · ${parasha.items.length} פרקים` : ""} · כ-{readingMinutes(words, 200)} דק׳ קריאה</p>
+        <ScrollTitle title={list[i].title} sub={<>{b.he}{parasha ? ` · ${parasha.items.length} פרקים` : ""} · כ-{readingMinutes(words, 200)} דק׳ קריאה</>} />
         <ReaderTools code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} />
         {pdf && (
           <p className="mt-3 sifrei-noprint" data-parasha-pdf>

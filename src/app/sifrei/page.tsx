@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import GoldDust from "@/components/motion/GoldDust";
+import Parallax from "@/components/motion/Parallax";
+import Reveal from "@/components/motion/Reveal";
+import Tilt3D from "@/components/motion/Tilt3D";
 import ContinueReading from "@/components/sifrei/ContinueReading";
 import { getIndex } from "@/lib/sifrei";
 
@@ -16,7 +20,8 @@ export default function SifreiPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ label: "ספרי הקודש" }]} />
-      <header className="mt-3">
+      <header className="relative mt-3">
+        <Parallax speed={0.18} className="pointer-events-none absolute inset-x-0 -top-6 h-72"><GoldDust /></Parallax>
         <h1 className="orn-h animate-fade-up font-serif text-5xl font-bold">ספרי הקודש</h1>
         <p className="mt-2 max-w-3xl text-lg leading-relaxed text-muted">
           סדרת ספרי עיון על כל התנ״ך — לכל פרק פתיחה, מאמרים על פי חז״ל והמפרשים, ״המסר״ וסיכום. חמשת חומשי התורה מחולקים לפרשות השבוע.
@@ -32,11 +37,12 @@ export default function SifreiPage() {
         </form>
       </header>
       {idx.sections.map((s) => (
-        <section key={s.id} className="mt-10" aria-labelledby={`sec-${s.id}`}>
+        <Reveal as="section" key={s.id} className="mt-10">
           <h2 id={`sec-${s.id}`} className="orn-h font-serif text-3xl font-bold">{s.he}</h2>
           <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {s.books.map((b) => (
               <li key={b.code}>
+                <Tilt3D>
                 <Link href={`/sifrei/${b.code}`} className="press group block overflow-hidden rounded-2xl border-2 border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
                   {b.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -49,10 +55,11 @@ export default function SifreiPage() {
                     <div className="text-xs text-muted">{b.parashot ? `${b.parashot.length} פרשות` : `${b.count} פרקים`} · {Math.max(1, Math.round(b.words / 200))} דק׳ קריאה</div>
                   </div>
                 </Link>
+                </Tilt3D>
               </li>
             ))}
           </ul>
-        </section>
+        </Reveal>
       ))}
     </main>
   );

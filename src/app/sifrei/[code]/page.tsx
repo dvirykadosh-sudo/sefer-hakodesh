@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Book3D from "@/components/motion/Book3D";
+import Tilt3D from "@/components/motion/Tilt3D";
 import VisitedMark from "@/components/sifrei/VisitedMark";
 import PdfButtons from "@/components/sifrei/PdfButtons";
 import { getBook, getIndex, getPdfs, hebNum, isTorah } from "@/lib/sifrei";
@@ -24,10 +26,7 @@ export default async function SifrBookPage({ params }: Props) {
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: b.he }]} />
       <header className="mt-4 flex flex-wrap items-start gap-6">
-        {b.cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={b.cover} alt={`כריכת ספר ${b.he}`} width={260} height={368} className="w-44 rounded-xl border-2 border-line shadow-lg sm:w-56" />
-        )}
+        {b.cover && <Book3D src={b.cover} alt={`כריכת ספר ${b.he}`} />}
         <div className="min-w-0 flex-1">
           <h1 className="orn-h font-serif text-5xl font-bold">{b.he}</h1>
           <p className="mt-2 text-muted">
@@ -44,6 +43,7 @@ export default async function SifrBookPage({ params }: Props) {
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {b.parashot.map((p) => (
             <li key={p.id}>
+              <Tilt3D>
               <Link href={`/sifrei/${b.code}/${p.id}`} className="press group block overflow-hidden rounded-2xl border-2 border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
                 {p.cover && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -54,6 +54,7 @@ export default async function SifrBookPage({ params }: Props) {
                   <div className="text-xs text-muted">{hebNum(p.from[0])}׳:{hebNum(p.from[1])} · {p.items.length} פרקים <VisitedMark code={b.code} unit={p.id} /></div>
                 </div>
               </Link>
+              </Tilt3D>
             </li>
           ))}
         </ul>

@@ -4,15 +4,15 @@
 
 :root,
 [data-theme="day"] {
-  --bg: #faf8f5;
-  --surface: #ffffff;
-  --surface-2: #f2eee8;
-  --ink: #1d1b18;
-  --muted: #6b6459;
-  --line: #e4ddd2;
-  --accent: #7a4b1e;
-  --accent-soft: #f1e4d3;
-  --gold: #7f5a1c;
+  --bg: #f7f4ec;
+  --surface: rgba(255, 255, 255, 0.66);
+  --surface-2: rgba(240, 235, 224, 0.7);
+  --ink: #16202e;
+  --muted: #566070;
+  --line: rgba(31, 58, 100, 0.16);
+  --accent: #1d3a66;
+  --accent-soft: rgba(29, 58, 102, 0.09);
+  --gold: #82591a;
   --pos-a: #2f6f8f;
   --pos-b: #9a4a2c;
   --pos-c: #4f7a3a;
@@ -30,7 +30,7 @@
   --sun: #ffd166;
   --wood: #b07a45;
   --wood-dark: #7d5230;
-  --glow: rgba(224, 138, 30, 0.35);
+  --glow: rgba(130, 89, 26, 0.28);
   --hl-sun: rgba(255, 209, 102, 0.45);
   --hl-mint: rgba(120, 214, 170, 0.4);
   --hl-sky: rgba(120, 190, 240, 0.38);
@@ -40,18 +40,22 @@
   --hl-stone: rgba(150, 150, 150, 0.35);
   --hl-rose: rgba(240, 100, 100, 0.35);
   --search: rgba(255, 170, 40, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.82);
+  --glass-hi: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 26px rgba(40, 52, 80, 0.12);
+  --glass-blur: 14px;
 }
 
 [data-theme="sepia"] {
-  --bg: #f4ecd8;
-  --surface: #faf3e3;
-  --surface-2: #eadfc4;
-  --ink: #3b2f1e;
-  --muted: #6a5b42;
-  --line: #d9caa6;
+  --bg: #efe3c4;
+  --surface: rgba(251, 244, 226, 0.62);
+  --surface-2: rgba(232, 217, 183, 0.66);
+  --ink: #37281a;
+  --muted: #65563e;
+  --line: rgba(122, 75, 30, 0.22);
   --accent: #7a4b1e;
-  --accent-soft: #ead7b5;
-  --gold: #7d5819;
+  --accent-soft: rgba(160, 104, 40, 0.14);
+  --gold: #7a5416;
   --pos-a: #2d5f78;
   --pos-b: #8f4123;
   --pos-c: #4a6b31;
@@ -69,7 +73,7 @@
   --sun: #f2c45a;
   --wood: #a06c3a;
   --wood-dark: #6e4524;
-  --glow: rgba(201, 118, 26, 0.35);
+  --glow: rgba(168, 108, 44, 0.3);
   --hl-sun: rgba(242, 196, 90, 0.5);
   --hl-mint: rgba(120, 190, 140, 0.42);
   --hl-sky: rgba(110, 170, 215, 0.4);
@@ -79,19 +83,23 @@
   --hl-stone: rgba(140, 130, 120, 0.35);
   --hl-rose: rgba(215, 95, 95, 0.36);
   --search: rgba(230, 150, 30, 0.55);
+  --glass-strong: rgba(247, 238, 214, 0.84);
+  --glass-hi: rgba(255, 250, 235, 0.8);
+  --glass-shadow: 0 8px 26px rgba(84, 56, 24, 0.14);
+  --glass-blur: 14px;
 }
 
 [data-theme="night"] {
   /* עור כהה ומוזהב — כמו כריכת גמרא ישנה */
-  --bg: #14100b;
-  --surface: #1d1812;
-  --surface-2: #29221a;
-  --ink: #efe6d2;
-  --muted: #b5a78c;
-  --line: #3b3126;
-  --accent: #e2b65c;
-  --accent-soft: #3a2d17;
-  --gold: #e2b65c;
+  --bg: #0a1020;
+  --surface: rgba(21, 31, 56, 0.62);
+  --surface-2: rgba(32, 45, 76, 0.6);
+  --ink: #f5eedc;
+  --muted: #bdb7a6;
+  --line: rgba(226, 189, 106, 0.22);
+  --accent: #e6c071;
+  --accent-soft: rgba(214, 168, 80, 0.16);
+  --gold: #e6c071;
   --pos-a: #7fbad8;
   --pos-b: #e8957a;
   --pos-c: #a3c98a;
@@ -109,7 +117,7 @@
   --sun: #85651f;
   --wood: #5a3d24;
   --wood-dark: #3a2614;
-  --glow: rgba(226, 182, 92, 0.28);
+  --glow: rgba(230, 192, 113, 0.32);
   --hl-sun: rgba(200, 160, 50, 0.35);
   --hl-mint: rgba(70, 160, 120, 0.35);
   --hl-sky: rgba(70, 130, 190, 0.38);
@@ -119,6 +127,10 @@
   --hl-stone: rgba(150, 150, 150, 0.3);
   --hl-rose: rgba(190, 60, 60, 0.38);
   --search: rgba(226, 182, 92, 0.48);
+  --glass-strong: rgba(12, 19, 36, 0.78);
+  --glass-hi: rgba(255, 240, 200, 0.10);
+  --glass-shadow: 0 10px 30px rgba(2, 6, 18, 0.45);
+  --glass-blur: 16px;
 }
 
 @theme inline {
@@ -602,12 +614,11 @@ mark.vw-mark { background: color-mix(in oklab, var(--gold) 28%, transparent); co
 .diff-ins-chip { color: var(--diff-ins); background: color-mix(in oklab, var(--diff-ins) 14%, transparent); }
 
 /* ═══════════════════════ מראה של ספר / גמרא ═══════════════════════ */
-:root, [data-theme="day"] { --page: #fffdf8; }
-[data-theme="sepia"] { --page: #fbf4e2; }
+:root, [data-theme="day"] { --page: rgba(255, 255, 255, 0.78); --vignette: radial-gradient(900px 480px at 85% -8%, rgba(130, 89, 26, 0.10), transparent 62%), radial-gradient(800px 460px at 6% 2%, rgba(29, 58, 102, 0.09), transparent 62%), linear-gradient(180deg, #f9f6ef, #f3eee2); }
+[data-theme="sepia"] { --page: rgba(251, 244, 226, 0.75); --vignette: radial-gradient(900px 480px at 85% -8%, rgba(168, 108, 44, 0.16), transparent 62%), linear-gradient(180deg, #f2e7c9, #e8d9b4); }
 [data-theme="night"] {
-  --vignette: radial-gradient(ellipse 120% 80% at 50% 0%, rgba(226, 182, 92, 0.07), transparent 60%),
-    radial-gradient(ellipse 140% 100% at 50% 120%, rgba(0, 0, 0, 0.55), transparent 60%);
-  --page: #1a150f;
+  --vignette: radial-gradient(900px 520px at 85% -8%, rgba(230, 192, 113, 0.13), transparent 62%), radial-gradient(800px 480px at 8% 4%, rgba(70, 104, 178, 0.22), transparent 62%), linear-gradient(180deg, #0a1020 0%, #0c1426 55%, #070b16 100%);
+  --page: rgba(14, 22, 42, 0.72);
   color-scheme: dark;
 }
 
@@ -1014,3 +1025,74 @@ html.pocket-mode header nav, html.pocket-mode footer { font-size: 0.9em; }
 .reduce-motion .book3d-body { animation: none; transition: none; transform: rotateY(-12deg); }
 .reduce-motion .torah-scroll-sheet, .reduce-motion .torah-scroll-bottom { animation: none; }
 @media print { .book3d-spine, .book3d-pages, .book3d-shadow, .torah-scroll-roll { display: none; } }
+
+/* ═══════════════════════ Glassmorphism — זכוכית יוקרתית (3 ערכות) ═══════════════════════ */
+body { background-image: var(--vignette, none); background-attachment: fixed; background-color: var(--bg); }
+
+@layer components {
+  /* כל משטח (כרטיס, פאנל, שדה) הופך לזכוכית: רקע שקוף-למחצה + טשטוש רקע + קו אור עליון */
+  .bg-surface, .bg-surface-2 {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  }
+  .rounded-2xl.bg-surface, .rounded-3xl.bg-surface, .rounded-xl.bg-surface {
+    box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+  }
+  /* הילה עדינה לרכיב פעיל */
+  [aria-current="page"], [aria-pressed="true"], [aria-selected="true"], [data-active="true"] {
+    box-shadow: 0 0 0 1px var(--gold), 0 0 18px var(--glow);
+  }
+  a.press:hover, button.press:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--gold) 70%, transparent), 0 6px 22px var(--glow); }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-color: var(--line);
+  }
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--glow);
+  }
+}
+
+/* כותרת עליונה וחלוניות צפות: זכוכית חזקה יותר + קו זהב דק בתחתית */
+[data-site-header] {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 55%, transparent), transparent) 1;
+}
+dialog, [role="dialog"], [role="menu"], [data-mobile-menu] {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 60px rgba(0,0,0,.35);
+}
+/* טיפוגרפיה לקריאה ממושכת */
+.text-source, .sifrei-prose { text-wrap: pretty; }
+.sifrei-prose { font-size: calc(clamp(1.1rem, 1.02rem + .35vw, 1.3rem) * var(--read-scale, 1)); line-height: 2; max-width: 68ch; margin-inline: auto; }
+
+/* מצב קריאה ממוקד */
+.focus-read [data-site-header], .focus-read [data-site-footer], .focus-read nav[aria-label="פירורי לחם"], .focus-read .sifrei-noprint:not([data-focus-keep]) { display: none !important; }
+.focus-read main { max-width: 46rem; }
+@media (max-width: 640px) { .focus-bar { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme] { --glass-blur: 0px; }
+  .bg-surface, .bg-surface-2, [data-site-header], dialog, [role="dialog"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-theme="night"] { --surface: #131d36; --surface-2: #1b2745; --glass-strong: #0c1324; }
+  [data-theme="day"] { --surface: #ffffff; --surface-2: #f0ebe0; --glass-strong: #ffffff; }
+  [data-theme="sepia"] { --surface: #faf3e1; --surface-2: #e8d9b7; --glass-strong: #f7eed6; }
+}
+
+/* סמל ושם מותג זוהר */
+.brand-emblem-glow { filter: drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 16px var(--glow)); }
+.brand-title { color: var(--gold); text-shadow: 0 0 18px var(--glow), 0 0 2px color-mix(in oklab, var(--gold) 60%, transparent); letter-spacing: .01em; }
+@media (prefers-reduced-motion: no-preference) { .brand-emblem-glow { animation: brand-pulse 5s ease-in-out infinite; } }
+@keyframes brand-pulse { 50% { filter: drop-shadow(0 0 9px var(--glow)) drop-shadow(0 0 26px var(--glow)); } }
+
+/* טעינה עצלה: אזורים ארוכים מחוץ למסך לא נצבעים עד שמגיעים אליהם */
+.sifrei-prose > *, .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+body:has([data-focus-bar]) main { padding-bottom: 5.5rem; }

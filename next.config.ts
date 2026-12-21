@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
       // מניעת הטמעה במסגרת — חוץ מ-/embed (כרטיסי מחלוקת להטמעה באתרים אחרים)
       { source: "/:path((?!embed/).*)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: csp("'self'") }] },
       { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: csp("*") }] },
+      // קובצי PDF וכריכות ספרייה — מטמון חכם: יום בדפדפן, שבוע ב-CDN, ורענון ברקע
+      { source: "/pdf/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" }] },
+      { source: "/library/covers/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
       // קבצים סטטיים מתיקיית public (אייקונים) — מטמון ארוך
       { source: "/:file(icon.svg|icon-192.png|icon-512.png|apple-touch-icon.png)", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
     ];

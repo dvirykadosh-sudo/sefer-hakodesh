@@ -7,6 +7,20 @@ export const metadata: Metadata = { title: "חיפוש בספרי הקודש" };
 
 type Props = { searchParams: Promise<{ q?: string }> };
 
+function mark(text: string, q: string) {
+  const t = q.trim();
+  if (t.length < 2) return text;
+  const i = text.indexOf(t);
+  if (i < 0) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      <mark className="rounded bg-[var(--search)] px-0.5 text-ink">{text.slice(i, i + t.length)}</mark>
+      {text.slice(i + t.length)}
+    </>
+  );
+}
+
 export default async function SifreiSearchPage({ searchParams }: Props) {
   const q = ((await searchParams).q ?? "").slice(0, 60);
   const hits = q ? searchAll(q) : [];
@@ -28,7 +42,7 @@ export default async function SifreiSearchPage({ searchParams }: Props) {
           <li key={i}>
             <Link href={`/sifrei/${h.code}/${h.unit}`} className="press block rounded-2xl border-2 border-line bg-surface px-4 py-3 transition hover:border-accent">
               <div className="font-bold">{h.book} · {h.label}</div>
-              <div className="mt-1 font-serif text-lg leading-relaxed text-muted">{h.snippet}</div>
+              <div className="mt-1 font-serif text-lg leading-relaxed text-muted">{mark(h.snippet, q)}</div>
             </Link>
           </li>
         ))}

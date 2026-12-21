@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { filterMenu } from "@/lib/search-utils";
 import QuickAsk from "./ask/QuickAsk";
 import ThemeSwitcher from "./ThemeSwitcher";
+import BrandEmblem from "./ui/BrandEmblem";
 import ConnectionDot from "./ui/ConnectionDot";
 
 const NAV = [
@@ -159,19 +160,14 @@ export default function SiteHeader() {
               className="group flex items-center gap-2"
               aria-label="ספר הקודש — דף הבית"
             >
-              <span className="seal animate-wiggle relative flex h-9 w-9 items-center justify-center rounded-full font-serif text-lg font-black transition-transform group-hover:scale-110 group-hover:-rotate-6">
-                ס
-                <span className="absolute -end-1 -top-1 text-[10px] transition-transform group-hover:scale-125">
-                  ✨
-                </span>
-              </span>
-              <span className="gilt whitespace-nowrap font-serif text-lg font-black tracking-tight sm:text-xl">
+              <BrandEmblem size={36} className="transition-transform group-hover:scale-110" />
+              <span className="brand-title whitespace-nowrap font-serif text-lg font-black tracking-tight sm:text-xl">
                 ספר הקודש
               </span>
             </Link>
             <nav
               aria-label="ניווט ראשי"
-              className="hidden items-center gap-1 text-sm xl:flex"
+              className="hidden items-center gap-1 text-sm min-[1440px]:flex"
             >
               {NAV.map((n) => {
                 const active = n.match(pathname);
@@ -209,14 +205,14 @@ export default function SiteHeader() {
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
-              className="press flex h-9 w-9 items-center justify-center rounded-xl border border-line text-lg xl:hidden"
+              className="press flex h-9 w-9 items-center justify-center rounded-xl border border-line text-lg min-[1440px]:hidden"
             >
               {open ? "✕" : "☰"}
             </button>
           </div>
         </div>
         {open && (
-          <div className="border-t border-line bg-bg p-3 text-sm xl:hidden" data-mobile-menu>
+          <div className="border-t border-line bg-bg p-3 text-sm min-[1440px]:hidden" data-mobile-menu>
             <form
               role="search"
               aria-label="חיפוש בתפריט"

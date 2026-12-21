@@ -15,7 +15,7 @@ export default function SiteFooter() {
   const path = usePathname() ?? "";
   if (path.startsWith("/study") || path.startsWith("/compare")) return null;
   return (
-    <footer className="mt-16 border-t border-line bg-surface/60 print:hidden">
+    <footer data-site-footer className="mt-16 border-t border-line bg-surface/60 print:hidden">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 text-sm sm:grid-cols-4">
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>

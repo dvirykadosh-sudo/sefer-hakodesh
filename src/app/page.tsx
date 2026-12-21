@@ -6,6 +6,7 @@ import AskForm from "@/components/ask/AskForm";
 import ContinueCard from "@/components/ContinueCard";
 import LibraryShelves from "@/components/LibraryShelves";
 import ContinueReading from "@/components/sifrei/ContinueReading";
+import BrandEmblem from "@/components/ui/BrandEmblem";
 import HalachaYomitCard from "@/components/home/HalachaYomitCard";
 import { prisma } from "@/lib/db";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
@@ -48,6 +49,10 @@ export default async function HomePage() {
               <span className="candle-flame" />
               <span className="candle-body" />
             </span>
+            <div className="flex flex-col items-center" data-home-brand>
+              <BrandEmblem size={72} />
+              <span className="brand-title mt-1 font-serif text-2xl font-black">ספר הקודש</span>
+            </div>
             <HomeGreeting />
             <p className="orn-rule mx-auto mt-2 max-w-md text-xs tracking-[0.25em] sm:text-sm">
               <span>תנ״ך · משנה · תלמוד · מדרש · הלכה</span>

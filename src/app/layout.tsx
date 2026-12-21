@@ -8,6 +8,9 @@ import PwaRegister from "@/components/pwa/PwaRegister";
 import KeyboardHelp from "@/components/KeyboardHelp";
 import Toaster from "@/components/ui/Toaster";
 import SiteFooter from "@/components/ui/SiteFooter";
+import Onboarding from "@/components/ui/Onboarding";
+import ShortcutsHelp from "@/components/ui/ShortcutsHelp";
+import FocusBar from "@/components/ui/FocusBar";
 import GlobalPrefs from "@/components/ui/GlobalPrefs";
 import WeeklyDisputeNudge from "@/components/disputes/WeeklyDispute";
 import FocusTrap from "@/components/ui/FocusTrap";
@@ -71,6 +74,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <KeyboardHelp />
         <Toaster />
         <GlobalPrefs />
+        <FocusBar />
+        <Onboarding />
+        <ShortcutsHelp />
         <WeeklyDisputeNudge />
         <FocusTrap />
         <BackToTop />

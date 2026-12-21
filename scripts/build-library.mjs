@@ -171,6 +171,29 @@ for (const [code, he, en, section, coverName, second, dirOverride] of BOOKS) {
     words: torah ? book.parashot.reduce((n, p) => n + p.items.reduce((m, it) => m + words(it.blocks), 0), 0) : book.chapters.reduce((n, c) => n + words(c.blocks), 0),
   });
 }
+// קובצי PDF (public/pdf, נוצרו מ-book/final/merged ע״י book/pdfall.sh)
+const PDF = path.resolve(process.cwd(), 'public/pdf');
+const have = fs.existsSync(PDF) ? Object.fromEntries(fs.readdirSync(PDF).filter((f) => f.endsWith('.pdf')).map((f) => [f.slice(0, -4), fs.statSync(path.join(PDF, f)).size])) : {};
+const VOL = {
+  ys: ['yehoshua-1', 'yehoshua-2'], sf: ['shoftim-1', 'shoftim-2'], sa: ['shmuel-a-1', 'shmuel-a-2', 'shmuel-a-3'], sb: ['shmuel-b-1', 'shmuel-b-2', 'shmuel-b-3'],
+  ma: ['melachim-1', 'melachim-2', 'melachim-3', 'melachim-4'], mb: ['melachim-1', 'melachim-2', 'melachim-3', 'melachim-4'],
+  is: ['yeshayahu-1', 'yeshayahu-2', 'yeshayahu-3', 'yeshayahu-4', 'yeshayahu-5', 'yeshayahu-6'], jr: ['yirmiyahu-1', 'yirmiyahu-2', 'yirmiyahu-3', 'yirmiyahu-4'],
+  ez: ['yechezkel-1', 'yechezkel-2', 'yechezkel-3'], ps: ['tehillim-1', 'tehillim-2', 'tehillim-3', 'tehillim-4', 'tehillim-5', 'tehillim-6', 'tehillim-7'],
+  pr: ['mishlei-1', 'mishlei-2'], jb: ['iyov-1', 'iyov-2'], dn: ['daniel'], er: ['ezra-nechemya-1', 'ezra-nechemya-2'], ne: ['ezra-nechemya-1', 'ezra-nechemya-2'],
+  ca: ['divrei-hayamim-1', 'divrei-hayamim-2', 'divrei-hayamim-3'], cb: ['divrei-hayamim-1', 'divrei-hayamim-2', 'divrei-hayamim-3'],
+  ss: ['megillot-1', 'megillot-2', 'megillot-3'], ru: ['megillot-1', 'megillot-2', 'megillot-3'], lm: ['megillot-1', 'megillot-2', 'megillot-3'], ec: ['megillot-1', 'megillot-2', 'megillot-3'], es: ['megillot-1', 'megillot-2', 'megillot-3'],
+  ho: ['trei-asar-1', 'trei-asar-2', 'trei-asar-3', 'trei-asar-4', 'trei-asar-5'],
+};
+for (const c of ['jl', 'am', 'ob', 'jn', 'mi', 'na', 'hb', 'zp', 'hg', 'zc', 'ml']) VOL[c] = VOL.ho;
+const SEFER = { gn: 'sefer-bereshit', ex: 'sefer-shemot', lv: 'sefer-vayikra', nu: 'sefer-bamidbar', dt: 'sefer-devarim' };
+const pdfs = { files: {}, books: {}, parashot: {} };
+const mb = (n) => Math.max(0.1, Math.round((have[n] / 1e6) * 10) / 10);
+for (const n of Object.keys(have)) pdfs.files[n] = mb(n);
+for (const [code, vols] of Object.entries(VOL)) pdfs.books[code] = vols.filter((n) => have[n]);
+for (const [code, n] of Object.entries(SEFER)) if (have[n]) pdfs.books[code] = [n];
+for (const [code, list] of Object.entries(PARASHOT)) for (const [pid] of list) if (have['parashat-' + pid]) pdfs.parashot[code + '/' + pid] = 'parashat-' + pid;
+fs.writeFileSync(path.join(OUT, 'pdfs.json'), JSON.stringify(pdfs));
+console.log('pdfs', Object.keys(have).length);
 index.totalWords = totalWords;
 index.totalChapters = totalChapters;
 fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify(index));

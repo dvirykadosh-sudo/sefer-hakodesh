@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RichText from "@/components/sifrei/RichText";
-import { getBook, hebNum, isTorah, unitList } from "@/lib/sifrei";
+import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
 
 type Props = { params: Promise<{ code: string; unit: string }> };
 
@@ -33,12 +33,18 @@ export default async function SifrUnitPage({ params }: Props) {
   const next = list[i + 1];
   const parasha = torah ? b.parashot[i] : null;
   const chapter = torah ? null : b.chapters[i];
+  const pdf = parasha ? getPdfs().parashot[`${b.code}/${parasha.id}`] : null;
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
       <header className="mt-4 text-center">
         <h1 className="orn-h font-serif text-5xl font-bold">{list[i].title}</h1>
         <p className="mt-1 text-muted">{b.he}{parasha ? ` · ${parasha.items.length} פרקים` : ""}</p>
+        {pdf && (
+          <p className="mt-3 sifrei-noprint" data-parasha-pdf>
+            <a href={`/pdf/${pdf}.pdf`} download={`${pdf}.pdf`} className="press inline-block rounded-xl border-2 border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent">📄 הורד את הפרשה כ-PDF</a>
+          </p>
+        )}
         {chapter && (
           <p className="mt-3 sifrei-noprint">
             <Link href={`/study/${b.en}.${chapter.ch}`} className="press inline-block rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">📜 לטקסט ולמפרשים של הפרק</Link>

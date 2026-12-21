@@ -23,6 +23,7 @@ export default function SifreiPage() {
         <p className="mt-1 text-sm text-muted" data-sifrei-stats>
           {idx.totalChapters.toLocaleString("he-IL")} פרקים ופרשות · כ-{idx.totalWords.toLocaleString("he-IL")} מילים (כ-{hours.toLocaleString("he-IL")} שעות קריאה)
         </p>
+        <p className="mt-3"><Link href="/sifrei/pdf" className="press inline-block rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">📄 הורדת כל הספרים כ-PDF</Link></p>
         <form action="/sifrei/search" className="mt-4 flex max-w-xl gap-2" role="search">
           <input name="q" type="search" required minLength={2} placeholder="חיפוש בתוך הספרים…" aria-label="חיפוש בתוך הספרים" className="min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 font-serif text-lg outline-none focus:border-accent" />
           <button className="press rounded-2xl border-2 border-accent bg-accent-soft px-5 font-bold text-accent">חפש</button>

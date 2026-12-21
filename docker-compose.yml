@@ -1,0 +1,29 @@
+# שרת קבוע עם https: האתר + Caddy שמנפיק תעודה אוטומטית (הוראות: deploy/VPS.md)
+# הפעלה:  docker compose up -d --build
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    volumes:
+      - sefer_db:/app/prisma/db
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file: .env
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+volumes:
+  sefer_db:
+  caddy_data:
+  caddy_config:

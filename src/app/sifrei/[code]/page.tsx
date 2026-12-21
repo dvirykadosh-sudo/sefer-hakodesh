@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { getBook, getIndex, hebNum, isTorah } from "@/lib/sifrei";
+import PdfButtons from "@/components/sifrei/PdfButtons";
+import { getBook, getIndex, getPdfs, hebNum, isTorah } from "@/lib/sifrei";
 
 type Props = { params: Promise<{ code: string }> };
 
@@ -31,6 +32,7 @@ export default async function SifrBookPage({ params }: Props) {
           <p className="mt-2 text-muted">
             {torah ? `${b.parashot.length} פרשות` : `${b.chapters.length} פרקים`} · כ-{Math.max(1, Math.round(words / 200 / 60))} שעות קריאה
           </p>
+          <PdfButtons code={b.code} he={b.he} />
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href={`/book/${b.en}`} className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">📜 הטקסט והמפרשים</Link>
             <Link href={`/sifrei/${b.code}/${torah ? b.parashot[0].id : b.chapters[0]?.ch}`} className="press rounded-xl border-2 border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent">התחל לקרוא ›</Link>

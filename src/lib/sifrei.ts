@@ -79,3 +79,13 @@ export function searchAll(q: string, limit = 60) {
   }
   return hits;
 }
+
+export type PdfInfo = { files: Record<string, number>; books: Record<string, string[]>; parashot: Record<string, string> };
+export const getPdfs = () => load<PdfInfo>("pdfs") ?? { files: {}, books: {}, parashot: {} };
+
+/** תוויות קריאות לקובצי ה-PDF ("כרך 2 מתוך 6") */
+export function pdfLabel(name: string, volumes: string[]): string {
+  if (name.startsWith("sefer-")) return "הספר השלם";
+  const i = volumes.indexOf(name);
+  return volumes.length > 1 ? `כרך ${i + 1} מתוך ${volumes.length}` : "הספר המלא";
+}

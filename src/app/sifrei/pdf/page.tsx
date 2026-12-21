@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { getBook, getIndex, getPdfs, pdfLabel } from "@/lib/sifrei";
+
+export const metadata: Metadata = { title: "הורדת ספרי הקודש כ-PDF", description: "כל ספרי הקודש לקריאה והדפסה: ספרים שלמים וכרכים, ופרשות השבוע לכל חומש." };
+
+export default function PdfIndexPage() {
+  const idx = getIndex();
+  const pdfs = getPdfs();
+  if (!idx) return null;
+  const seen = new Set<string>();
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-8">
+      <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: "הורדת PDF" }]} />
+      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">הורדת ספרי הקודש כ-PDF</h1>
+      <p className="mt-2 text-muted">קבצים מעוצבים עם כריכה ותוכן עניינים — לקריאה במכשיר או להדפסה.</p>
+      {idx.sections.map((s) => (
+        <section key={s.id} className="mt-8" aria-labelledby={`pdf-${s.id}`}>
+          <h2 id={`pdf-${s.id}`} className="font-serif text-3xl font-bold text-gold">{s.he}</h2>
+          <ul className="mt-3 space-y-3">
+            {s.books.map((bk) => {
+              const vols = pdfs.books[bk.code] ?? [];
+              const fresh = vols.filter((v) => !seen.has(v));
+              vols.forEach((v) => seen.add(v));
+              const book = bk.parashot ? getBook(bk.code) : null;
+              return (
+                <li key={bk.code} className="rounded-2xl border-2 border-line bg-surface p-4">
+                  <div className="font-serif text-xl font-bold">{bk.he}</div>
+                  {vols.length === 0 && <p className="text-sm text-muted">אין קובץ PDF זמין.</p>}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {vols.map((n) => (
+                      <a key={n} href={`/pdf/${n}.pdf`} download={`${n}.pdf`} className="press rounded-xl border-2 border-line px-3 py-1.5 text-sm font-semibold hover:border-accent">
+                        📄 {pdfLabel(n, vols)} <span className="text-xs text-muted">({pdfs.files[n]} MB)</span>
+                      </a>
+                    ))}
+                  </div>
+                  {fresh.length === 0 && vols.length > 0 && !bk.parashot && <p className="mt-1 text-xs text-muted">הכרכים משותפים לכמה ספרים.</p>}
+                  {book && (
+                    <details className="mt-3">
+                      <summary className="cursor-pointer text-sm font-semibold text-accent">פרשות ה{bk.he} ({book.parashot.length})</summary>
+                      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {book.parashot.map((p) => {
+                          const f = pdfs.parashot[`${bk.code}/${p.id}`];
+                          return f ? (
+                            <li key={p.id}><a href={`/pdf/${f}.pdf`} download={`${f}.pdf`} className="press block rounded-lg border border-line px-2 py-1.5 text-sm hover:border-accent">📄 {p.he} <span className="text-xs text-muted">({pdfs.files[f]} MB)</span></a></li>
+                          ) : null;
+                        })}
+                      </ul>
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </main>
+  );
+}

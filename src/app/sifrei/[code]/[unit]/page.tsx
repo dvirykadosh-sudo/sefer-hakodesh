@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RichText from "@/components/sifrei/RichText";
 import ReaderTools from "@/components/sifrei/ReaderTools";
 import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
+import { countWords, readingMinutes } from "@/lib/extras";
 
 type Props = { params: Promise<{ code: string; unit: string }> };
 
@@ -35,12 +36,13 @@ export default async function SifrUnitPage({ params }: Props) {
   const parasha = torah ? b.parashot[i] : null;
   const chapter = torah ? null : b.chapters[i];
   const pdf = parasha ? getPdfs().parashot[`${b.code}/${parasha.id}`] : null;
+  const words = (parasha ? parasha.items.flatMap((it) => it.blocks) : chapter?.blocks ?? []).reduce((n, bl) => n + countWords([bl.x]), 0);
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
       <header className="mt-4 text-center">
         <h1 className="orn-h font-serif text-5xl font-bold">{list[i].title}</h1>
-        <p className="mt-1 text-muted">{b.he}{parasha ? ` · ${parasha.items.length} פרקים` : ""}</p>
+        <p className="mt-1 text-muted">{b.he}{parasha ? ` · ${parasha.items.length} פרקים` : ""} · כ-{readingMinutes(words, 200)} דק׳ קריאה</p>
         <ReaderTools code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} />
         {pdf && (
           <p className="mt-3 sifrei-noprint" data-parasha-pdf>

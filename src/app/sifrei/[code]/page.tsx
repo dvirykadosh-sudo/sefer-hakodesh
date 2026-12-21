@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import VisitedMark from "@/components/sifrei/VisitedMark";
 import PdfButtons from "@/components/sifrei/PdfButtons";
 import { getBook, getIndex, getPdfs, hebNum, isTorah } from "@/lib/sifrei";
 
@@ -50,7 +51,7 @@ export default async function SifrBookPage({ params }: Props) {
                 )}
                 <div className="px-3 py-2">
                   <div className="font-serif text-lg font-bold">פרשת {p.he}</div>
-                  <div className="text-xs text-muted">{hebNum(p.from[0])}׳:{hebNum(p.from[1])} · {p.items.length} פרקים</div>
+                  <div className="text-xs text-muted">{hebNum(p.from[0])}׳:{hebNum(p.from[1])} · {p.items.length} פרקים <VisitedMark code={b.code} unit={p.id} /></div>
                 </div>
               </Link>
             </li>
@@ -63,6 +64,7 @@ export default async function SifrBookPage({ params }: Props) {
               <Link href={`/sifrei/${b.code}/${c.ch}`} className="press flex h-full items-baseline gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-3 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
                 <span className="font-serif text-2xl font-bold text-gold">{hebNum(c.ch)}</span>
                 <span className="min-w-0 flex-1 truncate font-serif text-lg" title={c.opening}>{c.opening || `פרק ${hebNum(c.ch)}`}</span>
+                <VisitedMark code={b.code} unit={String(c.ch)} />
                 <span className="text-xs text-muted">{c.blocks.filter((x) => x.essay).length} מאמרים</span>
               </Link>
             </li>

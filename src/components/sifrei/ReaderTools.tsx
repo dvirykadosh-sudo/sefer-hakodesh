@@ -7,6 +7,7 @@ import { entryKey, saveLast, savePos, sifreiReadStore, toggleMark } from "@/lib/
 export default function ReaderTools({ code, unit, title, bookHe }: { code: string; unit: string; title: string; bookHe: string }) {
   const st = sifreiReadStore.use();
   const [resumePct, setResumePct] = useState<number | null>(null);
+  const [pct, setPct] = useState(0);
   const key = entryKey({ code, unit });
   const marked = st.marks.some((m) => entryKey(m) === key);
 
@@ -16,6 +17,9 @@ export default function ReaderTools({ code, unit, title, bookHe }: { code: strin
     if (saved && saved >= 5 && saved < 97) setResumePct(saved);
     let t: ReturnType<typeof setTimeout> | null = null;
     const onScroll = () => {
+      const hh = document.documentElement;
+      const mx = hh.scrollHeight - window.innerHeight;
+      setPct(mx > 0 ? Math.min(100, Math.max(0, (window.scrollY / mx) * 100)) : 0);
       if (t) return;
       t = setTimeout(() => {
         t = null;
@@ -39,6 +43,7 @@ export default function ReaderTools({ code, unit, title, bookHe }: { code: strin
 
   return (
     <div className="sifrei-noprint mt-3 flex flex-wrap items-center justify-center gap-2" data-reader-tools>
+      <div className="fixed inset-x-0 top-0 z-50 h-1 bg-transparent print:hidden" aria-hidden="true"><div className="h-full bg-gold transition-[width] duration-150" style={{ width: `${pct}%` }} /></div>
       <button
         type="button"
         onClick={() => toggleMark({ code, unit, title, bookHe })}
@@ -47,6 +52,7 @@ export default function ReaderTools({ code, unit, title, bookHe }: { code: strin
       >
         {marked ? "★ שמור בסימניות" : "☆ הוסף סימנייה"}
       </button>
+      <button type="button" onClick={() => window.print()} className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">🖨️ הדפס</button>
       {resumePct !== null && (
         <button type="button" onClick={resume} className="press rounded-xl border-2 border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent" data-resume>
           ↧ המשך מהמקום שעצרת ({resumePct}%)

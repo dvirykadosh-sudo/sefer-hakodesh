@@ -7,7 +7,7 @@ const COLS: { title: string; links: [string, string][] }[] = [
   { title: "ספרייה", links: [["/library", "כל הספרים"], ["/random", "🎲 הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
   { title: "לימוד", links: [["/disputes", "מפת המחלוקות"], ["/commentators", "המפרשים"], ["/plans", "תוכניות לימוד"], ["/me", "הלימוד שלי"]] },
   { title: "כלים", links: [["/dictionary", "מילון"], ["/tools", "גימטריה ותאריך עברי"], ["/sheet", "דף מקורות"], ["/offline", "תוכן שמור"]] },
-  { title: "האתר", links: [["/about", "אודות"], ["/help", "עזרה"], ["/accessibility", "הצהרת נגישות"], ["/credits", "תודות"], ["/settings", "⚙️ הגדרות"], ["/changelog", "מה חדש"]] },
+  { title: "האתר", links: [["/about", "אודות"], ["/help", "עזרה"], ["/accessibility", "הצהרת נגישות"], ["/credits", "תודות"], ["/sifrei", "ספרי הקודש"], ["/halacha", "הלכה יומית"], ["/settings", "⚙️ הגדרות"], ["/changelog", "מה חדש"]] },
 ];
 
 export default function SiteFooter() {

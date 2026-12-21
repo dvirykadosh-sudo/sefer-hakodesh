@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DayTools from "@/components/halacha/DayTools";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getDailyLearning, getRawText, buildSegments } from "@/lib/sefaria";
 import { studyHref } from "@/lib/refs";
 import { addDays, gregDate, hebrewDate, inRange, parseIso, todayIso } from "@/lib/halacha-days";
 
+type Props = { searchParams: Promise<{ date?: string }> };
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const sp = await searchParams;
+  const d = sp.date && parseIso(sp.date) && inRange(sp.date) ? parseIso(sp.date)! : null;
+  return { ...base, title: d ? `הלכה יומית — ${gregDate(d)}` : base.title };
+}
+const base: Metadata = {
   title: "הלכה יומית — לכל יום",
   description: "ההלכה היומית של היום (שולחן ערוך, לפי מחזור ההלכה היומית), עם הטקסט המלא, מעבר בין ימים וקישור ללימוד עם המפרשים.",
 };
 
-type Props = { searchParams: Promise<{ date?: string }> };
 
 const OTHER_LABELS: Record<string, string> = {
   "Daf Yomi": "דף יומי", "Daily Mishnah": "משנה יומית", "Daily Rambam": "רמב״ם יומי", "Daily Rambam (3 Chapters)": "רמב״ם — 3 פרקים",
@@ -76,6 +82,7 @@ export default async function HalachaPage({ searchParams }: Props) {
               </p>
             ))}
           </div>
+          <DayTools prev={prev} next={next} textSelector="[data-halacha-text]" />
           {item.studyRef && (
             <p className="mt-4 text-center">
               <Link href={studyHref(item.studyRef)} className="press inline-block rounded-2xl border-2 border-accent bg-accent-soft px-6 py-3 font-bold text-accent">📖 ללימוד עם המפרשים והמחלוקות ›</Link>

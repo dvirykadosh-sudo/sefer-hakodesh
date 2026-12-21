@@ -1,0 +1,103 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { getDailyLearning, getRawText, buildSegments } from "@/lib/sefaria";
+import { studyHref } from "@/lib/refs";
+import { addDays, gregDate, hebrewDate, inRange, parseIso, todayIso } from "@/lib/halacha-days";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "הלכה יומית — לכל יום",
+  description: "ההלכה היומית של היום (שולחן ערוך, לפי מחזור ההלכה היומית), עם הטקסט המלא, מעבר בין ימים וקישור ללימוד עם המפרשים.",
+};
+
+type Props = { searchParams: Promise<{ date?: string }> };
+
+const OTHER_LABELS: Record<string, string> = {
+  "Daf Yomi": "דף יומי", "Daily Mishnah": "משנה יומית", "Daily Rambam": "רמב״ם יומי", "Daily Rambam (3 Chapters)": "רמב״ם — 3 פרקים",
+  "Tanakh Yomi": "תנ״ך יומי", "Yerushalmi Yomi": "ירושלמי יומי", "Parashat Hashavua": "פרשת השבוע", "Daf a Week": "דף שבועי",
+};
+
+export default async function HalachaPage({ searchParams }: Props) {
+  const sp = await searchParams;
+  const today = todayIso();
+  const iso = sp.date && parseIso(sp.date) && inRange(sp.date) ? sp.date : today;
+  const date = parseIso(iso)!;
+  let item = null as Awaited<ReturnType<typeof getDailyLearning>>["items"][number] | null;
+  let others: Awaited<ReturnType<typeof getDailyLearning>>["items"] = [];
+  let segments: { n: number; label: string; html: string }[] = [];
+  let failed = false;
+  let heRef = "";
+  try {
+    const d = await getDailyLearning(date);
+    item = d.items.find((i) => i.titleEn === "Halakhah Yomit") ?? null;
+    others = d.items.filter((i) => i.titleEn !== "Halakhah Yomit" && OTHER_LABELS[i.titleEn]);
+    if (item?.url) {
+      const raw = await getRawText(item.url);
+      heRef = raw.heRef ?? "";
+      segments = buildSegments(raw, item.url).segments.map((s) => ({ n: s.n, label: s.label, html: s.html }));
+    }
+  } catch {
+    failed = true;
+  }
+  const prev = addDays(iso, -1);
+  const next = addDays(iso, 1);
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-8">
+      <Breadcrumbs items={[{ label: "הלכה יומית" }]} />
+      <header className="mt-3 text-center">
+        <h1 className="orn-h font-serif text-5xl font-bold">הלכה יומית</h1>
+        <p className="mt-2 text-lg font-semibold" data-halacha-date>{hebrewDate(date)}</p>
+        <p className="text-sm text-muted">{gregDate(date)}{iso === today ? " · היום" : ""}</p>
+        <nav aria-label="מעבר בין ימים" className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <Link href={`/halacha?date=${prev}`} rel="prev" className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">‹ אתמול</Link>
+          {iso !== today && <Link href="/halacha" className="press rounded-xl border-2 border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent">היום</Link>}
+          <Link href={`/halacha?date=${next}`} rel="next" className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">מחר ›</Link>
+          <form action="/halacha" className="flex items-center gap-1">
+            <label className="sr-only" htmlFor="hd">בחירת תאריך</label>
+            <input id="hd" name="date" type="date" defaultValue={iso} className="rounded-xl border-2 border-line bg-surface px-2 py-1.5 text-sm" />
+            <button className="press rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-semibold hover:border-accent">עבור</button>
+          </form>
+          <Link href={`/halacha/month?date=${iso}`} className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">🗓️ לוח החודש</Link>
+        </nav>
+      </header>
+
+      {failed && <p className="mt-8 rounded-2xl border-2 border-line bg-surface p-6 text-center" role="alert">לא הצלחנו לטעון את ההלכה היומית כרגע (Sefaria לא זמינה). נסו שוב בעוד רגע.</p>}
+      {!failed && !item && <p className="mt-8 rounded-2xl border-2 border-line bg-surface p-6 text-center">אין הלכה יומית רשומה ליום זה.</p>}
+      {item && (
+        <section className="mt-8" aria-label="ההלכה היומית">
+          <h2 className="font-serif text-2xl font-bold text-gold" data-halacha-ref>{item.displayHe}</h2>
+          {heRef && heRef !== item.displayHe && <p className="text-sm text-muted">{heRef}</p>}
+          <div className="mt-4 rounded-3xl border-2 border-line bg-surface p-5 font-serif text-xl leading-[2] sm:p-7" data-halacha-text>
+            {segments.map((s) => (
+              <p key={s.n} className="mb-4 text-justify">
+                <span className="me-2 align-top text-sm font-bold text-gold">{s.label}</span>
+                <span className="text-source sefaria-html" dangerouslySetInnerHTML={{ __html: s.html }} />
+              </p>
+            ))}
+          </div>
+          {item.studyRef && (
+            <p className="mt-4 text-center">
+              <Link href={studyHref(item.studyRef)} className="press inline-block rounded-2xl border-2 border-accent bg-accent-soft px-6 py-3 font-bold text-accent">📖 ללימוד עם המפרשים והמחלוקות ›</Link>
+            </p>
+          )}
+        </section>
+      )}
+      {others.length > 0 && (
+        <section className="mt-10" aria-labelledby="other-daily">
+          <h2 id="other-daily" className="font-serif text-2xl font-bold">עוד לימוד יומי בתאריך זה</h2>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {others.map((o) => (
+              <li key={o.titleEn}>
+                <Link href={studyHref(o.studyRef!)} className="press block rounded-2xl border-2 border-line bg-surface px-4 py-3 transition hover:border-accent">
+                  <span className="text-xs text-muted">{OTHER_LABELS[o.titleEn]}</span>
+                  <span className="block font-serif text-lg font-bold">{o.displayHe}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}

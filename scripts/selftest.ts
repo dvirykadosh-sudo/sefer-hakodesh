@@ -8,6 +8,7 @@ import { quoteFragments, nextSibling } from "../src/lib/dispute-validate";
 import { parseQuestion, findRef, contentTokens, scoreDispute, specialIntent, segmentNoun } from "../src/lib/ask";
 import { readingMinutes, countWords, itemOfDay, randomUnit, greeting, localDayNumber } from "../src/lib/extras";
 import type { DisputeDTO } from "../src/lib/disputes";
+import { addDays, inRange, monthDays, parseIso, toIso, todayIso } from "../src/lib/halacha-days";
 import { gematria, atbash, albam, transliterate, omerDay, omerText, omerSefira, hebrewDateParts, suggestBooks, editDistance, bookFact, textCounts } from "../src/lib/lashon";
 import { searchGlossary, glossaryExact } from "../src/data/glossary";
 import { similarDisputes, discussionQuestions, disputesToCsv, disputesToRss } from "../src/lib/dispute-extras";
@@ -666,6 +667,18 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("ר9 erase", eraseRange([{ start: 2, end: 6, color: "green" }], 0, 4), [{ start: 4, end: 6, color: "green" }]);
   eq("ר9 quoted words", quotedWords("שנאמר ויהי ערב ויהי בקר", "וַיְהִי־עֶרֶב וַיְהִי־בֹקֶר יוֹם אֶחָד"), "ויהי ערב ויהי בקר");
   eq("ר9 no quote", quotedWords("מאימתי קורין", "בראשית ברא"), "");
+}
+
+// הלכה יומית — עזרי תאריך
+{
+  eq('הל1 addDays גבול חודש', addDays('2026-12-31', 1), '2027-01-01');
+  eq('הל2 addDays אחורה', addDays('2026-03-01', -1), '2026-02-28');
+  eq('הל3 parseIso לא תקין', parseIso('2026-02-30'), null);
+  eq('הל4 parseIso תקין', toIso(parseIso('2026-12-25')!), '2026-12-25');
+  eq('הל5 ימי חודש', monthDays('2026-02-10').length, 28);
+  eq('הל6 טווח', inRange('2026-12-25', new Date(2026, 11, 20)), true);
+  eq('הל7 מחוץ לטווח', inRange('2030-01-01', new Date(2026, 11, 20)), false);
+  eq('הל8 todayIso פורמט', /^\d{4}-\d{2}-\d{2}$/.test(todayIso()), true);
 }
 
 if (fail) {

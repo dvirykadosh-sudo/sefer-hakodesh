@@ -5,6 +5,7 @@ import RefJumpBar from "@/components/RefJumpBar";
 import AskForm from "@/components/ask/AskForm";
 import ContinueCard from "@/components/ContinueCard";
 import LibraryShelves from "@/components/LibraryShelves";
+import HalachaYomitCard from "@/components/home/HalachaYomitCard";
 import { prisma } from "@/lib/db";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
 import CountUp from "@/components/home/CountUp";
@@ -145,6 +146,9 @@ export default async function HomePage() {
             <span className="mt-1 block text-muted">ספרי עיון על כל התנ״ך — לכל פרק מאמרים והמסר, והתורה לפי פרשות השבוע</span>
             <span className="mt-2 inline-block font-bold text-accent">לקריאה <span className="inline-block transition-transform group-hover:-translate-x-1">←</span></span>
           </Link>
+          <Suspense fallback={null}>
+            <HalachaYomitCard />
+          </Suspense>
           <LibraryShelves />
           <nav aria-label="עוד בספרייה" className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
             {[

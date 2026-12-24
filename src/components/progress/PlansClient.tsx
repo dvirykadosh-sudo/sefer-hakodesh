@@ -98,7 +98,7 @@ export default function PlansClient() {
                 <button
                   disabled={active}
                   onClick={(e) => start({ title: t.title, emoji: t.emoji, books: t.books, perDay: t.perDay, units: t.units }, e)}
-                  className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:opacity-40"
+                  className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:bg-line disabled:text-ink disabled:shadow-none"
                 >
                   {active ? "✓ פעילה" : "מתחילים היום"}
                 </button>
@@ -112,7 +112,7 @@ export default function PlansClient() {
             <button
               disabled={plans.some((p) => p.hebrewMonthDays)}
               onClick={(e) => start({ title: "תהילים לפי ימי החודש", emoji: "📅", books: [], perDay: 5, units: [...new Set(TEHILLIM_MONTH.flat())], hebrewMonthDays: TEHILLIM_MONTH }, e)}
-              className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:opacity-40"
+              className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:bg-line disabled:text-ink disabled:shadow-none"
             >
               {plans.some((p) => p.hebrewMonthDays) ? "✓ פעילה" : "מתחילים"}
             </button>
@@ -127,7 +127,7 @@ export default function PlansClient() {
             <button
               disabled={!dafRef || plans.some((p) => p.title === "הדף היומי")}
               onClick={(e) => dafRef && start({ title: "הדף היומי", emoji: "📖", books: [], perDay: 2, units: bavliFrom(dafRef) }, e)}
-              className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:opacity-40"
+              className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:bg-line disabled:text-ink disabled:shadow-none"
             >
               {plans.some((p) => p.title === "הדף היומי") ? "✓ פעילה" : dafRef ? `מתחילים (${bavliFrom(dafRef).length} עמודים)` : "טוען…"}
             </button>
@@ -250,7 +250,7 @@ export default function PlansClient() {
                 start({ title: custom.title.trim(), emoji: "🎯", books: custom.books, perDay: custom.perDay }, e);
                 setCustom({ q: "", books: [], perDay: 1, title: "", until: "" });
               }}
-              className="press w-full rounded-lg bg-accent py-2 text-sm font-bold text-bg disabled:opacity-40"
+              className="press w-full rounded-lg bg-accent py-2 text-sm font-bold text-bg disabled:bg-line disabled:text-ink"
             >
               יצירת התוכנית ({customUnits} יחידות)
             </button>

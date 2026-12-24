@@ -17,6 +17,8 @@ import { itemOfDay } from "@/lib/extras";
 import { getAllDisputes, getFeaturedDisputeId } from "@/lib/disputes-server";
 import { getIndex } from "@/lib/sifrei";
 import { getEssays } from "@/lib/sifrei-enrich";
+import { todayIso } from "@/lib/halacha-days";
+import { storyOfDay } from "@/lib/stories";
 import { getSiddur } from "@/lib/siddur";
 import PrayerNow from "@/components/home/PrayerNow";
 import SkyScene from "@/components/sky/SkyScene";
@@ -66,6 +68,7 @@ export default async function HomePage() {
     essays: (byBook.get(b.code) ?? []).slice(0, 3),
     first: `/sifrei/${b.code}/${b.parashot?.[0]?.id ?? 1}`,
   }));
+  const story = storyOfDay(todayIso());
   const parts = sections.map((s, i) => ({ he: s.he, at: sections.slice(0, i).reduce((n, x) => n + x.books.length, 0) }));
   return (
     <main>
@@ -139,6 +142,20 @@ export default async function HomePage() {
             )}
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="home-school" className="mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
+        <h2 id="home-school" className="font-serif text-4xl font-bold sm:text-5xl">לכיתה, לבית ולשולחן שבת</h2>
+        <ul className="mt-6 grid gap-x-12 md:grid-cols-2" data-home-school>
+          {([
+            [`/stories/${story.id}`, story.t, "סיפור מהתנ״ך וההלכה שחכמים למדו ממנו. בכל יום סיפור אחר."],
+            ["/alon", "עלון שבת מאויר", "חמש גרסאות לכל פרשה, מגיל 4 ועד מבוגרים, מוכנות להדפסה."],
+            ["/gates", "שערי לימוד", "פסוק לכל מצב, מלכים ונביאים, נשות התנ״ך ומידה בשבוע."],
+            ["/stories", "כל הסיפורים", "סיפורים מהתנ״ך עם הגמרא, הפסק ושאלות לדיון."],
+            ["/teach", "למורים", "דף עבודה ודף תשובות מכל פרק בתנ״ך."],
+            ["/learn", "לתלמידים", "חידון תנ״ך, פסוקים בעל פה ודפי צביעה."],
+          ] as const).map(([h, t, x]) => <li key={h} className="border-b border-line"><Link href={h} className="group block py-6"><b className="font-serif text-2xl group-hover:text-accent">{t}</b><span className="mt-1 block text-lg leading-relaxed text-muted">{x}</span></Link></li>)}
+        </ul>
       </section>
 
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">

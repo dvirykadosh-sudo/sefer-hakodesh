@@ -1316,3 +1316,51 @@ a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body, button:hover > .lb .lb-b
   .sky-moon { width: 2.6rem; top: .5rem; left: 5%; }
   .sky-sun { width: 2.4rem; top: .8rem; left: 6%; box-shadow: 0 0 0 .5rem rgb(255 243 201 / .3), 0 0 40px 14px rgb(255 240 180 / .5); }
 }
+
+/* הלכה יומית בתוך השחרית, אחרי "תנא דבי אליהו" */
+.td-box { margin-block: 1rem 1.6rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); font-size: 1.05rem; line-height: 1.75; }
+.td-box summary { min-height: 3rem; display: flex; align-items: center; padding: .4rem 1.1rem; cursor: pointer; font-weight: 700; color: var(--accent); }
+.td-box > div { padding: 0 1.1rem 1.1rem; } .td-box section + section { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.td-box h3 { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 700; } .td-box p { margin-top: .4rem; }
+.td-box .td-m { color: var(--muted); font-size: .95rem; } .td-box a, .td-act button { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.td-act { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; } .td-act > * { min-height: 2.75rem; display: inline-flex; align-items: center; cursor: pointer; }
+@media print { .td-box { display: none; } }
+
+/* ═══ עלון שבועי: עמודי A4 ═══ */
+.k-art * { stroke: #3a2b1d; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .k-art { display: block; width: 100%; height: 100%; }
+.k-dot { fill: #3a2b1d; } .k-t { font: 700 11px var(--font-serif); text-anchor: middle; stroke: none !important; fill: #3a2b1d; } .k-line [fill]:not([fill="none"]) { fill: #fff !important; }
+.al { margin-top: 2.5rem; display: grid; justify-content: center; gap: 2rem; }
+.al-page { box-sizing: border-box; width: 210mm; height: 297mm; padding: 11mm 13mm 8mm; display: flex; flex-direction: column; gap: 4mm; background: #fffdf7; color: #221a12; font-family: var(--font-serif); font-size: 13pt; line-height: 1.5; box-shadow: 0 10px 40px rgb(0 0 0 / .35); overflow: hidden; }
+.al-head { display: flex; justify-content: space-between; align-items: end; gap: 6mm; border-bottom: 2.5px solid #a8762a; padding-bottom: 2.5mm; } .al-title { font-size: 34pt; font-weight: 800; line-height: 1.05; color: #6b3a17; } .al-small .al-title { font-size: 20pt; }
+.al-kick { font-size: 12pt; font-weight: 600; color: #86591a; } .al-meta { text-align: end; font-size: 12pt; } .al-meta [data-al-place] { font-weight: 700; font-size: 14pt; }
+.al-page h3 { font-size: 16pt; font-weight: 800; line-height: 1.2; color: #6b3a17; } .al-pic { min-height: 0; } .al-grow { flex: 1 1 0; }
+.al-huge { font-size: 23pt; font-weight: 600; line-height: 1.5; } .al-story { display: grid; gap: 2mm; } .al-young .al-story { font-size: 20.5pt; line-height: 1.6; gap: 4mm; } .al-young .al-verse blockquote { font-size: 20pt; } .al-young .al-band { font-size: 18pt; } .al-mid .al-story { font-size: 17pt; } .al-mid .al-box, .al-mid .al-band { font-size: 15pt; } .al-teen, .al-adult { font-size: 13.8pt; line-height: 1.55; } .al-teen .al-box blockquote, .al-adult .al-box blockquote { font-size: 13.8pt; }
+.al-band { background: #f6e4bd; border-radius: 4mm; padding: 3mm 5mm; font-size: 15pt; } .al-tiny .al-band { font-size: 18pt; } .al-ask { font-size: 12.5pt; } .al-page i { font-style: normal; } .al-ask i, .al-kidq i { color: #6d5a45; }
+.al-foot { margin-top: auto; padding-top: 2mm; border-top: 1px solid #d9c7a3; display: flex; justify-content: space-between; gap: 6mm; font-size: 9.5pt; color: #5f4e3b; } .al-foot [data-al-ded] { font-weight: 700; color: #221a12; } .al-foot span:last-child { margin-inline-start: auto; }
+.al-count { display: grid; gap: 2mm; } .al-count > div { display: flex; align-items: center; justify-content: space-between; } .al-count > div > span { display: flex; gap: 2mm; } .al-count > div > span > span { width: 15mm; height: 15mm; } .al-count i { width: 15mm; height: 15mm; border: 2.5px solid #a8762a; border-radius: 50%; }
+.al-trace { display: flex; justify-content: space-around; font-size: 54pt; font-weight: 700; line-height: 1.15; color: transparent; -webkit-text-stroke: 1.2px #9b8a74; border-block: 1.5px dashed #c9b795; }
+.al-verse { text-align: center; } .al-verse blockquote { font-size: 17pt; font-weight: 600; line-height: 1.6; } .al-verse figcaption { font-size: 11pt; color: #6d5a45; }
+.al-search { display: flex; justify-content: center; align-items: center; gap: 12mm; } .al-search td { width: 10.5mm; height: 10.5mm; text-align: center; border: 1px solid #c9b795; font-size: 18pt; font-weight: 600; line-height: 1; background: #fff; } .al-mid .al-search td { width: 8mm; height: 8mm; font-size: 14pt; } .al-search ul { display: grid; gap: 1mm; font-size: 16pt; font-weight: 700; }
+.al-mid .al-search ul { font-size: 13pt; } .al-page .al-qs { list-style: decimal; padding-inline-start: 6mm; display: grid; gap: 1.5mm; } .al-young .al-qs, .al-mid .al-qs { grid-template-columns: 1fr 1fr; column-gap: 12mm; } .al-lines { display: grid; } .al-lines i { height: 7.5mm; border-bottom: 1px solid #b9a684; } .al-fill { flex: 1 1 0; min-height: 0; overflow: hidden; } .al-fill i { height: 9mm; }
+.al-ans { transform: rotate(180deg); font-size: 9.5pt; line-height: 1.35; color: #5f4e3b; } .al-box { border: 1.5px solid #c99b4b; border-radius: 4mm; padding: 4mm 5mm; display: grid; gap: 1.8mm; background: #fff; } .al-box blockquote { font-size: 12.5pt; border-inline-start: 3px solid #c99b4b; padding-inline-start: 4mm; } .al-box cite { font-style: normal; font-size: 10.5pt; color: #6d5a45; } .al-hal { background: #f6e4bd; border-radius: 2.5mm; padding: 2mm 3.5mm; }
+.al-cloze { font-size: 17pt; line-height: 1.75; } .al-cloze u { display: inline-block; width: 24mm; border-bottom: 1.5px solid #221a12; text-decoration: none; } .al-bank { text-align: center; font-size: 14pt; font-weight: 700; white-space: pre-wrap; } .al-secret { display: flex; gap: 8mm; font-size: 18pt; } .al-secret li { flex: 1; display: flex; align-items: end; gap: 3mm; } .al-secret i { flex: 1; border-bottom: 1px solid #221a12; }
+.al-lead { display: grid; grid-template-columns: 44mm 1fr; gap: 7mm; align-items: center; } .al-lead img { width: 44mm; border-radius: 2mm; } .al-big { font-size: 19pt; font-weight: 700; line-height: 1.4; margin-bottom: 3mm; } .al-lead .al-verse { text-align: start; } .al-lead .al-verse blockquote { font-size: 14pt; }
+.al-times { width: 100%; margin-block: 2mm; font-size: 12pt; } .al-times th, .al-times td { text-align: start; padding: .6mm 0; border-bottom: 1px solid #e3d3b1; } .al-essay { display: grid; gap: 2mm; } .al-essay h3 { font-size: 20pt; } .al-msg { font-weight: 700; color: #6b3a17; } .al-kidq { display: grid; gap: 1.5mm; }
+@media screen and (max-width: 850px) {
+  .al { display: block; } .al-page { width: 100%; height: auto; margin-bottom: 1.5rem; padding: 1.25rem 1rem; gap: 1.1rem; border-radius: .75rem; font-size: 1.1rem; } .al-title { font-size: 2.3rem; } .al-huge { font-size: 1.6rem; } .al-young .al-story, .al-mid .al-story { font-size: 1.25rem; } .al-grow { flex: none; } .al-search { flex-wrap: wrap; gap: 1rem; } .al-search td, .al-mid .al-search td { width: 2.15rem; height: 2.15rem; font-size: 1.2rem; }
+  .al-young .al-qs, .al-mid .al-qs, .al-lead { grid-template-columns: 1fr; } .al-lead img { width: 10rem; margin-inline: auto; } .al-count > div > span > span { width: 2.1rem; height: 2.1rem; } .al-count > div > span { flex-wrap: wrap; } .al-trace { font-size: 3.2rem; } .al-secret { display: grid; gap: .8rem; } .al-search ul { grid-template-columns: repeat(3, auto); column-gap: 1.2rem; } .al-fill { display: none; }
+}
+@page alon { size: A4; margin: 0; }
+@page ws { size: A4; margin: 14mm; }
+@media print { #alon { padding: 0; max-width: none; margin: 0; } .al { margin: 0; gap: 0; display: block; } .al-page { page: alon; box-shadow: none; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .al-page:last-child { break-after: auto; } }
+.al-essay h4 { font-size: 14.5pt; font-weight: 700; line-height: 1.2; margin-top: 1mm; }
+
+/* דף עבודה למורים */
+.ws { margin-top: 2rem; padding: clamp(1.2rem, 4vw, 3rem); background: #fffdf7; color: #221a12; border-radius: .5rem; font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.75; }
+.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; border-bottom: 2px solid #a8762a; padding-bottom: .6rem; } .ws h2 { font-size: 1.9rem; font-weight: 800; color: #6b3a17; } .ws h3 { margin: 1.5rem 0 .5rem; font-size: 1.35rem; font-weight: 800; color: #6b3a17; break-after: avoid; }
+.ws u { display: inline-block; min-width: 6rem; border-bottom: 1.5px solid #221a12; text-decoration: none; } .ws ol { list-style: decimal; padding-inline-start: 1.6rem; } .ws li { margin-bottom: .5rem; break-inside: avoid; } .ws ul i { display: inline-block; width: 1.9rem; height: 1.9rem; border: 1.5px solid #221a12; border-radius: .25rem; vertical-align: middle; margin-inline-end: .5rem; }
+.ws-bank { text-align: center; font-weight: 700; white-space: pre-wrap; border: 1.5px solid #c99b4b; border-radius: .5rem; padding: .4rem .8rem; margin-bottom: .8rem; } .ws-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .3rem 2rem; } .ws-words li { display: flex; align-items: end; gap: .6rem; } .ws-words u { flex: 1; }
+@media print { #teach { padding: 0; max-width: none; } .ws { page: ws; } .ws { margin: 0; padding: 0; font-size: 11.5pt; line-height: 1.55; background: none; color: #000; } .ws-key { break-before: page; } .ws h3 { margin: .8rem 0 .3rem; font-size: 13.5pt; } .ws li { margin-bottom: .25rem; } }
+@media screen and (min-width: 851px), print { .al-adult .al-lead { grid-template-columns: 30mm 1fr; } .al-adult .al-lead img { width: 30mm; } .al-adult .al-small ~ * { font-size: 15.5pt; } .al-adult .al-small ~ h3 { font-size: 18pt; } .al-adult .al-small ~ .al-foot { font-size: 9.5pt; } .al-adult .al-small ~ .al-box .al-kick { font-size: 12pt; } .al-teen .al-head:not(.al-small) ~ .al-box { font-size: 15.5pt; } }
+/* הדפסה מיד עם פתיחת הדף: בלי זה הכניסה ההדרגתית מדפיסה דף ריק */
+@media print { .animate-page { animation: none !important; opacity: 1 !important; } }

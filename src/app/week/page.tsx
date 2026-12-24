@@ -76,6 +76,7 @@ export default async function WeekPage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href={u.base} className="press inline-flex min-h-12 items-center rounded-lg bg-accent px-6 font-semibold text-bg">לכל המאמרים</Link>
                 <Link href={studyHref(`${u.en}.${u.p.from[0]}.${u.p.from[1]}`)} className="press inline-flex min-h-12 items-center rounded-lg border border-line bg-surface px-5 font-semibold hover:border-accent">הפסוקים והמפרשים</Link>
+                <Link href={`/alon?p=${u.p.id}`} className="press inline-flex min-h-12 items-center rounded-lg border border-line bg-surface px-5 font-semibold hover:border-accent" data-week-alon>עלון להדפסה לפי גיל</Link>
                 {u.p.cover && <WeekActions cover={u.p.cover} he={u.p.he} id={u.p.id} />}
               </div>
               <p className="mt-5"><Link href="/calendar" className="text-accent underline underline-offset-4">זמני כניסת השבת ויציאתה</Link></p>

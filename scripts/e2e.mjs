@@ -288,6 +288,50 @@ await check("הגנות: כותרות, בקשה מאתר אחר, גוף גדול
   if (!/no-store/.test(a.headers()["cache-control"] ?? "")) throw new Error("דף הניהול נשמר במטמון");
 });
 
+await check("עלון: בחירת גיל ופרשה, שם והדפסה", async (p) => {
+  await p.goto(`${BASE}/alon?g=4-6&p=noach`);
+  await p.getByLabel("בית הכנסת, הכיתה או המשפחה").fill("כיתה א");
+  await p.locator("[data-al-place]", { hasText: "כיתה א" }).first().waitFor();
+  await p.locator('[data-age="adults"]').click();
+  await p.locator('[data-alon="adults"]').waitFor();
+  await p.locator("#alon select").selectOption("yitro");
+  await p.waitForURL(/p=yitro/);
+  await p.locator(".al-title", { hasText: "יתרו" }).first().waitFor();
+  await p.locator("[data-al-place]", { hasText: "כיתה א" }).first().waitFor();
+  const pdf = await p.pdf({ preferCSSPageSize: true });
+  const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  if (pdf.length < 60_000) throw new Error("העלון מודפס ריק");
+  if (pages !== 2) throw new Error(`העלון מודפס על ${pages} עמודים`);
+});
+await check("תנא דבי אליהו: הלכה וסיפור בתוך השחרית", async (p) => {
+  await p.goto(`${BASE}/siddur/weekday-shacharit`);
+  const d = p.locator("[data-tana]").first();
+  await d.locator("summary").click();
+  const s = d.locator("[data-td-story]");
+  const a = await s.getAttribute("data-td-story");
+  await d.getByRole("button", { name: "הגרלת סיפור אחר" }).click();
+  if ((await s.getAttribute("data-td-story")) === a) throw new Error("ההגרלה החזירה אותו סיפור");
+});
+await check("סיפור והלכה, הגרלה ושערים", async (p) => {
+  await p.goto(`${BASE}/stories/random?not=avner`);
+  await p.locator("[data-story]").waitFor();
+  await p.goto(`${BASE}/gates/kings`);
+  if ((await p.locator("[data-gate] li blockquote").count()) !== 42) throw new Error("חסרים מלכים");
+});
+await check("תלמידים: חידון ופסוק בעל פה", async (p) => {
+  await p.goto(`${BASE}/learn`);
+  await p.locator("[data-chidon-start]").click();
+  for (let i = 0; i < 10; i++) { await p.locator('[data-opt="1"]').click(); await p.locator("[data-chidon-next]").click(); }
+  await p.getByText("10 מתוך 10").first().waitFor();
+  await p.locator("[data-hide]").click();
+  if (!(await p.locator("[data-byheart] p button").count())) throw new Error("לא הוסתרו מילים");
+});
+await check("מורים: דף עבודה ותשובות", async (p) => {
+  await p.goto(`${BASE}/teach?b=Genesis&c=37`);
+  await p.locator("[data-worksheet-key]").waitFor();
+  if ((await p.locator("[data-worksheet] ol").first().locator("li").count()) !== 5) throw new Error("חסרים פסוקים להשלמה");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

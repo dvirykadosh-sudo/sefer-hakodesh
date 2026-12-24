@@ -1,0 +1,5 @@
+"use client";
+import Icon from "@/components/ui/Icon";
+export default function PrintButton({ label, primary = false }: { label: string; primary?: boolean }) {
+  return <button type="button" onClick={() => window.print()} data-print className={`press inline-flex min-h-12 items-center gap-2 rounded-lg px-6 font-semibold ${primary ? "bg-accent text-bg" : "border border-line hover:border-accent"}`}><Icon name="print" /> {label}</button>;
+}

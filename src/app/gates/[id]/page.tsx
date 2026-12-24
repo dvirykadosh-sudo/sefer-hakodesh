@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import PrintButton from "@/components/school/PrintButton";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { GATES, getGate, itemHref, itemRef } from "@/lib/gates";
+
+type Props = { params: Promise<{ id: string }> };
+export const dynamicParams = false;
+export const generateStaticParams = () => GATES.map((g) => ({ id: g.id }));
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const g = getGate((await params).id);
+  return g ? { title: g.t, description: g.intro, openGraph: { title: g.t, description: g.intro } } : {};
+}
+
+export default async function GatePage({ params }: Props) {
+  const g = getGate((await params).id);
+  if (!g) notFound();
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-8" data-gate={g.id}>
+      <div className="no-print"><Breadcrumbs items={[{ href: "/gates", label: "שערי לימוד" }, { label: g.t }]} /></div>
+      <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{g.t}</h1>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{g.intro}</p>
+      <nav aria-label="חלקי השער" className="no-print mt-8 flex flex-wrap gap-x-6">
+        {g.parts.map((p, i) => <a key={p.h} href={`#g${i}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{p.h}</a>)}
+      </nav>
+      {g.parts.map((p, i) => (
+        <section key={p.h} id={`g${i}`} className="mt-14 scroll-mt-24" aria-labelledby={`gh${i}`}>
+          <h2 id={`gh${i}`} className="font-serif text-3xl font-bold sm:text-4xl">{p.h}</h2>
+          <ul className="mt-2">
+            {p.items.map((it) => (
+              <li key={it.t} className="break-inside-avoid border-b border-line py-7">
+                <h3 className="font-serif text-2xl font-bold">{it.t}</h3>
+                <blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote>
+                <p className="mt-2 text-lg leading-relaxed">{it.x}</p>
+                <Link href={itemHref(it)} className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4">{itemRef(it)}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <div className="no-print mt-12"><PrintButton label="הדפסת השער" /></div>
+    </main>
+  );
+}

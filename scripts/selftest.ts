@@ -43,6 +43,11 @@ import { pairStats, commentatorStats, rivalsOf } from "../src/lib/dispute-extras
 import { statsToCsv } from "../src/lib/stats";
 import { envWarnings } from "../src/instrumentation";
 import { extractLinks, sitemapPaths } from "./check-links";
+import KIDS from "../src/data/kids.json";
+import { GATES } from "../src/lib/gates";
+import { bareWord, cloze, rng, softName, wordSearch } from "../src/lib/puzzles";
+import { STORIES, storyOfDay } from "../src/lib/stories";
+import { whoSaid } from "../src/lib/worksheet";
 import { CHANGELOG } from "../src/data/changelog";
 import { createLocalStore } from "../src/lib/local-store";
 import { PARASHOT, parashaOf, parashotInChapter, findParasha } from "../src/data/parashot";
@@ -311,7 +316,23 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12כ");
+{
+  const ids = STORIES.map((s) => s.id);
+  const base = Date.parse("2026-12-24T12:00:00Z");
+  const start = Math.ceil(base / 86_400_000 / ids.length) * ids.length;
+  const cycle = ids.map((_, k) => storyOfDay(new Date((start + k) * 86_400_000).toISOString().slice(0, 10)).id);
+  eq("story of day: full cycle", new Set(cycle).size, ids.length);
+  const ws = wordSearch(["משה", "אהרן", "מרים"], 8, "t", true);
+  eq("word search letters", Object.entries(ws.cells).every(([w, at]) => at.map(([y, x]) => ws.grid[y][x]).join("") === w) && Object.keys(ws.cells).length === 3, true);
+  const c = cloze("בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", 2, rng("a"));
+  eq("cloze blanks", c.parts.filter((p) => p === null).length, c.missing.length);
+  eq("soft name", softName("וַיֹּאמֶר יְהוָה אֶל־מֹשֶׁה"), "וַיֹּאמֶר ה׳ אֶל־מֹשֶׁה");
+  eq("who said", whoSaid("וַיֹּאמֶר שָׁאוּל אֶל־דָּוִד לֵךְ וַיהוָה יִהְיֶה עִמָּךְ")?.to, "דוד");
+  eq("who said: stops at reply", bareWord(whoSaid("וַיֹּאמֶר יִשְׂרָאֵל אֶל־יוֹסֵף לְכָה וְאֶשְׁלָחֲךָ אֲלֵיהֶם וַיֹּאמֶר לוֹ הִנֵּנִי")?.quote ?? ""), "לכהואשלחךאליהם");
+  eq("kids: 54 parashot", Object.values(KIDS).every((k) => k.q.length === 4 && k.w.length === 6 && k.mo.length === 3) && Object.keys(KIDS).length, 54);
+  eq("gates: verses present", GATES.every((g) => g.parts.every((p) => p.items.every((x) => x.v && x.x))), true);
+}
+eq("changelog newest first", CHANGELOG[0].version, "12כא");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");

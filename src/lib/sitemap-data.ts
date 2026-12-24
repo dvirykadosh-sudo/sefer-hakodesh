@@ -12,7 +12,7 @@ import { getSiddur } from "./siddur";
 import { getBook, getIndex, unitList } from "./sifrei";
 
 export type Entry = [path: string, priority: number];
-const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/library/covers", "/week", "/alon", "/stories", "/gates", "/teach", "/teach/game", "/learn", "/kids", "/families", "/bar-mitzvah", "/shabbat", "/holidays", "/holidays/fasts", "/omer", "/shulchan-arukh", "/notebook", "/topics", "/trust", "/daily", "/family", "/board", "/mitzvot", "/dvar", "/hilulot", "/shabbat/table", "/timeline", "/tehillim", "/teach/exam", "/teach/year", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
+const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/library/covers", "/week", "/alon", "/stories", "/gates", "/teach", "/teach/game", "/learn", "/kids", "/families", "/bar-mitzvah", "/shabbat", "/holidays", "/holidays/fasts", "/omer", "/booklet", "/read", "/siyum-together", "/partners", "/shulchan-arukh", "/notebook", "/topics", "/trust", "/daily", "/family", "/board", "/mitzvot", "/dvar", "/hilulot", "/shabbat/table", "/timeline", "/tehillim", "/teach/exam", "/teach/year", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
 
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   main: async () => {

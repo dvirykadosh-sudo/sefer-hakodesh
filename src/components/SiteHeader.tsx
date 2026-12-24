@@ -73,6 +73,7 @@ const MORE_PAGES = [
   { href: "/gates", label: "שערי לימוד", icon: "book" },
   { href: "/shulchan-arukh", label: "ארון ההלכה", icon: "books" },
   { href: "/topics", label: "אנציקלופדיית נושאים", icon: "tag" },
+  { href: "/siyum-together", label: "סיום משותף", icon: "people" },
   { href: "/daily", label: "לימוד לכל זמן ביום", icon: "clock" },
   { href: "/dvar", label: "דבר תורה מוכן", icon: "book" },
   { href: "/mitzvot", label: "תרי״ג מצוות", icon: "scroll" },

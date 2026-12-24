@@ -420,6 +420,19 @@ await check("ארון ההלכה, מחברת ואנציקלופדיה", async (p
   await p.waitForFunction(() => { const n = document.querySelectorAll("[data-topics] li").length; return n > 0 && n < 30; });
 });
 
+await check("חוברת, לימוד קריאה, סיום משותף והטמעה", async (p) => {
+  await p.goto(`${BASE}/booklet?b=hagim`);
+  if ((await p.locator("[data-booklet] section").count()) !== 11) throw new Error("חסר חג בחוברת");
+  await p.goto(`${BASE}/read`);
+  await p.getByRole("button", { name: /מילים של שלוש/ }).click();
+  if ((await p.locator("[data-tiles] li").count()) !== 20) throw new Error("חסרות מילים");
+  await p.goto(`${BASE}/siyum-together`);
+  await p.locator("[data-names]").fill("דוד\nרות\nיעל");
+  await p.getByText("פרקים נ״א עד ק׳").waitFor();
+  const r = await p.goto(`${BASE}/embed/day?show=story`);
+  if (r.status() !== 200) throw new Error("ההטמעה לא עובדת");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

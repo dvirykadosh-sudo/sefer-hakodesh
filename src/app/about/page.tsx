@@ -47,6 +47,9 @@ export default function AboutPage() {
       <InfoSection title="אמון ודיוק">
         <p><Link href="/trust" className="underline">מה נבדק ומה עדיין לא</Link>, ואיך מדווחים על טעות.</p>
       </InfoSection>
+      <InfoSection title="לאתרים ולמוסדות">
+        <p>אפשר <Link href="/partners" className="underline">להציג את התוכן באתר שלכם</Link>, בלי עלות.</p>
+      </InfoSection>
       <InfoSection title="פרטיות">
         <p>ההתקדמות, ההערות, הסימניות, דף המקורות וההגדרות נשמרים רק בדפדפן שלכם. אין חשבונות ואין מעקב. לשרת נשלח רק מה שאתם שולחים בעצמכם: הודעות בחדר חברותא, הצעות ודיווחים. אפשר לגבות ולשחזר ב"הלימוד שלי".</p>
       </InfoSection>

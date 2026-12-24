@@ -1,5 +1,9 @@
 "use client";
 
+import { loadQuote } from "@/lib/quote-cache";
+import { guideFor } from "@/data/dispute-guides";
+import { disputeHalakhaLinks } from "@/lib/dispute-extras";
+import Icon from "@/components/ui/Icon";
 import { copyText, toast } from "@/lib/toast";
 import { highlightMatches, renderShareImage, shareOrDownload, speakSequence, ttsSupported } from "@/lib/browser-tools";
 import { avatarInitials, commentatorRun, contentWords, glossify, decipherComment, commentLang } from "@/lib/reading-tools";
@@ -14,6 +18,8 @@ import { downloadText } from "@/lib/browser-tools";
 import { normalizeHebrew } from "@/lib/text-utils";
 import { positionColor, type DisputeDTO, type HolderDTO } from "@/lib/disputes";
 import Avatar, { avatarColor } from "@/components/fun/Avatar";
+import CommentVersions from "./CommentVersions";
+import { FULL_NAME } from "@/data/motifs";
 import { addToSheet, settingsStore } from "@/lib/reader";
 import ConnectionsPanel from "./ConnectionsPanel";
 import DisputeTree from "@/components/disputes/DisputeTree";
@@ -77,7 +83,7 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
         <div role="tablist" className="relative mt-3 grid grid-cols-3 rounded-2xl bg-surface-2 p-1 text-sm">
           <span
             aria-hidden
-            className="absolute inset-y-1 w-[calc(33.333%-0.25rem)] rounded-xl bg-surface shadow transition-all duration-300 ease-[cubic-bezier(.2,.9,.3,1.3)]"
+            className="absolute inset-y-1 w-[calc(33.333%-0.25rem)] rounded-md bg-bg shadow-[0_0_0_1px_var(--line)] transition-[inset-inline-start] duration-200"
             style={{ insetInlineStart: tab === "map" ? "0.25rem" : tab === "all" ? "33.333%" : "calc(66.666% - 0.25rem)" }}
           />
           {(
@@ -94,8 +100,8 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
               onClick={() => setTab(id)}
               className={`press relative z-10 flex items-center justify-center gap-1 rounded-xl py-2 text-[13px] transition-colors ${tab === id ? "font-semibold text-accent" : "text-muted hover:text-ink"}`}
             >
-              <span className={tab === id ? "animate-bounce-soft" : ""}>{icon}</span> {label}
-              <span className={`rounded-full px-1.5 text-xs ${tab === id ? "bg-gradient-to-l from-bavli to-yerushalmi text-white" : "bg-surface"}`}>{n}</span>
+              <Icon name={icon} /> {label}
+              <span className={`rounded-lg px-1.5 text-xs ${tab === id ? "bg-accent text-bg" : "bg-surface"}`}>{n}</span>
             </button>
           ))}
         </div>
@@ -105,13 +111,13 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
         {tab === "map" ? (
           <>
             {segDisputes.length === 0 ? (
-              <div className="animate-pop rounded-3xl border-2 border-dashed border-line p-6 text-center">
-                <p className="animate-float text-4xl" style={{ ["--dur" as string]: "4s" }}>🕊️</p>
+              <div className="animate-pop rounded-3xl border border-line p-6 text-center">
+                <p className=" text-4xl" style={{ ["--dur" as string]: "4s" }}><Icon name="leaf" /></p>
                 <p className="mt-2 font-medium">כאן כולם מסכימים (בינתיים)</p>
                 <p className="mt-1 text-sm text-muted">אין מחלוקות ממופות בקטע זה. מצאתם מחלוקת בין המפרשים? מפו אותה — המערכת תבדוק את המקורות מול Sefaria.</p>
                 <div className="mt-3 flex flex-wrap justify-center gap-3 text-sm">
-                  <Link href={`/disputes/new?ref=${encodeURIComponent(text.urlRef)}&segment=${segment}`} className="press rounded-full bg-gradient-to-l from-bavli to-yerushalmi px-4 py-1.5 font-semibold text-white shadow">
-                    💡 הצעת מחלוקת לקטע
+                  <Link href={`/disputes/new?ref=${encodeURIComponent(text.urlRef)}&segment=${segment}`} className="press rounded-lg bg-accent px-4 py-1.5 font-semibold text-bg shadow">
+                    הצעת מחלוקת לקטע
                   </Link>
                   <button onClick={() => setTab("all")} className="font-semibold text-accent hover:underline">
                     לכל המפרשים ({commentCount}) ←
@@ -144,7 +150,7 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
             )}
             {otherDisputes.length > 0 && (
               <div className="mt-6 border-t border-line pt-4">
-                <p className="mb-2 text-xs font-semibold text-muted">🗺️ מחלוקות בקטעים אחרים כאן</p>
+                <p className="mb-2 text-xs font-semibold text-muted">מחלוקות בקטעים אחרים כאן</p>
                 <ul className="space-y-1">
                   {otherDisputes.map((d) => (
                     <li key={d.id}>
@@ -153,7 +159,7 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
                           <span className="block truncate">{d.topic}</span>
                           <span className="block truncate text-xs text-muted">{d.positions.map((p) => `${p.holders.map((h) => h.nameHe).join(" ו")}: ${p.label}`).join(" ⟷ ")}</span>
                         </span>
-                        <span className="shrink-0 rounded-full bg-accent-soft px-2 text-xs text-accent transition group-hover:-translate-x-1">קטע {text.segments.find((s) => s.n === d.segment)?.label ?? d.segment} ←</span>
+                        <span className="shrink-0 rounded-lg bg-accent-soft px-2 text-xs text-accent transition group-hover:-translate-x-1">קטע {text.segments.find((s) => s.n === d.segment)?.label ?? d.segment} ←</span>
                       </button>
                     </li>
                   ))}
@@ -165,7 +171,7 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
           <ConnectionsPanel key={`${text.urlRef}:${segment}`} urlRef={text.urlRef} segment={segment} onCount={onLinkCount} />
         ) : commentaryLoading ? (
           <div className="space-y-3" role="status" aria-label="טוען פירושים">
-            <p className="text-center text-xs text-muted">⏳ הפירושים בדרך מ-Sefaria…</p>
+            <p className="text-center text-xs text-muted">הפירושים בדרך מ-Sefaria…</p>
             {[0, 1, 2].map((i) => (
               <div key={i} className="shimmer h-20 rounded-2xl" />
             ))}
@@ -228,37 +234,33 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
   useEffect(() => {
     if (!externalRef) return;
     let alive = true;
-    fetch(`/api/quote?ref=${encodeURIComponent(externalRef)}`)
-      .then(async (r) => {
-        const d = (await r.json()) as { html?: string; error?: string };
-        if (alive) setExternal((m) => ({ ...m, [externalRef]: r.ok ? { html: d.html } : { error: d.error ?? "הטעינה נכשלה" } }));
-      })
-      .catch(() => alive && setExternal((m) => ({ ...m, [externalRef]: { error: "הטעינה נכשלה" } })));
+    void loadQuote(externalRef).then((q) => alive && setExternal((m) => ({ ...m, [externalRef]: q })));
     return () => {
       alive = false;
     };
   }, [externalRef]);
   const ext = externalRef ? (external[externalRef] ?? {}) : null;
   const live: { entry?: CommentEntry; sourceText?: string } = ext?.html ? { sourceText: ext.html } : local;
-  const two = dispute.positions.length === 2;
+  const guide = guideFor(dispute.topic);
+  const halakhaLinks = disputeHalakhaLinks(dispute);
   const kws = activeHolder ? keywordsOf(`${activeHolder.quote} ${activeHolder.dibur ?? ""}`) : [];
 
   return (
-    <article className="dispute-card candy animate-pop overflow-hidden rounded-3xl border border-line bg-surface shadow-sm transition-shadow hover:shadow-lg" style={{ ["--i" as string]: index }} data-dispute-card>
+    <article className="dispute-card animate-pop overflow-hidden rounded-xl border border-line bg-surface" style={{ ["--i" as string]: index }} data-dispute-card>
       <header className="px-4 pb-3 pt-5">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <p className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">
-            ⚖️ {dispute.positions.length} שיטות
-            {dispute.origin === "COMMUNITY" && <span className="ms-1 font-normal text-muted">· 🤝 {dispute.credit ?? "הצעת קהילה"}</span>}
+          <p className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+            <Icon name="scales" /> {dispute.positions.length} שיטות
+            {dispute.origin === "COMMUNITY" && <span className="ms-1 font-normal text-muted">· {dispute.credit ?? "הצעת קהילה"}</span>}
           </p>
           <div role="radiogroup" aria-label="תצוגת המחלוקת" className="flex rounded-full bg-surface-2 p-0.5 text-[11px]">
             {(
               [
-                ["cards", "🃏 כרטיסים"],
-                ["tree", "🌳 עץ"],
+                ["cards", "כרטיסים"],
+                ["tree", "עץ"],
               ] as const
             ).map(([v, label]) => (
-              <button key={v} role="radio" aria-checked={shape === v} onClick={() => setShape(v)} className={`rounded-full px-2 py-0.5 transition ${shape === v ? "bg-surface font-semibold shadow-sm" : "text-muted"}`}>
+              <button key={v} role="radio" aria-checked={shape === v} onClick={() => setShape(v)} className={`rounded-lg px-2 py-0.5 transition ${shape === v ? "bg-surface font-semibold shadow-sm" : "text-muted"}`}>
                 {label}
               </button>
             ))}
@@ -271,14 +273,14 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
             onClick={() => setCollapsed((c) => !c)}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "הרחבת כרטיס המחלוקת" : "כיווץ כרטיס המחלוקת"}
-            className="press shrink-0 rounded-full border border-line px-2 font-sans text-xs font-normal text-muted hover:text-ink"
+            className="press shrink-0 rounded-lg border border-line px-2 font-sans text-xs font-normal text-muted hover:text-ink"
             data-dispute-collapse
           >
             {collapsed ? "▾ הרחבה" : "▴ כיווץ"}
           </button>
         </h2>
-        <p className="mt-2 rounded-2xl bg-surface-2/70 px-3 py-2 text-sm">
-          <span className="font-semibold text-accent">🤔 השאלה: </span>
+        <p className="mt-2 text-sm leading-relaxed">
+          <span className="font-semibold text-accent">השאלה: </span>
           {dispute.question}
         </p>
       </header>
@@ -288,14 +290,13 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
         {dispute.positions.map((p, i) => (
           <section
             key={p.id}
-            className="animate-fade-up rounded-2xl border-2 p-3.5 transition-transform duration-300 hover:-translate-y-0.5"
+            className="border-t-[3px] bg-surface-2/60 p-3.5"
             style={{
               ["--i" as string]: i + 1,
-              borderColor: `color-mix(in oklab, ${positionColor(i)} 45%, transparent)`,
-              background: `color-mix(in oklab, ${positionColor(i)} 7%, var(--surface))`,
+              borderColor: positionColor(i),
             }}
           >
-            <p className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: positionColor(i) }}>
+            <p className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-xs font-bold text-bg" style={{ background: positionColor(i) }}>
               {p.label}
             </p>
             <p className="mt-2 text-sm leading-relaxed">{p.summary}</p>
@@ -306,53 +307,45 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
                   <button
                     key={h.slug}
                     onClick={() => setActive(on ? null : { pos: i, slug: h.slug })}
+                    onPointerEnter={() => h.sourceRef && !text && void loadQuote(h.sourceRef)}
                     aria-pressed={on}
                     title="הצג ציטוט"
-                    className="press group inline-flex items-center gap-1.5 rounded-full border-2 py-0.5 pe-2.5 ps-0.5 text-xs font-bold transition hover:-translate-y-0.5 hover:shadow"
+                    className="press group inline-flex items-center gap-1.5 rounded-full border py-0.5 pe-2.5 ps-0.5 text-xs font-bold transition hover:shadow"
                     style={{
                       borderColor: positionColor(i),
-                      color: on ? "white" : positionColor(i),
+                      color: on ? "var(--bg)" : positionColor(i),
                       background: on ? positionColor(i) : "var(--surface)",
                     }}
                   >
-                    <Avatar name={h.nameHe} colorKey={h.slug} size="sm" />[{h.nameHe}]
+                    <Avatar name={h.nameHe} colorKey={h.slug} size="sm" />{h.nameHe}
                   </button>
                 );
               })}
             </div>
           </section>
         ))}
-        {two && (
-          <span
-            aria-hidden
-            className="vs-badge absolute left-1/2 top-1/2 z-10 hidden h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-surface bg-gradient-to-br from-bavli to-yerushalmi text-[11px] font-black text-white shadow-md sm:flex"
-            style={{ ["--i" as string]: 4 }}
-          >
-            VS
-          </span>
-        )}
       </div>
 
       {!collapsed && activeHolder && active && (
-        <div key={`${active.pos}-${active.slug}`} className="animate-pop mx-3 mb-3 rounded-2xl border-2 bg-bg p-4" style={{ borderColor: positionColor(active.pos) }}>
+        <div key={`${active.pos}-${active.slug}`} className="animate-pop mx-3 mb-3 rounded-2xl border bg-bg p-4" style={{ borderColor: positionColor(active.pos) }}>
           <div className="flex items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm font-bold">
               <Avatar name={activeHolder.nameHe} colorKey={activeHolder.slug} />
               {activeHolder.nameHe}
               {activeHolder.dibur && <span className="font-serif font-normal text-muted"> · ד״ה {activeHolder.dibur}</span>}
             </p>
-            <button onClick={() => setActive(null)} aria-label="סגור" className="press flex h-7 w-7 items-center justify-center rounded-full text-muted transition hover:rotate-90 hover:bg-surface-2 hover:text-ink">
+            <button onClick={() => setActive(null)} aria-label="סגור" className="press flex h-7 w-7 items-center justify-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink">
               ✕
             </button>
           </div>
-          <p className="mt-3 text-[11px] font-semibold text-muted">✍️ תמצית השיטה</p>
+          <p className="mt-3 text-[11px] font-semibold text-muted">תמצית השיטה</p>
           <blockquote className="mt-1 border-s-4 ps-3 text-sm leading-relaxed" style={{ borderColor: positionColor(active.pos) }}>
             {activeHolder.quote}
           </blockquote>
           {(live.entry || live.sourceText) && (
             <details className="group mt-3 text-sm" open>
               <summary className="cursor-pointer list-none font-semibold text-accent">
-                <span className="inline-block transition-transform group-open:rotate-90">◂</span> 📖 הלשון המלאה מתוך המקור (Sefaria)
+                <span className="inline-block transition-transform group-open:rotate-90">◂</span> הלשון המלאה מתוך המקור (Sefaria)
                 {kws.length > 0 && <span className="ms-2 text-[11px] font-normal text-muted">· מילות המפתח מסומנות</span>}
               </summary>
               <div className="scrollbar-thin mt-2 max-h-64 overflow-y-auto rounded-xl bg-surface p-3 leading-relaxed">
@@ -368,19 +361,19 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
             </details>
           )}
           {ext && !ext.html && (
-            <p className="mt-3 text-xs text-muted">{ext.error ? `😕 ${ext.error}` : <span className="shimmer inline-block h-4 w-40 rounded" />}</p>
+            <p className="mt-3 text-xs text-muted">{ext.error ? `${ext.error}` : <span className="shimmer inline-block h-4 w-40 rounded" />}</p>
           )}
           {activeHolder.sourceRef && (
             <a href={sefariaSiteUrl(activeHolder.sourceRef)} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-muted underline hover:text-ink">
-              🔗 {activeHolder.sourceRef}
+              <Icon name="link" /> {activeHolder.sourceRef}
             </a>
           )}
         </div>
       )}
 
-      <footer className="space-y-2 border-t border-dashed border-line bg-gradient-to-l from-accent-soft/70 to-transparent px-4 py-3 text-sm">
+      <footer className="space-y-2 border-t border-line bg-accent-soft px-4 py-3 text-sm">
         <p className="flex gap-2">
-          <span className="text-lg leading-none">💡</span>
+          <span className="text-lg leading-none"><Icon name="bulb" /></span>
           <span>
             <span className="font-bold text-accent">נפקא מינה: </span>
             {dispute.nafkaMina}
@@ -388,17 +381,31 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
         </p>
         {dispute.halakha && (
           <p className="flex gap-2">
-            <span className="text-lg leading-none">📜</span>
+            <span className="text-lg leading-none"><Icon name="scroll" /></span>
             <span>
               <span className="font-bold text-accent">להלכה: </span>
               {dispute.halakha}
             </span>
           </p>
         )}
+        {halakhaLinks.length > 0 && (
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs" data-halakha-links>
+            <span className="text-muted">מקור הפסק:</span>
+            {halakhaLinks.map((s) => (
+              <Link key={s.href} href={s.href} className="font-semibold text-accent hover:underline">{s.label}</Link>
+            ))}
+          </p>
+        )}
+        {guide && (
+          <details data-kids-card>
+            <summary className="cursor-pointer font-semibold text-accent">הסבר לילדים</summary>
+            <p className="mt-1 leading-relaxed">{guide.kids}</p>
+          </details>
+        )}
         {dispute.id !== "preview" && (
           <p className="text-end text-[11px]">
             <Link href={`/disputes/new?correct=${dispute.id}`} className="text-muted hover:text-ink hover:underline">
-              ✏️ הצעת תיקון
+              הצעת תיקון
             </Link>
           </p>
         )}
@@ -452,6 +459,7 @@ export function CommentaryList({
   const [q, setQ] = useState("");
   const [nameQ, setNameQ] = useState("");
   const [comparing, setComparing] = useState<string[] | null>(null);
+  const [versionsOpen, setVersionsOpen] = useState<string | null>(null);
   const [linksOpen, setLinksOpen] = useState<string | null>(null);
   const [readingId, setReadingId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -498,7 +506,19 @@ export function CommentaryList({
     if (!urlRef || !segment || !names.length) return;
     setLoad({ status: "loading", names });
     try {
-      const data = await loadCommentary(urlRef, segment, names);
+      // הרבה מפרשים: שתי בקשות במקביל, וכל קבוצה מוצגת כשהיא מגיעה. אם אחת נכשלה, השנייה נשארת
+      const half = Math.ceil(names.length / 2);
+      const parts = names.length > 5 ? [names.slice(0, half), names.slice(half)] : [names];
+      const results = await Promise.allSettled(
+        parts.map(async (p) => {
+          const d = await loadCommentary(urlRef, segment, p);
+          if (parts.length > 1) setExtra((prev) => [...prev.filter((g) => !p.includes(g.en)), ...d.groups]);
+          return d;
+        }),
+      );
+      const bad = results.find((r) => r.status === "rejected");
+      if (bad) throw bad.reason;
+      const data = { groups: results.flatMap((r) => (r.status === "fulfilled" ? r.value.groups : [])) };
       setExtra((prev) => [...prev.filter((g) => !names.includes(g.en)), ...data.groups]);
       // מפרש שאין לו טקסט עברי כלל — מסמנים כנטען (ריק) כדי שלא יוצג שוב ככפתור
       const got = new Set(data.groups.map((g) => g.en));
@@ -554,8 +574,8 @@ export function CommentaryList({
 
   if (realGroups.length === 0 && pending.length === 0 && load.status !== "loading") {
     return (
-      <div className="animate-pop rounded-3xl border-2 border-dashed border-line p-6 text-center text-sm text-muted">
-        <p className="text-3xl">🤫</p>
+      <div className="animate-pop rounded-3xl border border-line p-6 text-center text-sm text-muted">
+        <p className="text-3xl"><Icon name="eyeOff" /></p>
         <p className="mt-2">אין פירושים על קטע זה ב-Sefaria.</p>
       </div>
     );
@@ -566,7 +586,7 @@ export function CommentaryList({
       key={label}
       onClick={onClick}
       aria-pressed={on}
-      className={`press shrink-0 rounded-full border-2 px-3 py-1 text-xs transition ${on ? "border-transparent bg-gradient-to-l from-bavli to-yerushalmi font-semibold text-white shadow" : "border-line bg-surface text-muted hover:-translate-y-0.5 hover:text-ink"}`}
+      className={`press shrink-0 rounded-lg border px-3 py-1 text-xs transition ${on ? "border-transparent bg-accent font-semibold text-bg shadow" : "border-line bg-surface text-muted hover:text-ink"}`}
     >
       {label}
       {count !== undefined && <span className="ms-1 opacity-70">{count}</span>}
@@ -590,15 +610,15 @@ export function CommentaryList({
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="🔍 חיפוש בפירושים…"
-            className="min-w-0 flex-1 rounded-full border-2 border-line bg-surface px-3 py-1 text-xs outline-none focus:border-accent"
+            placeholder="חיפוש בפירושים…"
+            className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1 text-xs outline-none focus:border-accent"
             data-comment-search
           />
           <button
             type="button"
             onClick={() => commentPrefsStore.set((p) => ({ ...p, sort: p.sort === "order" ? "length" : p.sort === "length" ? "chrono" : "order" }))}
             aria-pressed={prefs.sort !== "order"}
-            className="press rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
+            className="press rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
             title="מיון: סדר רגיל → לפי אורך → כרונולוגי (לפי שנת החיבור)"
             data-sort-length
           >
@@ -611,7 +631,7 @@ export function CommentaryList({
             id={`era-${segment}`}
             value={settings.eraOnly ?? "all"}
             onChange={(e) => settingsStore.set((x) => ({ ...x, eraOnly: e.target.value as "all" | "RISHONIM" | "ACHARONIM" }))}
-            className="rounded-full border border-line bg-surface px-2 py-1 text-xs text-muted"
+            className="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-muted"
             title="סינון קבוע לכל הקטעים (תרגומים מוצגים תמיד)"
             data-era-only
           >
@@ -624,7 +644,7 @@ export function CommentaryList({
               aria-label="מפרשים לפי מאה (בקטע הזה)"
               value={filter.kind === "century" ? filter.c : ""}
               onChange={(e) => setFilter(e.target.value ? { kind: "century", c: Number(e.target.value) } : { kind: "all" })}
-              className="rounded-full border border-line bg-surface px-2 py-1 text-xs text-muted"
+              className="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-muted"
               title="לפי שנת החיבור ב-Sefaria, או תקופת חייו המשוערת של המפרש"
               data-century
             >
@@ -643,7 +663,7 @@ export function CommentaryList({
                 const first = filter.kind === "one" ? filter.en : realGroups[0].en;
                 setComparing([first, realGroups.find((g) => g.en !== first)!.en]);
               }}
-              className="press rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
+              className="press rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
               data-compare-open
             >
               ⇆ השוואה
@@ -653,11 +673,11 @@ export function CommentaryList({
             type="button"
             onClick={() => settingsStore.set((x) => ({ ...x, verseWords: !x.verseWords }))}
             aria-pressed={!!settings.verseWords}
-            className={`press rounded-full border px-2.5 py-1 text-xs ${settings.verseWords ? "border-accent text-ink" : "border-line text-muted hover:text-ink"} bg-surface`}
+            className={`press rounded-lg border px-2.5 py-1 text-xs ${settings.verseWords ? "border-accent text-ink" : "border-line text-muted hover:text-ink"} bg-surface`}
             title="הדגשת המילים מהקטע שמופיעות בפירושים"
             data-verse-words
           >
-            🖍 מילות הקטע
+            מילות הקטע
           </button>
           {realGroups.length > 1 && (
             <button
@@ -666,16 +686,16 @@ export function CommentaryList({
                 const pool = realGroups.filter((g) => !(filter.kind === "one" && filter.en === g.en));
                 setFilter({ kind: "one", en: pool[Math.floor(Math.random() * pool.length)].en });
               }}
-              className="press rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
+              className="press rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
               data-random-commentator
             >
-              🎲 מפרש אקראי
+              מפרש אקראי
             </button>
           )}
         </div>
         {pending.length > 0 && (
           <p className="text-[11px] text-muted" aria-live="polite" data-pending-count>
-            ⏳ עוד {pending.reduce((t, p) => t + p.refs.length, 0)} פירושים של {pending.length} מפרשים עוד לא נטענו (למטה)
+            עוד {pending.reduce((t, p) => t + p.refs.length, 0)} פירושים של {pending.length} מפרשים עוד לא נטענו (למטה)
           </p>
         )}
         {realGroups.length > 6 && (
@@ -686,7 +706,7 @@ export function CommentaryList({
               value={nameQ}
               onChange={(e) => setNameQ(e.target.value)}
               placeholder="שם מפרש…"
-              className="w-32 rounded-full border border-line bg-surface px-3 py-0.5 text-xs outline-none focus:border-accent"
+              className="w-32 rounded-lg border border-line bg-surface px-3 py-0.5 text-xs outline-none focus:border-accent"
               data-name-filter
             />
           </>
@@ -697,25 +717,25 @@ export function CommentaryList({
       </div>
 
       {visible.length === 0 && visiblePending.length === 0 && (
-        <p className="animate-pop text-center text-sm text-muted">{q.trim().length >= 2 ? `🔍 אין פירוש שמכיל "${q.trim()}"` : "🙈 אין מפרשים בקטגוריה זו בקטע הנבחר."}</p>
+        <p className="animate-pop text-center text-sm text-muted">{q.trim().length >= 2 ? `אין פירוש שמכיל "${q.trim()}"` : "אין מפרשים בקטגוריה זו בקטע הנבחר."}</p>
       )}
       {visibleComments.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-muted" data-commentary-bulk>
           {q.trim().length >= 2 && <span data-comment-hits>{visibleComments.length} פירושים מכילים את החיפוש</span>}
           {ttsSupported() && (
             <button type="button" onClick={readAll} aria-pressed={!!readingAll} className="hover:text-ink" data-read-all>
-              {readingAll ? "⏹ עצירת ההקראה" : `🔊 הקראת כל הפירושים (${visibleComments.length})`}
+              {readingAll ? "עצירת ההקראה" : `הקראת כל הפירושים (${visibleComments.length})`}
             </button>
           )}
           <button type="button" onClick={allToSheet} className="hover:text-ink" data-all-to-sheet>
-            📄 הכל לדף מקורות
+            הכל לדף מקורות
           </button>
           <button type="button" onClick={exportAll} className="hover:text-ink" data-export-commentary>
-            ⬇️ ייצוא לקובץ
+            ייצוא לקובץ
           </button>
           {hiddenHere.length > 0 && (
             <button type="button" onClick={() => commentPrefsStore.set((p) => ({ ...p, hidden: p.hidden.filter((h) => !hiddenHere.some((g) => g.en === h)) }))} className="hover:text-ink" data-unhide>
-              👁 הצגת {hiddenHere.length} מוסתרים
+              הצגת {hiddenHere.length} מוסתרים
             </button>
           )}
         </div>
@@ -727,13 +747,14 @@ export function CommentaryList({
             <h2 className="mb-2 flex items-center gap-2">
               <Avatar name={g.he} colorKey={g.en} />
               <span className="font-serif text-lg font-bold">{g.he}</span>
+              {FULL_NAME[g.en] && <span className="text-xs text-muted" data-full-name>{FULL_NAME[g.en]}</span>}
               {chapter && (
-                <button type="button" onClick={() => setRun(g.en)} title={`כל הפירוש של ${g.he} על הפרק, ברצף`} className="rounded-full px-1 text-[11px] text-muted hover:text-ink" data-commentator-run>
-                  📜 ברצף
+                <button type="button" onClick={() => setRun(g.en)} title={`כל הפירוש של ${g.he} על הפרק, ברצף`} className="rounded-lg px-1 text-[11px] text-muted hover:text-ink" data-commentator-run>
+                  ברצף
                 </button>
               )}
               {g.comments.length > 0 && <LangBadge html={g.comments.map((c) => c.bodyHtml).join(" ")} />}
-              <span className="rounded-full bg-surface-2 px-2 text-[11px] text-muted" data-era-years>
+              <span className="rounded-lg bg-surface-2 px-2 text-[11px] text-muted" data-era-years>
                 {ERA_LABELS[g.era]}
                 {(() => {
                   const y = commentators.find((c) => c.en === g.en)?.year;
@@ -748,10 +769,10 @@ export function CommentaryList({
                 aria-pressed={prefs.pinned.includes(g.en)}
                 aria-label={prefs.pinned.includes(g.en) ? `ביטול הנעיצה של ${g.he}` : `נעיצת ${g.he} בראש הרשימה`}
                 title="נעיצה בראש הרשימה (בכל הקטעים)"
-                className={`press rounded-full px-1 text-sm ${prefs.pinned.includes(g.en) ? "" : "opacity-40 hover:opacity-100"}`}
+                className={`press rounded-lg px-1 text-sm ${prefs.pinned.includes(g.en) ? "" : "opacity-40 hover:opacity-100"}`}
                 data-pin
               >
-                📌
+                <Icon name="pin" />
               </button>
               {g.comments[0]?.sourceRef && (
                 <a
@@ -759,10 +780,10 @@ export function CommentaryList({
                   target="_blank"
                   rel="noreferrer"
                   title={`כל הפירוש של ${g.he} על הפרק ב-Sefaria`}
-                  className="rounded-full px-1 text-[11px] text-muted hover:text-ink"
+                  className="rounded-lg px-1 text-[11px] text-muted hover:text-ink"
                   data-full-chapter
                 >
-                  📚 הפרק ↗
+                  הפרק ↗
                 </a>
               )}
               <button
@@ -770,19 +791,19 @@ export function CommentaryList({
                 onClick={() => togglePref("hidden", g.en)}
                 aria-label={`הסתרת ${g.he} מהרשימה`}
                 title="הסתרה (אפשר להחזיר מ״הצגת מוסתרים״)"
-                className="press rounded-full px-1 text-xs opacity-40 hover:opacity-100"
+                className="press rounded-lg px-1 text-xs opacity-40 hover:opacity-100"
                 data-hide
               >
-                🙈
+                <Icon name="eyeOff" />
               </button>
               {commentators.find((c) => c.en === g.en)?.index && (
                 <button
                   onClick={() => setProfile((p) => (p === g.en ? null : g.en))}
                   aria-expanded={profile === g.en}
                   title={`מי היה ${g.he}?`}
-                  className="press ms-auto rounded-full border border-line px-2 text-[11px] text-muted transition hover:border-accent hover:text-accent"
+                  className="press ms-auto rounded-lg border border-line px-2 text-[11px] text-muted transition hover:border-accent hover:text-accent"
                 >
-                  ℹ️ מי זה?
+                  מי זה?
                 </button>
               )}
             </h2>
@@ -798,7 +819,7 @@ export function CommentaryList({
                   id={anchorOf(c.id)}
                   commentId={c.id}
                   read={readSet.has(c.id)}
-                  className={`lift rounded-2xl border border-line bg-surface p-3.5 text-[0.95rem] leading-relaxed ${readSet.has(c.id) ? "comment-read" : ""} ${readingId === c.id ? "tts-active" : ""}`}
+                  className={` rounded-2xl border border-line bg-surface p-3.5 text-[0.95rem] leading-relaxed ${readSet.has(c.id) ? "comment-read" : ""} ${readingId === c.id ? "tts-active" : ""}`}
                   style={{ borderInlineStartWidth: 4, borderInlineStartColor: avatarColor(g.en) }}
                 >
                   {readSet.has(c.id) && (
@@ -825,12 +846,12 @@ export function CommentaryList({
                     const plain = decipherComment(c.bodyHtml, { aramaic: commentLang(c.bodyHtml) === "aramaic" });
                     return plain ? (
                       <div
-                        className="rashi-plain mt-2 rounded-lg border-s-[3px] border-accent/60 bg-accent-soft/40 px-3 py-2 text-[0.9rem] leading-relaxed text-ink/90"
+                        className="rashi-plain mt-2 rounded-e-lg border-s-[3px] border-accent/60 bg-accent-soft/40 px-3 py-2 text-[0.9rem] leading-relaxed text-ink/90"
                         style={{ fontFamily: "var(--font-sans)" }}
                         data-rashi-plain
                       >
                         <span className="mb-1 flex items-center gap-1 text-[10px] font-semibold tracking-wide text-accent">
-                          📖 בלשון ברורה · פענוח ראשי תיבות וארמית
+                          בלשון ברורה · פענוח ראשי תיבות וארמית
                         </span>
                         {plain}
                       </div>
@@ -853,7 +874,7 @@ export function CommentaryList({
                         })()}
                       </span>
                       <button onClick={() => copyText(`${g.he}${c.dibur ? ` — ${c.dibur}` : ""}: ${stripHtml(c.bodyHtml)}\n(${c.sourceHeRef || c.sourceRef})`, `הפירוש של ${g.he} הועתק`)} className="hover:text-ink">
-                        📋 העתקה
+                        העתקה
                       </button>
                       {urlRef && segment && (
                         <button
@@ -861,7 +882,7 @@ export function CommentaryList({
                           className="hover:text-ink"
                           data-comment-link
                         >
-                          🔗 קישור
+                          קישור
                         </button>
                       )}
                       <button onClick={() => copyText(stripNikud(`${g.he}${c.dibur ? ` — ${c.dibur}` : ""}: ${c.plain}\n(${c.sourceHeRef || c.sourceRef})`), "הועתק בלי ניקוד")} className="hover:text-ink" data-copy-plain>
@@ -869,7 +890,7 @@ export function CommentaryList({
                       </button>
                       {heRef && (
                         <Link href={`/ask?q=${encodeURIComponent(`${g.he} ${heRef.split(" · ")[0]}`)}`} className="hover:text-ink" data-ask-comment>
-                          ❓ לשאול על הפירוש
+                          לשאול על הפירוש
                         </Link>
                       )}
                       {ttsSupported() && (
@@ -877,7 +898,7 @@ export function CommentaryList({
                           const st = settingsStore.get();
                           speakSequence([{ id: 1, text: `${c.dibur ?? ""} ${c.plain}` }], st.ttsRate * (st.ttsCommentRate ?? 1), (id) => setReadingId(id === null ? null : c.id), { voice: st.ttsVoice, onDone: () => setReadingId(null) });
                         }} className="hover:text-ink">
-                          🔊 הקראה
+                          הקראה
                         </button>
                       )}
                       <button
@@ -887,7 +908,7 @@ export function CommentaryList({
                         }}
                         className="hover:text-ink"
                       >
-                        {sheeted.has(c.id) ? "✓ בדף המקורות" : "📄 לדף מקורות"}
+                        {sheeted.has(c.id) ? "✓ בדף המקורות" : "לדף מקורות"}
                       </button>
                       <button
                         onClick={async () => {
@@ -901,18 +922,24 @@ export function CommentaryList({
                         className="hover:text-ink"
                         data-comment-image
                       >
-                        🖼️ תמונה
+                        תמונה
                       </button>
                       <button type="button" onClick={() => floatComment({ title: g.he, sub: c.sourceHeRef || c.sourceRef, html: (c.dibur ? `<b>${c.dibur}.</b> ` : "") + c.bodyHtml })} className="hover:text-ink" title="נשאר פתוח גם כשעוברים קטע" data-float-comment>
                         🗗 חלון צף
                       </button>
                       {g.era !== "TARGUM" && (
                         <button type="button" onClick={() => setLinksOpen((x) => (x === c.id ? null : c.id))} aria-expanded={linksOpen === c.id} className="hover:text-ink" data-comment-links>
-                          🧵 מי מצטט ומי מפרש אותו
+                          מי מצטט ומי מפרש אותו
+                        </button>
+                      )}
+                      {c.sourceRef && (
+                        <button type="button" onClick={() => setVersionsOpen((x) => (x === c.id ? null : c.id))} aria-expanded={versionsOpen === c.id} className="hover:text-ink" data-comment-versions-btn>
+                          גרסאות
                         </button>
                       )}
                     </span>
                   )}
+                  {versionsOpen === c.id && c.sourceRef && <CommentVersions refEn={c.sourceRef} />}
                   {linksOpen === c.id && c.sourceRef && <CommentLinks refEn={c.sourceRef} />}
                 </ReadObserver>
               ))}
@@ -933,14 +960,14 @@ export function CommentaryList({
       {run && chapter && <CommentatorRunDialog text={chapter} en={run} onClose={() => setRun(null)} onSelectSegment={onSelectSegment} />}
 
       {(visiblePending.length > 0 || load.status !== "idle") && (
-        <section className="animate-fade-up mt-6 rounded-3xl border-2 border-dashed border-line p-4">
+        <section className="animate-fade-up mt-6 rounded-3xl border border-line p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">📚 מפרשים נוספים על הקטע</h2>
+            <h2 className="font-semibold">מפרשים נוספים על הקטע</h2>
             {visiblePending.length > 1 && (
               <button
                 onClick={() => fetchMore(visiblePending.map((p) => p.en))}
                 disabled={load.status === "loading"}
-                className="press rounded-full bg-gradient-to-l from-bavli to-yerushalmi px-3 py-1 text-xs font-semibold text-white shadow disabled:opacity-60"
+                className="press rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-bg shadow disabled:opacity-60"
               >
                 טעינת כולם ({visiblePending.reduce((s, p) => s + p.refs.length, 0)})
               </button>
@@ -955,7 +982,7 @@ export function CommentaryList({
           )}
           {load.status === "error" && (
             <p className="mb-3 rounded-2xl bg-accent-soft p-3 text-sm">
-              😕 {load.message}{" "}
+              <Icon name="sad" /> {load.message}{" "}
               <button onClick={() => setLoad({ status: "idle" })} className="font-semibold text-accent underline">
                 סגירה
               </button>
@@ -968,7 +995,7 @@ export function CommentaryList({
                 onClick={() => fetchMore([p.en])}
                 disabled={load.status === "loading"}
                 title={ERA_LABELS[p.era]}
-                className="press lift flex items-center gap-1.5 rounded-full border-2 border-line bg-surface py-1 pe-3 ps-1 text-xs transition hover:border-accent disabled:opacity-60"
+                className="press flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pe-3 ps-1 text-xs transition hover:border-accent disabled:opacity-60"
               >
                 <Avatar name={p.he} colorKey={p.en} size="sm" />
                 <span className="font-medium">{p.he}</span>
@@ -1072,7 +1099,7 @@ function CommentatorRunDialog({ text, en, onClose, onSelectSegment }: { text: St
           <h2 className="flex items-center gap-2 font-serif text-xl font-bold">
             <Avatar name={he} colorKey={en} /> {he} על {text.heRef}
           </h2>
-          <button type="button" onClick={onClose} className="press rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent" aria-label="סגירה">
+          <button type="button" onClick={onClose} className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent" aria-label="סגירה">
             ✕
           </button>
         </div>
@@ -1082,7 +1109,7 @@ function CommentatorRunDialog({ text, en, onClose, onSelectSegment }: { text: St
           <div className="space-y-4">
             {runList.map(({ n, comments }) => (
               <section key={n}>
-                <button type="button" onClick={() => (onSelectSegment?.(n), onClose())} className="mb-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold hover:text-accent">
+                <button type="button" onClick={() => (onSelectSegment?.(n), onClose())} className="mb-1 rounded-lg bg-surface-2 px-2.5 py-0.5 text-xs font-semibold hover:text-accent">
                   קטע {text.segments.find((s) => s.n === n)?.label ?? n} ←
                 </button>
                 {comments.map((c) => (

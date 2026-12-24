@@ -1,3 +1,4 @@
+import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 import { getAllDisputes } from "@/lib/disputes-server";
@@ -23,14 +24,14 @@ export default async function CreditsPage() {
         </ul>
       </InfoSection>
       <InfoSection title="גופנים">
-        <p>Frank Ruhl Libre, Heebo ו-Noto Rashi Hebrew — מ-Google Fonts, ברישיון OFL.</p>
+        <p>Frank Ruhl Libre, IBM Plex Sans Hebrew ו-Noto Rashi Hebrew, ברישיון OFL. הגופנים מוגשים מהאתר עצמו.</p>
       </InfoSection>
       <InfoSection title="תורמי מחלוקות">
         {credits.length ? (
           <ul className="flex flex-wrap gap-2">
             {credits.map((c) => (
-              <li key={c} className="rounded-full border-2 border-line px-3 py-0.5">
-                🤝 {c}
+              <li key={c} className="rounded-lg border border-line px-3 py-0.5">
+                <Icon name="people" /> {c}
               </li>
             ))}
           </ul>

@@ -1,5 +1,7 @@
 "use client";
 
+import NoteText from "@/components/ui/NoteText";
+import Icon from "@/components/ui/Icon";
 import { safeSheetImage } from "@/lib/sheet-extras";
 
 import { useEffect, useRef, useState } from "react";
@@ -41,7 +43,7 @@ export default function SheetPresent({ sheet, onClose }: { sheet: SourceSheet; o
           {i + 1} / {slides.length}
         </span>
         <span className="hidden sm:inline">← → או רווח למעבר · Esc ליציאה</span>
-        <button type="button" onClick={onClose} className="press rounded-full border border-line px-3 py-1 hover:text-ink" aria-label="יציאה ממצב הצגה">
+        <button type="button" onClick={onClose} className="press rounded-lg border border-line px-3 py-1 hover:text-ink" aria-label="יציאה ממצב הצגה">
           ✕ יציאה
         </button>
       </div>
@@ -56,7 +58,7 @@ export default function SheetPresent({ sheet, onClose }: { sheet: SourceSheet; o
         ) : (
           <article key={it.id} className="animate-fade-up w-full max-w-4xl">
             {(it.heRef || it.title) && (
-              <p className="mb-4 font-serif text-2xl font-bold text-gold sm:text-3xl">
+              <p className="mb-4 font-serif text-2xl font-bold sm:text-3xl">
                 {it.title}
                 {it.title && it.heRef ? " · " : ""}
                 {it.heRef}
@@ -68,15 +70,15 @@ export default function SheetPresent({ sheet, onClose }: { sheet: SourceSheet; o
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {safeSheetImage(it.image) && <img src={safeSheetImage(it.image)} alt={it.title || "תמונה"} className="mx-auto mt-4 max-h-[50vh] rounded-2xl" />}
-            {it.note && <p className="mt-6 border-s-4 border-gold ps-4 text-xl text-muted">💬 {it.note}</p>}
+            {it.note && <p className="mt-6 border-s-4 border-gold ps-4 text-xl text-muted"><Icon name="chat" /> <NoteText>{it.note}</NoteText></p>}
           </article>
         )}
       </div>
       <div className="flex justify-center gap-3 pb-5">
-        <button type="button" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0} className="press rounded-full border-2 border-line px-5 py-2 disabled:opacity-30">
+        <button type="button" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0} className="press rounded-lg border border-line px-5 py-2 disabled:opacity-30">
           → הקודם
         </button>
-        <button type="button" onClick={() => setI((x) => Math.min(slides.length - 1, x + 1))} disabled={i === slides.length - 1} className="press rounded-full bg-accent px-5 py-2 font-bold text-bg disabled:opacity-30">
+        <button type="button" onClick={() => setI((x) => Math.min(slides.length - 1, x + 1))} disabled={i === slides.length - 1} className="press rounded-lg bg-accent px-5 py-2 font-bold text-bg disabled:opacity-30">
           הבא ←
         </button>
       </div>

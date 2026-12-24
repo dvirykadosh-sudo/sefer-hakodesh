@@ -40,14 +40,14 @@ export default function DisputeCards({ disputes }: { disputes: DisputeDTO[] }) {
         </span>
       </div>
       {!d ? (
-        <p className="mt-6 rounded-3xl border-2 border-line bg-surface p-8 text-center">🎉 עברתם על כל הכרטיסיות! בטלו את הסינון כדי לחזור עליהן.</p>
+        <p className="mt-6 rounded-3xl border border-line bg-surface p-8 text-center">עברתם על כל הכרטיסיות! בטלו את הסינון כדי לחזור עליהן.</p>
       ) : (
         <>
           <button
             type="button"
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? "הצגת השאלה" : "הצגת התשובה"}
-            className="press mt-4 block min-h-64 w-full rounded-3xl border-2 border-gold/50 bg-surface p-6 text-start shadow-lg"
+            className="press mt-4 block min-h-64 w-full rounded-3xl border border-gold/50 bg-surface p-6 text-start shadow-lg"
             data-card-side={flipped ? "back" : "front"}
           >
             <p className="text-xs text-muted">
@@ -63,12 +63,12 @@ export default function DisputeCards({ disputes }: { disputes: DisputeDTO[] }) {
                     <b>{p.holders.map((h) => h.nameHe).join(", ")}</b>: {p.summary}
                   </li>
                 ))}
-                {d.halakha && <li className="font-semibold text-gold">⚖️ להלכה: {d.halakha}</li>}
+                {d.halakha && <li className="font-semibold text-gold">להלכה: {d.halakha}</li>}
               </ul>
             )}
           </button>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={() => go(-1)} className="press rounded-full border-2 border-line px-4 py-1.5">
+            <button type="button" onClick={() => go(-1)} className="press rounded-lg border border-line px-4 py-1.5">
               → הקודם
             </button>
             <button
@@ -78,11 +78,11 @@ export default function DisputeCards({ disputes }: { disputes: DisputeDTO[] }) {
                 if (!onlyNew) go(1);
                 else setFlipped(false);
               }}
-              className="press rounded-full bg-accent px-4 py-1.5 font-semibold text-bg"
+              className="press rounded-lg bg-accent px-4 py-1.5 font-semibold text-bg"
             >
               ✓ ידעתי
             </button>
-            <button type="button" onClick={() => go(1)} className="press rounded-full border-2 border-line px-4 py-1.5">
+            <button type="button" onClick={() => go(1)} className="press rounded-lg border border-line px-4 py-1.5">
               עוד לא — הבא ←
             </button>
           </div>

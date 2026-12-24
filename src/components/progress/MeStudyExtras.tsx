@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useState } from "react";
 import { chapterNotesStore, dueStars, markReviewed, mostRepeated, nextReviewAt, starredStore, visitsStore } from "@/lib/study-extras";
@@ -28,7 +29,7 @@ export default function MeStudyExtras() {
     <div className="grid gap-6 lg:grid-cols-2">
       {freeze && (
         <section className={`${box} border-gold/60 lg:col-span-2`} data-streak-freeze>
-          <p className="font-semibold">🧊 פספסתם אתמול? אפשר להקפיא את הרצף</p>
+          <p className="font-semibold">פספסתם אתמול? אפשר להקפיא את הרצף</p>
           <p className="mt-1 text-sm text-muted">הקפאה אחת בשבוע שומרת על הרצף ביום שלא יצא ללמוד (היום המוקפא לא נספר בו, אבל גם לא שובר אותו).</p>
           <button
             type="button"
@@ -36,7 +37,7 @@ export default function MeStudyExtras() {
               if (freezeYesterday()) toast("הרצף נשמר — אתמול הוקפא", "🧊");
               setFreezeTick((t) => t + 1);
             }}
-            className="press mt-3 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-bg"
+            className="press mt-3 rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-bg"
           >
             הקפאת אתמול
           </button>
@@ -45,7 +46,7 @@ export default function MeStudyExtras() {
 
       <section className={box} data-starred aria-labelledby="starred-h">
         <h2 id="starred-h" className="font-serif text-xl font-bold">
-          ⭐ קטעים חשובים {all.length > 0 && <span className="text-sm text-muted">({all.length})</span>}
+          קטעים חשובים {all.length > 0 && <span className="text-sm text-muted">({all.length})</span>}
         </h2>
         {all.length === 0 ? (
           <p className="mt-2 text-sm text-muted">במסך הלימוד לוחצים ☆ (או המקש s) כדי לסמן קטע לחזרה. החזרות מתוזמנות: אחרי יום, 3, 7, 14, 30 ו-60 יום.</p>
@@ -53,7 +54,7 @@ export default function MeStudyExtras() {
           <>
             {due.length > 0 && (
               <div className="mt-2 rounded-2xl bg-accent-soft p-3" data-due-reviews>
-                <p className="text-sm font-semibold">🔁 לחזרה היום: {due.length}</p>
+                <p className="text-sm font-semibold">לחזרה היום: {due.length}</p>
                 <ul className="mt-2 space-y-1.5">
                   {due.slice(0, 6).map((s) => (
                     <li key={s.key} className="flex flex-wrap items-center gap-2 text-sm">
@@ -67,7 +68,7 @@ export default function MeStudyExtras() {
                           markReviewed(s.key);
                           toast("נרשמה חזרה — החזרה הבאה בעוד כמה ימים", "✅");
                         }}
-                        className="press rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs"
+                        className="press rounded-lg border border-line bg-surface px-2.5 py-0.5 text-xs"
                       >
                         ✓ חזרתי
                       </button>
@@ -84,7 +85,7 @@ export default function MeStudyExtras() {
                   </Link>
                   <span className="line-clamp-1 flex-1 font-serif text-xs text-muted">{s.excerpt}</span>
                   <span className="shrink-0 text-[11px] text-muted" title="החזרה הבאה">
-                    🔁 {new Date(nextReviewAt(s)).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })}
+                    <Icon name="repeat" /> {new Date(nextReviewAt(s)).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })}
                   </span>
                 </li>
               ))}
@@ -96,7 +97,7 @@ export default function MeStudyExtras() {
       <MySuggestions />
       <section className={box} data-notebooks aria-labelledby="nb-h">
         <h2 id="nb-h" className="font-serif text-xl font-bold">
-          📓 המחברות שלי
+          המחברות שלי
         </h2>
         {notebook.length === 0 ? (
           <p className="mt-2 text-sm text-muted">בתחתית כל פרק יש "המחברת שלי" — סיכום אישי שנשמר בדפדפן.</p>
@@ -114,10 +115,10 @@ export default function MeStudyExtras() {
         )}
         {repeated.length > 0 && (
           <div className="mt-4" data-repeated>
-            <p className="text-sm font-semibold">🔁 הפרקים שחזרתם אליהם הכי הרבה</p>
+            <p className="text-sm font-semibold">הפרקים שחזרתם אליהם הכי הרבה</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {repeated.map((r) => (
-                <Link key={r.urlRef} href={studyHref(r.urlRef)} className="press rounded-full border border-line px-3 py-1 text-xs hover:border-accent">
+                <Link key={r.urlRef} href={studyHref(r.urlRef)} className="press rounded-lg border border-line px-3 py-1 text-xs hover:border-accent">
                   {heRefFromUrl(r.urlRef)} <span className="text-muted">×{r.times}</span>
                 </Link>
               ))}

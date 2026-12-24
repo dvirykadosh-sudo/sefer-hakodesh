@@ -67,3 +67,18 @@ export async function decodeSheet(code: string): Promise<SourceSheet | null> {
     return null;
   }
 }
+
+/** דחיסה של JSON לכתובת, ופענוח שלה */
+export const packJson = async (v: unknown): Promise<string> => toB64Url(await pipe(new TextEncoder().encode(JSON.stringify(v)), new CompressionStream("deflate-raw")));
+export async function unpackJson(code: string): Promise<unknown> {
+  try {
+    return JSON.parse(new TextDecoder().decode(await pipe(fromB64Url(code), new DecompressionStream("deflate-raw"))));
+  } catch {
+    return null;
+  }
+}
+
+/** קישור קצר: מקורות עם מראה מקום נשלחים בלי הטקסט, והוא נטען מחדש כשפותחים */
+export async function encodeSheetShort(sheet: SourceSheet): Promise<string> {
+  return encodeSheet({ ...sheet, items: sheet.items.map((it) => (it.kind === "source" && it.ref ? { ...it, html: "" } : it)) });
+}

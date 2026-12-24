@@ -1,7 +1,9 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import NoteTools from "@/components/ui/NoteTools";
 import type { SourceSegment, StudyText } from "@/lib/sefaria";
 import { addToSheet, highlightLabel, HIGHLIGHT_COLORS, settingsStore, sheetStore, updateNote, type HighlightColor, type SegmentNote } from "@/lib/reader";
 import { renderShareImage, shareOrDownload, ttsSupported } from "@/lib/browser-tools";
@@ -26,6 +28,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
   const canRecord = useClientValue(recordingSupported, false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note?.note ?? "");
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const heRef = `${text.heRef} · ${segment.label}`;
@@ -48,7 +51,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
   const saveNote = () => {
     updateNote({ ...base, color: note?.color, note: draft });
     setEditing(false);
-    say(draft.trim() ? "ההערה נשמרה 📝" : "ההערה נמחקה");
+    say(draft.trim() ? "ההערה נשמרה" : "ההערה נמחקה");
   };
 
   // פירוש קצר (רש״י, ואם אין — הראשון שנטען) להוספה לתמונת השיתוף
@@ -65,7 +68,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
       const theme = document.documentElement.dataset.theme ?? "day";
       const blob = await renderShareImage({ html: segment.html, heRef, subtitle: text.heTitle, theme });
       const r = await shareOrDownload(blob, `${segment.ref.replace(/[^\w.:-]+/g, "_")}.png`, heRef);
-      say(r === "shared" ? "שותף ✨" : "התמונה ירדה למחשב 🖼️");
+      say(r === "shared" ? "שותף" : "התמונה ירדה למחשב");
     } catch {
       say("לא הצלחנו ליצור תמונה");
     }
@@ -82,7 +85,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
     const url = `${location.origin}${studyHref(`${text.urlRef}.${segment.n}`)}`;
     try {
       await navigator.clipboard.writeText(url);
-      say("הקישור הועתק 🔗");
+      say("הקישור הועתק");
     } catch {
       say(url);
     }
@@ -94,15 +97,15 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
   const toSheet = (pos?: number) => {
     addToSheet({ kind: "source", ref: segment.ref, heRef, html: segment.html, title: text.heTitle }, pos);
     setPlacing(false);
-    say("נוסף לדף המקורות 📄");
+    say("נוסף לדף המקורות");
   };
 
-  const btn = "press rounded-full border border-line bg-surface px-3 py-1 text-xs transition hover:border-accent hover:text-accent";
+  const btn = "press inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-[0.8125rem] text-accent hover:bg-accent-soft";
 
   return (
     <span className="no-print mt-3 block" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       <span className="flex flex-wrap items-center gap-1.5">
-        <span className="flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-1" role="group" aria-label="צבע הדגשה">
+        <span className="me-1 flex items-center gap-1.5 py-1" role="group" aria-label="צבע הדגשה">
           {HIGHLIGHT_COLORS.map((c) => (
             <button
               key={c.id}
@@ -110,23 +113,23 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
               aria-label={settings.hlLabels?.[c.id] ? `הדגשה: ${highlightLabel(c.id, settings)}` : `הדגשה ב${c.label}`}
               aria-pressed={note?.color === c.id}
               onClick={() => setColor(note?.color === c.id ? undefined : c.id)}
-              className={`h-5 w-5 rounded-full border-2 transition hover:scale-110 ${note?.color === c.id ? "border-ink scale-110" : "border-transparent"}`}
+              className={`h-5 w-5 rounded-full border transition ${note?.color === c.id ? "border-ink" : "border-transparent"}`}
               style={{ background: c.css }}
             />
           ))}
         </span>
         <button className={btn} onClick={() => (setDraft(note?.note ?? ""), setEditing((e) => !e))}>
-          📝 {note?.note ? "עריכת הערה" : "הערה"}
+          <Icon name="note" /> {note?.note ? "עריכת הערה" : "הערה"}
         </button>
-        <button className={btn} onClick={share}>🖼️ תמונה לשיתוף</button>
-        <button className={btn} onClick={copyLink}>🔗 קישור</button>
-        <button className={btn} onClick={() => setSending((v) => !v)} aria-expanded={sending} data-send-friend>📤 שליחה לחבר</button>
-        <button className={btn} onClick={() => (sheet.items.length ? (setAt(sheet.items.length), setPlacing((v) => !v)) : toSheet())} aria-expanded={placing} data-to-sheet>📄 לדף מקורות</button>
+        <button className={btn} onClick={share}>תמונה לשיתוף</button>
+        <button className={btn} onClick={copyLink}>קישור</button>
+        <button className={btn} onClick={() => setSending((v) => !v)} aria-expanded={sending} data-send-friend>שליחה לחבר</button>
+        <button className={btn} onClick={() => (sheet.items.length ? (setAt(sheet.items.length), setPlacing((v) => !v)) : toSheet())} aria-expanded={placing} data-to-sheet>לדף מקורות</button>
         {!settings.simple && (
-          <Link className={btn} href={`/compare/${text.urlRef}#v-${segment.n}`} data-compare-segment>🔀 נוסחים</Link>
+          <Link className={btn} href={`/compare/${text.urlRef}#v-${segment.n}`} data-compare-segment>נוסחים</Link>
         )}
         {onSpeak && tts && (
-          <button className={btn} onClick={() => onSpeak(segment.n)}>🔊 הקראה מכאן</button>
+          <button className={btn} onClick={() => onSpeak(segment.n)}>הקראה מכאן</button>
         )}
         {canRecord && !settings.simple && <SegmentRecorder refKey={segment.ref} className={btn} />}
         {flash && <span role="status" className="animate-pop text-xs font-semibold text-accent">{flash}</span>}
@@ -134,7 +137,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
       {placing && (
         <span className="animate-pop mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-bg/60 p-2 text-xs" data-sheet-place>
           <label htmlFor={`place-${segment.n}`}>איפה בדף?</label>
-          <select id={`place-${segment.n}`} value={at} onChange={(e) => setAt(Number(e.target.value))} className="max-w-64 rounded-full border border-line bg-surface px-2 py-1" data-sheet-place-select>
+          <select id={`place-${segment.n}`} value={at} onChange={(e) => setAt(Number(e.target.value))} className="max-w-64 rounded-lg border border-line bg-surface px-2 py-1" data-sheet-place-select>
             <option value={0}>בהתחלה</option>
             {sheet.items.map((it, i) => (
               <option key={it.id} value={i + 1}>
@@ -142,7 +145,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
               </option>
             ))}
           </select>
-          <button type="button" onClick={() => toSheet(at)} className="press rounded-full bg-accent px-3 py-1 font-semibold text-bg" data-sheet-place-add>
+          <button type="button" onClick={() => toSheet(at)} className="press rounded-lg bg-accent px-3 py-1 font-semibold text-bg" data-sheet-place-add>
             הוספה
           </button>
         </span>
@@ -151,8 +154,10 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
         <ShareMenu html={segment.html} heRef={heRef} subtitle={text.heTitle} extra={shareExtra} url={typeof location === "undefined" ? "" : `${location.origin}${studyHref(`${text.urlRef}.${segment.n}`)}`} onDone={say} />
       )}
       {editing && (
-        <span className="animate-pop mt-2 block">
+        <span className="animate-pop mt-2 block" data-note-editor>
+          <NoteTools target={noteRef} value={draft} onChange={setDraft} />
           <textarea
+            ref={noteRef}
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -162,11 +167,11 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
             }}
             rows={3}
             placeholder="מה למדתי? קושיה, חידוש, שאלה לחברותא…"
-            className="w-full rounded-xl border-2 border-line bg-bg p-3 text-sm outline-none focus:border-accent"
+            className="w-full rounded-xl border border-line bg-bg p-3 text-sm outline-none focus:border-accent"
           />
           <span className="mt-1 flex gap-2">
-            <button onClick={saveNote} className="press rounded-full bg-accent px-4 py-1 text-xs font-semibold text-bg">שמירה</button>
-            <button onClick={() => setEditing(false)} className="press rounded-full border border-line px-3 py-1 text-xs">ביטול</button>
+            <button onClick={saveNote} className="press rounded-lg bg-accent px-4 py-1 text-xs font-semibold text-bg">שמירה</button>
+            <button onClick={() => setEditing(false)} className="press rounded-lg border border-line px-3 py-1 text-xs">ביטול</button>
             <Dictation onText={(t) => setDraft((d) => (d ? `${d} ${t}` : t))} />
             <span className="self-center text-[11px] text-muted">Ctrl+Enter לשמירה · נשמר בדפדפן שלך בלבד</span>
           </span>

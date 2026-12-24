@@ -6,7 +6,7 @@ export default function BookLoader({ text = "פותחים את הספר…" }: {
         <span className="logo-ring absolute inset-0 rounded-full" />
         <span className="seal absolute inset-3 flex items-center justify-center rounded-full font-serif text-4xl font-black">ס</span>
       </div>
-      <p className="animate-bounce-soft text-center text-muted">{text}</p>
+      <p className=" text-center text-muted">{text}</p>
     </div>
   );
 }

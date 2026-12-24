@@ -59,8 +59,8 @@ export default function SideBySide({ text, children }: { text: StudyText; childr
     <>
       <div className="no-print mb-3 flex flex-wrap items-center gap-2 text-sm" data-side-by-side>
         {!open ? (
-          <button type="button" onClick={() => setOpen(true)} className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent">
-            📚 שתי מהדורות זו לצד זו
+          <button type="button" onClick={() => setOpen(true)} className="press rounded-lg border border-line px-3 py-1 hover:border-accent">
+            שתי מהדורות זו לצד זו
           </button>
         ) : versions ? (
           <label className="flex min-w-0 items-center gap-2">

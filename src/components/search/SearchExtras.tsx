@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { searchGlossary } from "@/data/glossary";
 import { latinBooks } from "@/lib/search-utils";
 import { suggestParasha, parashaRange } from "@/data/parashot";
@@ -123,7 +124,7 @@ export default function SearchExtras({ q }: { q: string }) {
     <div data-search-extras className="mb-4 grid gap-3 sm:grid-cols-2">
       {res.parasha && (
         <div className={`${box} sm:col-span-2`} data-search-parasha>
-          <p className={h}>📜 {res.parasha.exact ? "פרשת השבוע" : "אולי התכוונתם לפרשה"}</p>
+          <p className={h}><Icon name="scroll" /> {res.parasha.exact ? "פרשת השבוע" : "אולי התכוונתם לפרשה"}</p>
           <Link href={studyHref(`${res.parasha.parasha.book}.${res.parasha.parasha.start[0]}.${res.parasha.parasha.start[1]}`)} className="font-serif text-lg font-bold hover:text-accent">
             פרשת {res.parasha.parasha.he}
           </Link>{" "}
@@ -134,7 +135,7 @@ export default function SearchExtras({ q }: { q: string }) {
       )}
       {res.dict.length > 0 && (
         <div className={box} data-search-dict>
-          <p className={h}>📖 במילון</p>
+          <p className={h}>במילון</p>
           <ul className="space-y-1 text-sm">
             {res.dict.map((g) => (
               <li key={g.term}>
@@ -149,7 +150,7 @@ export default function SearchExtras({ q }: { q: string }) {
       )}
       {res.books.length > 0 && (
         <div className={box}>
-          <p className={h}>📚 ספרים</p>
+          <p className={h}>ספרים</p>
           <ul className="space-y-1 text-sm">
             {res.books.map((b) => (
               <li key={b.en}>
@@ -169,7 +170,7 @@ export default function SearchExtras({ q }: { q: string }) {
       )}
       {res.commentators.length > 0 && (
         <div className={box}>
-          <p className={h}>🕯️ מפרשים</p>
+          <p className={h}>מפרשים</p>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
             {res.commentators.map((c) => (
               <li key={c.slug}>
@@ -186,7 +187,7 @@ export default function SearchExtras({ q }: { q: string }) {
       )}
       {(res.disputes.length > 0 || dErr) && (
         <div className={box}>
-          <p className={h}>⚖️ במפת המחלוקות</p>
+          <p className={h}>במפת המחלוקות</p>
           {dErr ? (
             <p className="text-sm">
               לא הצלחנו לטעון את המחלוקות.{" "}
@@ -216,7 +217,7 @@ export default function SearchExtras({ q }: { q: string }) {
       )}
       {res.notes.length > 0 && (
         <div className={box}>
-          <p className={h}>📝 בהערות שלי</p>
+          <p className={h}>בהערות שלי</p>
           <ul className="space-y-1 text-sm">
             {res.notes.map((n) => (
               <li key={n.ref}>
@@ -236,7 +237,7 @@ export default function SearchExtras({ q }: { q: string }) {
       )}
       {res.bookmarks.length > 0 && (
         <div className={box}>
-          <p className={h}>🔖 בסימניות שלי</p>
+          <p className={h}>בסימניות שלי</p>
           <ul className="space-y-1 text-sm">
             {res.bookmarks.map((b) => (
               <li key={b.key}>
@@ -254,7 +255,7 @@ export default function SearchExtras({ q }: { q: string }) {
       )}
       {res.sheet.length > 0 && (
         <div className={box}>
-          <p className={h}>📄 בדף המקורות שלי</p>
+          <p className={h}>בדף המקורות שלי</p>
           <ul className="space-y-1 text-sm">
             {res.sheet.map((i) => (
               <li key={i.id}>

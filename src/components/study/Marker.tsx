@@ -117,13 +117,13 @@ export default function Marker() {
       aria-label="מרקר"
       data-marker-bar
       onPointerDown={(e) => e.preventDefault()}
-      className="no-print fixed z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-line bg-surface px-2 py-1.5 shadow-xl"
+      className="no-print fixed z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 shadow-xl"
       style={{ left: Math.min(Math.max(picked.x, 110), window.innerWidth - 110), top: Math.min(picked.y + 8, window.innerHeight - 56) }}
     >
       {COLORS.map((c) => (
         <button key={c.id} type="button" onClick={() => apply(c.id)} aria-label={`מרקר ${c.label}`} className="press h-7 w-7 rounded-full border border-line" style={{ background: c.css }} />
       ))}
-      <button type="button" onClick={() => apply(null)} className="press rounded-full px-2 text-xs">
+      <button type="button" onClick={() => apply(null)} className="press rounded-lg px-2 text-xs">
         הסרה
       </button>
     </div>

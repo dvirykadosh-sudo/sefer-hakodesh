@@ -27,7 +27,7 @@ export default function ConnectionDot() {
       role="status"
       data-connection={state}
       title={state === "offline" ? "אין חיבור לרשת — מוצגים דפים ששמרתם ומה שכבר נטען" : "החיבור חזר"}
-      className={`animate-pop inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${state === "offline" ? "border-[var(--c-bavli)] text-[var(--c-bavli)]" : "border-[var(--c-mishnah)] text-[var(--c-mishnah)]"}`}
+      className={`animate-pop inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-semibold ${state === "offline" ? "border-[var(--c-bavli)] text-[var(--c-bavli)]" : "border-[var(--c-mishnah)] text-[var(--c-mishnah)]"}`}
     >
       <span aria-hidden className={`h-2 w-2 rounded-full ${state === "offline" ? "bg-[var(--c-bavli)]" : "bg-[var(--c-mishnah)]"}`} />
       {state === "offline" ? "בלי רשת" : "מחובר"}

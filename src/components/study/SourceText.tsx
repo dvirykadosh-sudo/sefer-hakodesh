@@ -1,5 +1,7 @@
 "use client";
 
+import NoteText from "@/components/ui/NoteText";
+import Icon from "@/components/ui/Icon";
 import { Fragment, memo, useEffect, useRef, useState } from "react";
 import type { CommentatorGroup, StudyText } from "@/lib/sefaria";
 import { applyDivineName, applyNikud, HIGHLIGHT_COLORS, segNumLabel, settingsStore, type ReaderSettings, type SegmentNote } from "@/lib/reader";
@@ -20,6 +22,8 @@ export interface SourceProps {
   selected: number;
   onSelect: (n: number) => void;
   disputeCounts: Record<number, number>;
+  /** כמה שיטות יש במחלוקות של כל קטע */
+  positionCounts?: Record<number, number>;
   settings: ReaderSettings;
   notes: Record<string, SegmentNote>;
   /** קטעים שתואמים לחיפוש (להבלטה) */
@@ -63,9 +67,9 @@ function perekStarts(text: StudyText): Map<number, Perek> {
 function PerekHeading({ p }: { p?: Perek }) {
   if (!p) return null;
   return (
-    <span className="mb-3 mt-1 block text-center font-serif text-lg font-bold text-gold" data-perek-start={p.n}>
-      <span aria-hidden>❖ </span>פרק {toHebrewNumeral(p.n)} — {p.he}
-      <span aria-hidden> ❖</span>
+    <span className="mb-3 mt-1 block text-center font-serif text-xl font-bold" data-perek-start={p.n}>
+      פרק {toHebrewNumeral(p.n)} — {p.he}
+      
     </span>
   );
 }
@@ -114,15 +118,15 @@ function openDepth(n: number, tab: DepthTab) {
   window.dispatchEvent(new CustomEvent<OpenDepthDetail>(OPEN_DEPTH_EVENT, { detail: { n, tab } }));
 }
 
-function Badges({ text, n, disputes, isSel, connections, hot }: { text: StudyText; n: number; disputes: number; isSel: boolean; connections: number; hot?: boolean }) {
+function Badges({ text, n, positions, disputes, isSel, connections, hot }: { text: StudyText; n: number; positions?: number; disputes: number; isSel: boolean; connections: number; hot?: boolean }) {
   const comments = commentCount(text, n);
   if (!disputes && !comments && !connections) return null;
-  const chip = "press rounded-full px-3 py-1 transition hover:-translate-y-0.5";
+  const chip = "press inline-flex min-h-6 items-center gap-1 rounded underline-offset-4 hover:underline";
   return (
-    <span className="seg-badges mt-2 flex flex-wrap gap-2 text-xs">
+    <span className="seg-badges mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.8125rem]">
       {hot && (
-        <span className="rounded-full border border-sun/60 px-2.5 py-1 font-semibold" title="אחד הקטעים עם הכי הרבה פירושים בפרק" data-hot>
-          🔥 קטע חם
+        <span className="font-medium text-gold" title="אחד הקטעים עם הכי הרבה פירושים בפרק" data-hot>
+          קטע חם
         </span>
       )}
       {disputes > 0 && (
@@ -132,9 +136,9 @@ function Badges({ text, n, disputes, isSel, connections, hot }: { text: StudyTex
             e.stopPropagation();
             openDepth(n, "map");
           }}
-          className={`${chip} inline-flex items-center gap-1 bg-gradient-to-l from-bavli to-yerushalmi font-semibold text-white shadow-sm ${isSel ? "animate-bounce-thrice" : ""}`}
+          className={`${chip} font-semibold text-accent`}
         >
-          ⚖️ {disputes === 1 ? "מחלוקת אחת ממופה" : `${disputes} מחלוקות ממופות`}
+          <Icon name="scales" /> {disputes === 1 ? "מחלוקת אחת" : `${disputes} מחלוקות`}{positions ? `, ${positions} שיטות` : " ממופות"}
         </button>
       )}
       {comments > 0 && (
@@ -144,9 +148,9 @@ function Badges({ text, n, disputes, isSel, connections, hot }: { text: StudyTex
             e.stopPropagation();
             openDepth(n, "all");
           }}
-          className={`${chip} bg-surface-2 text-muted hover:text-ink`}
+          className={`${chip} text-muted hover:text-ink`}
         >
-          💬 {comments} פירושים
+          <Icon name="chat" /> {comments} פירושים
         </button>
       )}
       {connections > 0 && (
@@ -156,9 +160,9 @@ function Badges({ text, n, disputes, isSel, connections, hot }: { text: StudyTex
             e.stopPropagation();
             openDepth(n, "links");
           }}
-          className={`${chip} bg-surface-2 text-muted hover:text-ink`}
+          className={`${chip} text-muted hover:text-ink`}
         >
-          🔗 {connections} קשרים
+          <Icon name="link" /> {connections} קשרים
         </button>
       )}
     </span>
@@ -166,7 +170,7 @@ function Badges({ text, n, disputes, isSel, connections, hot }: { text: StudyTex
 }
 
 /** תצוגת לימוד נקייה: קטעים מופרדים עם תגיות מחלוקות, הדגשות והערות */
-export const CleanView = memo(function CleanView({ text, selected, onSelect, disputeCounts, settings, notes, matches, speaking, onSpeak, seen, revealed, multi, hot }: SourceProps) {
+export const CleanView = memo(function CleanView({ text, selected, onSelect, disputeCounts, positionCounts, settings, notes, matches, speaking, onSpeak, seen, revealed, multi, hot }: SourceProps) {
   const refs = useScrollToSelected(selected);
   const starts = perekStarts(text);
   return (
@@ -193,19 +197,19 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
             <div
               onClick={() => onSelect(s.n)}
               data-match={matches?.has(s.n) ? "" : undefined}
-              className={`group relative flex w-full cursor-pointer gap-4 rounded-2xl border-2 px-4 py-3 text-start transition-all duration-300 focus-within:ring-2 focus-within:ring-accent/40 ${
-                isSel ? "border-accent bg-surface shadow-[0_10px_30px_-12px_var(--glow)]" : "border-transparent hover:-translate-y-0.5 hover:bg-surface hover:shadow-sm"
-              } ${matches?.has(s.n) && !isSel ? "border-dashed !border-sun" : ""} ${speaking === s.n ? "tts-active" : ""} ${isSel ? "seg-enter" : ""} ${multi?.has(s.n) ? "!border-accent !border-dashed bg-accent-soft/60" : ""}`}
+              className={`group relative flex w-full cursor-pointer gap-4 rounded-lg border border-transparent px-4 py-3 text-start transition-colors ${
+                isSel ? "bg-accent-soft/60" : "hover:bg-surface-2/70"
+              } ${matches?.has(s.n) && !isSel ? "!border-sun" : ""} ${speaking === s.n ? "tts-active" : ""} ${multi?.has(s.n) ? "!border-accent !bg-accent-soft/60" : ""}`}
             >
-              {isSel && <span aria-hidden className="absolute inset-y-3 start-0 w-1 rounded-full bg-gold" />}
+              {isSel && <span aria-hidden className="absolute inset-y-0 start-0 w-[3px] bg-accent" />}
               {/* הפקד הנגיש של הקטע: מספר הקטע (מקלדת וקוראי מסך); לחיצה בכל מקום בקטע עושה את אותו הדבר */}
               <button
                 type="button"
                 onClick={(e) => (e.stopPropagation(), onSelect(s.n))}
                 aria-pressed={isSel}
                 aria-label={`קטע ${segNumLabel(s, settings)}${disputeCounts[s.n] ? ` — ${disputeCounts[s.n]} מחלוקות` : ""}`}
-                className={`seg-num mt-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-serif text-sm transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
-                  isSel ? "seal scale-110 font-bold" : "bg-surface-2 text-muted group-hover:bg-accent-soft group-hover:text-accent"
+                className={`seg-num mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-serif text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                  isSel ? "font-bold text-accent" : "text-muted group-hover:text-accent"
                 } ${seen?.has(s.n) && !isSel ? "seg-read" : ""}`}
               >
                 {segNumLabel(s, settings)}
@@ -223,11 +227,11 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
                 {settings.english && s.en && <span lang="en" dir="ltr" className="en-text sefaria-html mt-2 block border-s-2 border-line ps-3 text-ink/80" dangerouslySetInnerHTML={{ __html: s.en }} />}
                 {note?.note && (
                   <span className="mt-2 flex items-start gap-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm">
-                    <span aria-hidden>📝</span>
-                    <span className="whitespace-pre-wrap">{note.note}</span>
+                    <span aria-hidden><Icon name="note" /></span>
+                    <span className="whitespace-pre-wrap"><NoteText>{note.note}</NoteText></span>
                   </span>
                 )}
-                <Badges text={text} n={s.n} disputes={disputeCounts[s.n] ?? 0} isSel={isSel} connections={text.connectionCounts[s.n] ?? 0} hot={hot?.has(s.n)} />
+                <Badges text={text} n={s.n} positions={positionCounts?.[s.n]} disputes={disputeCounts[s.n] ?? 0} isSel={isSel} connections={text.connectionCounts[s.n] ?? 0} hot={hot?.has(s.n)} />
                 {isSel && <SegmentActions text={text} segment={s} note={note} onSpeak={onSpeak} />}
               </span>
             </div>
@@ -258,21 +262,21 @@ export const ContinuousView = memo(function ContinuousView({ text, selected, onS
             key={s.n}
             ref={(el) => void (refs.current[s.n] = el)}
             onClick={() => onSelect(s.n)}
-            className={`print-break rounded-3xl p-2 transition ${isSel ? "bg-surface shadow-[0_10px_30px_-16px_var(--glow)]" : ""} ${speaking === s.n ? "tts-active" : ""}`}
+            className={`print-break rounded-3xl p-2 transition ${isSel ? "bg-accent-soft/60" : ""} ${speaking === s.n ? "tts-active" : ""}`}
           >
             <PerekHeading p={starts.get(s.n)} />
             <p className="text-source reader-source text-justify">
-              <span className="seg-num me-2 rounded-full bg-surface-2 px-2 py-0.5 align-middle font-sans text-xs text-muted">{segNumLabel(s, settings)}</span>
+              <span className="seg-num me-2 rounded-lg bg-surface-2 px-2 py-0.5 align-middle font-sans text-xs text-muted">{segNumLabel(s, settings)}</span>
               <span data-ref={s.ref}
                   data-seg={s.n} className="sefaria-html" style={bg ? { background: bg } : undefined} dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }} />
             </p>
             {settings.targumLine && <TargumLine text={text} n={s.n} />}
             <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />
             {settings.english && s.en && <p lang="en" dir="ltr" className="en-text sefaria-html mt-2 text-ink/75" dangerouslySetInnerHTML={{ __html: s.en }} />}
-            {note?.note && <p className="mt-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm">📝 {note.note}</p>}
+            {note?.note && <p className="mt-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm"><Icon name="note" /> <NoteText>{note.note}</NoteText></p>}
             {commentaryLoading && isSel && <div className="shimmer mt-3 h-16 rounded-2xl" />}
             {groups.length > 0 && (
-              <div className="comment-body mt-3 space-y-2 border-s-2 border-double border-gold/40 ps-4 text-[0.92rem] leading-relaxed">
+              <div className="comment-body mt-3 space-y-2 border-s border-line ps-4 text-[0.92rem] leading-relaxed">
                 {groups.slice(0, isSel || expanded.has(s.n) ? groups.length : 3).map((g) => (
                   <InlineGroup key={g.en} g={g} />
                 ))}
@@ -317,15 +321,15 @@ function ContChooser({ text, picked }: { text: StudyText; picked: string[] }) {
     });
   return (
     <details className="no-print mb-3 rounded-2xl border border-line bg-surface px-3 py-2 text-sm" data-cont-chooser>
-      <summary className="cursor-pointer select-none">🗂️ מפרשים להצגה {picked.length ? `(${picked.length} נבחרו)` : "(כולם)"}</summary>
+      <summary className="cursor-pointer select-none">מפרשים להצגה {picked.length ? `(${picked.length} נבחרו)` : "(כולם)"}</summary>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {text.commentators.map((c) => (
-          <button key={c.en} type="button" onClick={() => toggle(c.en)} aria-pressed={picked.includes(c.en)} className={`press rounded-full border px-2.5 py-0.5 text-xs ${picked.includes(c.en) ? "border-accent bg-accent-soft font-semibold" : "border-line"}`}>
+          <button key={c.en} type="button" onClick={() => toggle(c.en)} aria-pressed={picked.includes(c.en)} className={`press rounded-lg border px-2.5 py-0.5 text-xs ${picked.includes(c.en) ? "border-accent bg-accent-soft font-semibold" : "border-line"}`}>
             {c.he}
           </button>
         ))}
         {picked.length > 0 && (
-          <button type="button" onClick={() => settingsStore.set((s) => ({ ...s, contPick: [] }))} className="press rounded-full px-2.5 py-0.5 text-xs text-gold underline" data-cont-all>
+          <button type="button" onClick={() => settingsStore.set((s) => ({ ...s, contPick: [] }))} className="press rounded-lg px-2.5 py-0.5 text-xs text-gold underline" data-cont-all>
             הצג את כולם
           </button>
         )}
@@ -445,7 +449,7 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
   // RTL: העמודה הראשונה ברשת היא הימנית
   const [right, left] = head.amudB ? [outer, inner] : [inner, outer];
   const folio = (
-    <span className="font-serif text-lg font-black text-gold sm:text-xl" aria-label={head.amudLabel}>
+    <span className="font-serif text-lg font-black sm:text-xl" aria-label={head.amudLabel}>
       {head.folio}
     </span>
   );
@@ -453,10 +457,8 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
     <div className="daf-page animate-fade-up overflow-hidden rounded-sm">
       <div className="daf-runninghead grid grid-cols-[5rem_1fr_5rem] items-center px-4 py-2 sm:px-6">
         <span className="justify-self-start">{!head.amudB ? null : folio}</span>
-        <p className="text-center font-serif text-xl font-black tracking-wide text-gold sm:text-2xl">
-          <span className="orn-mark" aria-hidden>❖ </span>
+        <p className="text-center font-serif text-xl font-black tracking-wide sm:text-2xl">
           {head.title}
-          <span className="orn-mark" aria-hidden> ❖</span>
         </p>
         <span className="justify-self-end">{head.amudB ? null : folio}</span>
       </div>
@@ -489,7 +491,7 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
       {phoneTabs.length > 1 && (
         <div role="tablist" aria-label="הטקסט והמפרשים" className="no-print scrollbar-thin flex gap-1 overflow-x-auto px-3 pt-3 md:hidden" data-daf-tabs>
           {phoneTabs.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => setPhoneTab(id)} className={`press shrink-0 rounded-full border-2 px-3 py-1 text-sm ${activeTab === id ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => setPhoneTab(id)} className={`press shrink-0 rounded-lg border px-3 py-1 text-sm ${activeTab === id ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
               {label}
             </button>
           ))}

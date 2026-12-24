@@ -177,7 +177,25 @@ export function splitDibur(html: string, commentator?: string, sourceHtml?: stri
   if (s) {
     if (REFERS_TO_COMMENTARY.test(s.head) || (sourceHtml && diburMatches(s.head, sourceHtml))) return { dibur: s.head, body: s.body };
   }
-  return { dibur: null, body: html };
+  // פתיחה בלי סימן הפרדה: רצף של שלוש מילים ומעלה מהמקור עצמו הוא הדיבור
+  const run = sourceHtml ? sourceRun(plainStart, sourceHtml) : null;
+  return run ?? { dibur: null, body: html };
+}
+
+function sourceRun(html: string, sourceHtml: string): DiburResult | null {
+  const lead = /^[^<]*/.exec(html)![0];
+  const src = normalizeHebrew(stripHtml(sourceHtml)).split(" ").filter(Boolean);
+  const tokens = [...lead.matchAll(/\S+/g)].slice(0, 14);
+  const words = tokens.map((t) => normalizeHebrew(t[0]));
+  let best = 0;
+  for (let i = 0; i < src.length; i++) {
+    let n = 0;
+    while (n < words.length && n < 12 && words[n] && words[n] === src[i + n]) n++;
+    best = Math.max(best, n);
+  }
+  if (best < 3 || tokens.length < best + 3) return null;
+  const end = tokens[best - 1].index + tokens[best - 1][0].length;
+  return { dibur: cleanDibur(lead.slice(0, end)), body: html.slice(end).replace(LEAD, "").trim() };
 }
 
 /** ראש משפט קצר (עד 14 מילים) שמסתיים בנקודה, נקודתיים או "כו׳" */

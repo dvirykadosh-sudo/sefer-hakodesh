@@ -30,7 +30,7 @@ export default function SageCard() {
   const p = slug ? SAGES[slug] : null;
   if (!p) return null;
   return (
-    <div role="dialog" aria-label={p.he} data-sage-card className="no-print fixed inset-x-3 bottom-20 z-50 mx-auto max-w-sm rounded-2xl border-2 border-gold/50 bg-surface p-4 shadow-2xl">
+    <div role="dialog" aria-label={p.he} data-sage-card className="no-print fixed inset-x-3 bottom-20 z-50 mx-auto max-w-sm rounded-2xl border border-gold/50 bg-surface p-4 shadow-2xl">
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-serif text-lg font-bold">{p.he}</h2>
         <button type="button" autoFocus onClick={() => setSlug(null)} aria-label="סגירה" className="press h-7 w-7 shrink-0 rounded-full bg-surface-2">

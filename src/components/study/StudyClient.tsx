@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { parashaOf } from "@/data/parashot";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +9,7 @@ import { toggleBookmark, bookmarksStore, bookmarkKey } from "@/lib/bookmarks";
 import { countWords, readingMinutes } from "@/lib/extras";
 import { cycleTheme, themeLabel } from "@/components/ThemeSwitcher";
 import { fromHebrewNumeral, toHebrewNumeral } from "@/lib/refs";
-import ChavrutaPanel, { ChavrutaLauncher } from "./ChavrutaPanel";
+import ChavrutaLauncher from "./ChavrutaLauncher";
 import OfflineSaveButton from "@/components/pwa/OfflineSaveButton";
 import { chavrutaStore, ensureClientId } from "@/lib/chavruta";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -17,17 +18,19 @@ import type { DisputeDTO } from "@/lib/disputes";
 import { findBook } from "@/lib/catalog";
 import { heRefFromUrl, parseUrlRef, studyHref } from "@/lib/refs";
 import { bookUnits, type Book } from "@/lib/catalog";
+import dynamic from "next/dynamic";
 import { saveLastPlace } from "@/lib/progress";
 import { markCompleted, recordStudy, statsStore, tickStudyMinute, unmarkCompleted } from "@/lib/stats";
 import { createPlan, planProgress, plansStore } from "@/lib/plans";
 import { lastSegmentStore, scaleByViewStore } from "@/lib/study-extras";
-import { haptic, notesStore, settingsStore, type ViewMode } from "@/lib/reader";
-import { highlightMatches, speakSequence, textIncludes } from "@/lib/browser-tools";
+import { applyNikud, haptic, notesStore, settingsStore, type ViewMode } from "@/lib/reader";
+import { ashkenazi, highlightMatches, speakSequence, textIncludes } from "@/lib/browser-tools";
 import { stripHtml } from "@/lib/text-utils";
 import { addVisit, chapterNotesStore, starKey, starredStore, toggleStar, viewByCorpusStore, visitsStore } from "@/lib/study-extras";
 import { dayKey } from "@/lib/stats";
 import TtsBar from "./TtsBar";
 import NavPanel from "./NavPanel";
+import { SifreiChapterLink } from "./SifreiLinks";
 import { CleanView, ContinuousView, DafView, type SourceProps } from "./SourceText";
 import { burstConfetti } from "@/components/fun/confetti";
 import StudyMore from "./StudyMore";
@@ -36,16 +39,24 @@ import ReaderToolbar from "./ReaderToolbar";
 import DepthSheet from "./DepthSheet";
 import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
 import WordPopover from "./WordPopover";
+import type { VoiceCommand } from "@/lib/voice-commands";
 import SageCard from "./SageCard";
 import Marker from "./Marker";
 import SideBySide from "./SideBySide";
-import { AudioOnly, Captions, CardMode, ChapterMap, GoalRing, MultiSelectBar, UnitSlider, WordMagnifier } from "./ReadingAids";
+import { AudioOnly, Captions, ChapterMap, GoalRing, MultiSelectBar, UnitSlider, WordMagnifier } from "./ReadingAids";
 import { hotSegments, isLongSwipe, rangeBetween } from "@/lib/reading-tools";
 import { FloatingCommentWindow } from "./CommentTools";
 import { OpenBook, PairBar } from "./StudyMaps";
 import { perekAt } from "@/lib/perakim";
 import { resolveKey } from "@/lib/shortcuts";
+import WordPaint, { paintSpoken } from "./WordPaint";
 import { ttsRateByBookStore } from "@/lib/study-extras";
+
+const BookMode = dynamic(() => import("@/components/sifrei/BookMode"), { ssr: false });
+// חלונות שנפתחים רק לפי בקשה נטענים רק אז
+const ChavrutaPanel = dynamic(() => import("./ChavrutaPanel"), { ssr: false });
+const CardMode = dynamic(() => import("./CardMode"), { ssr: false });
+const VoiceControl = dynamic(() => import("./VoiceControl"), { ssr: false });
 
 type MobileTab = "nav" | "text" | "depth";
 
@@ -60,15 +71,17 @@ interface Props {
 
 const EMPTY: CommentaryData = { commentary: {} };
 
+/** עמודות זו לצד זו: מחשב, וגם טאבלט לרוחב */
+const WIDE = "(min-width: 1024px), (min-width: 768px) and (orientation: landscape) and (min-height: 500px)";
 function subscribeDesktop(cb: () => void) {
-  const mq = window.matchMedia("(min-width: 1024px)");
+  const mq = window.matchMedia(WIDE);
   mq.addEventListener("change", cb);
   return () => mq.removeEventListener("change", cb);
 }
 const useIsDesktop = () =>
   useSyncExternalStore(
     subscribeDesktop,
-    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => window.matchMedia(WIDE).matches,
     () => true,
   );
 
@@ -111,6 +124,35 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
   const [view, setView] = useState<ViewMode>(initialView);
   const [navOpen, setNavOpen] = useState(true);
   const [focusMode, setFocusMode] = useState(false);
+  // גובה הגלילה נשמר לכל פרק, וחוזר כשחוזרים אליו באותה לשונית
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>("[data-study-scroll]");
+    if (!el) return;
+    const key = `sefer-scroll:${text.urlRef}`;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const save = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { try { sessionStorage.setItem(key, String(Math.round(el.scrollTop))); } catch { /* אחסון חסום */ } }, 150);
+    };
+    try {
+      const y = Number(sessionStorage.getItem(key));
+      if (y > 0 && !/\.\d+[ab]?\.\d+$/.test(decodeURIComponent(window.location.pathname))) requestAnimationFrame(() => { el.scrollTop = y; });
+    } catch { /* אחסון חסום */ }
+    el.addEventListener("scroll", save, { passive: true });
+    return () => { clearTimeout(timer); el.removeEventListener("scroll", save); };
+  }, [text.urlRef]);
+  const inRoom = !!chavrutaStore.use().roomId;
+  const [bookMode, setBookMode] = useState(false);
+  const [voice, setVoice] = useState(false);
+  // טאבלט: שתי עמודות (הניווט מקופל). מסך גדול מאוד: שלוש עמודות רחבות
+  const [screen, setScreen] = useState<"tablet" | "normal" | "huge">("normal");
+  useEffect(() => {
+    const on = () => setScreen(window.innerWidth < 1280 ? "tablet" : window.innerWidth >= 1800 ? "huge" : "normal");
+    on();
+    if (window.innerWidth < 1280) setNavOpen(false);
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
   // מצב ריכוז מסתיר גם את כותרת האתר העליונה
   useEffect(() => {
     document.documentElement.classList.toggle("study-focus", focusMode);
@@ -183,6 +225,11 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
   const disputeCounts = useMemo(() => {
     const m: Record<number, number> = {};
     for (const d of disputes) m[d.segment] = (m[d.segment] ?? 0) + 1;
+    return m;
+  }, [disputes]);
+  const positionCounts = useMemo(() => {
+    const m: Record<number, number> = {};
+    for (const d of disputes) m[d.segment] = (m[d.segment] ?? 0) + d.positions.length;
     return m;
   }, [disputes]);
 
@@ -322,7 +369,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       const tc = settings.ttsCommentator;
       const items = segs.flatMap((s) => {
         const g = tc ? text.commentary[s.n]?.find((x) => x.en === tc) : undefined;
-        return [{ id: s.n, text: stripHtml(s.html) }, ...(g && !slow ? [{ id: s.n, text: `${g.he}: ${g.comments.map((c) => `${c.dibur ?? ""} ${c.plain}`).join(" ")}` }] : [])];
+        const own = stripHtml(s.html);
+        return [{ id: s.n, text: settings.ttsAshkenazi ? ashkenazi(own) : own }, ...(g && !slow ? [{ id: s.n, text: `${g.he}: ${g.comments.map((c) => `${c.dibur ?? ""} ${c.plain}`).join(" ")}` }] : [])];
       });
       setTtsStart((t) => t ?? Date.now());
       stopRef.current = speakSequence(
@@ -330,10 +378,12 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
         slow ? ttsRate * 0.65 : ttsRate,
         (id) => {
           setSpeaking(id);
+          paintSpoken(null);
           if (id !== null) setSegment(id);
         },
         {
           voice: settings.ttsVoice || undefined,
+          onWord: (id, t, at) => { if (!t.startsWith(`${text.commentary[id]?.find((x) => x.en === tc)?.he}: `)) paintSpoken(id, t, at); },
           pauseMs: (settings.ttsPause ?? 0) * 1000,
           loop,
           onDone: () => {
@@ -348,7 +398,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
         },
       );
     },
-    [text.segments, text.commentary, text.next, ttsRate, settings.ttsCommentator, settings.ttsVoice, settings.ttsPause, settings.ttsAutoNext, ttsLoop, navHref, router],
+    [text.segments, text.commentary, text.next, ttsRate, settings.ttsCommentator, settings.ttsVoice, settings.ttsPause, settings.ttsAutoNext, settings.ttsAshkenazi, ttsLoop, navHref, router],
   );
   const stopSpeak = useCallback(() => {
     stopRef.current?.();
@@ -361,6 +411,21 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
     else speakFrom(segment);
   };
   useEffect(() => () => stopRef.current?.(), []);
+  // מקשי המדיה במקלדת, באוזניות ובמסך הנעילה
+  useEffect(() => {
+    const ms = navigator.mediaSession;
+    if (!ms) return;
+    const set = (a: MediaSessionAction, f: (() => void) | null) => { try { ms.setActionHandler(a, f); } catch { /* פעולה לא נתמכת */ } };
+    const on = speaking !== null;
+    ms.metadata = on ? new MediaMetadata({ title: `${heRef}, קטע ${segmentLabel(speaking)}`, artist: "ספר הקודש" }) : null;
+    ms.playbackState = on ? "playing" : "none";
+    set("pause", on ? stopSpeak : null);
+    set("stop", on ? stopSpeak : null);
+    set("play", on ? null : () => speakFrom(segment));
+    set("nexttrack", on && speaking < text.segments.length ? () => speakFrom(speaking + 1) : null);
+    set("previoustrack", on && speaking > 1 ? () => speakFrom(speaking - 1) : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speaking, segment]);
   // שינוי מהירות באמצע הקראה — ממשיכים מהקטע הנוכחי במהירות החדשה
   const rateRef = useRef(ttsRate);
   useEffect(() => {
@@ -551,8 +616,10 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
     for (const s of text.segments) counts[s.n] = (text.commentary[s.n] ?? []).reduce((t, g) => t + g.comments.length, 0) + (text.pending[s.n] ?? []).reduce((t, g) => t + g.refs.length, 0);
     return new Set(hotSegments(counts));
   }, [text.segments, text.commentary, text.pending]);
-  const [depthW, setDepthWState] = useState(settings.depthWidth ?? 440);
-  useEffect(() => setDepthWState(settings.depthWidth ?? 440), [settings.depthWidth]);
+  const [depthPick, setDepthWState] = useState(settings.depthWidth ?? 440);
+  useEffect(() => setDepthWState(screen === "huge" && (settings.depthWidth ?? 440) === 440 ? 600 : (settings.depthWidth ?? 440)), [settings.depthWidth, screen]);
+  const depthW = screen === "tablet" ? Math.min(depthPick, 380) : depthPick;
+  const navW = screen === "huge" ? "360px" : "280px";
   const setDepthW = (w: number, save = false) => {
     setDepthWState(w);
     if (save) settingsStore.set((x) => ({ ...x, depthWidth: w }));
@@ -561,31 +628,46 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
   const segComments =
     (text.commentary[segment] ?? []).reduce((s, g) => s + g.comments.length, 0) + (text.pending[segment] ?? []).reduce((s, g) => s + g.refs.length, 0);
 
+  const runVoice = (c: VoiceCommand) => {
+    if (c.do === "next") setSegment(Math.min(text.segments.length, segment + 1));
+    else if (c.do === "prev") setSegment(Math.max(1, segment - 1));
+    else if (c.do === "segment") setSegment(Math.min(text.segments.length, Math.max(1, c.n)));
+    else if (c.do === "nextChapter") text.next && router.push(navHref(text.next));
+    else if (c.do === "prevChapter") text.prev && router.push(navHref(text.prev));
+    else if (c.do === "read") speaking === null && toggleSpeak();
+    else if (c.do === "stop") stopSpeak();
+    else if (c.do === "bookmark") bookmarkSegment();
+    else if (c.do === "comments") window.dispatchEvent(new CustomEvent<OpenDepthDetail>(OPEN_DEPTH_EVENT, { detail: { n: segment, tab: "all" } }));
+    else if (c.do === "bigger" || c.do === "smaller") settingsStore.set((s) => ({ ...s, scale: Math.min(1.8, Math.max(0.8, +(s.scale + (c.do === "bigger" ? 0.1 : -0.1)).toFixed(2))) }));
+    else if (c.do === "goto") router.push(studyHref(c.urlRef));
+    else if (c.do === "ask") router.push(`/ask?q=${encodeURIComponent(c.q)}`);
+  };
+
   const header = (
-    <div className={`no-print border-b border-line bg-bg/90 backdrop-blur-md ${isDesktop ? "sticky top-0 z-10" : "relative z-10"}`}>
+    <div className={`no-print border-b border-line bg-bg ${isDesktop ? "sticky top-0 z-10" : "relative z-10"}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
           {text.prev ? (
-            <Link href={navHref(text.prev)} className="press flex h-9 w-9 items-center justify-center rounded-full border-2 border-line transition hover:translate-x-0.5 hover:border-accent" title={`הקודם: ${heRefFromUrl(text.prev)} (p)`}>
+            <Link href={navHref(text.prev)} className="press flex h-9 w-9 items-center justify-center rounded-lg text-lg text-muted hover:bg-surface-2 hover:text-ink" title={`הקודם: ${heRefFromUrl(text.prev)} (p)`}>
               →
             </Link>
           ) : (
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-line opacity-30">→</span>
+            <span className="flex h-9 w-9 items-center justify-center text-lg text-muted opacity-30">→</span>
           )}
-          <h1 className="whitespace-nowrap font-serif text-xl font-bold sm:text-2xl">{heRef}</h1>
+          <h1 className="whitespace-nowrap font-serif text-2xl font-bold sm:text-3xl">{heRef}</h1>
           {text.next ? (
-            <Link href={navHref(text.next)} className="press flex h-9 w-9 items-center justify-center rounded-full border-2 border-line transition hover:-translate-x-0.5 hover:border-accent" title={`הבא: ${heRefFromUrl(text.next)} (n)`}>
+            <Link href={navHref(text.next)} className="press flex h-9 w-9 items-center justify-center rounded-lg text-lg text-muted hover:bg-surface-2 hover:text-ink" title={`הבא: ${heRefFromUrl(text.next)} (n)`}>
               ←
             </Link>
           ) : (
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-line opacity-30">←</span>
+            <span className="flex h-9 w-9 items-center justify-center text-lg text-muted opacity-30">←</span>
           )}
-          <span className="hidden whitespace-nowrap text-xs text-muted md:inline" title={`זמן קריאה משוער: כ-${minutes} דקות`}>
+          <span className="hidden whitespace-nowrap px-2 text-xs text-muted md:inline" title={`זמן קריאה משוער: כ-${minutes} דקות`}>
             {perek && <span data-perek>פרק {toHebrewNumeral(perek.n)}, {perek.he} · </span>}
             {parasha && <span data-parasha>פרשת {parasha.he} · </span>}
-            {text.segments.length > 1 && <>קטע {segLabel} מתוך {text.segments.length} · </>}⏱ {minutes} ד׳
+            {text.segments.length > 1 && <>קטע {segLabel} מתוך {text.segments.length} · </>}<Icon name="clock" /> {minutes} ד׳
             {text.segments.length > 1 && segment > 1 && minutes > 1 && <span data-remaining> · נשארו כ-{Math.max(1, Math.round(minutes * (1 - (segment - 1) / text.segments.length)))} ד׳</span>}
-            {timesLearned > 1 && <span data-times-learned> · 🔁 למדתם {timesLearned} פעמים</span>}
+            {timesLearned > 1 && <span data-times-learned> · למדתם {timesLearned} פעמים</span>}
           </span>
           <button
             type="button"
@@ -593,10 +675,10 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             aria-pressed={isStarred}
             aria-label={isStarred ? "הסרת הכוכב מהקטע" : "סימון הקטע כחשוב (לחזרה)"}
             title="קטע חשוב — לחזרה מרווחת (s)"
-            className={`press flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm transition ${isStarred ? "border-gold bg-accent-soft" : "border-line hover:border-accent"}`}
+            className={`press flex h-9 w-9 items-center justify-center rounded-lg text-base ${isStarred ? "text-gold" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
             data-star
           >
-            {isStarred ? "⭐" : "☆"}
+            <Icon name="star" filled={isStarred} />
           </button>
           <button
             type="button"
@@ -604,26 +686,27 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             aria-pressed={isBookmarked}
             aria-label={isBookmarked ? "הסרת הסימנייה מהקטע" : "סימנייה לקטע"}
             title="סימנייה לקטע (b)"
-            className={`press flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm transition ${isBookmarked ? "border-gold bg-accent-soft" : "border-line hover:border-accent"}`}
+            className={`press flex h-9 w-9 items-center justify-center rounded-lg text-base ${isBookmarked ? "text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
           >
-            {isBookmarked ? "🔖" : "🏷️"}
+            <Icon name="bookmark" filled={isBookmarked} />
           </button>
+          {text.corpus === "TANAKH" && <SifreiChapterLink urlRef={text.urlRef} />}
           <GoalRing />
           {!settings.simple && (
             <>
-              <button type="button" onClick={() => setCardMode(true)} className="press hidden h-8 w-8 items-center justify-center rounded-full border-2 border-line text-sm hover:border-accent sm:flex" title="כרטיסיות — קטע אחד בכל פעם (v)" aria-label="מצב כרטיסיות" data-card-btn>
-                🃏
+              <button type="button" onClick={() => setCardMode(true)} className="press hidden h-9 w-9 items-center justify-center rounded-lg text-base text-muted hover:bg-surface-2 hover:text-ink sm:flex" title="כרטיסיות — קטע אחד בכל פעם (v)" aria-label="מצב כרטיסיות" data-card-btn>
+                <Icon name="cards" />
               </button>
               <button
                 type="button"
                 onClick={() => setMulti((m) => (m ? null : new Set([segment])))}
                 aria-pressed={!!multi}
-                className={`press hidden h-8 w-8 items-center justify-center rounded-full border-2 text-sm sm:flex ${multi ? "border-accent bg-accent-soft" : "border-line hover:border-accent"}`}
+                className={`press hidden h-9 w-9 items-center justify-center rounded-lg text-base sm:flex ${multi ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
                 title="בחירה מרובה של קטעים (גם Shift+לחיצה)"
                 aria-label="בחירה מרובה של קטעים"
                 data-multi-btn
               >
-                ☑
+                <Icon name="checkCircle" />
               </button>
             </>
           )}
@@ -633,14 +716,14 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             href={`/compare/${text.urlRef}`}
             aria-label="השוואת נוסחים ומהדורות"
             title="השוואת נוסחים ומהדורות"
-            className="press no-print inline-flex items-center gap-1 rounded-full border-2 border-line px-3 py-1 text-xs font-semibold transition hover:border-accent hover:text-accent"
+            className="press no-print inline-flex items-center gap-1 min-h-9 rounded-lg px-2 text-sm text-muted hover:bg-surface-2 hover:text-ink"
           >
-            <span aria-hidden>🔀</span>
+            <span aria-hidden><Icon name="shuffle" /></span>
             <span className="hidden sm:inline">נוסחים</span>
           </Link>}
-          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} />
+          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
           {commentaryLoading && (
-            <span className="ms-1 inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted" role="status">
+            <span className="ms-1 inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 text-[11px] text-muted" role="status">
               <span className="h-2 w-2 animate-ping rounded-full bg-accent" /> טוען פירושים
             </span>
           )}
@@ -662,7 +745,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
         />
       </div>
       <div
-        className="h-2 w-full cursor-pointer bg-surface-2"
+        className="h-1 w-full cursor-pointer bg-surface-2"
         title={`קטע ${segment} מתוך ${text.segments.length} — לחיצה קופצת למקום`}
         role="progressbar"
         aria-label="ההתקדמות בפרק"
@@ -688,6 +771,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
     selected: segment,
     onSelect: select,
     disputeCounts,
+    positionCounts,
     settings,
     notes,
     matches: matchSet,
@@ -710,6 +794,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
     settings.compact && "reader-compact",
     onlyMatches && matchList.length > 0 && "only-matches",
     settings.rashi && "rashi-comments",
+    settings.rashiSource && "reader-rashi-source",
     settings.width !== "normal" && `reader-${settings.width}`,
     !settings.justify && "reader-ragged",
     !settings.numbers && "reader-no-numbers",
@@ -725,10 +810,10 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
 
   const footerNav = (
     <>
-    <div className="no-print mt-10 flex flex-wrap items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-line p-4 text-sm">
+    <div className="no-print mt-10 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-6 text-sm">
       {completedAt ? (
         <span className="flex items-center gap-2">
-          <span className="text-xl">✅</span> סיימת את {heRef}!
+          <span className="text-xl"><Icon name="checkCircle" /></span> סיימת את {heRef}!
           <button onClick={() => unmarkCompleted(text.urlRef)} className="text-xs text-muted underline hover:text-ink">
             ביטול
           </button>
@@ -740,7 +825,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
             burstConfetti(r.left + r.width / 2, r.top, 40);
           }}
-          className="press rounded-full bg-gradient-to-l from-tanakh to-mishnah px-5 py-2 font-bold text-white shadow-md transition hover:scale-[1.03]"
+          className="press rounded-lg bg-accent px-5 py-2 font-bold text-bg shadow-md transition"
         >
           ✓ סיימתי את {heRef}
         </button>
@@ -748,24 +833,24 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       {inPlans.map((p) => {
         const pr = planProgress(p, stats);
         return (
-          <Link key={p.id} href="/plans" className="rounded-full bg-surface-2 px-3 py-1 text-xs hover:text-accent">
-            {p.emoji} {p.title}: {pr.doneCount}/{pr.total}
+          <Link key={p.id} href="/plans" className="rounded-lg bg-surface-2 px-3 py-1 text-xs hover:text-accent">
+            <Icon name={p.emoji} /> {p.title}: {pr.doneCount}/{pr.total}
           </Link>
         );
       })}
     </div>
     {book && !settings.simple && <UnitSlider units={bookUnits(book)} current={text.urlRef} navHref={navHref} />}
     <ChapterNotebook urlRef={text.urlRef} heRef={heRef} />
-    <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-dashed border-line pt-5 text-sm">
+    <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm">
       {text.prev ? (
-        <Link href={navHref(text.prev)} className="press lift rounded-2xl border-2 border-line bg-surface px-4 py-2 font-medium">
+        <Link href={navHref(text.prev)} className="press rounded-2xl border border-line bg-surface px-4 py-2 font-medium">
           → {heRefFromUrl(text.prev)}
         </Link>
       ) : (
         <span />
       )}
       {text.next ? (
-        <Link href={navHref(text.next)} className="press group rounded-2xl bg-gradient-to-l from-bavli to-yerushalmi px-5 py-2.5 font-bold text-white shadow-md transition hover:scale-[1.03]">
+        <Link href={navHref(text.next)} className="press group rounded-2xl bg-accent px-5 py-2.5 font-bold text-bg shadow-md transition">
           ממשיכים ל{heRefFromUrl(text.next)} <span className="inline-block transition-transform group-hover:-translate-x-1">←</span>
         </Link>
       ) : (
@@ -776,15 +861,15 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
   );
 
   const warningBox = warning && (
-    <div role="alert" className="no-print animate-pop mb-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-sun bg-surface px-4 py-3 text-sm">
-      <span>⏳ {warning}</span>
+    <div role="alert" className="no-print animate-pop mb-4 flex items-center justify-between gap-3 rounded-2xl border border-sun bg-surface px-4 py-3 text-sm">
+      <span><Icon name="hourglass" /> {warning}</span>
       <span className="flex shrink-0 gap-2">
         {(loadError || text.failedRefs?.length) && (
-          <button onClick={retryCommentary} disabled={retrying} className="press rounded-full border border-accent px-3 py-1 text-xs font-semibold disabled:opacity-60" data-retry-commentary>
+          <button onClick={retryCommentary} disabled={retrying} className="press rounded-lg border border-accent px-3 py-1 text-xs font-semibold disabled:opacity-60" data-retry-commentary>
             {retrying ? "טוען…" : "טעינת החסרים"}
           </button>
         )}
-        <button onClick={() => window.location.reload()} className="press rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg">
+        <button onClick={() => window.location.reload()} className="press rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-bg">
           רענון
         </button>
       </span>
@@ -792,8 +877,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
   );
 
   const celebrateToast = celebrate && (
-    <div role="status" className="animate-pop fixed bottom-24 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-3xl border-2 border-gold bg-surface px-6 py-4 text-center shadow-2xl lg:bottom-8">
-      <p className="text-3xl">🎉</p>
+    <div role="status" className="animate-pop fixed bottom-24 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-3xl border border-gold bg-surface px-6 py-4 text-center shadow-2xl lg:bottom-8">
+      <p className="text-3xl"><Icon name="award" /></p>
       <p className="mt-1 font-serif text-lg font-bold">כל הכבוד! הגעת לסוף {heRef}</p>
       <p className="text-xs text-muted" data-finish-stats>
         {text.segments.length} קטעים · {countWords(text.segments.map((x) => x.html)).toLocaleString("he-IL")} מילים
@@ -814,10 +899,10 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       {resumeShown && segment === 1 && (
         <div role="status" className="no-print animate-pop mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-gold/50 bg-accent-soft px-4 py-3 text-sm" data-resume>
           <span>
-            📍 בפעם הקודמת הגעתם לקטע {segmentLabel(resumeShown)}
+            בפעם הקודמת הגעתם לקטע {segmentLabel(resumeShown)}
             <span className="block truncate font-serif text-muted">{stripHtml(text.segments.find((x) => x.n === resumeShown)?.html ?? "").slice(0, 80)}…</span>
           </span>
-          <button type="button" onClick={() => (setSegment(resumeShown), setResumeShown(null))} className="press rounded-full bg-accent px-4 py-1 font-semibold text-bg">
+          <button type="button" onClick={() => (setSegment(resumeShown), setResumeShown(null))} className="press rounded-lg bg-accent px-4 py-1 font-semibold text-bg">
             המשך משם ←
           </button>
           <button type="button" onClick={() => setResumeShown(null)} className="text-xs text-muted underline">
@@ -833,7 +918,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       )}
       {settings.memorize && (
         <p className="no-print mb-3 rounded-2xl bg-accent-soft px-4 py-2 text-sm" data-memorize-hint>
-          🙈 מצב שינון: הקטעים מוסתרים — נסו לומר בעל פה, ולחצו על קטע כדי לחשוף.{" "}
+          מצב שינון: הקטעים מוסתרים — נסו לומר בעל פה, ולחצו על קטע כדי לחשוף.{" "}
           <button type="button" onClick={() => setRevealed(new Set(text.segments.map((x) => x.n)))} className="font-semibold underline">
             חשיפת הכול
           </button>{" "}
@@ -866,7 +951,19 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       {celebrateToast}
       <SageCard />
       <Marker />
+      <WordPaint names={!!settings.names && text.corpus === "TANAKH"} rare={!!settings.rare && text.corpus === "TANAKH"} deps={`${text.urlRef}|${view}|${settings.nikud}|${settings.godName}|${text.segments.length}`} />
       <FloatingCommentWindow />
+      {voice && <VoiceControl onCommand={runVoice} onClose={() => setVoice(false)} />}
+      {bookMode && (
+        <>
+          <div data-unit-article aria-hidden inert className="invisible fixed inset-x-0 top-0 -z-10 h-0 overflow-hidden">
+            {text.segments.map((s) => (
+              <p key={s.n} data-b={s.n - 1} dangerouslySetInnerHTML={{ __html: `<b>${s.label}</b> ${applyNikud(s.html, settings.nikud)}` }} />
+            ))}
+          </div>
+          <BookMode track={false} code={text.urlRef} unit={text.urlRef} bookHe={text.heTitle} title={heRef} cover={null} toc={text.segments.map((s) => ({ i: s.n - 1, t: `${s.label}. ${stripHtml(s.html).slice(0, 40)}` }))} startAt={segment - 1} onClose={() => setBookMode(false)} />
+        </>
+      )}
       {cardMode && <CardMode text={text} segment={segment} settings={settings} onSelect={select} onClose={() => setCardMode(false)} />}
       {multi && <MultiSelectBar text={text} heRef={heRef} picked={multi} onClear={() => setMulti(null)} />}
       {speaking !== null && settings.captions && <Captions html={text.segments.find((x) => x.n === speaking)?.html ?? ""} />}
@@ -894,15 +991,15 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
           onSleep={(m) => setSleepAt(m ? Date.now() + m * 60_000 : null)}
         />
       )}
-      <ChavrutaPanel
+      {inRoom && <ChavrutaPanel
         urlRef={text.urlRef}
         segment={segment}
         segmentLabel={segmentLabel}
         joining={joining}
         onRemoteSegment={select}
         className={isDesktop ? "bottom-20 end-[456px]" : "bottom-20 start-3"}
-      />
-      <WordPopover key={`${isDesktop}-${mobileTab}`} rootRef={rootRef} dictionaryMode={settings.dictionary} />
+      />}
+      <WordPopover key={`${isDesktop}-${mobileTab}`} rootRef={rootRef} dictionaryMode={settings.dictionary} text={text} />
       {settings.magnify && isDesktop && <WordMagnifier rootRef={rootRef} />}
       {isDesktop ? (
         <div
@@ -911,12 +1008,12 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             gridTemplateColumns: focusMode
               ? "0 minmax(0,1fr) 0"
               : settings.depthSide === "start"
-                ? `${depthW}px minmax(0,1fr) ${navOpen ? "280px" : "44px"}`
-                : `${navOpen ? "280px" : "44px"} minmax(0,1fr) ${depthW}px`,
+                ? `${depthW}px minmax(0,1fr) ${navOpen ? navW : "44px"}`
+                : `${navOpen ? navW : "44px"} minmax(0,1fr) ${depthW}px`,
           }}
           data-depth-side={settings.depthSide ?? "end"}
         >
-          <aside aria-label="ניווט בספרייה" inert={focusMode} className="no-print relative overflow-hidden border-e border-line bg-surface/60" style={{ order: settings.depthSide === "start" ? 3 : 1 }}>
+          <aside aria-label="ניווט בספרייה" inert={focusMode} className="no-print relative overflow-hidden border-e border-line bg-bg" style={{ order: settings.depthSide === "start" ? 3 : 1 }}>
             <button
               onClick={() => setNavOpen((o) => !o)}
               aria-label={navOpen ? "קיפול הניווט" : "פתיחת הניווט"}
@@ -934,13 +1031,13 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
               </button>
             )}
           </aside>
-          <main data-study-scroll className="scrollbar-thin overflow-y-auto print:overflow-visible" style={{ order: 2 }}>
+          <main data-study-scroll className={`scrollbar-thin overflow-y-auto print:overflow-visible ${settings.beitMidrash ? "beit-midrash" : ""}`} style={{ order: 2 }}>
             {header}
-            <div className={`mx-auto px-4 py-6 sm:px-6 ${view === "daf" ? "max-w-6xl" : ""}`} style={view === "daf" ? undefined : { maxWidth: settings.openBook ? "100rem" : settings.width === "narrow" ? "34rem" : settings.width === "wide" ? "60rem" : "48rem" }}>
+            <div className={`mx-auto px-4 py-6 sm:px-6 ${view === "daf" ? "max-w-6xl" : ""}`} style={view === "daf" ? undefined : { maxWidth: settings.openBook ? "100rem" : settings.width === "narrow" ? "34rem" : settings.width === "wide" ? (screen === "huge" ? "76rem" : "60rem") : screen === "huge" ? "58rem" : "48rem" }}>
               {reader}
             </div>
           </main>
-          <aside aria-label="מפרשים ומחלוקות" inert={focusMode} className="no-print relative overflow-hidden border-s border-line bg-surface/60" style={{ order: settings.depthSide === "start" ? 1 : 3 }}>
+          <aside aria-label="מפרשים ומחלוקות" inert={focusMode} className="no-print relative overflow-hidden border-s border-line bg-bg" style={{ order: settings.depthSide === "start" ? 1 : 3 }}>
             <DepthResizer side={settings.depthSide ?? "end"} width={depthW} onWidth={setDepthW} />
             {depth}
           </aside>
@@ -951,9 +1048,9 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
           <div role="tablist" aria-label="מסך הלימוד" className="grid grid-cols-3 text-sm">
             {(
               [
-                ["nav", "🧭 ניווט"],
-                ["text", "📖 טקסט"],
-                ["depth", `⚖️ עומק${segDisputes ? ` · ${segDisputes}` : ""}`],
+                ["nav", "ניווט"],
+                ["text", "טקסט"],
+                ["depth", `עומק${segDisputes ? ` · ${segDisputes}` : ""}`],
               ] as const
             ).map(([t, label]) => (
               <button
@@ -990,12 +1087,12 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
                 }}
                 aria-haspopup="dialog"
                 aria-expanded={sheetOpen}
-                className={`no-print press animate-pop fixed inset-x-3 bottom-3 z-30 ${focusMode ? "!hidden" : ""} flex items-center justify-between rounded-3xl bg-gradient-to-l from-bavli to-yerushalmi px-4 py-3 text-white shadow-xl`}
+                className={`no-print press animate-pop fixed inset-x-3 bottom-3 z-30 ${focusMode ? "!hidden" : ""} flex items-center justify-between rounded-3xl bg-accent px-4 py-3 text-bg shadow-xl`}
               >
                 <span className="text-sm">קטע {text.segments.find((s) => s.n === segment)?.label ?? segment}</span>
                 <span className="flex items-center gap-3 text-sm font-semibold">
-                  <span>⚖️ {segDisputes}</span>
-                  <span>{commentaryLoading ? "⏳" : segComments} פירושים</span>
+                  <span><Icon name="scales" /> {segDisputes}</span>
+                  <span>{commentaryLoading ? <Icon name="hourglass" /> : segComments} פירושים</span>
                   <span>←</span>
                 </span>
               </button>
@@ -1017,7 +1114,7 @@ function ChapterNotebook({ urlRef, heRef }: { urlRef: string; heRef: string }) {
   useEffect(() => setDraft(saved), [saved]);
   return (
     <details className="no-print mt-6 rounded-3xl border border-line bg-surface p-4" open={!!saved} data-notebook>
-      <summary className="cursor-pointer font-semibold">📓 המחברת שלי על {heRef}{saved ? " ✓" : ""}</summary>
+      <summary className="cursor-pointer font-semibold">המחברת שלי על {heRef}{saved ? " ✓" : ""}</summary>
       <label htmlFor={`nb-${urlRef}`} className="sr-only">
         סיכום אישי לפרק
       </label>
@@ -1036,7 +1133,7 @@ function ChapterNotebook({ urlRef, heRef }: { urlRef: string; heRef: string }) {
         }
         rows={4}
         placeholder="מה למדתי בפרק? שאלות, חידושים, מה לזכור…"
-        className="mt-2 w-full rounded-xl border-2 border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
+        className="mt-2 w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
       />
       <p className="text-xs text-muted">נשמר אוטומטית כשיוצאים מהתיבה · כל הסיכומים ב״הלימוד שלי״.</p>
     </details>
@@ -1062,7 +1159,7 @@ function AddRestToPlan({ book, urlRef }: { book: Book; urlRef: string }) {
       className="press mt-2 ms-3 inline-block text-sm text-muted underline hover:text-ink disabled:no-underline disabled:opacity-60"
       data-rest-plan
     >
-      {exists ? "✓ בתוכנית" : `📌 להמשיך כתוכנית (${rest.length} נותרו)`}
+      {exists ? "✓ בתוכנית" : `להמשיך כתוכנית (${rest.length} נותרו)`}
     </button>
   );
 }

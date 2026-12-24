@@ -30,7 +30,7 @@ export default function AccessibilityPage() {
         <p>
           ספרו לנו מה ניסיתם לעשות, באיזה דף ובאיזה דפדפן/קורא מסך. אפשר דרך <Link href="/disputes/new" className="underline">טופס ההצעות</Link> (בשדה ההערות), ובפרויקט הקוד הפתוח.
         </p>
-        <ReportError disputeId="a11y" label="♿ דיווח על בעיית נגישות" prompt="מה לא עבד? (באיזה דף, באיזה קורא מסך או דפדפן, ומה ציפיתם שיקרה)" />
+        <ReportError disputeId="a11y" label="דיווח על בעיית נגישות" prompt="מה לא עבד? (באיזה דף, באיזה קורא מסך או דפדפן, ומה ציפיתם שיקרה)" />
       </InfoSection>
     </InfoPage>
   );

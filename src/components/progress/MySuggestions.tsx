@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { mySuggestionsStore, type MySuggestion } from "@/lib/study-extras";
@@ -16,7 +17,7 @@ export async function checkMySuggestions(list: MySuggestion[]): Promise<Status[]
   const changed = items.filter((it) => it.status !== "PENDING" && list.find((s) => s.id === it.id)?.seen !== it.status);
   for (const c of changed) {
     const topic = list.find((s) => s.id === c.id)?.topic ?? "";
-    toast(c.status === "APPROVED" ? `ההצעה "${topic}" אושרה ופורסמה — תודה! 🎉` : `ההצעה "${topic}" לא אושרה${c.reviewNote ? `: ${c.reviewNote}` : ""}`, c.status === "APPROVED" ? "✅" : "📝");
+    toast(c.status === "APPROVED" ? `ההצעה "${topic}" אושרה ופורסמה — תודה! ` : `ההצעה "${topic}" לא אושרה${c.reviewNote ? `: ${c.reviewNote}` : ""}`, c.status === "APPROVED" ? "✅" : "📝");
   }
   if (changed.length) mySuggestionsStore.set((l) => l.map((s) => ({ ...s, seen: items.find((i) => i.id === s.id)?.status ?? s.seen })));
   return items;
@@ -45,15 +46,15 @@ export default function MySuggestions() {
   };
   useEffect(load, []);
   if (!list.length) return null;
-  const label = { PENDING: "⏳ ממתינה לעורך", APPROVED: "✅ אושרה ופורסמה", REJECTED: "📝 לא אושרה" } as const;
+  const label = { PENDING: "ממתינה לעורך", APPROVED: "אושרה ופורסמה", REJECTED: "לא אושרה" } as const;
   return (
     <section className="animate-fade-up rounded-3xl border border-line bg-surface p-5 shadow-sm" data-my-suggestions aria-labelledby="ms-h">
       <h2 id="ms-h" className="font-serif text-xl font-bold">
-        💡 ההצעות ששלחתי
+        ההצעות ששלחתי
       </h2>
       {err && (
         <p role="alert" className="mt-2 text-sm">
-          😕 {err}.{" "}
+          <Icon name="sad" /> {err}.{" "}
           <button type="button" onClick={load} className="font-semibold underline">
             נסו שוב
           </button>
@@ -68,7 +69,7 @@ export default function MySuggestions() {
                 <b>{s.topic}</b>
                 <span className="text-xs">{x ? label[x.status] : "…"}</span>
               </p>
-              {x?.reviewNote && <p className="mt-1 text-muted">💬 העורך: {x.reviewNote}</p>}
+              {x?.reviewNote && <p className="mt-1 text-muted">העורך: {x.reviewNote}</p>}
               {x?.href && (
                 <Link href={x.href} className="mt-1 inline-block text-accent hover:underline">
                   למחלוקת במקומה ←

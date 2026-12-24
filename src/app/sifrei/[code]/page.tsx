@@ -1,77 +1,105 @@
+import OfflineBookButton from "@/components/pwa/OfflineBookButton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Book3D from "@/components/motion/Book3D";
-import Tilt3D from "@/components/motion/Tilt3D";
 import VisitedMark from "@/components/sifrei/VisitedMark";
+import BookProgress from "@/components/sifrei/BookProgress";
 import PdfButtons from "@/components/sifrei/PdfButtons";
-import { getBook, getIndex, getPdfs, hebNum, isTorah } from "@/lib/sifrei";
+import Dedication from "@/components/sifrei/Dedication";
+import { getBook, getIndex, hebNum, isTorah } from "@/lib/sifrei";
+import { getEssays } from "@/lib/sifrei-enrich";
+import OPENINGS from "@/data/book-openings.json";
 
 type Props = { params: Promise<{ code: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = getBook((await params).code);
   if (!b) return { title: "ספר לא נמצא" };
-  return { title: `${b.he} — ספרי הקודש`, description: `ספר ${b.he}: ${isTorah(b) ? `${b.parashot.length} פרשות` : `${b.chapters.length} פרקים`} עם פתיחה, מאמרים והמסר לכל יחידה.` };
+  return { title: `ספר ${b.he}`, description: `ספר ${b.he}: ${isTorah(b) ? `${b.parashot.length} פרשות` : `${b.chapters.length} פרקים`} עם פתיחה, מאמרים והמסר לכל יחידה.` };
 }
 
 export default async function SifrBookPage({ params }: Props) {
   const b = getBook((await params).code);
   if (!b) notFound();
-  const meta = getIndex()?.sections.flatMap((s) => s.books).find((x) => x.code === b.code);
+  const flat = getIndex()?.sections.flatMap((s) => s.books) ?? [];
+  const at = flat.findIndex((x) => x.code === b.code);
+  const [meta, before, after] = [flat[at], flat[at - 1], flat[at + 1]];
   const torah = isTorah(b);
-  const words = meta?.words ?? 0;
+  const essays = getEssays().essays.filter((e) => e.c === b.code);
+  const units = torah ? b.parashot.map((p) => p.id) : b.chapters.map((c) => String(c.ch));
+  const { themes } = getEssays();
+  const top = Object.entries(themes).map(([id, he]) => ({ id, he, n: essays.filter((e) => e.th === id).length })).filter((t) => t.n > 1).sort((a, c) => c.n - a.n).slice(0, 6);
+  const verse = (OPENINGS as Record<string, string[]>)[b.code]?.[0];
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: b.he }]} />
-      <header className="mt-4 flex flex-wrap items-start gap-6">
+      <header className="mt-6 grid items-center gap-12 md:grid-cols-[auto_1fr]">
         {b.cover && <Book3D src={b.cover} alt={`כריכת ספר ${b.he}`} />}
-        <div className="min-w-0 flex-1">
-          <h1 className="orn-h font-serif text-5xl font-bold">{b.he}</h1>
-          <p className="mt-2 text-muted">
-            {torah ? `${b.parashot.length} פרשות` : `${b.chapters.length} פרקים`} · כ-{Math.max(1, Math.round(words / 200 / 60))} שעות קריאה
+        <div className="min-w-0">
+          <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>
+          {verse && <p className="mt-6 max-w-xl font-serif text-2xl leading-loose">{verse}</p>}
+          <p className="mt-4 text-muted">
+            {torah ? `${b.parashot.length} פרשות` : b.chapters.length === 1 ? "פרק אחד" : `${b.chapters.length} פרקים`}, {essays.length} מאמרים, כ-{Math.max(1, Math.round((meta?.words ?? 0) / 200 / 60))} שעות קריאה
           </p>
-          <PdfButtons code={b.code} he={b.he} />
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href={`/book/${b.en}`} className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">📜 הטקסט והמפרשים</Link>
-            <Link href={`/sifrei/${b.code}/${torah ? b.parashot[0].id : b.chapters[0]?.ch}`} className="press rounded-xl border-2 border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent">התחל לקרוא ›</Link>
+          <BookProgress code={b.code} units={units} />
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={`/sifrei/${b.code}/${units[0]}`} className="press rounded-lg bg-accent px-6 py-3 font-semibold text-bg">לקריאה מהתחלה</Link>
+            <Link href={`/book/${b.en}`} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">הטקסט והמפרשים</Link>
+            <Link href={`/sifrei/msarim?book=${b.code}`} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">המסרים של הספר</Link>
           </div>
+          <PdfButtons code={b.code} he={b.he} />
+          <p className="mt-4"><OfflineBookButton bookHe={`ספר ${b.he}`} pages={units.map((u, i): [string, string] => [`/sifrei/${b.code}/${u}`, `${b.he}, ${torah ? b.parashot[i].he : `פרק ${hebNum(Number(u))}`}`])} /></p>
         </div>
       </header>
+      {top.length > 0 && (
+        <section className="mt-14" aria-labelledby="b-th">
+          <h2 id="b-th" className="text-sm font-semibold text-muted">הנושאים הבולטים בספר</h2>
+          <ul className="mt-2 flex flex-wrap gap-x-8 gap-y-1">
+            {top.map((t) => <li key={t.id}><Link href={`/sifrei/essays?theme=${t.id}&book=${b.code}`} className="inline-block py-1.5 font-serif text-xl font-bold hover:text-accent">{t.he} <span className="text-sm font-normal text-muted">{t.n}</span></Link></li>)}
+          </ul>
+        </section>
+      )}
       {torah ? (
-        <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+        <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:grid-cols-4">
           {b.parashot.map((p) => (
             <li key={p.id}>
-              <Tilt3D>
-              <Link href={`/sifrei/${b.code}/${p.id}`} className="press group block overflow-hidden rounded-2xl border-2 border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
+              <Link href={`/sifrei/${b.code}/${p.id}`} className="cov group block">
                 {p.cover && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.cover} alt={`כריכת פרשת ${p.he}`} width={520} height={735} loading="lazy" className="aspect-[520/735] w-full object-cover" />
+                  <img src={p.cover} alt="" width={520} height={735} loading="lazy" />
                 )}
-                <div className="px-3 py-2">
-                  <div className="font-serif text-lg font-bold">פרשת {p.he}</div>
-                  <div className="text-xs text-muted">{hebNum(p.from[0])}׳:{hebNum(p.from[1])} · {p.items.length} פרקים <VisitedMark code={b.code} unit={p.id} /></div>
-                </div>
+                <span className="mt-3 block font-serif text-2xl font-bold group-hover:text-accent">{p.he} <VisitedMark code={b.code} unit={p.id} /></span>
+                <span className="text-sm text-muted">מפרק {hebNum(p.from[0])}, {essays.filter((e) => e.u === p.id).length} מאמרים</span>
               </Link>
-              </Tilt3D>
             </li>
           ))}
         </ul>
       ) : (
-        <ol className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {b.chapters.map((c) => (
-            <li key={c.ch}>
-              <Link href={`/sifrei/${b.code}/${c.ch}`} className="press flex h-full items-baseline gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-3 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
-                <span className="font-serif text-2xl font-bold text-gold">{hebNum(c.ch)}</span>
-                <span className="min-w-0 flex-1 truncate font-serif text-lg" title={c.opening}>{c.opening || `פרק ${hebNum(c.ch)}`}</span>
-                <VisitedMark code={b.code} unit={String(c.ch)} />
-                <span className="text-xs text-muted">{c.blocks.filter((x) => x.essay).length} מאמרים</span>
-              </Link>
-            </li>
-          ))}
+        <ol className="mt-12 border-t border-line">
+          {b.chapters.map((c) => {
+            const es = essays.filter((e) => e.u === String(c.ch));
+            return (
+              <li key={c.ch} className="cv-auto border-b border-line">
+                <Link href={`/sifrei/${b.code}/${c.ch}`} className="group grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-5">
+                  <span className="font-serif text-4xl font-bold text-accent">{hebNum(c.ch).replace("׳", "")}</span>
+                  <span className="min-w-0">
+                    <span className="block font-serif text-xl font-bold group-hover:text-accent">{c.opening || `פרק ${hebNum(c.ch)}`}</span>
+                    <span className="mt-1 line-clamp-2 block leading-relaxed text-muted">{es.slice(0, 4).map((e) => e.t.replace(/\s*[–—-]\s.*$/, "")).join(" · ")}</span>
+                  </span>
+                  <span className="text-sm text-muted"><VisitedMark code={b.code} unit={String(c.ch)} /> {es.length} מאמרים</span>
+                </Link>
+              </li>
+            );
+          })}
         </ol>
       )}
+      <Dedication />
+      <nav aria-label="ספרים סמוכים" className="mt-10 flex justify-between gap-4 font-serif text-xl font-bold">
+        {before ? <Link href={`/sifrei/${before.code}`} className="py-2 hover:text-accent">→ {before.he}</Link> : <span />}
+        {after ? <Link href={`/sifrei/${after.code}`} className="py-2 hover:text-accent">{after.he} ←</Link> : <span />}
+      </nav>
     </main>
   );
 }

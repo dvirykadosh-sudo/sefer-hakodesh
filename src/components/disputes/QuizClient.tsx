@@ -40,7 +40,7 @@ export default function QuizClient({ disputes }: { disputes: DisputeDTO[] }) {
   const ok = picked === q.answer;
   return (
     <div className="mt-6 space-y-4">
-      <section className="rounded-3xl border-2 border-line bg-surface p-5 shadow-sm" aria-labelledby="quiz-q" data-quiz>
+      <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm" aria-labelledby="quiz-q" data-quiz>
         <p className="text-sm text-muted">
           {q.heRef} · {q.topic}
         </p>
@@ -53,7 +53,7 @@ export default function QuizClient({ disputes }: { disputes: DisputeDTO[] }) {
           {q.options.map((o) => {
             const state = !picked ? "" : o.slug === q.answer ? "border-[var(--pos-c)] bg-[color-mix(in_oklab,var(--pos-c)_15%,var(--surface))] font-bold" : o.slug === picked ? "border-[var(--pos-b)] line-through" : "opacity-70";
             return (
-              <button key={o.slug} type="button" onClick={() => choose(o.slug)} disabled={!!picked} aria-pressed={picked === o.slug} className={`press rounded-2xl border-2 border-line px-4 py-3 text-start text-lg transition hover:border-accent disabled:cursor-default ${state}`}>
+              <button key={o.slug} type="button" onClick={() => choose(o.slug)} disabled={!!picked} aria-pressed={picked === o.slug} className={`press rounded-2xl border border-line px-4 py-3 text-start text-lg transition hover:border-accent disabled:cursor-default ${state}`}>
                 {o.nameHe}
               </button>
             );
@@ -62,14 +62,14 @@ export default function QuizClient({ disputes }: { disputes: DisputeDTO[] }) {
         <div aria-live="polite" className="mt-4 min-h-[2.5rem]">
           {picked && (
             <p className="text-lg">
-              {ok ? "✅ נכון!" : `❌ לא — זו שיטת ${q.answerHe}.`}{" "}
+              {ok ? "נכון!" : `לא — זו שיטת ${q.answerHe}.`}{" "}
               <Link href={`/disputes/${encodeURIComponent(q.disputeId)}`} className="text-base font-semibold text-accent underline">
                 לכל המחלוקת ←
               </Link>
             </p>
           )}
         </div>
-        <button type="button" onClick={next} className="press mt-2 rounded-full bg-accent px-6 py-2 font-bold text-bg shadow">
+        <button type="button" onClick={next} className="press mt-2 rounded-lg bg-accent px-6 py-2 font-bold text-bg shadow">
           {picked ? "שאלה הבאה ←" : "דלג ←"}
         </button>
       </section>

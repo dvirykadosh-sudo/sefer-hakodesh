@@ -56,7 +56,7 @@ export default function SegmentRecorder({ refKey, className }: { refKey: string;
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5" data-recorder>
       <button type="button" className={className} aria-pressed={rec} onClick={() => (rec ? recorder.current?.stop() : void start())}>
-        {rec ? "⏹ סיום ההקלטה" : url ? "🎙️ הקלטה מחדש" : "🎙️ הקלטת חזרה"}
+        {rec ? "סיום ההקלטה" : url ? "הקלטה מחדש" : "הקלטת חזרה"}
       </button>
       {rec && (
         <span role="status" className="text-xs font-semibold text-[var(--c-bavli)]">

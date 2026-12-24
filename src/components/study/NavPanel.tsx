@@ -1,12 +1,13 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BOOKS, CORPORA, CORPUS_LABELS, CORPUS_STYLE, groupBooks, type Book, type Corpus } from "@/lib/catalog";
 import { SectionGrid } from "@/components/LibraryShelves";
 import RefJumpBar from "@/components/RefJumpBar";
 import { useRouter } from "next/navigation";
-import { fromHebrewNumeral, makeUrlRef, searchBooks, studyHref } from "@/lib/refs";
+import { fromHebrewNumeral, heRefFromUrl, parseHebrewRef, makeUrlRef, searchBooks, studyHref } from "@/lib/refs";
 import { bookSections } from "@/lib/catalog";
 import { quickDafJump } from "@/lib/reading-tools";
 import { toast } from "@/lib/toast";
@@ -43,6 +44,9 @@ export default function NavPanel({ currentBook, onNavigate }: { currentBook?: Bo
 
   const groups = useMemo(() => groupBooks(BOOKS.filter((b) => b.corpus === corpus)), [corpus]);
   const filtered = useMemo(() => (filter.trim() ? searchBooks(filter, 20) : null), [filter]);
+
+  // בתיבת הסינון אפשר לכתוב גם מראה מקום שלם: "שמות כ", "ברכות ה ע״ב"
+  const target = useMemo(() => (/\s/.test(filter.trim()) ? parseHebrewRef(filter) : null), [filter]);
 
   const bookRow = (b: Book) => {
     const isOpen = openBook === b.en;
@@ -101,8 +105,9 @@ export default function NavPanel({ currentBook, onNavigate }: { currentBook?: Bo
         <input
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          placeholder="סינון ספרים…"
-          aria-label="סינון ספרים"
+          onKeyDown={(e) => { if (e.key === "Enter" && target) { router.push(studyHref(target.urlRef)); onNavigate?.(); } }}
+          placeholder="שם ספר או מראה מקום"
+          aria-label="סינון ספרים או מעבר למראה מקום"
           className="w-full rounded-lg border border-line bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent"
         />
         {!filtered && (
@@ -113,10 +118,9 @@ export default function NavPanel({ currentBook, onNavigate }: { currentBook?: Bo
                 role="tab"
                 aria-selected={corpus === c}
                 onClick={() => setCorpus(c)}
-                className={`press flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 transition ${corpus === c ? "font-semibold text-white shadow" : "bg-surface-2 text-muted hover:text-ink"}`}
-                style={corpus === c ? { background: `color-mix(in oklab, ${CORPUS_STYLE[c].color} 62%, black)` } : undefined}
+                className={`press min-h-9 border-t-[3px] px-1 py-1.5 ${corpus === c ? "bg-surface-2 font-semibold text-ink" : "text-muted hover:text-ink"}`}
+                style={{ borderColor: CORPUS_STYLE[c].color }}
               >
-                <span className="text-base leading-none">{CORPUS_STYLE[c].icon}</span>
                 <span>{CORPUS_LABELS[c].replace("תלמוד ", "").replace("מוסר ומחשבה", "מוסר")}</span>
               </button>
             ))}
@@ -125,6 +129,11 @@ export default function NavPanel({ currentBook, onNavigate }: { currentBook?: Bo
       </div>
 
       <div className="scrollbar-thin flex-1 overflow-y-auto p-2">
+        {target && (
+          <Link href={studyHref(target.urlRef)} onClick={onNavigate} className="press mb-2 flex min-h-10 items-center justify-between rounded-lg bg-accent-soft px-3 font-serif font-semibold" data-nav-target>
+            פתיחת {heRefFromUrl(target.urlRef)} <span aria-hidden>←</span>
+          </Link>
+        )}
         {filtered ? (
           filtered.length ? (
             <ul>{filtered.map(bookRow)}</ul>

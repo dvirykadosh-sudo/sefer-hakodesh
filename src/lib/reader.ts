@@ -24,6 +24,12 @@ export interface ReaderSettings {
   font: "serif" | "sans" | "noto" | "david";
   /** פירושים בחלונית העומק ובקריאה רציפה בכתב רש״י */
   rashi: boolean;
+  /** גם טקסט המקור בכתב רש״י */
+  rashiSource?: boolean;
+  /** רקע של מדפי ספרים בצידי הטקסט */
+  beitMidrash?: boolean;
+  /** הגדרות באנגלית במילון (false = רק מה שבעברית) */
+  dictEnglish?: boolean;
   /** רוחב עמודת הקריאה */
   width: "narrow" | "normal" | "wide";
   /** יישור לשני הצדדים */
@@ -94,6 +100,12 @@ export interface ReaderSettings {
   rashiPlain?: boolean;
   /** סימון שמות חכמים (תנאים ואמוראים) בטקסט המקור */
   sages?: boolean;
+  /** צביעת שמות אנשים ומקומות בתנ״ך */
+  names?: boolean;
+  /** סימון צורות שמופיעות פעם אחת בתנ״ך */
+  rare?: boolean;
+  /** הקראה בהברה אשכנזית (ת בלי דגש ← ס) */
+  ttsAshkenazi?: boolean;
   /** שכבת ביאור שטיינזלץ מתחת לכל קטע */
   steinsaltz?: boolean;
   /** תרגום (אונקלוס/יונתן) בשורה מתחת לפסוק */
@@ -165,7 +177,7 @@ export interface ReaderSettings {
 /** תווית הקטע לפי הגדרת המספור */
 export const segNumLabel = (s: { n: number; label: string }, st: Pick<ReaderSettings, "numerals">) => (st.numerals === "digits" ? String(s.n) : s.label);
 
-export const DEFAULT_SETTINGS: ReaderSettings = { scale: 1, leading: 1.9, nikud: "full", english: false, font: "serif", rashi: false, width: "normal", justify: true, numbers: true, badges: true, contrast: false, motion: true, commentScale: 1, dictionary: false, ttsRate: 0.9, godName: "plain", letterSpacing: 0, ruler: false, warm: false, autoNight: false, gilt: "gold", uiScale: 1, celebrate: true, toastLong: false, uiFont: "heebo", colorblind: false, bigTargets: false, haptics: true, autoFocus: true, numerals: "hebrew", publicReading: false, compact: false, readDots: true, ttsVoice: "", ttsPause: 0, ttsAutoNext: false, ttsCommentRate: 1, talmudMarks: true, gloss: true, rashiPlain: true, sages: true, steinsaltz: false,targumLine: false, eraOnly: "all", depthSide: "end", depthWidth: 440, memorize: false, verseWords: false, ttsCommentator: "", captions: false, dyslexia: false, magnify: false, minimal: false, simple: false, parchment: false, frame: false, clickSound: false, hourTint: false, seasonal: false, teamimColor: false, dropCap: false, shabbatTheme: false, hcTheme: false, aaa: false, pocket: false, dafCenter: 1.7, mobileCommentScale: 1, margins: true, openBook: false, segHeadings: false, dafLines: false, englishSide: false, switchScan: 0 };
+export const DEFAULT_SETTINGS: ReaderSettings = { scale: 1, leading: 1.9, nikud: "full", english: false, font: "serif", rashi: false, width: "normal", justify: true, numbers: true, badges: true, contrast: false, motion: true, commentScale: 1, dictionary: false, ttsRate: 0.9, godName: "plain", letterSpacing: 0, ruler: false, warm: false, autoNight: false, gilt: "gold", uiScale: 1, celebrate: true, toastLong: false, uiFont: "heebo", colorblind: false, bigTargets: false, haptics: true, autoFocus: true, numerals: "hebrew", publicReading: false, compact: false, readDots: true, ttsVoice: "", ttsPause: 0, ttsAutoNext: false, ttsCommentRate: 1, talmudMarks: true, gloss: true, rashiPlain: true, sages: true, names: false, rare: false, ttsAshkenazi: false, steinsaltz: false,targumLine: false, eraOnly: "all", depthSide: "end", depthWidth: 440, memorize: false, verseWords: false, ttsCommentator: "", captions: false, dyslexia: false, magnify: false, minimal: false, simple: false, parchment: false, frame: false, clickSound: false, hourTint: false, seasonal: false, teamimColor: false, dropCap: false, shabbatTheme: false, hcTheme: false, aaa: false, pocket: false, dafCenter: 1.7, mobileCommentScale: 1, margins: true, openBook: false, segHeadings: false, dafLines: false, englishSide: false, switchScan: 0 };
 
 /** רטט קצר (אם הופעל בהגדרות ונתמך במכשיר) */
 export function haptic(pattern: number | number[] = 15): void {

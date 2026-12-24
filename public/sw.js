@@ -55,6 +55,41 @@ function pageKey(url) {
   return u.origin + u.pathname;
 }
 
+/* דפים שמורים נשמרים דחוסים (gzip): דף לימוד קטן פי 5 עד 8. הכותרת x-sefer-gz מסמנת איך לקרוא */
+const CAN_GZ = typeof CompressionStream !== "undefined" && typeof DecompressionStream !== "undefined";
+async function packPage(res) {
+  if (!CAN_GZ || !res.body) return res;
+  const headers = new Headers({ "Content-Type": res.headers.get("content-type") || "text/html; charset=utf-8", "x-sefer-gz": "1" });
+  const body = await new Response(res.body.pipeThrough(new CompressionStream("gzip"))).blob();
+  return new Response(body, { status: res.status, headers });
+}
+function openPage(res) {
+  if (!res || res.headers.get("x-sefer-gz") !== "1") return res;
+  return new Response(res.body.pipeThrough(new DecompressionStream("gzip")), { status: res.status, headers: { "Content-Type": res.headers.get("content-type") } });
+}
+
+async function savePage(href) {
+  const key = pageKey(href);
+  const res = await fetch(key, { credentials: "same-origin" });
+  if (!res.ok) throw new Error(String(res.status));
+  // גם הסקריפטים והעיצוב של הדף, כדי שדף שנשמר בלי שנפתח יעבוד במלואו
+  const assets = new Set([...(await res.clone().text()).matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1]));
+  await (await caches.open(PAGES)).put(key, await packPage(res));
+  const shell = await caches.open(SHELL);
+  await Promise.all([...assets].map(async (a) => (await shell.match(a)) || shell.add(a).catch(() => undefined)));
+}
+
+/* הדף היומי מראש, ברקע (בדפדפנים שתומכים, באפליקציה מותקנת) */
+self.addEventListener("periodicsync", (event) => {
+  if (event.tag !== "sefer-daf") return;
+  event.waitUntil(
+    fetch("/api/daily")
+      .then((r) => r.json())
+      .then((d) => d.dafYomi && d.dafYomi.studyRef && savePage(new URL("/study/" + encodeURIComponent(d.dafYomi.studyRef), self.location.origin).href))
+      .catch(() => undefined),
+  );
+});
+
 async function navigate(req) {
   try {
     const res = await fetch(req);
@@ -66,12 +101,12 @@ async function navigate(req) {
   } catch (err) {
     const key = pageKey(req.url);
     const saved = (await (await caches.open(PAGES)).match(key)) || (await (await caches.open(RUNTIME)).match(key));
-    if (saved) return saved;
+    if (saved) return openPage(saved);
     // דף לימוד של קטע ("Genesis.1.5") — אולי שמור הפרק כולו
     const m = key.match(/^(.*\/study\/[^/]+?)(?:\.|%2E)\d+$/i);
     if (m) {
       const chapter = (await caches.match(m[1], { cacheName: PAGES })) || (await caches.match(m[1], { cacheName: RUNTIME }));
-      if (chapter) return chapter;
+      if (chapter) return openPage(chapter);
     }
     return (await caches.match(OFFLINE_URL)) || Response.error();
   }
@@ -95,15 +130,15 @@ async function networkThenCache(req) {
   }
 }
 
-const READ_API = /^\/api\/(commentary|connections|preview|author|word|quote|daily|text)\b/;
+const READ_API = /^\/api\/(commentary|connections|preview|author|word|quote|daily|text|sifrei|search|ask|versions|comment-versions|comment-links|page|lashon)\b/;
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") return event.respondWith(cacheFirst(req));
+
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon.svg") return event.respondWith(cacheFirst(req));
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/fonts/") || url.pathname === "/icon.svg") return event.respondWith(cacheFirst(req));
   if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/admin") || url.pathname.startsWith("/api/chavruta")) return;
   if (req.mode === "navigate") return event.respondWith(navigate(req));
   if (READ_API.test(url.pathname)) return event.respondWith(networkThenCache(req));
@@ -114,14 +149,9 @@ self.addEventListener("message", (event) => {
   const port = event.ports && event.ports[0];
   const reply = (msg) => port && port.postMessage(msg);
   if (data.type === "save-page" && typeof data.url === "string") {
-    const key = pageKey(new URL(data.url, self.location.origin).href);
     event.waitUntil(
-      fetch(key, { credentials: "same-origin" })
-        .then(async (res) => {
-          if (!res.ok) throw new Error(String(res.status));
-          await (await caches.open(PAGES)).put(key, res);
-          reply({ ok: true });
-        })
+      savePage(new URL(data.url, self.location.origin).href)
+        .then(() => reply({ ok: true }))
         .catch((e) => reply({ ok: false, error: String(e && e.message ? e.message : e) })),
     );
   }

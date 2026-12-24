@@ -11,7 +11,7 @@ export default async function CardsPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { label: "כרטיסיות" }]} />
-      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">🃏 כרטיסיות מחלוקות</h1>
+      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">כרטיסיות מחלוקות</h1>
       <p className="mt-1 text-muted">קראו את השאלה, נסו לזכור מי אומר מה — ואז הפכו את הכרטיס. ״ידעתי״ נשמר בדפדפן שלכם.</p>
       <DisputeCards disputes={all} />
     </main>

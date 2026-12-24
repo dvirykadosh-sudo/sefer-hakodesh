@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import StudyTimers from "./StudyTimers";
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_SETTINGS, settingsStore, type NikudMode, type ReaderSettings, type ViewMode } from "@/lib/reader";
@@ -76,11 +77,11 @@ export default function ReaderToolbar(p: Props) {
   }, []);
 
   const iconBtn = (active: boolean) =>
-    `press flex h-9 items-center gap-1 rounded-xl border-2 px-2.5 text-sm transition ${active ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface hover:border-accent"}`;
+    `press flex h-9 min-w-9 items-center justify-center gap-1 rounded-lg px-2 text-base ${active ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`;
 
   return (
-    <div className="no-print flex flex-wrap items-center gap-2">
-      <div role="radiogroup" aria-label="מצב תצוגה" className="flex rounded-2xl border border-line bg-surface p-1 text-sm">
+    <div className="no-print flex flex-wrap items-center gap-1">
+      <div role="radiogroup" aria-label="מצב תצוגה" className="flex rounded-lg bg-surface-2 p-0.5 text-sm">
         {VIEWS.map(([v, icon, label]) => (
           <button
             key={v}
@@ -88,17 +89,17 @@ export default function ReaderToolbar(p: Props) {
             aria-checked={p.view === v}
             onClick={() => p.onView(v)}
             title={`תצוגה ${label}`}
-            className={`press rounded-xl px-2.5 py-1 transition-all duration-300 ${p.view === v ? "bg-gradient-to-l from-bavli to-yerushalmi font-semibold text-white shadow" : "text-muted hover:text-ink"}`}
+            className={`press rounded-md px-3 py-1.5 ${p.view === v ? "bg-bg font-semibold text-accent shadow-[0_0_0_1px_var(--line)]" : "text-muted hover:text-ink"}`}
           >
-            {icon}
-            <span className="ms-1 hidden sm:inline">{label}</span>
+            <span className="sm:hidden"><Icon name={icon} /></span>
+            <span className="hidden sm:inline">{label}</span>
           </button>
         ))}
       </div>
 
       {searchOpen ? (
-        <div className="animate-pop flex h-9 items-center gap-1 rounded-xl border-2 border-accent bg-surface px-2">
-          <span aria-hidden>🔎</span>
+        <div className="animate-pop flex h-9 items-center gap-1 rounded-xl border border-accent bg-surface px-2">
+          <span aria-hidden><Icon name="search" /></span>
           <input
             ref={inputRef}
             value={p.query}
@@ -125,18 +126,18 @@ export default function ReaderToolbar(p: Props) {
         </div>
       ) : (
         <button className={iconBtn(false)} onClick={() => (setSearchOpen(true), setTimeout(() => inputRef.current?.focus(), 0))} title="חיפוש בדף ( / )">
-          🔎
+          <Icon name="search" />
         </button>
       )}
 
       {tts && (
         <button className={iconBtn(p.speaking)} onClick={p.onToggleSpeak} title={p.speaking ? "עצירת ההקראה" : "הקראת הדף"} aria-pressed={p.speaking}>
-          {p.speaking ? "⏹️" : "🔊"}
+          {p.speaking ? <Icon name="stop" /> : <Icon name="sound" />}
         </button>
       )}
 
       <button className={iconBtn(s.dictionary)} onClick={() => set({ dictionary: !s.dictionary })} title="מצב מילון: לחיצה על מילה מציגה פירוש (או לחיצה כפולה בכל מצב)" aria-pressed={s.dictionary}>
-        📚
+        <Icon name="books" />
       </button>
 
       {p.hasEnglish && (
@@ -146,7 +147,7 @@ export default function ReaderToolbar(p: Props) {
       )}
 
       <button className={iconBtn(p.focus)} onClick={p.onToggleFocus} title="מצב ריכוז — רק הטקסט (z)" aria-pressed={p.focus}>
-        🎯
+        <Icon name="target" />
       </button>
 
       <StudyTimers />
@@ -158,7 +159,7 @@ export default function ReaderToolbar(p: Props) {
         {settingsOpen && (
           <div className="animate-pop scrollbar-thin absolute end-0 top-11 z-40 max-h-[75vh] w-72 space-y-4 overflow-y-auto rounded-2xl border border-line bg-surface p-4 text-sm shadow-2xl">
             <a href="/settings" className="block text-xs font-semibold text-accent hover:underline">
-              ⚙️ עוד הגדרות: ריווח אותיות, סרגל קריאה, שם ה׳, גודל ממשק ←
+              עוד הגדרות: ריווח אותיות, סרגל קריאה, שם ה׳, גודל ממשק ←
             </a>
             <div className="grid grid-cols-3 gap-1" role="group" aria-label="גודל מהיר">
               {(
@@ -260,6 +261,11 @@ export default function ReaderToolbar(p: Props) {
                   ["gloss", "ראשי תיבות וארמית — פירוש בריחוף"],
                   ["rashiPlain", "פענוח רש״י בלשון ברורה מתחת לפירוש"],
                   ["sages", "סימון תנאים ואמוראים (כרטיס בלחיצה)"],
+                  ["rashiSource", "טקסט המקור בכתב רש״י"],
+                  ["beitMidrash", "רקע של בית מדרש"],
+                  ["names", "צביעת שמות אנשים ומקומות (תנ״ך)"],
+                  ["rare", "סימון צורות שמופיעות פעם אחת בתנ״ך"],
+                  ["ttsAshkenazi", "הקראה בהברה אשכנזית"],
                   ["steinsaltz", "ביאור שטיינזלץ מתחת לקטע"],
                   ["memorize", "מצב שינון — הסתרת הטקסט"],
                   ["magnify", "זכוכית מגדלת למילה"],
@@ -303,11 +309,11 @@ export default function ReaderToolbar(p: Props) {
                 </select>
               </label>
             )}
-            <button onClick={() => settingsStore.set(DEFAULT_SETTINGS)} className="w-full rounded-lg border border-dashed border-line py-1 text-xs text-muted hover:text-ink">
+            <button onClick={() => settingsStore.set(DEFAULT_SETTINGS)} className="w-full rounded-lg border border-line py-1 text-xs text-muted hover:text-ink">
               איפוס להגדרות ברירת המחדל
             </button>
             <button onClick={() => window.dispatchEvent(new Event("sefer:keyboard-help"))} className="w-full rounded-lg py-1 text-xs text-muted hover:text-ink">
-              ⌨️ קיצורי מקלדת (?)
+              קיצורי מקלדת (?)
             </button>
           </div>
         )}

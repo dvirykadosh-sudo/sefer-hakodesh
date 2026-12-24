@@ -1,6 +1,8 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
+import FamilyCircle from "./FamilyCircle";
 import { useMemo, useState } from "react";
 import { BOOKS, CORPUS_LABELS, CORPUS_STYLE } from "@/lib/catalog";
 import { avotChapterForShabbat, bavliFrom, createPlan, deletePlan, nextShabbat, parashaUnits, PLAN_TEMPLATES, planProgress, plansStore, planToIcs, setPlanPace, shnayimMikraPlan, skipToday, TEHILLIM_MONTH, toggleManual, unitHref, unitLabel, unitsForBooks, type Plan } from "@/lib/plans";
@@ -64,7 +66,7 @@ export default function PlansClient() {
         <Link href="/me" className="text-sm text-muted hover:text-ink">
           → הלימוד שלי
         </Link>
-        <h1 className="orn-h mt-2 font-serif text-4xl font-bold">🗓️ תוכניות לימוד</h1>
+        <h1 className="orn-h mt-2 font-serif text-4xl font-bold">תוכניות לימוד</h1>
         <p className="mt-1 max-w-2xl text-muted">
           בחרו יעד, ואנחנו נחלק אותו לימים. ההתקדמות נספרת אוטומטית מכל פרק או דף שתסיימו במסך הלימוד; אפשר גם לסמן ידנית מה שלמדתם בספר.
         </p>
@@ -78,15 +80,17 @@ export default function PlansClient() {
         </section>
       )}
 
+      <FamilyCircle />
+
       <section>
-        <h2 className="mb-3 font-serif text-2xl font-bold">✨ תוכניות מוכנות</h2>
+        <h2 className="mb-3 font-serif text-2xl font-bold">תוכניות מוכנות</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {PLAN_TEMPLATES.map((t, i) => {
             const units = (t.units ?? unitsForBooks(t.books)).length;
             const active = plans.some((p) => p.title === t.title && !planProgress(p, stats).complete);
             return (
-              <div key={t.id} className="lift animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" style={{ ["--i" as string]: i }}>
-                <p className="text-4xl">{t.emoji}</p>
+              <div key={t.id} className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" style={{ ["--i" as string]: i }}>
+                <p className="text-4xl"><Icon name={t.emoji} /></p>
                 <h3 className="mt-2 font-serif text-xl font-bold">{t.title}</h3>
                 <p className="mt-1 flex-1 text-sm text-muted">{t.description}</p>
                 <p className="mt-2 text-xs text-muted">
@@ -95,27 +99,27 @@ export default function PlansClient() {
                 <button
                   disabled={active}
                   onClick={(e) => start({ title: t.title, emoji: t.emoji, books: t.books, perDay: t.perDay, units: t.units }, e)}
-                  className="press mt-3 rounded-full bg-gradient-to-l from-bavli to-yerushalmi py-2 text-sm font-bold text-white shadow disabled:opacity-40"
+                  className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:opacity-40"
                 >
                   {active ? "✓ פעילה" : "מתחילים היום"}
                 </button>
               </div>
             );
           })}
-          <div className="lift animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-tehillim-month>
-            <p className="text-4xl">📅</p>
+          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-tehillim-month>
+            <p className="text-4xl"><Icon name="calendar" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">תהילים לפי ימי החודש</h3>
             <p className="mt-1 flex-1 text-sm text-muted">החלוקה המסורתית ל-30 ימי החודש העברי (פרק קי״ט מתחלק בין כ״ה לכ״ו; בחודש חסר אומרים בכ״ט גם את של ל׳). מתחדשת כל חודש.</p>
             <button
               disabled={plans.some((p) => p.hebrewMonthDays)}
               onClick={(e) => start({ title: "תהילים לפי ימי החודש", emoji: "📅", books: [], perDay: 5, units: [...new Set(TEHILLIM_MONTH.flat())], hebrewMonthDays: TEHILLIM_MONTH }, e)}
-              className="press mt-3 rounded-full bg-gradient-to-l from-bavli to-yerushalmi py-2 text-sm font-bold text-white shadow disabled:opacity-40"
+              className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:opacity-40"
             >
               {plans.some((p) => p.hebrewMonthDays) ? "✓ פעילה" : "מתחילים"}
             </button>
           </div>
-          <div className="lift animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-dafyomi-plan>
-            <p className="text-4xl">📖</p>
+          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-dafyomi-plan>
+            <p className="text-4xl"><Icon name="book" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">הדף היומי — מהדף של היום</h3>
             <p className="mt-1 flex-1 text-sm text-muted">
               מצטרפים למחזור העולמי מהדף של היום ועד סוף הש״ס, דף (שני עמודים) ביום.
@@ -124,13 +128,13 @@ export default function PlansClient() {
             <button
               disabled={!dafRef || plans.some((p) => p.title === "הדף היומי")}
               onClick={(e) => dafRef && start({ title: "הדף היומי", emoji: "📖", books: [], perDay: 2, units: bavliFrom(dafRef) }, e)}
-              className="press mt-3 rounded-full bg-gradient-to-l from-bavli to-yerushalmi py-2 text-sm font-bold text-white shadow disabled:opacity-40"
+              className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow disabled:opacity-40"
             >
               {plans.some((p) => p.title === "הדף היומי") ? "✓ פעילה" : dafRef ? `מתחילים (${bavliFrom(dafRef).length} עמודים)` : "טוען…"}
             </button>
           </div>
-          <div className="lift animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-avot-shabbat>
-            <p className="text-4xl">🌿</p>
+          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-avot-shabbat>
+            <p className="text-4xl"><Icon name="leaf" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">פרקי אבות בשבתות הקיץ</h3>
             <p className="mt-1 flex-1 text-sm text-muted">
               {avot?.ch
@@ -141,19 +145,19 @@ export default function PlansClient() {
               <span className="text-xs">(פרק לשבת ברצף, כמנהג ארץ ישראל; בשבתות האחרונות של אלול יש שנוהגים לכפול פרקים.)</span>
             </p>
             {avot?.ch && (
-              <Link href={studyHref(`Pirkei_Avot.${avot.ch}`)} className="press mt-3 rounded-full bg-gradient-to-l from-bavli to-yerushalmi py-2 text-center text-sm font-bold text-white shadow">
+              <Link href={studyHref(`Pirkei_Avot.${avot.ch}`)} className="press mt-3 rounded-lg bg-accent py-2 text-center text-sm font-bold text-bg shadow">
                 לפרק של השבת ←
               </Link>
             )}
           </div>
-          <div className="lift animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-parasha-plan>
-            <p className="text-4xl">📜</p>
+          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-parasha-plan>
+            <p className="text-4xl"><Icon name="scroll" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">חומש עם רש״י — לפי הפרשה</h3>
             <p className="mt-1 flex-1 text-sm text-muted">פרקי הפרשה, פרק ביום — מתאים גם ל״שניים מקרא ואחד תרגום״ (אונקלוס מופיע בחלונית המפרשים).</p>
             <label htmlFor="plan-parasha" className="mt-2 text-xs font-semibold text-muted">
               פרשה
             </label>
-            <select id="plan-parasha" value={parasha} onChange={(e) => setParasha(+e.target.value)} className="mt-1 rounded-xl border-2 border-line bg-bg px-2 py-1.5 text-sm">
+            <select id="plan-parasha" value={parasha} onChange={(e) => setParasha(+e.target.value)} className="mt-1 rounded-xl border border-line bg-bg px-2 py-1.5 text-sm">
               {PARASHOT.map((p, i) => (
                 <option key={p.he} value={i}>
                   {p.he}
@@ -162,7 +166,7 @@ export default function PlansClient() {
             </select>
             <button
               onClick={(e) => start({ title: `פרשת ${PARASHOT[parasha].he} עם רש״י`, emoji: "📜", books: [], perDay: 1, units: parashaUnits(PARASHOT[parasha]) }, e)}
-              className="press mt-3 rounded-full bg-gradient-to-l from-bavli to-yerushalmi py-2 text-sm font-bold text-white shadow"
+              className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow"
             >
               מתחילים ({parashaUnits(PARASHOT[parasha]).length} פרקים)
             </button>
@@ -174,27 +178,27 @@ export default function PlansClient() {
                 start({ title: `שניים מקרא ואחד תרגום — ${PARASHOT[parasha].he}`, emoji: "📖", books: [], perDay: sm.perDay, units: sm.units }, e);
                 toast("כל פסוק פעמיים ואונקלוס פעם — שורת התרגום הופעלה מתחת לכל פסוק", "📖");
               }}
-              className="press mt-2 rounded-full border-2 border-accent py-1.5 text-sm font-bold text-accent"
+              className="press mt-2 rounded-full border border-accent py-1.5 text-sm font-bold text-accent"
               data-shnayim-mikra
             >
-              📖📖🗣️ שניים מקרא ואחד תרגום (עד שבת)
+              שניים מקרא ואחד תרגום (עד שבת)
             </button>
           </div>
         </div>
       </section>
 
-      <section className="rounded-3xl border-2 border-dashed border-line p-5">
-        <h2 className="font-serif text-2xl font-bold">🛠️ תוכנית משלכם</h2>
+      <section className="rounded-3xl border border-line p-5">
+        <h2 className="font-serif text-2xl font-bold">תוכנית משלכם</h2>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           <div>
             <label className="text-xs font-semibold text-muted">ספרים</label>
-            <input value={custom.q} onChange={(e) => setCustom((c) => ({ ...c, q: e.target.value }))} placeholder="חפשו ספר: ישעיהו, שבת, משנה פאה…" className="mt-1 w-full rounded-xl border-2 border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent" />
+            <input value={custom.q} onChange={(e) => setCustom((c) => ({ ...c, q: e.target.value }))} placeholder="חפשו ספר: ישעיהו, שבת, משנה פאה…" className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent" />
             {matches.length > 0 && (
               <ul className="mt-1 rounded-xl border border-line bg-surface p-1">
                 {matches.map((b) => (
                   <li key={b.en}>
                     <button onClick={() => setCustom((c) => ({ ...c, q: "", books: [...c.books, b.en], title: c.title || b.he }))} className="w-full rounded-lg px-2 py-1 text-start text-sm hover:bg-surface-2">
-                      {CORPUS_STYLE[b.corpus].icon} {b.he} <span className="text-xs text-muted">· {CORPUS_LABELS[b.corpus]}</span>
+                      {b.he} <span className="text-xs text-muted">· {CORPUS_LABELS[b.corpus]}</span>
                     </button>
                   </li>
                 ))}
@@ -202,7 +206,7 @@ export default function PlansClient() {
             )}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {custom.books.map((en) => (
-                <span key={en} className="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm">
+                <span key={en} className="rounded-lg bg-accent-soft px-2.5 py-0.5 text-sm">
                   {BOOKS.find((b) => b.en === en)?.he}{" "}
                   <button onClick={() => setCustom((c) => ({ ...c, books: c.books.filter((x) => x !== en) }))} aria-label="הסרה" className="text-muted">
                     ✕
@@ -214,7 +218,7 @@ export default function PlansClient() {
           <div className="space-y-3">
             <label className="block">
               <span className="text-xs font-semibold text-muted">שם התוכנית</span>
-              <input value={custom.title} onChange={(e) => setCustom((c) => ({ ...c, title: e.target.value.slice(0, 50) }))} className="mt-1 w-full rounded-xl border-2 border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent" />
+              <input value={custom.title} onChange={(e) => setCustom((c) => ({ ...c, title: e.target.value.slice(0, 50) }))} className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent" />
             </label>
             <label className="block">
               <span className="text-xs font-semibold text-muted">
@@ -233,7 +237,7 @@ export default function PlansClient() {
                   const per = until ? perDayForDeadline(customUnits, dayKey(), until) : null;
                   setCustom((c) => ({ ...c, until, perDay: per ? Math.min(20, per) : c.perDay }));
                 }}
-                className="mt-1 w-full rounded-xl border-2 border-line bg-bg px-3 py-1.5 text-sm"
+                className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-1.5 text-sm"
               />
               {deadlinePerDay !== null && (
                 <span className="mt-1 block text-xs text-muted">
@@ -247,7 +251,7 @@ export default function PlansClient() {
                 start({ title: custom.title.trim(), emoji: "🎯", books: custom.books, perDay: custom.perDay }, e);
                 setCustom({ q: "", books: [], perDay: 1, title: "", until: "" });
               }}
-              className="press w-full rounded-full bg-accent py-2 text-sm font-bold text-bg disabled:opacity-40"
+              className="press w-full rounded-lg bg-accent py-2 text-sm font-bold text-bg disabled:opacity-40"
             >
               יצירת התוכנית ({customUnits} יחידות)
             </button>
@@ -267,12 +271,12 @@ function PlanCard({ plan, stats }: { plan: Plan; stats: StudyStats }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-serif text-2xl font-bold">
-            {plan.emoji} {plan.title}
+            <Icon name={plan.emoji} /> {plan.title}
           </h3>
           <p className="text-sm text-muted">
             {plan.hebrewMonthDays ? `יום ${pr.dayNumber} בחודש העברי · ` : ""}
             {!plan.hebrewMonthDays && <>יום {Math.min(pr.dayNumber, pr.totalDays)} מתוך {pr.totalDays}</>} · {pr.doneCount}/{pr.total} ·{" "}
-            {pr.complete ? "הושלם 🎉" : pr.delta >= 0 ? <span className="text-[var(--c-mishnah)]">בזמן{pr.delta > 0 ? ` (+${pr.delta} מקדימים)` : ""} ✓</span> : <span className="text-[var(--c-bavli)]">{-pr.delta} בפיגור — היום נשלים קצת יותר</span>}
+            {pr.complete ? "הושלם" : pr.delta >= 0 ? <span className="text-[var(--c-mishnah)]">בזמן{pr.delta > 0 ? ` (+${pr.delta} מקדימים)` : ""} ✓</span> : <span className="text-[var(--c-bavli)]">{-pr.delta} בפיגור — היום נשלים קצת יותר</span>}
             {!pr.complete && !plan.hebrewMonthDays && ` · סיום צפוי: ${fmtDate(pr.eta)}`}
             {!pr.complete && pr.paceEta && pr.paceEta !== pr.eta && <span data-pace-eta>{` · בקצב שלכם בפועל (${pr.pace} ליום): ${fmtDate(pr.paceEta)}`}</span>}
           </p>
@@ -301,31 +305,31 @@ function PlanCard({ plan, stats }: { plan: Plan; stats: StudyStats }) {
                 className="text-muted hover:text-ink disabled:opacity-40"
                 data-skip-day
               >
-                ⏭️ דילוג על היום
+                דילוג על היום
               </button>
               <button onClick={() => downloadText(planToIcs(plan, stats, dayKey(), location.origin), `sefer-plan-${plan.id}.ics`, "text/calendar")} className="text-muted hover:text-ink" data-plan-ics title="קובץ ICS — ייבוא ל-Google Calendar, Outlook או יומן האייפון">
-                📆 ליומן
+                ליומן
               </button>
             </>
           )}
           <button onClick={() => confirm(`למחוק את התוכנית "${plan.title}"?`) && deletePlan(plan.id)} className="text-muted hover:text-[var(--c-bavli)]">
-            🗑️ מחיקה
+            מחיקה
           </button>
         </div>
       </div>
       <div className="mt-3 h-3 overflow-hidden rounded-full bg-surface-2">
-        <div className="h-full rounded-full bg-gradient-to-l from-tanakh via-mishnah to-bavli transition-all duration-700" style={{ width: `${pr.percent}%` }} />
+        <div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${pr.percent}%` }} />
       </div>
       {pr.complete ? (
-        <Link href={`/siyum?title=${encodeURIComponent(plan.title)}&detail=${encodeURIComponent(`${pr.total} יחידות לימוד`)}`} className="press mt-4 inline-block rounded-full bg-gradient-to-l from-bavli to-yerushalmi px-5 py-2 font-bold text-white shadow">
-          📜 לתעודת הסיום
+        <Link href={`/siyum?title=${encodeURIComponent(plan.title)}&detail=${encodeURIComponent(`${pr.total} יחידות לימוד`)}`} className="press mt-4 inline-block rounded-lg bg-accent px-5 py-2 font-bold text-bg shadow">
+          לתעודת הסיום
         </Link>
       ) : (
         <div className="mt-4">
-          <p className="mb-2 text-sm font-semibold">📌 להיום:</p>
+          <p className="mb-2 text-sm font-semibold">להיום:</p>
           <div className="flex flex-wrap gap-2">
             {pr.today.map((u) => (
-              <Link key={u} href={studyHref(unitHref(u))} className={`press lift rounded-2xl border-2 px-4 py-2 font-semibold ${pr.done.has(u) ? "border-[var(--c-mishnah)] opacity-70" : "border-accent bg-accent-soft"}`}>
+              <Link key={u} href={studyHref(unitHref(u))} className={`press rounded-2xl border px-4 py-2 font-semibold ${pr.done.has(u) ? "border-[var(--c-mishnah)] opacity-70" : "border-accent bg-accent-soft"}`}>
                 {pr.done.has(u) ? "✓ " : ""}
                 {unitLabel(u)} ←
               </Link>
@@ -346,7 +350,7 @@ function PlanCard({ plan, stats }: { plan: Plan; stats: StudyStats }) {
                 key={u}
                 onClick={() => !auto && toggleManual(plan.id, u)}
                 title={`${unitLabel(u)}${done ? (auto ? " — נלמד באתר" : " — סומן ידנית (לחצו לביטול)") : " — לחצו לסימון שלמדתם"}`}
-                className={`h-6 min-w-6 rounded-md px-1 text-[10px] transition hover:scale-110 ${done ? "bg-[var(--c-mishnah)] text-white" : today.has(u) ? "border-2 border-accent bg-accent-soft" : "bg-surface-2 text-muted"}`}
+                className={`h-6 min-w-6 rounded-md px-1 text-[10px] transition ${done ? "bg-[var(--c-mishnah)] text-bg" : today.has(u) ? "border border-accent bg-accent-soft" : "bg-surface-2 text-muted"}`}
               >
                 {u.split(".").pop()}
               </button>

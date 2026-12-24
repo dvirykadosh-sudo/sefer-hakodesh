@@ -26,7 +26,7 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
   const parts = { heRef, plain: stripHtml(html), url, dedication, greeting };
   const styled = shareMessage(parts, true);
   const plain = shareMessage(parts, false);
-  const link = "press inline-flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold transition hover:border-accent hover:text-accent";
+  const link = "press inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-semibold transition hover:border-accent hover:text-accent";
 
   const makeCard = async () => {
     setBusy(true);
@@ -35,7 +35,7 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
       const theme = document.documentElement.dataset.theme ?? "day";
       const blob = await renderShareImage({ html, heRef, subtitle, theme, banner: c?.banner, dedication: dedication.trim() || undefined, design, extra: withExtra ? extra : undefined });
       const r = await shareOrDownload(blob, `card-${card || "verse"}.png`, c?.banner ?? heRef);
-      onDone?.(r === "shared" ? "הכרטיס נשלח ✨" : "הכרטיס ירד למחשב 🖼️");
+      onDone?.(r === "shared" ? "הכרטיס נשלח" : "הכרטיס ירד למחשב");
     } catch {
       onDone?.("לא הצלחנו ליצור את הכרטיס — נסו שוב");
     } finally {
@@ -57,27 +57,27 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
       </span>
       <span className="flex flex-wrap gap-1">
         {DEDICATIONS.map((d) => (
-          <button key={d} type="button" onClick={() => setDedication(d)} className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] hover:bg-accent/20">
+          <button key={d} type="button" onClick={() => setDedication(d)} className="rounded-lg bg-accent/10 px-2 py-0.5 text-[11px] hover:bg-accent/20">
             {d.trim()}…
           </button>
         ))}
       </span>
       <span className="flex flex-wrap items-center gap-1.5" role="group" aria-label="שליחה">
         <a href={whatsappHref(styled)} target="_blank" rel="noopener noreferrer" className={link} data-share-whatsapp>
-          🟢 וואטסאפ
+          וואטסאפ
         </a>
         <a href={telegramHref(url, plain)} target="_blank" rel="noopener noreferrer" className={link} data-share-telegram>
-          ✈️ טלגרם
+          טלגרם
         </a>
         <a href={mailHref(`${heRef} — מספר הקודש`, plain)} className={link} data-share-email>
-          ✉️ מייל
+          מייל
         </a>
       </span>
       <span className="flex flex-wrap items-center gap-1.5">
         <label className="text-xs text-muted" htmlFor={`card-${heRef}`}>
-          💌 כרטיס ברכה:
+          כרטיס ברכה:
         </label>
-        <select id={`card-${heRef}`} value={card} onChange={(e) => setCard(e.target.value)} className="rounded-full border border-line bg-surface px-2 py-1 text-xs" data-share-card>
+        <select id={`card-${heRef}`} value={card} onChange={(e) => setCard(e.target.value)} className="rounded-lg border border-line bg-surface px-2 py-1 text-xs" data-share-card>
           <option value="">בלי כותרת</option>
           {GREETING_CARDS.map((g) => (
             <option key={g.id} value={g.id}>
@@ -85,7 +85,7 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
             </option>
           ))}
         </select>
-        <select value={design} onChange={(e) => setDesign(e.target.value as ShareDesign)} aria-label="עיצוב התמונה" className="rounded-full border border-line bg-surface px-2 py-1 text-xs" data-share-design>
+        <select value={design} onChange={(e) => setDesign(e.target.value as ShareDesign)} aria-label="עיצוב התמונה" className="rounded-lg border border-line bg-surface px-2 py-1 text-xs" data-share-design>
           <option value="classic">עיצוב קלאסי</option>
           <option value="poster">כרזה ממורכזת</option>
           <option value="minimal">מינימלי</option>
@@ -97,7 +97,7 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
           </label>
         )}
         <button type="button" onClick={makeCard} disabled={busy} className={link} data-share-card-make>
-          {busy ? "מכינים…" : "🖼️ יצירת כרטיס"}
+          {busy ? "מכינים…" : "יצירת כרטיס"}
         </button>
       </span>
       <details className="text-xs text-muted">

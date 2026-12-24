@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { statsStore, dayKey } from "@/lib/stats";
@@ -37,8 +38,8 @@ function Level() {
   const lv = levelOf(studyPoints(stats));
   return (
     <section className={card} aria-labelledby="me-level" data-level>
-      <H id="me-level">🎖️ רמת לימוד</H>
-      <p className="font-serif text-3xl font-bold text-gold">{lv.name}</p>
+      <H id="me-level">רמת לימוד</H>
+      <p className="font-serif text-3xl font-bold">{lv.name}</p>
       <p className="text-sm text-muted">
         {lv.points.toLocaleString("he-IL")} נקודות{lv.next !== null && ` · עוד ${(lv.next - lv.points).toLocaleString("he-IL")} לרמה "${LEVELS[lv.index + 1].name}"`}
       </p>
@@ -59,7 +60,7 @@ function Mosaic({ corpus }: { corpus: Corpus }) {
   return (
     <section className={`${card} md:col-span-2`} aria-labelledby={`me-mosaic-${corpus}`} data-mosaic={corpus}>
       <H id={`me-mosaic-${corpus}`}>
-        {CORPUS_STYLE[corpus].icon} המפה שלי ב{CORPUS_LABELS[corpus]}{" "}
+        המפה שלי ב{CORPUS_LABELS[corpus]}{" "}
         <span className="text-sm font-normal text-muted">
           ({done} מתוך {total} {corpus === "BAVLI" ? "עמודים" : "פרקים"} הושלמו)
         </span>
@@ -72,7 +73,7 @@ function Mosaic({ corpus }: { corpus: Corpus }) {
               <Link
                 href={`/book/${bookUrlTitle(findBook(c.en)!)}`}
                 title={`${c.he}: ${c.studied} נלמדו, ${c.completed} הושלמו מתוך ${c.total}`}
-                aria-label={`${c.he}: ${c.completed} מתוך ${c.total} הושלמו`}
+                aria-label={`${c.he.length <= 6 ? "" : c.he.slice(0, 5) + "…, "}${c.he}: ${c.completed} מתוך ${c.total} הושלמו`}
                 className="block h-7 min-w-7 rounded-md border border-line px-1 text-center text-[10px] leading-7"
                 style={{ background: pct > 0 ? `color-mix(in oklab, ${color} ${Math.round(15 + pct * 70)}%, var(--surface))` : undefined }}
               >
@@ -94,7 +95,7 @@ function Review() {
   const max = books[0]?.minutes ?? 1;
   return (
     <section className={card} aria-labelledby="me-review" data-review>
-      <H id="me-review">🔁 חזרה וזמנים</H>
+      <H id="me-review">חזרה וזמנים</H>
       {due.length ? (
         <ul className="space-y-1 text-sm">
           {due.map((d) => (
@@ -110,7 +111,7 @@ function Review() {
         <p className="text-sm text-muted">אין חזרות להיום. פרק שתסיימו יחזור לכאן אחרי שבוע ואחרי חודש.</p>
       )}
       <p className="mt-3 text-sm" data-avg-time>
-        ⏱ זמן ממוצע לפרק/דף שהושלם: <b>{avg === null ? "—" : `${avg} דק׳`}</b>
+        זמן ממוצע לפרק/דף שהושלם: <b>{avg === null ? "—" : `${avg} דק׳`}</b>
       </p>
       {books.length > 0 && (
         <div className="mt-3" data-minutes-by-book>
@@ -151,7 +152,7 @@ function CorpusPie() {
   });
   return (
     <section className={card} aria-labelledby="me-pie" data-pie>
-      <H id="me-pie">🥧 חלוקת הלימוד</H>
+      <H id="me-pie">חלוקת הלימוד</H>
       <div className="flex items-center gap-4">
         <div className="h-28 w-28 shrink-0 rounded-full border border-line" style={{ background: `conic-gradient(${grad.join(",")})` }} role="img" aria-label={parts.map(([c, n]) => `${CORPUS_LABELS[c]} ${Math.round((n / total) * 100)}%`).join(", ")} />
         <ul className="space-y-1 text-sm">
@@ -179,13 +180,13 @@ function MonthCalendar() {
     <section className={card} aria-labelledby="me-cal" data-month-calendar>
       <div className="mb-3 flex items-center justify-between">
         <h2 id="me-cal" className="font-serif text-xl font-bold">
-          🗓️ {title}
+          <Icon name="calendar" /> {title}
         </h2>
         <span className="flex gap-1">
-          <button type="button" onClick={() => setOff((o) => o - 1)} aria-label="החודש הקודם" className="press rounded-full border border-line px-2">
+          <button type="button" onClick={() => setOff((o) => o - 1)} aria-label="החודש הקודם" className="press rounded-lg border border-line px-2">
             ›
           </button>
-          <button type="button" onClick={() => setOff((o) => Math.min(0, o + 1))} disabled={off === 0} aria-label="החודש הבא" className="press rounded-full border border-line px-2 disabled:opacity-60">
+          <button type="button" onClick={() => setOff((o) => Math.min(0, o + 1))} disabled={off === 0} aria-label="החודש הבא" className="press rounded-lg border border-line px-2 disabled:opacity-60">
             ‹
           </button>
         </span>
@@ -233,7 +234,7 @@ function Journal() {
   const [text, setText] = useState("");
   return (
     <section className={card} aria-labelledby="me-journal" data-journal>
-      <H id="me-journal">📓 יומן לימוד</H>
+      <H id="me-journal">יומן לימוד</H>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -247,14 +248,14 @@ function Journal() {
         <label htmlFor="journal-text" className="sr-only">
           רשומה חדשה ביומן
         </label>
-        <textarea id="journal-text" value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="מה למדתי היום, מה חידש לי, שאלה שנשארה…" className="w-full rounded-2xl border-2 border-line bg-bg px-3 py-2 outline-none focus:border-accent" />
+        <textarea id="journal-text" value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="מה למדתי היום, מה חידש לי, שאלה שנשארה…" className="w-full rounded-2xl border border-line bg-bg px-3 py-2 outline-none focus:border-accent" />
         <div className="mt-1 flex gap-2">
-          <button type="submit" className="press rounded-full bg-accent px-4 py-1 text-sm font-semibold text-bg">
+          <button type="submit" className="press rounded-lg bg-accent px-4 py-1 text-sm font-semibold text-bg">
             רישום
           </button>
           {list.length > 0 && (
-            <button type="button" onClick={() => downloadText(list.map((e) => `## ${new Date(e.at).toLocaleDateString("he-IL")}\n\n${e.text}\n`).join("\n"), "study-journal.md")} className="press rounded-full border-2 border-line px-3 py-1 text-sm">
-              ⬇ ייצוא
+            <button type="button" onClick={() => downloadText(list.map((e) => `## ${new Date(e.at).toLocaleDateString("he-IL")}\n\n${e.text}\n`).join("\n"), "study-journal.md")} className="press rounded-lg border border-line px-3 py-1 text-sm">
+              ייצוא
             </button>
           )}
         </div>
@@ -284,14 +285,14 @@ function NotesExports() {
   const label = (c?: string) => (c ? highlightLabel(c as HighlightColor, settingsStore.get()) : undefined);
   return (
     <section className={card} aria-labelledby="me-exports" data-notes-exports>
-      <H id="me-exports">🖍️ ההדגשות וההערות שלי — לקובץ</H>
+      <H id="me-exports">ההדגשות וההערות שלי — לקובץ</H>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => downloadText(wordDoc("ההערות שלי", `<h1>ההערות שלי — ספר הקודש</h1>${sorted.map((n) => `<h2>${esc(n.heRef)}</h2><blockquote>${esc(n.excerpt)}</blockquote>${n.note ? `<p>${esc(n.note)}</p>` : ""}`).join("")}`), "my-notes.doc", "application/msword")}
-          className="press rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent"
+          className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent"
         >
-          📝 הערות ל-Word
+          הערות ל-Word
         </button>
         {highlighted.length > 0 && (
           <button
@@ -304,9 +305,9 @@ function NotesExports() {
               w.focus();
               w.print();
             }}
-            className="press rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent"
+            className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent"
           >
-            🖨️ הדפסת {highlighted.length} קטעים מודגשים
+            הדפסת {highlighted.length} קטעים מודגשים
           </button>
         )}
       </div>
@@ -353,12 +354,12 @@ function YearInReview() {
   return (
     <section className={`${card} md:col-span-2`} aria-labelledby="me-year" data-year-summary>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <H id="me-year">🎉 שנה בלימוד — {year}</H>
+        <H id="me-year">שנה בלימוד — {year}</H>
         <span className="flex gap-1 text-sm">
-          <button type="button" onClick={() => setYear(year - 1)} className="press rounded-full border border-line px-3 py-0.5">
+          <button type="button" onClick={() => setYear(year - 1)} className="press rounded-lg border border-line px-3 py-0.5">
             {year - 1}
           </button>
-          <button type="button" onClick={() => setYear(new Date().getFullYear())} disabled={year === new Date().getFullYear()} className="press rounded-full border border-line px-3 py-0.5 disabled:opacity-60">
+          <button type="button" onClick={() => setYear(new Date().getFullYear())} disabled={year === new Date().getFullYear()} className="press rounded-lg border border-line px-3 py-0.5 disabled:opacity-60">
             השנה
           </button>
         </span>
@@ -371,7 +372,7 @@ function YearInReview() {
             {cells.map(([icon, n, label], i) => (
               <li key={label} className="animate-pop rounded-2xl bg-surface-2 p-3 text-center" style={{ ["--i" as string]: i }}>
                 <span className="text-2xl" aria-hidden>
-                  {icon}
+                  <Icon name={icon} />
                 </span>
                 <b className="block font-serif text-3xl">
                   <CountUp to={n} />
@@ -386,7 +387,7 @@ function YearInReview() {
             </p>
           )}
           <p className="mt-3 text-center">
-            <button type="button" onClick={() => copyText(text, "הסיכום הועתק — אפשר להדביק ולשתף")} className="press rounded-full border-2 border-accent px-4 py-1 text-sm font-semibold text-accent">
+            <button type="button" onClick={() => copyText(text, "הסיכום הועתק — אפשר להדביק ולשתף")} className="press rounded-lg border border-accent px-4 py-1 text-sm font-semibold text-accent">
               ⧉ העתקת הסיכום לשיתוף
             </button>
           </p>

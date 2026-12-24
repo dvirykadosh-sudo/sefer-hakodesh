@@ -1,7 +1,8 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ConnectionGroup, ConnectionItem } from "@/lib/sefaria";
 import { sefariaSiteUrl } from "@/lib/text-utils";
 import { studyHref } from "@/lib/refs";
@@ -76,7 +77,7 @@ export default function ConnectionsPanel({ urlRef, segment, onCount }: { urlRef:
   if (state.status === "error")
     return (
       <div className="rounded-2xl bg-accent-soft p-4 text-sm">
-        😕 {state.message}{" "}
+        <Icon name="sad" /> {state.message}{" "}
         <button onClick={() => setAttempt((a) => a + 1)} className="font-semibold text-accent underline">
           נסו שוב
         </button>
@@ -84,8 +85,8 @@ export default function ConnectionsPanel({ urlRef, segment, onCount }: { urlRef:
     );
   if (!state.groups.length)
     return (
-      <div className="animate-pop rounded-3xl border-2 border-dashed border-line p-6 text-center text-sm text-muted">
-        <p className="text-3xl">🧩</p>
+      <div className="animate-pop rounded-3xl border border-line p-6 text-center text-sm text-muted">
+        <p className="text-3xl"><Icon name="columns" /></p>
         <p className="mt-2">אין מקורות מקושרים לקטע זה ב-Sefaria.</p>
       </div>
     );
@@ -96,10 +97,10 @@ export default function ConnectionsPanel({ urlRef, segment, onCount }: { urlRef:
         <section key={g.category} className="animate-fade-up rounded-2xl border border-line bg-surface p-3" style={{ ["--i" as string]: gi }}>
           <h4 className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 font-semibold">
-              <span aria-hidden className="text-lg">{ICONS[g.category] ?? "🔗"}</span>
+              <span aria-hidden className="text-lg"><Icon name={ICONS[g.category] ?? "link"} /></span>
               {g.category === "Halakhah" ? "להלכה" : g.label}
             </span>
-            <span className="rounded-full bg-surface-2 px-2 text-xs text-muted">{g.total}</span>
+            <span className="rounded-lg bg-surface-2 px-2 text-xs text-muted">{g.total}</span>
           </h4>
           {HINTS[g.category] && <p className="mt-0.5 text-[11px] text-muted">{HINTS[g.category]}</p>}
           <ul className="mt-2 space-y-1">
@@ -137,8 +138,15 @@ function ConnectionRow({ item, from }: { item: ConnectionItem; from: string }) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [added, setAdded] = useState(false);
 
-  const toggle = async () => {
+  const [hover, setHover] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const toggle = () => {
     setOpen((o) => !o);
+    setHover(false);
+    void load();
+  };
+  const load = async () => {
     if (preview && preview.status !== "error") return;
     setPreview({ status: "loading" });
     try {
@@ -152,15 +160,24 @@ function ConnectionRow({ item, from }: { item: ConnectionItem; from: string }) {
   };
 
   return (
-    <li>
+    <li
+      className="relative"
+      onPointerEnter={(e) => { if (e.pointerType === "mouse" && !open) timer.current = setTimeout(() => (setHover(true), void load()), 350); }}
+      onPointerLeave={() => (clearTimeout(timer.current), setHover(false))}
+    >
+      {hover && !open && (
+        <div role="tooltip" className="pointer-events-none absolute inset-x-1 top-full z-30 rounded-lg border border-line bg-[var(--pop,var(--surface))] p-3 text-sm shadow-lg" data-hover-preview>
+          {preview?.status === "done" ? <div className="text-source sefaria-html line-clamp-5 text-base" dangerouslySetInnerHTML={{ __html: preview.html }} /> : preview?.status === "error" ? preview.message : "טוען…"}
+        </div>
+      )}
       <button onClick={toggle} aria-expanded={open} className="press flex w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-start text-sm transition hover:bg-surface-2">
         <span className="truncate">{item.heRef || item.ref}</span>
         <span aria-hidden className={`shrink-0 text-xs text-muted transition-transform ${open ? "-rotate-90" : ""}`}>◂</span>
       </button>
       {open && (
-        <div className="animate-pop mx-1 mb-2 rounded-xl border-s-4 border-accent bg-bg p-3 text-sm">
+        <div className="animate-pop mx-1 mb-2 rounded-e-lg border-s-4 border-accent bg-bg p-3 text-sm">
           {preview?.status === "loading" && <div className="shimmer h-12 rounded-lg" />}
-          {preview?.status === "error" && <p className="text-muted">😕 {preview.message}</p>}
+          {preview?.status === "error" && <p className="text-muted"><Icon name="sad" /> {preview.message}</p>}
           {preview?.status === "done" && <div className="text-source sefaria-html scrollbar-thin max-h-56 overflow-y-auto leading-relaxed" dangerouslySetInnerHTML={{ __html: preview.html }} />}
           <div className="mt-2 flex flex-wrap gap-3 text-xs">
             {item.studyRef && (
@@ -176,7 +193,7 @@ function ConnectionRow({ item, from }: { item: ConnectionItem; from: string }) {
                 }}
                 className="text-muted hover:text-ink"
               >
-                {added ? "✓ נוסף לדף המקורות" : "📄 לדף מקורות"}
+                {added ? "✓ נוסף לדף המקורות" : "לדף מקורות"}
               </button>
             )}
             <a href={sefariaSiteUrl(item.ref)} target="_blank" rel="noreferrer" className="text-muted hover:underline">

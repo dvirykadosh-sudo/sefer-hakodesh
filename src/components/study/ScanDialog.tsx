@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import type { Scan } from "@/lib/sefaria";
 import InfoDialog from "@/components/ui/InfoDialog";
@@ -32,7 +33,7 @@ export default function ScanDialog({ urlRef, heRef, onClose }: { urlRef: string;
       <div data-scans>
         {error && (
           <p>
-            😕 {error}{" "}
+            <Icon name="sad" /> {error}{" "}
             <button type="button" onClick={() => setAttempt((a) => a + 1)} className="text-accent underline">
               נסו שוב
             </button>
@@ -51,8 +52,8 @@ export default function ScanDialog({ urlRef, heRef, onClose }: { urlRef: string;
                   </option>
                 ))}
               </select>
-              <button type="button" onClick={() => setZoom((z) => !z)} aria-pressed={zoom} className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent">
-                {zoom ? "התאמה לחלון" : "🔍 הגדלה"}
+              <button type="button" onClick={() => setZoom((z) => !z)} aria-pressed={zoom} className="press rounded-lg border border-line px-3 py-1 hover:border-accent">
+                {zoom ? "התאמה לחלון" : "הגדלה"}
               </button>
               <a href={s.image} target="_blank" rel="noreferrer" className="text-accent hover:underline">
                 בגודל מלא ↗

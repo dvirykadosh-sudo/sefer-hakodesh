@@ -5,7 +5,8 @@
 import { knownCommentators, topicForCommentator, ERA_LABELS, type Era } from "./commentators";
 import { bareDaf, fromHebrewNumeral, heRefFromUrl, parseHebrewRef, parseUrlRef, studyHref, toHebrewNumeral } from "./refs";
 import { parseDateExpr, randomUnit } from "./extras";
-import { getAuthor, getDailyLearning, getNameInfo, getRawText, getSegmentCommentary, getTopic, lookupWord, buildSegments, sefariaRefToStudyRef, type WordEntry, type TopicInfo } from "./sefaria";
+import { englishToHebrew } from "./ask-english";
+import { fetchTexts, getAuthor, getDailyLearning, getNameInfo, getRawText, getChapterCommentary, getSegmentCommentary, getTopic, lookupWord, buildSegments, sefariaRefToStudyRef, type WordEntry, type TopicInfo } from "./sefaria";
 import { searchLibrary, type SearchHit } from "./search";
 import { bookFact, gematria, GEMATRIA_LABELS, hebrewDateParts, omerDay, omerSefira, omerText, suggestBooks, type GematriaMethod } from "./lashon";
 import { glossaryExact, GLOSS_KIND_LABELS } from "../data/glossary";
@@ -15,6 +16,7 @@ import { CITIES, DAY_TIME_LABELS, dayTimes, fmtTime, nextFriday, shabbatTimes } 
 import { findParasha, parashaRange } from "../data/parashot";
 import { findHoliday } from "../data/holidays";
 import type { DisputeDTO } from "./disputes";
+import { sanitizeHtml } from "./text-utils";
 
 // ---------------------------------------------------------------------------
 // ניתוח השאלה (טהור — נבדק ב-selftest)
@@ -289,6 +291,9 @@ export interface AskComment {
   dibur: string | null;
   html: string;
   sourceRef: string;
+  sourceHeRef?: string;
+  /** מספר הקטע, כשהתשובה כוללת כמה קטעים */
+  n?: number;
 }
 export interface AskDispute {
   id: string;
@@ -299,11 +304,13 @@ export interface AskDispute {
   question: string;
   positions: { label: string; summary: string; holders: string[] }[];
   halakha: string | null;
+  /** המחלוקת המלאה, לכרטיס שנפתח בלחיצה */
+  full?: DisputeDTO;
 }
 
 export type AskSection =
   | { kind: "ref"; urlRef: string; heRef: string; segment: number | null; noun: string; segments: { n: number; label: string; html: string }[]; total: number }
-  | { kind: "comments"; heRef: string; urlRef: string; segment: number; noun: string; commentators: string[]; comments: AskComment[] }
+  | { kind: "comments"; heRef: string; urlRef: string; segment: number; /** לא צוין קטע: פירושים מכמה קטעים */ many?: boolean; noun: string; commentators: string[]; comments: AskComment[] }
   | { kind: "disputes"; title: string; items: AskDispute[] }
   | { kind: "commentator"; en: string; he: string; era: string; bio: string | null; years: string | null; disputes: number; href: string | null }
   | { kind: "topic"; topic: TopicInfo }
@@ -337,6 +344,7 @@ function toAskDispute(d: DisputeDTO): AskDispute {
     topic: d.topic,
     question: d.question,
     halakha: d.halakha,
+    full: d,
     positions: d.positions.map((x) => ({ label: x.label, summary: x.summary, holders: x.holders.map((h) => h.nameHe) })),
   };
 }
@@ -345,6 +353,10 @@ const holdersOf = (d: DisputeDTO) => new Set(d.positions.flatMap((p) => p.holder
 
 export interface AskDeps {
   getAllDisputes: () => Promise<DisputeDTO[]>;
+  /** נקרא על כל חלק ברגע שהוא מוכן (הזרמה) */
+  onSection?: (s: AskSection) => void;
+  /** לטעון רק חלק אחד, לפי התווית שלו (ניסיון חוזר) */
+  only?: string;
 }
 
 /** המסכת של הדף היומי היום (לפי לוח Sefaria) */
@@ -360,6 +372,20 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
   let question = q.trim().slice(0, 200);
   const ans: AskAnswer = { q: question, understood: [], sections: [], problems: [], suggestions: [], related: [], brief: null };
   if (!question) return ans;
+  if (deps.onSection) {
+    const push = ans.sections.push.bind(ans.sections);
+    ans.sections.push = (...x) => {
+      for (const s of x) deps.onSection!(s);
+      return push(...x);
+    };
+  }
+
+  // שאלה באנגלית → השאלה המקבילה בעברית
+  const he = englishToHebrew(question);
+  if (he) {
+    ans.understood.push(`תרגום השאלה: ${he}`);
+    question = he;
+  }
 
   // "חיפוש: ..." — בלי שום זיהוי (מראה מקום/נושא/מפרש): חיפוש המילים כפי שהן. כך מבטלים זיהוי שגוי
   const plain = question.match(/^(?:חפש|חיפוש)\s*[:：]\s*(.+)$/);
@@ -408,7 +434,7 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
         title: `זמני השבת הקרובה (${new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(fri.getFullYear(), fri.getMonth(), fri.getDate())))})`,
         rows: CITIES.filter((c) => ["jerusalem", "tel-aviv", "haifa", "beer-sheva"].includes(c.id)).map((c) => {
           const t = shabbatTimes(fri, c);
-          return { label: c.he, value: `🕯️ ${fmtTime(t.candles, c.tz)} · ✨ ${fmtTime(t.havdalah, c.tz)}` };
+          return { label: c.he, value: `הדלקת נרות ${fmtTime(t.candles, c.tz)} · הבדלה ${fmtTime(t.havdalah, c.tz)}` };
         }),
         note: "הדלקת נרות לפי המנהג הנפוץ בכל עיר; צאת השבת לפי 8.5°. חישוב מקומי — דיוק של כדקה–שתיים.",
         href: "/tools#shabbat",
@@ -664,7 +690,7 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
     const parsed = parseUrlRef(randomUnit());
     if (parsed) {
       ref = { urlRef: parsed.base, heRef: heRefFromUrl(parsed.base), segment: null, indices: new Set(p.tokens.map((_, i) => i)), bare: false };
-      ans.understood.push("מקום אקראי מהספרייה 🎲");
+      ans.understood.push("מקום אקראי מהספרייה");
     }
   } else if (intent?.kind === "daily") {
     try {
@@ -718,6 +744,7 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
 
   const tasks: Promise<void>[] = [];
   const guard = (label: string, f: () => Promise<void>) =>
+    (!deps.only || deps.only === label) &&
     tasks.push(
       f().catch((e) => {
         ans.problems.push(`${label}: ${e instanceof Error ? e.message : "לא נטען"}`);
@@ -740,9 +767,16 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
       guard("הפירושים", async () => {
         const names = p.commentators.map((c) => c.en);
         const seg = r.segment ?? 1;
-        const groups = await getSegmentCommentary(r.urlRef, seg, names);
-        const comments = groups.flatMap((g) => g.comments.map((c) => ({ commentator: g.he, dibur: c.dibur, html: c.bodyHtml, sourceRef: c.sourceRef })));
-        ans.sections.push({ kind: "comments", heRef: r.heRef, urlRef: r.urlRef, segment: seg, noun, commentators: p.commentators.map((c) => c.he), comments: comments.slice(0, 12) });
+        let comments: AskComment[];
+        if (r.segment) {
+          const groups = await getSegmentCommentary(r.urlRef, seg, names);
+          comments = groups.flatMap((g) => g.comments.map((c) => ({ commentator: g.he, dibur: c.dibur, html: c.bodyHtml, sourceRef: c.sourceRef, sourceHeRef: c.sourceHeRef })));
+        } else {
+          // לא צוין קטע: הפירושים מכל הפרק, לפי הסדר
+          const all = await getChapterCommentary(r.urlRef, names, 40);
+          comments = all.flatMap(({ n, groups }) => groups.flatMap((g) => g.comments.map((c) => ({ n, commentator: g.he, dibur: c.dibur, html: c.bodyHtml, sourceRef: c.sourceRef, sourceHeRef: c.sourceHeRef }))));
+        }
+        ans.sections.push({ kind: "comments", heRef: r.heRef, urlRef: r.urlRef, segment: seg, many: !r.segment, noun, commentators: p.commentators.map((c) => c.he), comments: comments.slice(0, r.segment ? 12 : 40) });
       });
     }
   }
@@ -806,7 +840,11 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
       const t = await getTopic(topicPick.slug);
       if (t && (t.description || t.sources.length >= 3)) {
         ans.understood.push(`נושא: ${t.titleHe}`);
-        ans.sections.push({ kind: "topic", topic: t });
+        // הטקסט של המקורות הראשונים. בלי רשת מוצגים רק מראי המקום
+        const top = t.sources.slice(0, 5);
+        const { texts } = await fetchTexts(top.map((x) => x.ref)).catch(() => ({ texts: {} as Record<string, string> }));
+        const sources = t.sources.map((x) => (texts[x.ref] ? { ...x, html: sanitizeHtml(texts[x.ref]) } : x));
+        ans.sections.push({ kind: "topic", topic: { ...t, sources } });
       }
     });
   }
@@ -845,6 +883,7 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
     }
     ans.related = [...new Set(ans.related)].slice(0, 4);
   }
+  if (deps.onSection) delete (ans.sections as { push?: unknown }).push;
   if (lifeQ) ans.understood.push("שאלה: מתי חי");
   ans.brief = briefOf(ans);
   if (!ans.sections.length) {

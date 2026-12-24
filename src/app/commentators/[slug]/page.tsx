@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getCommentatorPage } from "@/lib/commentator-profiles";
+import { getAuthorWorks, getCommentatorPage } from "@/lib/commentator-profiles";
 import { commentatorForTopic, ERA_LABELS } from "@/lib/commentators";
 import { positionColor } from "@/lib/disputes";
 import { studyHref } from "@/lib/refs";
 import Avatar from "@/components/fun/Avatar";
 import CommentatorEntries, { StartWith, type EntryItem } from "@/components/commentators/CommentatorEntries";
 import { BOOKS } from "@/lib/catalog";
+import { placeOf } from "@/data/author-places";
+import { within } from "@/lib/within";
 
-export const dynamic = "force-dynamic";
+// נבנה בביקור הראשון ונשמר לעשר דקות; נתוני Sefaria נשמרים ליממה
+export const revalidate = 600;
+export const generateStaticParams = () => [];
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -29,6 +33,8 @@ export default async function CommentatorPage({ params }: Params) {
   const c = await getCommentatorPage(slug);
   if (!c) notFound();
   const p = c.profile;
+  const works = p ? await within(getAuthorWorks(p.slug), 6000).catch(() => []) : [];
+  const place = (en?: string | null) => placeOf(en)?.he ?? en;
   const items: EntryItem[] = c.entries.map(({ dispute: d, position }) => {
     const pos = d.positions[position];
     const bi = BOOKS.findIndex((b) => b.en === d.book || d.ref.startsWith(`${b.en.replace(/ /g, "_")}.`));
@@ -62,7 +68,7 @@ export default async function CommentatorPage({ params }: Params) {
         <div className="min-w-0">
           <h1 className="orn-h font-serif text-4xl font-bold">{c.nameHe}</h1>
           <p className="mt-1 text-sm text-muted">
-            {[ERA_LABELS[c.era], c.years && `${c.years.approx ? "~" : ""}${yr(c.years.from)}-${yr(c.years.to)}`, p?.birthPlace, p?.deathPlace !== p?.birthPlace ? p?.deathPlace : null].filter(Boolean).join(" · ")}
+            {[ERA_LABELS[c.era], c.years && `${c.years.approx ? "~" : ""}${yr(c.years.from)}-${yr(c.years.to)}`, place(p?.birthPlace), p?.deathPlace !== p?.birthPlace ? place(p?.deathPlace) : null].filter(Boolean).join(" · ")}
           </p>
           {p?.bioHe ? <p className="mt-3 leading-relaxed">{p.bioHe}</p> : <p className="mt-3 text-muted">אין ביוגרפיה ב-Sefaria עבור {c.nameHe}.</p>}
           {items[0] && (
@@ -87,17 +93,31 @@ export default async function CommentatorPage({ params }: Params) {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
         <section>
-          <h2 className="mb-3 font-serif text-2xl font-bold">⚖️ השיטות של {c.nameHe} ({c.entries.length})</h2>
+          <h2 className="mb-3 font-serif text-2xl font-bold">השיטות של {c.nameHe} ({c.entries.length})</h2>
           <CommentatorEntries items={items} nameHe={c.nameHe} />
+          {works.length > 0 && (
+            <div className="mt-8" data-author-works>
+              <h2 className="mb-3 font-serif text-2xl font-bold">החיבורים ב-Sefaria ({works.length})</h2>
+              <ul className="divide-y divide-line border-y border-line">
+                {works.map((w) => (
+                  <li key={w.en || w.he} className="py-2">
+                    <a href={`https://www.sefaria.org/${encodeURIComponent(w.en.replace(/ /g, "_"))}?lang=he`} target="_blank" rel="noopener noreferrer" className="font-serif text-lg font-bold hover:text-accent">{w.he}</a>
+                    {w.year && <span className="ms-2 text-sm text-muted">{yr(w.year)}</span>}
+                    {w.desc && <p className="text-sm text-muted">{w.desc}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
         <aside>
-          <h2 className="mb-3 font-serif text-xl font-bold">🤝 שותפים ויריבים</h2>
+          <h2 className="mb-3 font-serif text-xl font-bold">שותפים ויריבים</h2>
           {(() => {
             const rival = [...c.relations].sort((x, y) => y.disagree - x.disagree)[0];
             const ally = [...c.relations].sort((x, y) => y.agree - x.agree)[0];
             return rival && rival.disagree > 0 ? (
               <p className="mb-3 rounded-xl bg-surface-2 px-3 py-2 text-sm" data-top-rival>
-                ⚔️ חולק הכי הרבה עם{" "}
+                חולק הכי הרבה עם{" "}
                 <Link href={`/disputes?a=${encodeURIComponent(c.slug)}&b=${encodeURIComponent(rival.slug)}`} className="font-bold text-accent hover:underline">
                   {rival.nameHe}
                 </Link>{" "}
@@ -105,7 +125,7 @@ export default async function CommentatorPage({ params }: Params) {
                 {ally && ally.agree > 0 && (
                   <>
                     <br />
-                    🤝 מסכים הכי הרבה עם <b>{ally.nameHe}</b> ({ally.agree})
+                    מסכים הכי הרבה עם <b>{ally.nameHe}</b> ({ally.agree})
                   </>
                 )}
               </p>

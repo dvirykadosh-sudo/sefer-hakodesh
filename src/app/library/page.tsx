@@ -22,7 +22,7 @@ export default async function LibraryPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ label: "כל הספרים" }]} />
-      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">📚 כל הספרים</h1>
+      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">כל הספרים</h1>
       <p className="mt-1 text-muted">אינדקס הספרייה — כל ספר עם תוכן עניינים, התקדמות אישית ומחלוקות.</p>
       <LibraryIndex initialCorpus={CORPORA.includes(sp.corpus as Corpus) ? (sp.corpus as Corpus) : null} initialQ={(sp.q ?? "").slice(0, 40)} disputeCounts={disputeCounts} />
     </main>

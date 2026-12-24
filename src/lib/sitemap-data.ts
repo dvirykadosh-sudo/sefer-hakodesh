@@ -1,0 +1,38 @@
+import "server-only";
+// מפת האתר, מחולקת לקבצים לפי סוג (עד 50,000 כתובות לקובץ)
+import { BOOKS, bookUnits, bookUrlTitle, CORPORA } from "./catalog";
+import { LIVE_BOOKS } from "@/data/live-texts";
+import { getAllDisputes, getCommentatorList } from "./disputes-server";
+import { studyHref } from "./refs";
+import { getSiddur } from "./siddur";
+import { getBook, getIndex, unitList } from "./sifrei";
+
+export type Entry = [path: string, priority: number];
+const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
+
+export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
+  main: async () => {
+    const people = await getCommentatorList().catch(() => []);
+    const disputes = await getAllDisputes().catch(() => []);
+    return [
+      ...FIXED.map((p): Entry => [p, p ? 0.8 : 1]),
+      ...getSiddur().groups.map((g): Entry => [`/siddur/${g.id}`, 0.6]),
+      ...disputes.map((d): Entry => [`/disputes/${encodeURIComponent(d.id)}`, 0.7]),
+      ...people.map((c): Entry => [`/commentators/${encodeURIComponent(c.slug)}`, 0.6]),
+      ...BOOKS.map((b): Entry => [`/book/${bookUrlTitle(b)}`, 0.6]),
+    ];
+  },
+  sifrei: async () =>
+    (getIndex()?.sections.flatMap((s) => s.books) ?? []).flatMap((sb): Entry[] => {
+      const bk = getBook(sb.code);
+      return [[`/sifrei/${sb.code}`, 0.6], ...(bk ? unitList(bk).map((u): Entry => [`/sifrei/${sb.code}/${u.id}`, 0.5]) : [])];
+    }),
+  texts: async () => LIVE_BOOKS.flatMap((b): Entry[] => [[`/texts/${b.id}`, 0.6], ...b.parts.map((_, i): Entry => [`/texts/${b.id}/${i + 1}`, 0.5])]),
+  ...Object.fromEntries(CORPORA.map((c) => [`study-${c.toLowerCase()}`, async () => BOOKS.filter((b) => b.corpus === c).flatMap((b) => bookUnits(b).map((u): Entry => [studyHref(u), 0.5]))])),
+};
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+export const urlset = (base: string, list: Entry[]) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.slice(0, 50_000).map(([p, pr]) => `<url><loc>${esc(base + p)}</loc><priority>${pr}</priority></url>`).join("\n")}\n</urlset>\n`;
+export const sitemapIndex = (base: string) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(SITEMAPS).map((n) => `<sitemap><loc>${base}/sitemaps/${n}.xml</loc></sitemap>`).join("\n")}\n</sitemapindex>\n`;

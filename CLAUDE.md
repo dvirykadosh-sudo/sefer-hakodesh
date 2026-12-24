@@ -111,3 +111,10 @@
 - עבודה כבדה (סריקות, טסטים, סקירה): `multi-agent-orchestrator`. מחקר ברשת: `agent-reach-research`. אבטחה (לפי בקשה בלבד): `strix-security-audit`.
 - לקרוא את `PROGRESS.md` לפני עבודה ולעדכן בסוף (`[x]` רק למה שבוצע ונבדק).
 - הסקילים נמצאים ב-`~/.claude/skills/`.
+- 12יב: **העיצוב הוחלף** (מה שכתוב למעלה על עור, זהב ו-Heebo אינו עדכני): Frank Ruhl Libre לכותרות ולטקסט, IBM Plex Sans Hebrew לממשק, משטחים שטוחים,
+  אייקוני קו בלבד (`components/ui/Icon.tsx`, בלי אימוג׳י). שלושה מצבים: night (כחול לילה), day (תכלת בוקר), sepia (קלף).
+  ספרים: אחרי כל שינוי ב-`../book` מריצים `npm run library` (הטקסט, הפסוקים והמפתחות) ומפעילים מחדש את השרת, כי הספריות שומרות את ה-JSON בזיכרון.
+  `src/lib/sifrei-enrich.ts` (מפתחות, נושאים, חיפוש), `components/sifrei/*` (UnitReader, BookMode), `components/book3d/PageFlip.tsx` (דפדוף).
+  סידור: `content/siddur` (CC0), `src/lib/siddur.ts`, `siddur-day.ts` (מה נאמר היום, נבדק ב-selftest). מצפן: `src/lib/compass.ts`.
+  `npm run test:e2e` עם `PW_CHANNEL=chrome` משתמש בכרום המותקן. כתובת חיצונית שה-Service Worker מביא חייבת להופיע ב-connect-src.
+- 12יג: הגופנים מקומיים (`public/fonts`, `scripts/fetch-fonts.mjs`). תמונות שיתוף ומסכי פתיחה: `scripts/gen-og.mjs` (להריץ אחרי הוספת מחלוקת). תמונות המדריך: `scripts/gen-guide.mjs`. נגישות: `npm run test:axe`. ספרים בעלי מבנה מיוחד: `src/data/live-texts.ts`. חברותא: `src/lib/room-bus.ts` חי בזיכרון של מופע אחד. בדף סטטי (`revalidate`) קריאה ל-Sefaria חייבת לעבור ב-`unstable_cache`, אחרת הדף נופל ב-500.

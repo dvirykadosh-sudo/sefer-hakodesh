@@ -1,3 +1,5 @@
+import Icon from "@/components/ui/Icon";
+import { ogImage } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title: he,
     description: `לימוד ${he} עם המפרשים, מפת מחלוקות לפי מפרש, הלכה ומקבילות — ספר הקודש`,
-    openGraph: { title: `${he} · ספר הקודש`, locale: "he_IL", type: "article" },
+    openGraph: { title: `${he} · ספר הקודש`, locale: "he_IL", type: "article", images: [ogImage(p.book.corpus.toLowerCase())] },
     alternates: { canonical: studyHref(p.base) },
   };
 }
@@ -108,7 +110,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
 function Problem({ title, detail, children }: { title: string; detail: string; children?: React.ReactNode }) {
   return (
     <main className="animate-pop mx-auto max-w-2xl px-4 py-20 text-center">
-      <p className="animate-float text-6xl" style={{ ["--dur" as string]: "4s" }}>📚</p>
+      <p className=" text-6xl" style={{ ["--dur" as string]: "4s" }}><Icon name="books" /></p>
       <h1 className="mt-4 font-serif text-3xl font-bold">{title}</h1>
       <p className="mt-3 text-muted">{detail}</p>
       {children}

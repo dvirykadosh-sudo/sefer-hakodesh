@@ -1,3 +1,6 @@
+import { condOf, serviceNow, siddurDay } from "../src/lib/siddur-day";
+import { bearingTo, distanceKm, turn, windOf } from "../src/lib/compass";
+import { CITIES as SD_CITIES } from "../src/lib/zmanim";
 import { stripHtml } from "../src/lib/text-utils";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -81,6 +84,22 @@ import { centuryOf, sugyaOutline, pairTurn, lifeBar, marginMark, chapterTimeline
 import { marginKind } from "../src/lib/sefaria";
 import { resolveKey, remapKey } from "../src/lib/shortcuts";
 import { YAHRZEITS, yahrzeitsOn } from "../src/data/yahrzeits";
+
+import { outsideLinks } from "../src/lib/outside-links";
+import { synonymsOf } from "../src/data/thesaurus";
+import { englishToHebrew } from "../src/lib/ask-english";
+import { splitDibur } from "../src/lib/text-utils";
+import { parseVoice } from "../src/lib/voice-commands";
+import { placeOf } from "../src/data/author-places";
+import { bookMotif, personMotif } from "../src/data/motifs";
+import { ICON_NAMES } from "../src/components/ui/Icon";
+import { LIVE_BOOKS } from "../src/data/live-texts";
+import { ogImage } from "../src/lib/og";
+import { publishRoom, subscribeRoom } from "../src/lib/room-bus";
+import { guideFor } from "../src/data/dispute-guides";
+import { SEED_DISPUTES as SEED_ALL } from "../src/data/disputes-seed";
+
+import { isName } from "../src/components/study/WordPaint";
 
 let fail = 0;
 function eq(name: string, got: unknown, want: unknown) {
@@ -276,7 +295,7 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12יא");
+eq("changelog newest first", CHANGELOG[0].version, "12יג");
 eq("changelog links internal", CHANGELOG.every((e) => e.items.every((i) => !i.href || i.href.startsWith("/"))), true);
 
 // --- 12ג ---
@@ -751,6 +770,53 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("יא12 רכיב פירורי לחם", [crumbs.includes('href="/disputes"'), crumbs.includes('aria-current="page"')], [true, true]);
   const chips = renderToStaticMarkup(createElement(WebVitalsPanel));
   eq("יא13 רכיב מהירות", [chips.includes("אין עדיין מדידות"), (chips.match(/<li/g) ?? []).length], [true, 4]);
+}
+
+{
+  // 12יב: סידור ומצפן
+  const has = (d: string, ...f: string[]) => { const r = siddurDay(new Date(d + "T12:00:00"))!; return f.map((x) => r.flags.has(x as never)); };
+  eq("יב1 עשרת ימי תשובה", [has("2026-09-12", "ten")[0], has("2026-09-21", "ten")[0], has("2026-09-22", "ten")[0]], [true, true, false]);
+  eq("יב2 גשם משמיני עצרת, טל מפסח", [has("2026-10-02", "winter")[0], has("2026-10-03", "winter")[0], has("2027-04-21", "winter")[0], has("2027-04-22", "winter")[0]], [false, true, true, false]);
+  eq("יב3 ברך עלינו מז׳ בחשוון בארץ", [has("2026-10-17", "dewWinter")[0], has("2026-10-18", "dewWinter")[0]], [false, true]);
+  const abroad = (d: string) => siddurDay(new Date(d + "T12:00:00"), false)!.flags.has("dewWinter");
+  eq("יב4 ברך עלינו בחו״ל", [abroad("2026-12-04"), abroad("2026-12-05"), abroad("2027-12-05"), abroad("2027-12-06")], [false, true, false, true]);
+  eq("יב5 חנוכה שמונה ימים", [has("2026-12-04", "chanukah")[0], has("2026-12-05", "chanukah")[0], has("2026-12-12", "chanukah")[0], has("2026-12-13", "chanukah")[0]], [false, true, true, false]);
+  eq("יב6 ראש חודש", [has("2026-12-10", "rc")[0], has("2026-12-11", "rc")[0], has("2026-09-12", "rc")[0]], [true, true, false]);
+  eq("יב7 פורים באדר ב׳ בשנה מעוברת", [has("2027-02-21", "purim")[0], has("2027-03-23", "purim", "noTachanun")], [false, [true, true]]);
+  eq("יב8 צום ביום רגיל ותענית אסתר מוקדמת", [has("2026-12-20", "fast", "tevet"), has("2024-03-21", "esther")[0], has("2024-03-23", "esther")[0]], [[true, true], true, false]);
+  eq("יב9 הוראות", ["בעשרת ימי תשובה אומרים:", "בקיץ:", "בחוה\"מ פסח:", "מזמור ליום שני", "ועונים"].map(condOf), ["ten", "summer", "chmPesach", "d1", null]);
+  const jer = SD_CITIES[0];
+  eq("יב10 התפילה של עכשיו", ["2026-12-24T07:00Z", "2026-12-24T11:00Z", "2026-12-24T16:30Z", "2026-12-25T15:30Z", "2026-12-26T07:00Z", "2026-12-26T15:30Z"].map((t) => serviceNow(new Date(t), jer).id), ["weekday-shacharit", "weekday-mincha", "weekday-arvit", "shabbat-arvit", "shabbat-shacharit", "havdalah"]);
+  eq("יב11 כיוון מתל אביב, מבאר שבע ומניו יורק", [windOf(bearingTo(32.085, 34.781)), windOf(bearingTo(31.252, 34.791)), Math.round(bearingTo(40.713, -74.006))], ["דרום-מזרח", "צפון-מזרח", 54]);
+  eq("יב12 מרחק וסיבוב קצר", [Math.round(distanceKm(32.794, 34.99) / 10) * 10, turn(350, 10), turn(10, 350)], [120, 20, -20]);
+}
+
+{
+  // 12יג: הפונקציות החדשות
+  eq("יג1 קישורים חיצוניים", [outsideLinks("Genesis.1").length > 0, outsideLinks("Tamid.25b").some((l) => /hadran/i.test(l.href)), outsideLinks("Genesis.1").every((l) => l.href.startsWith("https://"))], [true, false, true]);
+  eq("יג2 מילים קרובות", [synonymsOf("שמחה").length > 1, synonymsOf("קשקושבלבול")], [true, []]);
+  eq("יג3 אנגלית", [englishToHebrew("What does Rashi say on Genesis 1:1?"), englishToHebrew("שלום")].map((x) => (x === null ? null : /רש״י/.test(x))), [true, null]);
+  const src = "ויאמר אלהים יהי אור ויהי אור";
+  eq("יג4 דיבור בלי הדגשה", [splitDibur("ויאמר אלהים יהי הכוונה בזה שעלה ברצונו", "X", src).dibur, splitDibur("הכוונה בזה שעלה ברצונו לברוא", "X", src).dibur, splitDibur("יהי אור הוא האור הראשון", "X", src).dibur], ["ויאמר אלהים יהי", null, null]);
+  eq("יג5 גוף הפירוש נשמר", splitDibur("ויאמר אלהים יהי הכוונה בזה שעלה ברצונו", "X", src).body, "הכוונה בזה שעלה ברצונו");
+  eq("יג6 פקודות קוליות", ["הבא", "הפרק הבא", "פסוק 7", "פתח תהילים כג", "שאל מה זה שבת", "הקרא", "בננה כחולה"].map((s) => { const c = parseVoice(s); return c ? (c.do === "goto" ? c.urlRef : c.do === "segment" ? c.n : c.do === "ask" ? c.q : c.do) : null; }), ["next", "nextChapter", 7, "Psalms.23", "מה זה שבת", "read", null]);
+  eq("יג7 מקומות", [placeOf("Troyes, France")?.he, placeOf("Poznań")?.he, placeOf("Nowhere"), placeOf(null)], ["טרואה, צרפת", "פוזנן, פולין", null, null]);
+  eq("יג8 סמל לכל ספר ולכל מפרש", [BOOKS.every((b) => ICON_NAMES.includes(bookMotif(b))), personMotif("Rashi"), personMotif("Nobody")], [true, "bulb", undefined]);
+  eq("יג9 ספרא והגדה", LIVE_BOOKS.map((b) => [b.id, b.parts.length, new Set(b.parts.map((p) => p[0])).size === b.parts.length]), [["sifra", 278, true], ["haggadah", 31, true]]);
+  const diffs = diffWords("בראשית ברא אלהים", "בראשית יצר אלהים", "major");
+  eq("יג10 הבדלים משמעותיים", [diffs.changed, diffWords("שָׁלוֹם", "שלום", "major").changed], [true, false]);
+  eq("יג11 תמונת שיתוף", [ogImage("bavli").url, ogImage("אין כזה", "disputes").url], ["/og/bavli.png", "/og/disputes.png"]);
+  const got: string[] = [];
+  const off = subscribeRoom("room0001", "aaaaaa", (e) => got.push(e.type));
+  publishRoom("room0001", { type: "change" });
+  publishRoom("room0001", { type: "signal", from: "x", to: "bbbbbb", data: {} });
+  publishRoom("room0001", { type: "signal", from: "x", to: "aaaaaa", data: {} });
+  off!();
+  publishRoom("room0001", { type: "change" });
+  eq("יג12 עדכוני חדר מגיעים רק לנמען", got, ["change", "signal"]);
+  eq("יג14 שם מול מילה רגילה", ["עֵשָׂ֔ו", "עָשׂ֣וּ", "נָתָן", "נָתַן", "לְעֵשָׂו", "מֹשֶׁה", "קֹ֥רַח"].map((w) => isName(w)), [true, false, true, false, true, true, true]);
+  const seeds = [...SEED_ALL];
+  eq("יג13 לכל מחלוקת יש מדריך עם תשובה לכל שיטה", seeds.filter((d) => { const g = guideFor(d.topic); return !g || g.answers.length !== d.positions.length; }).map((d) => d.topic), []);
 }
 
 if (fail) {

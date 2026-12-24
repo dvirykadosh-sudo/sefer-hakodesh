@@ -7,7 +7,7 @@ import { settingsStore } from "@/lib/reader";
 
 const GROUPS: { title: string; keys: [string[], string][] }[] = [
   {
-    title: "📖 מסך הלימוד",
+    title: "מסך הלימוד",
     keys: [
       [["↓", "j"], "הקטע הבא"],
       [["↑", "k"], "הקטע הקודם"],
@@ -36,7 +36,7 @@ const GROUPS: { title: string; keys: [string[], string][] }[] = [
     ],
   },
   {
-    title: "🖱️ עכבר ומגע",
+    title: "עכבר ומגע",
     keys: [
       [["לחיצה כפולה על מילה"], "פירוש המילה במילון"],
       [["לחיצה על קטע"], "המפרשים, המחלוקות והקישורים שלו"],
@@ -46,7 +46,7 @@ const GROUPS: { title: string; keys: [string[], string][] }[] = [
     ],
   },
   {
-    title: "✨ בכל מקום",
+    title: "בכל מקום",
     keys: [
       [["Ctrl+K"], "שאל — חלון צף מכל דף (בעמוד שאל: מיקוד בשדה)"],
       [["?"], "החלון הזה"],
@@ -131,9 +131,9 @@ export default function KeyboardHelp() {
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 id="kbd-title" className="font-serif text-2xl font-bold">
-            ⌨️ קיצורי מקלדת
+            קיצורי מקלדת
           </h2>
-          <button ref={closeRef} onClick={() => setOpen(false)} className="press rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent">
+          <button ref={closeRef} onClick={() => setOpen(false)} className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent">
             סגירה (Esc)
           </button>
         </div>

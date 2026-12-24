@@ -3,13 +3,16 @@
 // דף מקורות: אוסף מקורות ופירושים שנאספו במסך הלימוד (כפתור "📄 לדף מקורות"), עם כותרות, הערות וטקסט חופשי.
 // סידור בגרירה או בחיצים, הדפסה נקייה, ושיתוף בקישור (התוכן דחוס בתוך הכתובת עצמה).
 
+import NoteText from "@/components/ui/NoteText";
+import NoteTools from "@/components/ui/NoteTools";
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { downscaleImage } from "@/lib/browser-tools";
 import { pushVersion, safeSheetImage, sourceNumberLabel, versionDiff, type SheetVersion } from "@/lib/sheet-extras";
 import { createLocalStore } from "@/lib/local-store";
 import { sheetStore, type SheetItem, type SourceSheet } from "@/lib/reader";
-import { decodeSheet, encodeSheet, shareSupported } from "@/lib/sheet-share";
+import { decodeSheet, encodeSheet, encodeSheetShort, shareSupported } from "@/lib/sheet-share";
 import { parseUrlRef, studyHref } from "@/lib/refs";
 import { stripHtml } from "@/lib/text-utils";
 import { useClientValue } from "@/lib/local-store";
@@ -39,6 +42,20 @@ const KIND_STYLE: Record<SheetItem["kind"], { label: string; color: string }> = 
   text: { label: "טקסט", color: "var(--c-mishnah)" },
 };
 
+/** קישור קצר מגיע בלי הטקסט של המקורות. כאן הוא נטען לפי מראה המקום */
+async function fillSources(sheet: SourceSheet): Promise<SourceSheet | null> {
+  const need = sheet.items.filter((i) => i.kind === "source" && i.ref && !i.html);
+  if (!need.length) return null;
+  const baseOf = (ref: string) => studyLink(ref)?.replace("/study/", "").replace(/^([^.]+\.[^.]+)\..+$/, "$1");
+  const bases = [...new Set(need.map((i) => baseOf(i.ref!)).filter((b): b is string => !!b))];
+  const html = new Map<string, string>();
+  for (const b of bases) {
+    const d = (await fetch(`/api/page/${b}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)) as { segments?: { ref: string; html: string }[] } | null;
+    for (const s of d?.segments ?? []) html.set(s.ref, s.html);
+  }
+  return { ...sheet, items: sheet.items.map((i) => (need.includes(i) ? { ...i, html: html.get(i.ref!) ?? "הטקסט לא נטען. אפשר לפתוח את המקור במסך הלימוד." } : i)) };
+}
+
 export default function SheetClient() {
   const sheet = sheetStore.use();
   const [shared, setShared] = useState<SourceSheet | null>(null);
@@ -63,7 +80,11 @@ export default function SheetClient() {
       const code = window.location.hash.match(/^#s=(.+)$/)?.[1];
       if (!code) return;
       setSharedError(false);
-      decodeSheet(code).then((s) => (s ? setShared(s) : (setShared(null), setSharedError(true))));
+      decodeSheet(code).then((s) => {
+        if (!s) return (setShared(null), setSharedError(true));
+        setShared(s);
+        void fillSources(s).then((full) => full && setShared((cur) => (cur === s ? full : cur)));
+      });
     };
     read();
     // קישור משותף שנפתח כשהדף כבר פתוח
@@ -89,9 +110,9 @@ export default function SheetClient() {
       return { ...s, items };
     });
 
-  const share = async () => {
+  const share = async (short = false) => {
     setShareState("busy");
-    const code = await encodeSheet(sheet);
+    const code = await (short ? encodeSheetShort(sheet) : encodeSheet(sheet));
     const url = `${window.location.origin}/sheet#s=${code}`;
     setShareUrl(url);
     try {
@@ -132,18 +153,18 @@ export default function SheetClient() {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm text-muted">📄 דף מקורות</p>
+          <p className="text-sm text-muted">דף מקורות</p>
           <p className="text-xs text-muted">נשמר בדפדפן שלכם · {sources} מקורות</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
-          <button onClick={() => addText()} className="press rounded-full border-2 border-line px-3 py-1.5 hover:border-accent">
-            ✍️ כותרת / טקסט
+          <button onClick={() => addText()} className="press rounded-lg border border-line px-3 py-1.5 hover:border-accent">
+            כותרת / טקסט
           </button>
-          <button onClick={() => setPresenting(true)} disabled={!sheet.items.length} className="press rounded-full border-2 border-line px-3 py-1.5 hover:border-accent disabled:opacity-40" data-sheet-present-btn>
-            🎬 מצב הצגה
+          <button onClick={() => setPresenting(true)} disabled={!sheet.items.length} className="press rounded-lg border border-line px-3 py-1.5 hover:border-accent disabled:opacity-40" data-sheet-present-btn>
+            מצב הצגה
           </button>
           {presenting && <SheetPresent sheet={sheet} onClose={() => setPresenting(false)} />}
-          <label className="inline-flex items-center gap-1 rounded-full border-2 border-line px-2 py-1">
+          <label className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1">
             <span className="text-xs text-muted">מספור:</span>
             <select value={sheet.numbering ?? "num"} onChange={(e) => set((s) => ({ ...s, numbering: e.target.value as SourceSheet["numbering"] }))} className="bg-transparent text-sm outline-none" data-sheet-numbering>
               <option value="num">1, 2, 3</option>
@@ -151,22 +172,27 @@ export default function SheetClient() {
               <option value="none">בלי</option>
             </select>
           </label>
-          <button onClick={() => window.print()} disabled={!sheet.items.length} className="press rounded-full border-2 border-line px-3 py-1.5 hover:border-accent disabled:opacity-40">
-            🖨️ הדפסה / PDF
+          <button onClick={() => window.print()} disabled={!sheet.items.length} className="press rounded-lg border border-line px-3 py-1.5 hover:border-accent disabled:opacity-40">
+            הדפסה / PDF
           </button>
-          <button onClick={copyText} disabled={!sheet.items.length} className="press rounded-full border-2 border-line px-3 py-1.5 hover:border-accent disabled:opacity-40">
-            {textCopied ? "✓ הועתק" : "📋 העתקה כטקסט"}
+          <button onClick={copyText} disabled={!sheet.items.length} className="press rounded-lg border border-line px-3 py-1.5 hover:border-accent disabled:opacity-40">
+            {textCopied ? "✓ הועתק" : "העתקה כטקסט"}
           </button>
           {canShare && (
-            <button onClick={share} disabled={!sheet.items.length || shareState === "busy"} className="press rounded-full bg-gradient-to-l from-bavli to-yerushalmi px-4 py-1.5 font-bold text-white shadow disabled:opacity-40">
-              {shareState === "copied" ? "✓ הקישור הועתק" : "🔗 שיתוף בקישור"}
+            <button onClick={() => void share(true)} disabled={!sheet.items.some((i) => i.kind === "source" && i.ref) || shareState === "busy"} title="בלי הטקסט עצמו: הוא נטען מחדש כשפותחים את הקישור" className="press rounded-lg border border-line px-3 py-1.5 hover:border-accent disabled:opacity-40" data-share-short>
+              קישור קצר
+            </button>
+          )}
+          {canShare && (
+            <button onClick={() => void share()} disabled={!sheet.items.length || shareState === "busy"} className="press rounded-lg bg-accent px-4 py-1.5 font-bold text-bg shadow disabled:opacity-40">
+              {shareState === "copied" ? "✓ הקישור הועתק" : "שיתוף בקישור"}
             </button>
           )}
         </div>
       </div>
       {shareUrl && (
         <div className="no-print animate-pop mb-6 rounded-2xl border border-line bg-surface p-3 text-xs">
-          <p className="mb-1 font-semibold">{shareState === "long" ? "⚠️ הדף ארוך מאוד — הקישור עלול לא לעבור בחלק מהאפליקציות. אפשר גם להדפיס ל-PDF." : "קישור לשיתוף (התוכן נמצא בקישור עצמו, לא נשמר בשרת):"}</p>
+          <p className="mb-1 font-semibold">{shareState === "long" ? "הדף ארוך מאוד — הקישור עלול לא לעבור בחלק מהאפליקציות. אפשר גם להדפיס ל-PDF." : "קישור לשיתוף (התוכן נמצא בקישור עצמו, לא נשמר בשרת):"}</p>
           <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} className="w-full rounded-lg border border-line bg-bg px-2 py-1 font-mono" dir="ltr" aria-label="קישור לשיתוף" />
           {shareUrl.length <= QR_MAX_BYTES ? (
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -214,6 +240,7 @@ export default function SheetClient() {
           {sheet.items.map((it, i) => (
             <li
               key={it.id}
+              data-sheet-item={it.id}
               draggable={dragId === it.id}
               onDragOver={(e) => {
                 if (!dragId) return;
@@ -235,6 +262,13 @@ export default function SheetClient() {
                 count={sheet.items.length}
                 onGrab={() => setDragId(it.id)}
                 onRelease={() => setDragId((d) => (d === it.id ? null : d))}
+                onTouchDrag={(x, y) => setOverId(document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-sheet-item]")?.dataset.sheetItem ?? null)}
+                onTouchDrop={() => {
+                  const to = sheet.items.findIndex((x) => x.id === overId);
+                  if (to !== -1 && to !== i) move(i, to);
+                  setDragId(null);
+                  setOverId(null);
+                }}
                 onMove={(to) => move(i, to)}
                 onRemove={() => remove(it.id)}
                 onAddText={() => addText(i)}
@@ -255,7 +289,7 @@ export default function SheetClient() {
             }}
             className="text-xs text-muted hover:text-[var(--c-bavli)]"
           >
-            🗑️ ניקוי הדף והתחלה מחדש
+            ניקוי הדף והתחלה מחדש
           </button>
         </div>
       )}
@@ -263,11 +297,11 @@ export default function SheetClient() {
   );
 }
 
-function ItemControls(p: { index: number; count: number; onGrab: () => void; onRelease: () => void; onMove: (to: number) => void; onRemove: () => void; onAddText: () => void }) {
+function ItemControls(p: { index: number; count: number; onGrab: () => void; onRelease: () => void; onMove: (to: number) => void; onRemove: () => void; onAddText: () => void; onTouchDrag: (x: number, y: number) => void; onTouchDrop: () => void }) {
   const btn = "flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-xs text-muted transition hover:border-accent hover:text-ink disabled:opacity-30";
   return (
     <div className="no-print absolute -top-3 end-4 flex gap-1 opacity-100 transition sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-      <button onMouseDown={p.onGrab} onMouseUp={p.onRelease} onTouchStart={p.onGrab} className={`${btn} cursor-grab`} aria-label="גרירה לסידור" title="גרירה לסידור">
+      <button onMouseDown={p.onGrab} onMouseUp={p.onRelease} onTouchStart={p.onGrab} onTouchMove={(e) => p.onTouchDrag(e.touches[0].clientX, e.touches[0].clientY)} onTouchEnd={p.onTouchDrop} onTouchCancel={p.onRelease} className={`${btn} touch-none cursor-grab`} aria-label="גרירה לסידור" title="גרירה לסידור">
         ⠿
       </button>
       <button onClick={() => p.onMove(p.index - 1)} disabled={p.index === 0} className={btn} aria-label="העברה למעלה">
@@ -288,13 +322,14 @@ function ItemControls(p: { index: number; count: number; onGrab: () => void; onR
 
 function SourceBlock({ item, number, onChange }: { item: SheetItem; number: string; onChange: (p: Partial<SheetItem>) => void }) {
   const [noteOpen, setNoteOpen] = useState(!!item.note);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const link = useMemo(() => studyLink(item.ref), [item.ref]);
   const style = KIND_STYLE[item.kind];
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-baseline gap-2">
         {number && (
-          <span className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-1 font-bold text-white print:border print:border-black print:text-black" style={{ background: style.color }} data-source-number>
+          <span className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-lg px-1 font-bold text-bg print:border print:border-black print:text-black" style={{ background: style.color }} data-source-number>
             {number}
           </span>
         )}
@@ -309,8 +344,10 @@ function SourceBlock({ item, number, onChange }: { item: SheetItem; number: stri
       </div>
       <div className={`font-serif leading-[1.9] ${item.kind === "comment" ? "text-[1.02rem]" : "text-xl"}`} dangerouslySetInnerHTML={{ __html: item.html }} />
       {noteOpen ? (
-        <div className="mt-3 rounded-2xl border-s-4 border-accent bg-accent-soft px-3 py-2 print:bg-transparent">
+        <div className="mt-3 rounded-e-lg border-s-4 border-accent bg-accent-soft px-3 py-2 print:bg-transparent">
+          <NoteTools target={noteRef} value={item.note ?? ""} onChange={(note) => onChange({ note: note.slice(0, 2000) })} />
           <textarea
+            ref={noteRef}
             value={item.note ?? ""}
             onChange={(e) => onChange({ note: e.target.value.slice(0, 2000) })}
             placeholder="שאלה לדיון, הערה, הקשר בין המקורות…"
@@ -318,7 +355,7 @@ function SourceBlock({ item, number, onChange }: { item: SheetItem; number: stri
             aria-label="הערה למקור"
             className="w-full resize-y bg-transparent text-sm outline-none print:hidden"
           />
-          {item.note && <p className="hidden whitespace-pre-wrap text-sm print:block">✎ {item.note}</p>}
+          {item.note && <p className="hidden whitespace-pre-wrap text-sm print:block">✎ <NoteText>{item.note}</NoteText></p>}
         </div>
       ) : (
         <button onClick={() => setNoteOpen(true)} className="no-print mt-2 text-xs text-muted hover:text-accent">
@@ -346,13 +383,13 @@ function TextBlock({ item, onChange }: { item: SheetItem; onChange: (p: Partial<
         <figure className="relative mt-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={safeSheetImage(item.image)} alt={item.title || "תמונה בדף המקורות"} className="mx-auto max-h-96 rounded-2xl border border-line" data-sheet-image />
-          <button type="button" onClick={() => onChange({ image: undefined })} className="no-print absolute end-2 top-2 rounded-full bg-surface/90 px-2 text-xs shadow" aria-label="הסרת התמונה">
+          <button type="button" onClick={() => onChange({ image: undefined })} className="no-print absolute end-2 top-2 rounded-lg bg-surface/90 px-2 text-xs shadow" aria-label="הסרת התמונה">
             ✕
           </button>
         </figure>
       )}
       <label className="no-print mt-1 inline-block cursor-pointer text-xs text-muted hover:text-accent">
-        🖼️ {item.image ? "החלפת תמונה" : "הוספת תמונה"}
+        <Icon name="image" /> {item.image ? "החלפת תמונה" : "הוספת תמונה"}
         <input
           type="file"
           accept="image/*"
@@ -392,16 +429,16 @@ function SheetVersions({ sheet }: { sheet: SourceSheet }) {
   };
   return (
     <details className="no-print mb-4 rounded-2xl border border-line bg-surface p-3 text-sm" data-sheet-versions>
-      <summary className="cursor-pointer font-semibold">🕓 גרסאות ({versions.length})</summary>
+      <summary className="cursor-pointer font-semibold">גרסאות ({versions.length})</summary>
       <div className="mt-2 flex flex-wrap gap-2">
         <input value={label} onChange={(e) => setLabel(e.target.value.slice(0, 60))} placeholder="שם לגרסה (לא חובה)" className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-2 py-1" aria-label="שם הגרסה" />
         <button
           type="button"
           onClick={() => (sheetVersionsStore.set((l) => pushVersion(l, sheet, label.trim() || "שמירה ידנית")), setLabel(""))}
-          className="press rounded-full bg-accent px-3 py-1 font-semibold text-bg"
+          className="press rounded-lg bg-accent px-3 py-1 font-semibold text-bg"
           data-sheet-version-save
         >
-          💾 שמירת גרסה
+          שמירת גרסה
         </button>
       </div>
       <ul className="mt-2 space-y-1">
@@ -430,13 +467,13 @@ function SheetVersions({ sheet }: { sheet: SourceSheet }) {
 
 function EmptyState() {
   return (
-    <div className="animate-fade-up rounded-3xl border-2 border-dashed border-line p-10 text-center">
-      <p className="text-6xl">📄</p>
+    <div className="animate-fade-up rounded-3xl border border-line p-10 text-center">
+      <p className="text-6xl"><Icon name="doc" /></p>
       <h2 className="mt-3 font-serif text-2xl font-bold">הדף עוד ריק</h2>
       <p className="mx-auto mt-2 max-w-md text-muted">
-        במסך הלימוד, לחצו על קטע ובחרו <b>״📄 דף מקורות״</b> — או הוסיפו פירוש מחלונית המפרשים, או מקבילה מחלונית הקישורים. כל מה שתאספו יופיע כאן, ותוכלו לסדר, להוסיף שאלות לדיון, להדפיס ולשתף.
+        במסך הלימוד, לחצו על קטע ובחרו <b>״דף מקורות״</b> — או הוסיפו פירוש מחלונית המפרשים, או מקבילה מחלונית הקישורים. כל מה שתאספו יופיע כאן, ותוכלו לסדר, להוסיף שאלות לדיון, להדפיס ולשתף.
       </p>
-      <Link href="/study/Genesis.1" className="press mt-5 inline-block rounded-full bg-accent px-5 py-2 font-bold text-bg">
+      <Link href="/study/Genesis.1" className="press mt-5 inline-block rounded-lg bg-accent px-5 py-2 font-bold text-bg">
         להתחיל ללמוד ←
       </Link>
     </div>
@@ -453,8 +490,8 @@ function SharedPreview({ sheet, mine, onClose }: { sheet: SourceSheet; mine: Sou
   let n = 0;
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <div className="no-print animate-pop mb-8 rounded-3xl border-2 border-accent bg-accent-soft p-4">
-        <p className="font-semibold">📬 דף מקורות ששותף איתכם · {sheet.items.length} פריטים</p>
+      <div className="no-print animate-pop mb-8 rounded-3xl border border-accent bg-accent-soft p-4">
+        <p className="font-semibold">דף מקורות ששותף איתכם · {sheet.items.length} פריטים</p>
         {done ? (
           <p className="mt-2 text-sm">
             {done}{" "}
@@ -464,16 +501,16 @@ function SharedPreview({ sheet, mine, onClose }: { sheet: SourceSheet; mine: Sou
           </p>
         ) : (
           <div className="mt-2 flex flex-wrap gap-2 text-sm">
-            <button onClick={() => take("replace")} className="press rounded-full bg-accent px-4 py-1.5 font-bold text-bg">
+            <button onClick={() => take("replace")} className="press rounded-lg bg-accent px-4 py-1.5 font-bold text-bg">
               שמירה כדף שלי
             </button>
             {mine.items.length > 0 && (
-              <button onClick={() => take("append")} className="press rounded-full border-2 border-accent px-4 py-1.5 font-semibold">
+              <button onClick={() => take("append")} className="press rounded-lg border border-accent px-4 py-1.5 font-semibold">
                 הוספה לדף שלי ({mine.items.length})
               </button>
             )}
-            <button onClick={() => window.print()} className="press rounded-full border-2 border-line px-4 py-1.5">
-              🖨️ הדפסה
+            <button onClick={() => window.print()} className="press rounded-lg border border-line px-4 py-1.5">
+              הדפסה
             </button>
             <button onClick={onClose} className="px-2 text-muted">
               לדף שלי
@@ -501,7 +538,7 @@ function SharedPreview({ sheet, mine, onClose }: { sheet: SourceSheet; mine: Sou
                 {it.heRef}
               </p>
               <div className="font-serif text-lg leading-[1.9]" dangerouslySetInnerHTML={{ __html: it.html }} />
-              {it.note && <p className="mt-2 whitespace-pre-wrap rounded-2xl bg-accent-soft px-3 py-2 text-sm">✎ {it.note}</p>}
+              {it.note && <p className="mt-2 whitespace-pre-wrap rounded-2xl bg-accent-soft px-3 py-2 text-sm">✎ <NoteText>{it.note}</NoteText></p>}
             </li>
           ),
         )}
@@ -538,10 +575,10 @@ function ImportSheet() {
   };
   return (
     <details className="no-print mb-4 text-sm" data-sheet-import>
-      <summary className="cursor-pointer text-muted hover:text-ink">📥 פתיחת דף מקישור ששותף</summary>
+      <summary className="cursor-pointer text-muted hover:text-ink">פתיחת דף מקישור ששותף</summary>
       <form onSubmit={go} className="mt-2 flex flex-wrap gap-2">
-        <input value={v} onChange={(e) => (setV(e.target.value), setBad(false))} dir="ltr" aria-label="קישור של דף מקורות" placeholder="https://…/sheet#s=…" className="min-w-0 flex-1 rounded-full border-2 border-line bg-surface px-3 py-1.5 outline-none focus:border-accent" />
-        <button type="submit" disabled={!v.trim()} className="press rounded-full bg-accent px-4 font-bold text-bg disabled:opacity-40">
+        <input value={v} onChange={(e) => (setV(e.target.value), setBad(false))} dir="ltr" aria-label="קישור של דף מקורות" placeholder="https://…/sheet#s=…" className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 outline-none focus:border-accent" />
+        <button type="submit" disabled={!v.trim()} className="press rounded-lg bg-accent px-4 font-bold text-bg disabled:opacity-40">
           פתיחה
         </button>
       </form>

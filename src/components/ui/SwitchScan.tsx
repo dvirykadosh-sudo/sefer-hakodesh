@@ -49,7 +49,7 @@ export default function SwitchScan({ seconds }: { seconds: number }) {
     return () => window.removeEventListener("keydown", on);
   }, []);
   return (
-    <p role="status" className="no-print pointer-events-none fixed start-3 top-16 z-[70] rounded-full border border-line bg-surface px-3 py-1 text-xs shadow" data-switch-scan>
+    <p role="status" className="no-print pointer-events-none fixed start-3 top-16 z-[70] rounded-lg border border-line bg-surface px-3 py-1 text-xs shadow" data-switch-scan>
       {paused ? "סריקה מושהית (Esc להמשך)" : "סריקה: רווח או Enter לבחירה, Esc להשהיה"}
     </p>
   );

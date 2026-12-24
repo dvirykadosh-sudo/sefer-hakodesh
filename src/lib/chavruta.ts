@@ -13,6 +13,10 @@ export interface ChavrutaLocal {
   follow: boolean;
 }
 
+/** כמה מחוברים עכשיו לחדר (לא נשמר בין ביקורים) */
+export const ROOM_ONLINE_EVENT = "chavruta:online";
+export const ROOM_TOGGLE_EVENT = "chavruta:toggle";
+
 export const chavrutaStore = createLocalStore<ChavrutaLocal>("sefer:chavruta", { clientId: "", name: "", roomId: null, follow: true });
 
 export function ensureClientId(): string {

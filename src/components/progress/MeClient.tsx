@@ -1,6 +1,9 @@
 "use client";
 
+import NoteText from "@/components/ui/NoteText";
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
+import TransferCard from "./TransferCard";
 import { useMemo, useState } from "react";
 import { hourProfile, monthlyReport, resetStats, statsStore, statsToCsv, studiedOnDay, summarize } from "@/lib/stats";
 import { toast } from "@/lib/toast";
@@ -24,12 +27,13 @@ import { renderShareImage, shareOrDownload } from "@/lib/browser-tools";
 
 const WEEKDAYS = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
 
-function Stat({ icon, value, label, i }: { icon: string; value: string | number; label: string; i: number }) {
+function Stat({ icon, value, label }: { icon: string; value: string | number; label: string }) {
   return (
-    <div className="animate-pop rounded-3xl border border-line bg-surface p-4 text-center shadow-sm" style={{ ["--i" as string]: i }}>
-      <p className="text-2xl">{icon}</p>
-      <p className="mt-1 font-serif text-3xl font-bold">{value}</p>
-      <p className="text-xs text-muted">{label}</p>
+    <div className="border-t-2 border-ink pt-3">
+      <p className="font-serif text-4xl font-bold">{value}</p>
+      <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+        <Icon name={icon} /> {label}
+      </p>
     </div>
   );
 }
@@ -95,49 +99,49 @@ export default function MeClient() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <header className="animate-fade-up">
-        <h1 className="orn-h font-serif text-4xl font-bold">🌱 הלימוד שלי</h1>
+        <h1 className="orn-h font-serif text-4xl font-bold">הלימוד שלי</h1>
         <p className="mt-1 text-muted">הכל נשמר בדפדפן שלך בלבד — בלי הרשמה ובלי מעקב. אפשר לגבות ולשחזר בתחתית הדף.</p>
         <button
           type="button"
-          className="press mt-2 rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent"
+          className="press mt-2 rounded-lg border border-line px-3 py-1 text-sm hover:border-accent"
           data-me-share-image
           onClick={async () => {
             try {
               const lines = [
-                `🔥 ${streak.streak} ימי רצף`,
-                `⏱️ ${hours ? `${hours} שעות ו-${sum.totalMinutes % 60} דקות` : `${sum.totalMinutes} דקות`} לימוד`,
-                `📖 ${sum.totalSegments.toLocaleString("he-IL")} קטעים`,
-                `✅ ${sum.refsCompleted} פרקים ודפים הושלמו`,
-                books.length ? `🏆 ספרים שהושלמו: ${books.slice(0, 4).map((b) => b.book.he).join(", ")}` : "",
+                `${streak.streak} ימי רצף`,
+                `${hours ? `${hours} שעות ו-${sum.totalMinutes % 60} דקות` : `${sum.totalMinutes} דקות`} לימוד`,
+                `${sum.totalSegments.toLocaleString("he-IL")} קטעים`,
+                `${sum.refsCompleted} פרקים ודפים הושלמו`,
+                books.length ? `ספרים שהושלמו: ${books.slice(0, 4).map((b) => b.book.he).join(", ")}` : "",
               ].filter(Boolean);
               const theme = document.documentElement.dataset.theme ?? "day";
-              const blob = await renderShareImage({ html: lines.join(" · "), heRef: "🌱 הלימוד שלי", subtitle: new Date().toLocaleDateString("he-IL", { dateStyle: "long" }), theme });
+              const blob = await renderShareImage({ html: lines.join(" · "), heRef: "הלימוד שלי", subtitle: new Date().toLocaleDateString("he-IL", { dateStyle: "long" }), theme });
               const r = await shareOrDownload(blob, "my-learning.png", "הלימוד שלי");
-              toast(r === "shared" ? "שותף ✨" : "התמונה ירדה למחשב", "🖼️");
+              toast(r === "shared" ? "שותף" : "התמונה ירדה למחשב", "🖼️");
             } catch {
               toast("לא הצלחנו ליצור תמונה — נסו שוב", "😕");
             }
           }}
         >
-          🖼️ הלימוד שלי כתמונת שיתוף
+          הלימוד שלי כתמונת שיתוף
         </button>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat i={0} icon="🔥" value={streak.streak} label={streak.learnedToday ? "ימי רצף (כולל היום)" : "ימי רצף — למדו היום!"} />
-        <Stat i={1} icon="⏱️" value={hours ? `${hours}:${String(sum.totalMinutes % 60).padStart(2, "0")}` : sum.totalMinutes} label={hours ? "שעות לימוד" : "דקות לימוד"} />
-        <Stat i={2} icon="📖" value={sum.totalSegments} label="קטעים שנלמדו" />
-        <Stat i={3} icon="✅" value={sum.refsCompleted} label="פרקים ודפים שהושלמו" />
-        <Stat i={4} icon="📝" value={`${writtenNotes} · ${highlights}`} label="הערות · הדגשות" />
-        <Stat i={5} icon="🔖" value={bookmarkCount} label="סימניות" />
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-4 sm:grid-cols-3 lg:grid-cols-6">
+        <Stat icon="🔥" value={streak.streak} label={streak.learnedToday ? "ימי רצף (כולל היום)" : "ימי רצף — למדו היום!"} />
+        <Stat icon="⏱️" value={hours ? `${hours}:${String(sum.totalMinutes % 60).padStart(2, "0")}` : sum.totalMinutes} label={hours ? "שעות לימוד" : "דקות לימוד"} />
+        <Stat icon="📖" value={sum.totalSegments} label="קטעים שנלמדו" />
+        <Stat icon="✅" value={sum.refsCompleted} label="פרקים ודפים שהושלמו" />
+        <Stat icon="📝" value={`${writtenNotes} · ${highlights}`} label="הערות · הדגשות" />
+        <Stat icon="🔖" value={bookmarkCount} label="סימניות" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card
-          title={heatWeeks === 12 ? "📅 12 השבועות האחרונים" : "📅 השנה האחרונה"}
+          title={heatWeeks === 12 ? "12 השבועות האחרונים" : "השנה האחרונה"}
           action={
             <span className="flex flex-wrap items-center gap-2 text-xs">
-              <button onClick={() => setHeatWeeks((w) => (w === 12 ? 53 : 12))} className="press rounded-full border border-line px-2.5 py-0.5 hover:border-accent" aria-pressed={heatWeeks === 53}>
+              <button onClick={() => setHeatWeeks((w) => (w === 12 ? 53 : 12))} className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent" aria-pressed={heatWeeks === 53}>
                 {heatWeeks === 12 ? "שנה שלמה" : "12 שבועות"}
               </button>
               <button
@@ -145,9 +149,9 @@ export default function MeClient() {
                   downloadText(statsToCsv(stats), "my-study-days.csv", "text/csv");
                   toast("קובץ CSV ירד", "⬇️");
                 }}
-                className="press rounded-full border border-line px-2.5 py-0.5 hover:border-accent"
+                className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent"
               >
-                CSV ⬇
+                CSV 
               </button>
               <button
                 onClick={() => {
@@ -156,7 +160,7 @@ export default function MeClient() {
                     toast("הסטטיסטיקה אופסה", "↺");
                   }
                 }}
-                className="press rounded-full border border-line px-2.5 py-0.5 text-muted hover:border-accent hover:text-ink"
+                className="press rounded-lg border border-line px-2.5 py-0.5 text-muted hover:border-accent hover:text-ink"
               >
                 איפוס
               </button>
@@ -183,7 +187,7 @@ export default function MeClient() {
                       onClick={() => setPickedDay((p) => (p === d.day ? null : d.day))}
                       title={`${d.day}: ${d.segments} קטעים${d.minutes ? `, ${d.minutes} דק׳` : ""}`}
                       aria-label={`${d.day}: ${d.segments} קטעים`}
-                      className={`h-4 w-4 rounded-[4px] transition hover:scale-125 ${pickedDay === d.day ? "ring-2 ring-[var(--gold)]" : ""}`}
+                      className={`h-4 w-4 rounded-[4px] transition ${pickedDay === d.day ? "ring-2 ring-[var(--gold)]" : ""}`}
                       style={{ background: level ? `color-mix(in oklab, var(--c-mishnah) ${25 + level * 18}%, var(--surface-2))` : "var(--surface-2)" }}
                     />
                   );
@@ -192,7 +196,7 @@ export default function MeClient() {
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">
-            {sum.bestDay ? `היום הכי פורה: ${sum.bestDay.day} — ${sum.bestDay.segments} קטעים` : "עוד אין נתונים — כל קטע שתלמדו יצבע כאן ריבוע 🌿"}
+            {sum.bestDay ? `היום הכי פורה: ${sum.bestDay.day} — ${sum.bestDay.segments} קטעים` : "עוד אין נתונים — כל קטע שתלמדו יצבע כאן ריבוע"}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <label htmlFor="day-pick" className="text-muted">
@@ -213,7 +217,7 @@ export default function MeClient() {
                       <Link href={studyHref(x.urlRef)} className="text-accent hover:underline">
                         {x.heRef}
                       </Link>
-                      <span className="text-xs text-muted"> ({x.kind === "completed" ? "✅ הושלם" : x.kind === "started" ? "התחלתם" : "חזרתם"})</span>
+                      <span className="text-xs text-muted"> ({x.kind === "completed" ? "הושלם" : x.kind === "started" ? "התחלתם" : "חזרתם"})</span>
                     </li>
                   ))}
                 </ul>
@@ -224,7 +228,7 @@ export default function MeClient() {
           )}
         </Card>
 
-        <Card title="📚 לפי תחום">
+        <Card title="לפי תחום">
           {sum.byCorpus.length === 0 ? (
             <p className="text-sm text-muted">עוד לא למדתם — התחילו מהספרייה.</p>
           ) : (
@@ -233,7 +237,7 @@ export default function MeClient() {
                 <li key={c.corpus}>
                   <div className="flex justify-between text-sm">
                     <span>
-                      {c.corpus === "OTHER" ? "📘 אחר" : `${CORPUS_STYLE[c.corpus as Corpus].icon} ${CORPUS_LABELS[c.corpus as Corpus]}`}
+                      {c.corpus === "OTHER" ? "אחר" : CORPUS_LABELS[c.corpus as Corpus]}
                     </span>
                     <span className="text-muted">
                       {c.refs} נלמדו · {c.completed} הושלמו
@@ -250,7 +254,7 @@ export default function MeClient() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="🕰️ באיזו שעה אני לומד">
+        <Card title="באיזו שעה אני לומד">
           {hoursP.peak === null ? (
             <p className="text-sm text-muted">השעות יימדדו מעכשיו — כל דקת לימוד נרשמת לפי השעה ביום.</p>
           ) : (
@@ -273,7 +277,7 @@ export default function MeClient() {
             </>
           )}
         </Card>
-        <Card title="📑 דוח חודשי">
+        <Card title="דוח חודשי">
           {months.length === 0 ? (
             <p className="text-sm text-muted">אחרי שתלמדו, אפשר יהיה להוריד כאן דוח לכל חודש.</p>
           ) : (
@@ -295,9 +299,9 @@ export default function MeClient() {
                   downloadText(monthlyReport(stats, m), `study-report-${m}.md`);
                   toast("הדוח ירד", "⬇️");
                 }}
-                className="press rounded-full bg-accent px-4 py-1 font-semibold text-bg"
+                className="press rounded-lg bg-accent px-4 py-1 font-semibold text-bg"
               >
-                הורדת הדוח ⬇
+                הורדת הדוח 
               </button>
             </div>
           )}
@@ -306,7 +310,7 @@ export default function MeClient() {
       </div>
 
       <Card
-        title="🗓️ התוכניות שלי"
+        title="התוכניות שלי"
         action={
           <Link href="/plans" className="text-sm font-semibold text-accent hover:underline">
             {plans.length ? "ניהול ותוכנית חדשה ←" : "בחירת תוכנית ←"}
@@ -323,22 +327,22 @@ export default function MeClient() {
                 <li key={p.id} className="rounded-2xl bg-surface-2/60 p-4">
                   <p className="flex items-center justify-between font-semibold">
                     <span>
-                      {p.emoji} {p.title}
+                      <Icon name={p.emoji} /> {p.title}
                     </span>
                     <span className="text-sm text-muted">{pr.percent}%</span>
                   </p>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface">
-                    <div className="h-full rounded-full bg-gradient-to-l from-tanakh to-mishnah" style={{ width: `${pr.percent}%` }} />
+                    <div className="h-full rounded-full bg-accent" style={{ width: `${pr.percent}%` }} />
                   </div>
                   {pr.complete ? (
                     <Link href={`/siyum?title=${encodeURIComponent(p.title)}&detail=${encodeURIComponent(`${pr.total} יחידות לימוד`)}`} className="mt-3 inline-block text-sm font-bold text-accent">
-                      🎉 הושלם! לתעודת הסיום ←
+                      הושלם! לתעודת הסיום ←
                     </Link>
                   ) : (
                     <div className="mt-3 flex flex-wrap gap-1.5 text-sm">
                       <span className="text-xs text-muted">להיום:</span>
                       {pr.today.map((u) => (
-                        <Link key={u} href={studyHref(u)} className="press rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs hover:border-accent">
+                        <Link key={u} href={studyHref(u)} className="press rounded-lg border border-line bg-surface px-2.5 py-0.5 text-xs hover:border-accent">
                           {heRefFromUrl(u)}
                         </Link>
                       ))}
@@ -354,17 +358,17 @@ export default function MeClient() {
       <AchievementsCard />
       <BookmarksHistory />
 
-      <Card title="🏆 סיומים">
+      <Card title="סיומים">
         {books.length === 0 && sum.completed.length === 0 ? (
-          <p className="text-sm text-muted">כשתסיימו פרק — הוא יופיע כאן. סיום ספר שלם או מסכת מזכה בתעודת סיום 📜</p>
+          <p className="text-sm text-muted">כשתסיימו פרק — הוא יופיע כאן. סיום ספר שלם או מסכת מזכה בתעודת סיום</p>
         ) : (
           <>
             {books.length > 0 && (
               <ul className="mb-3 flex flex-wrap gap-2">
                 {books.map(({ book, at }) => (
                   <li key={book.en}>
-                    <Link href={`/siyum?title=${encodeURIComponent(book.he)}&at=${at}`} className="press flex items-center gap-2 rounded-2xl border-2 border-gold bg-surface px-4 py-2 font-semibold shadow-sm hover:scale-[1.03]">
-                      📜 {book.he} — לתעודה
+                    <Link href={`/siyum?title=${encodeURIComponent(book.he)}&at=${at}`} className="press flex items-center gap-2 rounded-2xl border border-gold bg-surface px-4 py-2 font-semibold shadow-sm">
+                      <Icon name="scroll" /> {book.he} — לתעודה
                     </Link>
                   </li>
                 ))}
@@ -373,7 +377,7 @@ export default function MeClient() {
             <ul className="flex flex-wrap gap-1.5">
               {sum.completed.slice(0, 40).map((c) => (
                 <li key={c.urlRef}>
-                  <Link href={studyHref(c.urlRef)} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs hover:text-accent">
+                  <Link href={studyHref(c.urlRef)} className="rounded-lg bg-surface-2 px-2.5 py-0.5 text-xs hover:text-accent">
                     ✓ {c.heRef}
                   </Link>
                 </li>
@@ -385,22 +389,22 @@ export default function MeClient() {
       </Card>
 
       <Card
-        title={`📝 ההערות שלי (${Object.keys(notes).length})`}
+        title={`ההערות שלי (${Object.keys(notes).length})`}
         action={
           Object.keys(notes).length > 0 && (
             <button onClick={() => downloadText(notesToMarkdown(Object.values(notes)), "my-notes.md")} className="text-sm font-semibold text-accent hover:underline">
-              ⬇️ ייצוא (Markdown)
+              ייצוא (Markdown)
             </button>
           )
         }
       >
         {Object.keys(notes).length === 0 ? (
-          <p className="text-sm text-muted">במסך הלימוד, בחרו קטע ← הדגשה בצבע או 📝 הערה. כל ההערות יתאספו כאן.</p>
+          <p className="text-sm text-muted">במסך הלימוד, בחרו קטע ← הדגשה בצבע או הערה. כל ההערות יתאספו כאן.</p>
         ) : (
           <>
-            <input value={noteFilter} onChange={(e) => setNoteFilter(e.target.value)} placeholder='חיפוש בהערות… למשל: אור "ויהי ערב" -חושך ספר:בראשית' aria-label="חיפוש בהערות" className="mb-1 w-full rounded-xl border-2 border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent" data-note-search />
+            <input value={noteFilter} onChange={(e) => setNoteFilter(e.target.value)} placeholder='חיפוש בהערות… למשל: אור "ויהי ערב" -חושך ספר:בראשית' aria-label="חיפוש בהערות" className="mb-1 w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent" data-note-search />
             <div className="mb-2 flex flex-wrap items-center gap-3 text-xs text-muted" data-note-advanced>
-              <span title="כמה מילים = כולן · &quot;ביטוי&quot; = מדויק · -מילה = בלי · ספר:שם = רק בספר">💡 מילים · &quot;ביטוי&quot; · -בלי · ספר:שם</span>
+              <span title="כמה מילים = כולן · &quot;ביטוי&quot; = מדויק · -מילה = בלי · ספר:שם = רק בספר">מילים · &quot;ביטוי&quot; · -בלי · ספר:שם</span>
               <label className="inline-flex items-center gap-1">
                 תקופה:
                 <select value={notePeriod} onChange={(e) => setNotePeriod(Number(e.target.value))} className="rounded-lg border border-line bg-bg px-1 py-0.5" data-note-period>
@@ -417,22 +421,22 @@ export default function MeClient() {
             </div>
             <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs" data-note-filters>
               {allTags.map(([t, n]) => (
-                <button key={t} type="button" aria-pressed={noteTag === t} onClick={() => setNoteTag(noteTag === t ? null : t)} className={`press rounded-full border px-2 py-0.5 ${noteTag === t ? "border-accent bg-accent-soft font-bold" : "border-line"}`} data-note-tag>
+                <button key={t} type="button" aria-pressed={noteTag === t} onClick={() => setNoteTag(noteTag === t ? null : t)} className={`press rounded-lg border px-2 py-0.5 ${noteTag === t ? "border-accent bg-accent-soft font-bold" : "border-line"}`} data-note-tag>
                   #{t} <span className="text-muted">{n}</span>
                 </button>
               ))}
               {HIGHLIGHT_COLORS.filter((c) => Object.values(notes).some((n) => n.color === c.id)).map((c) => (
-                <button key={c.id} type="button" aria-pressed={noteColor === c.id} aria-label={`רק הדגשות: ${highlightLabel(c.id, settingsStore.get())}`} title={highlightLabel(c.id, settingsStore.get())} onClick={() => setNoteColor(noteColor === c.id ? null : c.id)} className={`h-6 w-6 rounded-full border-2 ${noteColor === c.id ? "border-ink" : "border-transparent"}`} style={{ background: c.css }} />
+                <button key={c.id} type="button" aria-pressed={noteColor === c.id} aria-label={`רק הדגשות: ${highlightLabel(c.id, settingsStore.get())}`} title={highlightLabel(c.id, settingsStore.get())} onClick={() => setNoteColor(noteColor === c.id ? null : c.id)} className={`h-6 w-6 rounded-full border ${noteColor === c.id ? "border-ink" : "border-transparent"}`} style={{ background: c.css }} />
               ))}
             </div>
             <ul className="space-y-2">
               {noteList.map((n) => (
-                <li key={n.ref} className="rounded-2xl border border-line p-3" style={{ borderInlineStartWidth: 5, borderInlineStartColor: HIGHLIGHT_COLORS.find((c) => c.id === n.color)?.css ?? "var(--line)" }}>
+                <li key={n.ref} className="rounded-e-lg border border-line p-3" style={{ borderInlineStartWidth: 5, borderInlineStartColor: HIGHLIGHT_COLORS.find((c) => c.id === n.color)?.css ?? "var(--line)" }}>
                   <Link href={studyHref(`${n.urlRef}.${n.segment}`)} className="text-sm font-semibold hover:text-accent">
                     {n.heRef}
                   </Link>
                   <p className="text-source mt-1 line-clamp-2 text-sm text-ink/70">{n.excerpt}</p>
-                  {n.note && <p className="mt-1 whitespace-pre-wrap text-sm">📝 {n.note}</p>}
+                  {n.note && <p className="mt-1 whitespace-pre-wrap text-sm"><Icon name="note" /> <NoteText>{n.note}</NoteText></p>}
                 </li>
               ))}
             </ul>
@@ -441,7 +445,7 @@ export default function MeClient() {
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card title="⏰ תזכורת יומית">
+        <Card title="תזכורת יומית">
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label className="flex items-center gap-2">
               <input
@@ -456,7 +460,7 @@ export default function MeClient() {
               />
               להזכיר לי כל יום בשעה
             </label>
-            <input type="time" aria-label="שעת התזכורת" value={reminder.time} onChange={(e) => reminderStore.set((s) => ({ ...s, time: e.target.value || "20:30", lastShown: undefined, shownSlots: undefined }))} className="rounded-lg border-2 border-line bg-bg px-2 py-1" />
+            <input type="time" aria-label="שעת התזכורת" value={reminder.time} onChange={(e) => reminderStore.set((s) => ({ ...s, time: e.target.value || "20:30", lastShown: undefined, shownSlots: undefined }))} className="rounded-lg border border-line bg-bg px-2 py-1" />
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-reminder-extra>
             <span className="text-muted">ועוד:</span>
@@ -467,7 +471,7 @@ export default function MeClient() {
                   aria-label={`תזכורת נוספת ${i + 1}`}
                   value={t}
                   onChange={(e) => reminderStore.set((s) => ({ ...s, extraTimes: (s.extraTimes ?? []).map((x, j) => (j === i ? e.target.value || x : x)), shownSlots: undefined }))}
-                  className="rounded-lg border-2 border-line bg-bg px-2 py-0.5"
+                  className="rounded-lg border border-line bg-bg px-2 py-0.5"
                 />
                 <button type="button" onClick={() => reminderStore.set((s) => ({ ...s, extraTimes: (s.extraTimes ?? []).filter((_, j) => j !== i) }))} aria-label={`הסרת תזכורת נוספת ${i + 1}`} className="text-xs text-muted">
                   ✕
@@ -475,7 +479,7 @@ export default function MeClient() {
               </span>
             ))}
             {(reminder.extraTimes ?? []).length < 4 && (
-              <button type="button" onClick={() => reminderStore.set((s) => ({ ...s, extraTimes: [...(s.extraTimes ?? []), "07:30"] }))} className="rounded-full border border-line px-2 py-0.5 text-xs hover:border-accent" data-reminder-add>
+              <button type="button" onClick={() => reminderStore.set((s) => ({ ...s, extraTimes: [...(s.extraTimes ?? []), "07:30"] }))} className="rounded-lg border border-line px-2 py-0.5 text-xs hover:border-accent" data-reminder-add>
                 + תזכורת נוספת ביום
               </button>
             )}
@@ -487,7 +491,7 @@ export default function MeClient() {
               maxLength={120}
               onChange={(e) => reminderStore.set((s) => ({ ...s, text: e.target.value }))}
               placeholder={DEFAULT_REMINDER_TEXT}
-              className="mt-1 w-full rounded-lg border-2 border-line bg-bg px-2 py-1 text-sm outline-none focus:border-accent"
+              className="mt-1 w-full rounded-lg border border-line bg-bg px-2 py-1 text-sm outline-none focus:border-accent"
             />
           </label>
           <p className="mt-2 text-xs text-muted">
@@ -497,18 +501,19 @@ export default function MeClient() {
                 ? "ההתראה מופיעה כשהאתר פתוח (או מותקן כאפליקציה), ורק אם עוד לא למדתם באותו יום."
                 : "הדפדפן לא תומך בהתראות — תופיע תזכורת בתוך האתר."}
           </p>
-          <button onClick={() => downloadText(reminderIcs(reminder.time, location.origin, reminderText(reminder)), "limud-yomi.ics", "text/calendar")} className="press mt-3 rounded-full border-2 border-accent px-4 py-1.5 text-sm font-semibold text-accent">
-            📅 הוספה ליומן (עובד גם כשהאתר סגור)
+          <button onClick={() => downloadText(reminderIcs(reminder.time, location.origin, reminderText(reminder)), "limud-yomi.ics", "text/calendar")} className="press mt-3 rounded-lg border border-accent px-4 py-1.5 text-sm font-semibold text-accent">
+            הוספה ליומן (עובד גם כשהאתר סגור)
           </button>
         </Card>
 
-        <Card title="💾 גיבוי ושחזור">
+        <Card title="גיבוי ושחזור">
           <p className="text-sm text-muted">כל הנתונים (התקדמות, הערות, תוכניות, דף מקורות, הגדרות) בקובץ אחד — להעברה למכשיר אחר.</p>
           {backupDue(lastBackup, Object.keys(stats.refs).length > 0) && (
             <p role="status" className="mt-2 rounded-2xl border border-gold/60 bg-accent-soft px-3 py-2 text-sm" data-backup-reminder>
-              🗓️ {lastBackup ? `הגיבוי האחרון היה לפני ${Math.floor((Date.now() - lastBackup) / 86_400_000)} ימים` : "עוד לא גיביתם"} — מומלץ לגבות פעם בשבוע (הנתונים נשמרים רק בדפדפן הזה).
+              <Icon name="calendar" /> {lastBackup ? `הגיבוי האחרון היה לפני ${Math.floor((Date.now() - lastBackup) / 86_400_000)} ימים` : "עוד לא גיביתם"} — מומלץ לגבות פעם בשבוע (הנתונים נשמרים רק בדפדפן הזה).
             </p>
           )}
+          <TransferCard />
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={() => {
@@ -520,12 +525,12 @@ export default function MeClient() {
                 downloadText(JSON.stringify({ app: "sefer-hakodesh", version: 1, exportedAt: new Date().toISOString(), data }, null, 2), "sefer-backup.json", "application/json");
                 lastBackupStore.set(Date.now());
               }}
-              className="press rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-bg"
+              className="press rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-bg"
             >
-              ⬇️ גיבוי
+              גיבוי
             </button>
-            <label className="press cursor-pointer rounded-full border-2 border-line px-4 py-1.5 text-sm">
-              ⬆️ שחזור מקובץ
+            <label className="press cursor-pointer rounded-lg border border-line px-4 py-1.5 text-sm">
+              שחזור מקובץ
               <input
                 type="file"
                 accept="application/json,.json"

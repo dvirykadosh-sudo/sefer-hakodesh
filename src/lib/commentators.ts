@@ -124,6 +124,7 @@ export interface CommentatorInfo {
 const PRIMARY = new Set([
   "Rashi", "Tosafot", "Onkelos", "Targum Jonathan", "Targum Jerusalem", "Ramban", "Ibn Ezra", "Rashbam", "Sforno",
   "Rashba", "Ritva", "Ran", "Chiddushei Ramban", "Rabbeinu Chananel", "Bartenura", "Rambam", "Rabbeinu Yonah",
+  "Or HaChaim", "Kli Yakar", "Chizkuni", "Mareh HaPanim", "Ba'er Hetev",
   "Tosafot Yom Tov", "Penei Moshe", "Korban HaEdah", "Metzudat David", "Radak",
   // משנה תורה, שולחן ערוך, מדרש רבה
   "Hasagot HaRa'avad", "Maggid Mishneh", "Kessef Mishneh", "Lechem Mishneh", "Turei Zahav", "Siftei Kohen", "Magen Avraham", "Mishnah Berurah", "Matnot Kehunah", "Etz Yosef",

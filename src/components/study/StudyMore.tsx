@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { equalGematria, qereKetivPairs } from "@/lib/reading-tools";
@@ -10,9 +11,9 @@ import { stripHtml } from "@/lib/text-utils";
 import { textCounts } from "@/lib/lashon";
 import { copyText, toast } from "@/lib/toast";
 import { downloadText } from "@/lib/browser-tools";
+import OutsideLinks from "./OutsideLinks";
 import type { StudyText } from "@/lib/sefaria";
-import { PairDialog, SugyaDialog, TimelineDialog } from "./StudyMaps";
-import ScanDialog from "./ScanDialog";
+import dynamic from "next/dynamic";
 import InfoDialog from "@/components/ui/InfoDialog";
 import { esc, wordDoc } from "@/components/progress/MeExtras";
 
@@ -23,7 +24,12 @@ type Seg = { n: number; label: string; html: string };
 const item = "block w-full rounded-lg px-3 py-1.5 text-start text-sm hover:bg-surface-2";
 
 /** תפריט "עוד" במסך הלימוד: קטע אקראי, העתקה בלי ניקוד, ייצוא ל-Word/טקסט, הדפסת חוברת A5, שאל על הקטע, ספירת מילים, הקדשה */
-export default function StudyMore({ text, segments, urlRef, heRef, segment, segLabel, onSegment }: { text: StudyText; segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
+const PairDialog = dynamic(() => import("./StudyMapDialogs").then((m) => m.PairDialog), { ssr: false });
+const SugyaDialog = dynamic(() => import("./StudyMapDialogs").then((m) => m.SugyaDialog), { ssr: false });
+const TimelineDialog = dynamic(() => import("./StudyMapDialogs").then((m) => m.TimelineDialog), { ssr: false });
+const ScanDialog = dynamic(() => import("./ScanDialog"), { ssr: false });
+
+export default function StudyMore({ onBook, onVoice, text, segments, urlRef, heRef, segment, segLabel, onSegment }: { onBook: () => void; onVoice: () => void; text: StudyText; segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
   const dedications = dedicationsStore.use();
   const dedication = dedications[urlRef];
   const counts = useMemo(() => textCounts(segments.map((s) => stripHtml(s.html)).join(" ")), [segments]);
@@ -72,10 +78,10 @@ export default function StudyMore({ text, segments, urlRef, heRef, segment, segL
           setShift(r.right - Math.max(col.left + width + 8, Math.min(r.right, col.right - 8)));
         }}
       >
-        <summary className="press flex h-8 cursor-pointer list-none items-center gap-1 rounded-full border-2 border-line px-3 text-xs font-semibold hover:border-accent [&::-webkit-details-marker]:hidden">⋯ עוד</summary>
+        <summary className="press flex h-8 cursor-pointer list-none items-center gap-1 rounded-lg border border-line px-3 text-xs font-semibold hover:border-accent [&::-webkit-details-marker]:hidden">⋯ עוד</summary>
         <div className="scrollbar-thin absolute z-40 mt-1 max-h-[65vh] w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-xl" style={{ insetInlineStart: shift }} onClick={close}>
           <button type="button" className={item} onClick={() => segments.length > 1 && onSegment(segments[Math.floor(Math.random() * segments.length)].n)}>
-            🎲 קטע אקראי מהפרק
+            קטע אקראי מהפרק
           </button>
           <button type="button" className={item} disabled={!cur} onClick={() => cur && copyText(`${stripHtml(applyNikud(cur.html, "none"))}\n(${heRef}, ${cur.label})`, "הקטע הועתק בלי ניקוד")}>
             ⧉ העתקת הקטע בלי ניקוד
@@ -84,10 +90,10 @@ export default function StudyMore({ text, segments, urlRef, heRef, segment, segL
             ⧉ העתקת כל הפרק
           </button>
           <button type="button" className={item} onClick={() => downloadText(wordDoc(heRef, `<h1>${esc(heRef)}</h1>${segments.map((s) => `<p><b>(${esc(s.label)})</b> ${esc(stripHtml(s.html))}</p>`).join("")}<p style="color:#777">ספר הקודש · ${esc(location.origin)}</p>`), `${fileBase}.doc`, "application/msword")}>
-            📝 ייצוא ל-Word
+            ייצוא ל-Word
           </button>
           <button type="button" className={item} onClick={() => downloadText(`${heRef}\n\n${segments.map((s) => `(${s.label}) ${stripHtml(s.html)}`).join("\n\n")}\n`, `${fileBase}.txt`, "text/plain")}>
-            📃 ייצוא לקובץ טקסט
+            ייצוא לקובץ טקסט
           </button>
           <button
             type="button"
@@ -106,37 +112,47 @@ export default function StudyMore({ text, segments, urlRef, heRef, segment, segL
               window.print();
             }}
           >
-            📖 הדפסה כחוברת A5
+            הדפסה כחוברת A5
           </button>
           <button type="button" className={item} onClick={printDesigned} data-print-designed>
-            📕 PDF מעוצב (עם עמוד שער)
+            PDF מעוצב (עם עמוד שער)
           </button>
           <button type="button" className={item} disabled={!cur} onClick={() => setPanel("gem")} data-gematria-equal>
-            🔢 גימטריה שווה בקטע
+            גימטריה שווה בקטע
           </button>
           {qk.length > 0 && (
             <button type="button" className={item} onClick={() => setPanel("qk")} data-qere-ketiv>
-              ✍️ קרי וכתיב בפרק ({qk.length})
+              קרי וכתיב בפרק ({qk.length})
             </button>
           )}
           {text.commentators.length > 1 && (
             <button type="button" className={item} onClick={() => setPanel("timeline")} data-open-timeline>
-              ⏳ ציר הדורות של הפרק
+              ציר הדורות של הפרק
             </button>
           )}
           {text.isTalmud && (
             <button type="button" className={item} onClick={() => setPanel("sugya")} data-open-sugya>
-              🌳 מבנה הסוגיה
+              מבנה הסוגיה
             </button>
           )}
           <button type="button" className={item} onClick={() => setPanel("scan")} data-open-scan>
-            📷 הדף המקורי (דפוס או כתב יד)
+            הדף המקורי (דפוס או כתב יד)
           </button>
+          <button type="button" className={item} onClick={(e) => { e.currentTarget.closest("details")!.open = false; onBook(); }} data-open-book-mode>
+            מצב ספר, עם דפדוף
+          </button>
+          <Link href={`/screen/${urlRef}${segment > 1 ? `.${segment}` : ""}`} className={item} data-open-screen>
+            מסך גדול לבית כנסת או לכיתה
+          </Link>
+          <button type="button" className={item} onClick={(e) => { e.currentTarget.closest("details")!.open = false; onVoice(); }} data-open-voice>
+            פקודות קוליות
+          </button>
+          <OutsideLinks urlRef={urlRef} className={item} />
           <button type="button" className={item} onClick={() => setPanel("pair")} data-open-pair>
-            👥 לימוד בזוג על המכשיר הזה
+            לימוד בזוג על המכשיר הזה
           </button>
           <Link href={`/ask?q=${encodeURIComponent(`${heRef} ${segLabel}`)}`} className={item}>
-            ✦ שאל על הקטע הזה
+            שאל על הקטע הזה
           </Link>
           <button
             type="button"
@@ -153,7 +169,7 @@ export default function StudyMore({ text, segments, urlRef, heRef, segment, segL
               toast(t.trim() ? "ההקדשה נשמרה" : "ההקדשה הוסרה", "🕯️");
             }}
           >
-            🕯️ {dedication ? "עריכת ההקדשה" : "הקדשת הלימוד"}
+            <Icon name="candle" /> {dedication ? "עריכת ההקדשה" : "הקדשת הלימוד"}
           </button>
           <p className="border-t border-line px-3 pt-1.5 text-xs text-muted" data-chapter-counts>
             בפרק: {counts.words.toLocaleString("he-IL")} מילים · {counts.letters.toLocaleString("he-IL")} אותיות · {segments.length} קטעים
@@ -177,7 +193,7 @@ export default function StudyMore({ text, segments, urlRef, heRef, segment, segL
                 <ul className="mt-2 space-y-1">
                   {gem.groups.map((g) => (
                     <li key={g.value} className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-accent-soft px-2 font-bold tabular-nums">{g.value}</span>
+                      <span className="rounded-lg bg-accent-soft px-2 font-bold tabular-nums">{g.value}</span>
                       <span className="font-serif">{g.words.join(" = ")}</span>
                     </li>
                   ))}
@@ -212,8 +228,8 @@ export default function StudyMore({ text, segments, urlRef, heRef, segment, segL
         </InfoDialog>
       )}
       {dedication && (
-        <span className="rounded-full border border-gold/50 px-2.5 py-0.5 text-xs text-gold" data-dedication>
-          🕯️ {dedication}
+        <span className="rounded-lg border border-gold/50 px-2.5 py-0.5 text-xs text-gold" data-dedication>
+          <Icon name="candle" /> {dedication}
         </span>
       )}
     </>

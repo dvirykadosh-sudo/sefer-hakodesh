@@ -10,7 +10,7 @@ const base = (
 ).replace(/\/$/, "");
 const maxArg = process.argv.indexOf("--max");
 const MAX = maxArg > 0 ? Number(process.argv[maxArg + 1]) || 150 : 150;
-const SAMPLE_ONLY = /^\/(study|compare|book)\//;
+const SAMPLE_ONLY = /^\/(study|compare|book|texts\/[a-z]+)\//;
 const SKIP =
   /^\/(api\/|_next\/|admin|random)|\.(png|svg|ico|xml|txt|csv|ics|webmanifest)$/;
 
@@ -55,7 +55,16 @@ async function main() {
       signal: AbortSignal.timeout(30_000),
     });
     if (!sm.ok) throw new Error(String(sm.status));
-    for (const p of sitemapPaths(await sm.text()))
+    // sitemap.xml הוא אינדקס: קוראים גם את הקבצים שהוא מפנה אליהם
+    const top = sitemapPaths(await sm.text());
+    const nested = await Promise.all(
+      top.filter((p) => /^\/sitemaps\/.+\.xml$/.test(p)).map(async (p) => {
+        const r = await fetch(base + p, { signal: AbortSignal.timeout(30_000) });
+        if (!r.ok) throw new Error(`${p}: ${r.status}`);
+        return sitemapPaths(await r.text());
+      }),
+    );
+    for (const p of [...top.filter((x) => !x.startsWith("/sitemaps/")), ...nested.flat()])
       if (!seen.has(p) && !SKIP.test(p.split("?")[0]) && allowSample(p)) {
         seen.add(p);
         queue.push({ path: p, from: "sitemap.xml" });

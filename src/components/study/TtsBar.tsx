@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 
 const fmt = (ms: number) => {
@@ -46,11 +47,11 @@ export default function TtsBar({
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const btn = "press flex h-9 min-w-9 items-center justify-center rounded-full border border-line px-2 hover:border-accent";
+  const btn = "press flex h-9 min-w-9 items-center justify-center rounded-lg border border-line px-2 hover:border-accent";
   return (
-    <div role="region" aria-label="בקרת הקראה" className="no-print animate-pop fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-full border-2 border-gold/60 bg-surface px-3 py-1.5 text-sm shadow-2xl lg:bottom-6" data-tts-bar>
+    <div role="region" aria-label="בקרת הקראה" className="no-print animate-pop fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-lg border border-gold/60 bg-surface px-3 py-1.5 text-sm shadow-2xl lg:bottom-6" data-tts-bar>
       <span className="px-1 font-semibold" aria-live="polite">
-        🔊 {label}
+        <Icon name="sound" /> {label}
       </span>
       <span className="tabular-nums text-xs text-muted" data-tts-elapsed>
         {startedAt ? fmt(now - startedAt) : "0:00"}
@@ -65,10 +66,10 @@ export default function TtsBar({
         ←
       </button>
       <button type="button" onClick={onLoop} aria-pressed={loop} className={`${btn} ${loop ? "border-accent bg-accent-soft" : ""}`} aria-label="חזרה על הקטע בלולאה" title="חזרה על הקטע בלולאה">
-        🔁
+        <Icon name="repeat" />
       </button>
       <button type="button" onClick={onSlow} className={btn} title="שוב, לאט — לקטע קשה" aria-label="הקראת הקטע שוב לאט" data-tts-slow>
-        🐢
+        <Icon name="clock" />
       </button>
       <span className="flex items-center gap-0.5 text-xs" data-tts-rate>
         <button type="button" onClick={() => onRate(Math.max(0.5, +(rate - 0.1).toFixed(2)))} className={btn} aria-label="האטה">
@@ -80,18 +81,18 @@ export default function TtsBar({
         </button>
       </span>
       <button type="button" onClick={onCaptions} aria-pressed={captions} className={`${btn} ${captions ? "border-accent bg-accent-soft" : ""}`} title="כתוביות גדולות" aria-label="כתוביות גדולות" data-tts-captions>
-        💬
+        <Icon name="chat" />
       </button>
       <button type="button" onClick={onAudioOnly} className={btn} title="שמע בלבד — מסך כהה" aria-label="מצב שמע בלבד" data-tts-audio-only>
-        🌑
+        <Icon name="moon" />
       </button>
       <label className="flex items-center gap-1 text-xs">
-        <span aria-hidden>🌙</span>
+        <span aria-hidden><Icon name="moon" /></span>
         <span className="sr-only">טיימר שינה</span>
         <select
           value={sleepAt ? String(Math.max(1, Math.round((sleepAt - now) / 60000))) : "0"}
           onChange={(e) => onSleep(Number(e.target.value))}
-          className="rounded-full border border-line bg-bg px-1 py-1"
+          className="rounded-lg border border-line bg-bg px-1 py-1"
           data-tts-sleep
         >
           <option value="0">בלי טיימר</option>

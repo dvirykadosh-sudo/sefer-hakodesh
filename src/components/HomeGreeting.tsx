@@ -22,7 +22,7 @@ export default function HomeGreeting() {
     setTxt(`${greeting(d.getHours())}${name ? `, ${name}` : ""}${heb ? ` · ${heb}` : ""}`);
   }, []);
   return (
-    <p className="min-h-[1.25rem] text-sm text-gold" aria-live="off">
+    <p className="min-h-[1.25rem] text-base text-muted" aria-live="off">
       {txt}
     </p>
   );

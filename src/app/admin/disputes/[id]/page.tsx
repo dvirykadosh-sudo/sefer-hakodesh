@@ -22,7 +22,7 @@ export default async function EditDisputePage({ params }: { params: Promise<{ id
   if (!d) notFound();
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="mb-6 font-serif text-4xl font-bold">✏️ עריכה: {d.topic}</h1>
+      <h1 className="mb-6 font-serif text-4xl font-bold">עריכה: {d.topic}</h1>
       <DisputeEditor mode="admin" initial={dtoToSeed(d)} replaceId={d.id} commentators={commentators} />
     </main>
   );

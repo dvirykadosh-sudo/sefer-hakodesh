@@ -17,7 +17,7 @@ export function WebVitalsPanel() {
   const all = vitalsStore.use();
   return (
     <section data-web-vitals>
-      <h2 className="mb-1 font-serif text-2xl font-bold">⚡ מהירות הדפים (בדפדפן הזה)</h2>
+      <h2 className="mb-1 font-serif text-2xl font-bold">מהירות הדפים (בדפדפן הזה)</h2>
       <p className="mb-3 text-sm text-muted">75% מהמדידות היו מהירות מהערך שמוצג. הנתונים נאספים מהגלישה שלך ולא נשלחים.</p>
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {VITALS.map((v) => {
@@ -26,7 +26,7 @@ export function WebVitalsPanel() {
             <li key={v.id} className="rounded-2xl border border-line bg-surface p-3">
               <p className="text-sm text-muted">{v.he}</p>
               <p className="text-xl font-bold tabular-nums">{p === null ? "—" : v.id === "CLS" ? p.toFixed(3) : `${(p / 1000).toFixed(2)} שנ׳`}</p>
-              <p className="text-xs">{p === null ? "אין עדיין מדידות" : `${p <= v.good ? "✓ טוב" : p <= v.poor ? "בינוני" : "⚠️ איטי"} · ${all[v.id].length} מדידות`}</p>
+              <p className="text-xs">{p === null ? "אין עדיין מדידות" : `${p <= v.good ? "✓ טוב" : p <= v.poor ? "בינוני" : "איטי"} · ${all[v.id].length} מדידות`}</p>
             </li>
           );
         })}

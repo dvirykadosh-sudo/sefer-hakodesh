@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const COLS: { title: string; links: [string, string][] }[] = [
-  { title: "ספרייה", links: [["/library", "כל הספרים"], ["/random", "🎲 הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
-  { title: "לימוד", links: [["/disputes", "מפת המחלוקות"], ["/commentators", "המפרשים"], ["/plans", "תוכניות לימוד"], ["/me", "הלימוד שלי"]] },
-  { title: "כלים", links: [["/dictionary", "מילון"], ["/tools", "גימטריה ותאריך עברי"], ["/sheet", "דף מקורות"], ["/offline", "תוכן שמור"]] },
-  { title: "האתר", links: [["/about", "אודות"], ["/help", "עזרה"], ["/accessibility", "הצהרת נגישות"], ["/credits", "תודות"], ["/sifrei", "ספרי הקודש"], ["/halacha", "הלכה יומית"], ["/settings", "⚙️ הגדרות"], ["/changelog", "מה חדש"]] },
+  { title: "ספרייה", links: [["/library", "כל הספרים"], ["/sifrei", "ספרי הקודש"], ["/siddur", "סידור עדות המזרח"], ["/random", "הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
+  { title: "לימוד", links: [["/disputes", "מפת המחלוקות"], ["/commentators", "המפרשים"], ["/halacha", "הלכה יומית"], ["/plans", "תוכניות לימוד"], ["/me", "הלימוד שלי"]] },
+  { title: "כלים", links: [["/dictionary", "מילון"], ["/compass", "מצפן לתפילה"], ["/tools", "גימטריה ותאריך עברי"], ["/sheet", "דף מקורות"], ["/offline", "תוכן שמור"]] },
+  { title: "האתר", links: [["/about", "אודות"], ["/help", "עזרה"], ["/guide", "מדריך מאויר"], ["/accessibility", "הצהרת נגישות"], ["/credits", "תודות"], ["/settings", "הגדרות"], ["/changelog", "מה חדש"]] },
 ];
 
 export default function SiteFooter() {
@@ -15,12 +15,12 @@ export default function SiteFooter() {
   const path = usePathname() ?? "";
   if (path.startsWith("/study") || path.startsWith("/compare")) return null;
   return (
-    <footer data-site-footer className="mt-16 border-t border-line bg-surface/60 print:hidden">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 text-sm sm:grid-cols-4">
+    <footer data-site-footer className="mt-24 bg-surface-2 print:hidden">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 text-sm sm:grid-cols-4">
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <h2 className="font-bold text-gold">{c.title}</h2>
-            <ul className="mt-2 space-y-1">
+            <h2 className="font-semibold">{c.title}</h2>
+            <ul className="mt-3 space-y-2.5">
               {c.links.map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="text-muted hover:text-accent hover:underline">
@@ -32,7 +32,7 @@ export default function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className="pb-6 text-center text-xs text-muted">
+      <p className="mx-auto max-w-6xl border-t border-line px-4 py-6 text-xs text-muted">
         הטקסטים נטענים מ-
         <a href="https://www.sefaria.org" className="underline" target="_blank" rel="noreferrer">
           Sefaria

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useRef, useState } from "react";
 import { clampZoom } from "@/lib/reading-tools";
 
@@ -127,8 +128,8 @@ export default function DisputeTree({
           }}
           data-tree-zoom={z}
         >
-          <div className="mx-auto w-fit max-w-full rounded-2xl bg-gradient-to-l from-bavli to-yerushalmi px-4 py-2 text-center text-sm font-semibold text-white shadow">
-            🤔 {dispute.question}
+          <div className="mx-auto w-fit max-w-full rounded-2xl bg-accent px-4 py-2 text-center text-sm font-semibold text-bg shadow">
+            <Icon name="help" /> {dispute.question}
           </div>
           {/* גזע */}
           <div aria-hidden className="mx-auto h-4 w-0.5 bg-line" />
@@ -164,7 +165,7 @@ export default function DisputeTree({
                     style={{ background: positionColor(i) }}
                   />
                   <div
-                    className="w-full rounded-xl border-2 px-2 py-1.5 text-center text-xs font-bold"
+                    className="w-full rounded-xl border px-2 py-1.5 text-center text-xs font-bold"
                     style={{
                       borderColor: positionColor(i),
                       color: positionColor(i),
@@ -182,7 +183,7 @@ export default function DisputeTree({
                         />
                         <button
                           onClick={() => onPick?.(i, h.slug)}
-                          className="press flex w-full items-center gap-1.5 rounded-full border border-line bg-surface py-0.5 pe-2 ps-0.5 text-start text-xs transition hover:-translate-y-0.5 hover:shadow"
+                          className="press flex w-full items-center gap-1.5 rounded-full border border-line bg-surface py-0.5 pe-2 ps-0.5 text-start text-xs transition hover:shadow"
                           title={
                             k === 0
                               ? "המקור הקדום ביותר בשיטה זו"

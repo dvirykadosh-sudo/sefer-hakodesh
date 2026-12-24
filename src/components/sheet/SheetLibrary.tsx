@@ -10,7 +10,7 @@ import { toast } from "@/lib/toast";
 
 export const savedSheetsStore = createLocalStore<SavedSheet[]>("sefer:sheets", [], (raw) => (Array.isArray(raw) ? (raw as SavedSheet[]) : []));
 
-const btn = "press rounded-full border-2 border-line px-3 py-1.5 hover:border-accent disabled:opacity-40";
+const btn = "press rounded-lg border border-line px-3 py-1.5 hover:border-accent disabled:opacity-40";
 
 /** תבניות, ייצוא ל-Word, שני טורים, וספריית דפים שמורים (שמירה, טעינה, שכפול) */
 export default function SheetLibrary({ sheet }: { sheet: SourceSheet }) {
@@ -50,16 +50,16 @@ export default function SheetLibrary({ sheet }: { sheet: SourceSheet }) {
           שני טורים
         </label>
         <button type="button" className={btn} disabled={!sheet.items.length} onClick={() => downloadText(sheetToWordHtml(sheet, stripHtml), "source-sheet.doc", "application/msword")}>
-          📝 Word
+          Word
         </button>
         <button type="button" className={btn} disabled={!sheet.items.length} onClick={() => save()}>
-          💾 שמירה בספרייה
+          שמירה בספרייה
         </button>
         <button type="button" className={btn} disabled={!sheet.items.length} onClick={() => save(true)}>
           ⧉ שכפול
         </button>
         <button type="button" className={btn} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          📚 הדפים שלי ({saved.length})
+          הדפים שלי ({saved.length})
         </button>
       </div>
       {open && (

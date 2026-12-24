@@ -104,7 +104,7 @@ function BookChip({ b, fav }: { b: Book; fav: boolean }) {
       <Link
         href={`/book/${bookUrlTitle(b)}`}
         data-book-link
-        className="press flex h-full items-center justify-between gap-2 rounded-2xl border-2 border-line bg-surface px-3 py-2 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+        className="press flex h-full items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-3 py-2 transition hover:border-accent hover:shadow-md"
         style={{ borderInlineStartColor: st.color, borderInlineStartWidth: 5 }}
       >
         <span>
@@ -114,7 +114,7 @@ function BookChip({ b, fav }: { b: Book; fav: boolean }) {
             {nDisputes > 0 && (
               <span title={`${nDisputes} מחלוקות ממופות`}>
                 {" "}
-                · ⚖️ {nDisputes}
+                · {nDisputes}
               </span>
             )}
           </span>
@@ -247,14 +247,14 @@ export default function LibraryIndex({
             value={q}
             onChange={(e) => setQ(e.target.value.slice(0, 40))}
             placeholder="חיפוש ספר: ברכות, ישעיה, הלכות שבת…"
-            className="min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-2.5 font-serif text-lg outline-none focus:border-accent"
+            className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 py-2.5 font-serif text-lg outline-none focus:border-accent"
           />
           <button
             type="button"
             onClick={randomBook}
-            className="press rounded-2xl border-2 border-line px-4 py-2.5 hover:border-accent"
+            className="press rounded-2xl border border-line px-4 py-2.5 hover:border-accent"
           >
-            🎲 ספר אקראי
+            ספר אקראי
           </button>
         </div>
         <div
@@ -268,9 +268,9 @@ export default function LibraryIndex({
               type="button"
               aria-pressed={corpus === c}
               onClick={() => setCorpus(c)}
-              className={`press rounded-full border-2 px-3 py-1 text-xs ${corpus === c ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
+              className={`press rounded-lg border px-3 py-1 text-xs ${corpus === c ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
             >
-              {c ? `${CORPUS_STYLE[c].icon} ${CORPUS_LABELS[c]}` : "הכול"}
+              {c ? CORPUS_LABELS[c] : "הכול"}
             </button>
           ))}
           <span className="mx-2 h-5 w-px bg-line" aria-hidden />
@@ -280,7 +280,7 @@ export default function LibraryIndex({
               type="button"
               aria-pressed={sort === s.id}
               onClick={() => setSort(s.id)}
-              className={`press rounded-full border-2 px-3 py-1 text-xs ${sort === s.id ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
+              className={`press rounded-lg border px-3 py-1 text-xs ${sort === s.id ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
             >
               {s.label}
             </button>
@@ -297,7 +297,7 @@ export default function LibraryIndex({
                 ["list", "☰ רשימה"],
               ] as const
             ).map(([v, label]) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => viewStore.set(v)} className={`press rounded-full border-2 px-3 py-1 ${view === v ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => viewStore.set(v)} className={`press rounded-lg border px-3 py-1 ${view === v ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
                 {label}
               </button>
             ))}
@@ -321,7 +321,7 @@ export default function LibraryIndex({
             {recentList.length > 0 && (
               <section aria-labelledby="lib-recent">
                 <h2 id="lib-recent" className="font-bold">
-                  🕘 ספרים אחרונים
+                  ספרים אחרונים
                 </h2>
                 <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                   {recentList.map((b) => (

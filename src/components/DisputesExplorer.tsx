@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { createLocalStore } from "@/lib/local-store";
 
 import Link from "next/link";
@@ -158,7 +159,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
     <div className="disputes-grid grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
       <aside className="no-print min-w-0 space-y-5 lg:sticky lg:top-20 lg:self-start">
         <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm">
-          <h2 className="mb-3 font-semibold">🔍 סינון</h2>
+          <h2 className="mb-3 font-semibold">סינון</h2>
           <div className="flex flex-wrap gap-1.5">
             {(["ALL", ...CORPORA.filter((c) => disputes.some((d) => d.corpus === c))] as const).map((c) => (
               <button
@@ -167,7 +168,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                   setCorpus(c);
                   setBook("ALL");
                 }}
-                className={`press rounded-full border-2 px-3 py-1 text-xs transition ${corpus === c ? "border-transparent bg-gradient-to-l from-bavli to-yerushalmi font-semibold text-white shadow" : "border-line text-muted hover:-translate-y-0.5 hover:text-ink"}`}
+                className={`press rounded-lg border px-3 py-1 text-xs transition ${corpus === c ? "border-transparent bg-accent font-semibold text-bg shadow" : "border-line text-muted hover:text-ink"}`}
               >
                 {c === "ALL" ? "הכל" : CORPUS_LABELS[c]}
               </button>
@@ -175,7 +176,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="תחום" data-domain-filter>
             {(["ALL", ...DISPUTE_DOMAINS] as const).map((dm) => (
-              <button key={dm} type="button" aria-pressed={domain === dm} onClick={() => setDomain(dm)} className={`press rounded-full border-2 px-3 py-1 text-xs transition ${domain === dm ? "border-accent bg-accent-soft font-semibold" : "border-line text-muted hover:text-ink"}`}>
+              <button key={dm} type="button" aria-pressed={domain === dm} onClick={() => setDomain(dm)} className={`press rounded-lg border px-3 py-1 text-xs transition ${domain === dm ? "border-accent bg-accent-soft font-semibold" : "border-line text-muted hover:text-ink"}`}>
                 {dm === "ALL" ? "כל התחומים" : dm}
               </button>
             ))}
@@ -225,19 +226,19 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
             </select>
           </label>
           <button type="button" onClick={() => window.print()} className="press mt-3 block w-full rounded-full border border-line py-1.5 text-center text-xs font-semibold text-muted hover:text-ink" data-disputes-print>
-            🖨️ הדפסת המחלוקות המסוננות
+            הדפסת המחלוקות המסוננות
           </button>
           <a href="/random?dispute=1" className="press mt-3 block rounded-full border border-gold/50 py-1.5 text-center text-xs font-semibold text-gold hover:bg-accent-soft">
-            🎲 מחלוקת אקראית
+            מחלוקת אקראית
           </a>
         </section>
 
         <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm">
-          <h2 className="mb-1 font-semibold">🥊 השוואת זוג מפרשים</h2>
+          <h2 className="mb-1 font-semibold">השוואת זוג מפרשים</h2>
           <p className="mb-3 text-xs text-muted">היכן שני מפרשים מחזיקים בשיטות שונות</p>
           <div className="flex gap-2">
             {select(a, setA, "מפרש א׳")}
-            <button onClick={() => { setA(b); setB(a); }} className="press mt-5 self-center rounded-full px-1.5 text-lg text-muted transition hover:rotate-180 hover:text-ink" title="החלפה" aria-label="החלפת המפרשים">
+            <button onClick={() => { setA(b); setB(a); }} className="press mt-5 self-center rounded-lg px-1.5 text-lg text-muted transition hover:text-ink" title="החלפה" aria-label="החלפת המפרשים">
               ⇄
             </button>
             {select(b, setB, "מפרש ב׳")}
@@ -250,7 +251,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                   setA(x);
                   setB(y);
                 }}
-                className={`press rounded-full border-2 px-2.5 py-1 text-xs transition ${a === x && b === y ? "border-accent bg-accent-soft font-semibold text-accent" : "border-line text-muted hover:-translate-y-0.5 hover:text-ink"}`}
+                className={`press rounded-lg border px-2.5 py-1 text-xs transition ${a === x && b === y ? "border-accent bg-accent-soft font-semibold text-accent" : "border-line text-muted hover:text-ink"}`}
               >
                 {nameOf(x)} ↔ {nameOf(y)}
               </button>
@@ -261,7 +262,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
               {favPairs.map((pk) => {
                 const [x, y] = pk.split("|");
                 return (
-                  <span key={pk} className="inline-flex items-center rounded-full border-2 border-gold/50 text-xs">
+                  <span key={pk} className="inline-flex items-center rounded-full border border-gold/50 text-xs">
                     <button type="button" onClick={() => (setA(x), setB(y))} className="py-1 ps-2.5 pe-1">
                       ★ {nameOf(x)} ↔ {nameOf(y)}
                     </button>
@@ -272,7 +273,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                 );
               })}
               {a && b && !favPairs.includes(`${a}|${b}`) && (
-                <button type="button" onClick={() => favPairsStore.set((l) => [...l.filter((z) => z !== `${b}|${a}`), `${a}|${b}`].slice(-12))} className="press rounded-full border-2 border-dashed border-line px-2.5 py-1 text-xs text-muted hover:text-ink">
+                <button type="button" onClick={() => favPairsStore.set((l) => [...l.filter((z) => z !== `${b}|${a}`), `${a}|${b}`].slice(-12))} className="press rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:text-ink">
                   ☆ שמירת הזוג
                 </button>
               )}
@@ -290,13 +291,13 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
         </section>
 
         <section className="rounded-3xl border border-line bg-surface p-5 shadow-sm">
-          <h2 className="mb-3 font-semibold">👥 מפרשים במפה</h2>
+          <h2 className="mb-3 font-semibold">מפרשים במפה</h2>
           <div className="flex flex-wrap gap-1.5">
             {commentators.map((c) => (
               <button
                 key={c.slug}
                 onClick={() => (!a ? setA(c.slug) : c.slug !== a ? setB(c.slug) : setA(""))}
-                className={`press inline-flex items-center gap-1 rounded-full border-2 py-0.5 pe-2 ps-0.5 text-xs transition hover:-translate-y-0.5 ${c.slug === a || c.slug === b ? "border-accent bg-accent-soft text-accent" : "border-line hover:border-accent"}`}
+                className={`press inline-flex items-center gap-1 rounded-full border py-0.5 pe-2 ps-0.5 text-xs transition ${c.slug === a || c.slug === b ? "border-accent bg-accent-soft text-accent" : "border-line hover:border-accent"}`}
               >
                 <Avatar name={c.nameHe} colorKey={c.slug} size="sm" />
                 {c.nameHe} <span className="text-muted">{c.count}</span>
@@ -331,11 +332,11 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                 const side = (slug: string, x: { pos: PositionDTO; index: number }) => {
                   const h = x.pos.holders.find((hh) => hh.slug === slug)!;
                   return (
-                    <div className="h-full rounded-2xl border-2 p-4" style={{ borderColor: `color-mix(in oklab, ${positionColor(x.index)} 45%, transparent)`, background: `color-mix(in oklab, ${positionColor(x.index)} 7%, var(--surface))` }}>
+                    <div className="h-full rounded-2xl border p-4" style={{ borderColor: `color-mix(in oklab, ${positionColor(x.index)} 45%, transparent)`, background: `color-mix(in oklab, ${positionColor(x.index)} 7%, var(--surface))` }}>
                       <p className="flex items-center gap-2 text-sm font-bold">
                         <Avatar name={h.nameHe} colorKey={h.slug} />
                         {h.nameHe}
-                        <span className="rounded-full px-2 py-0.5 text-[11px] text-bg" style={{ background: positionColor(x.index) }}>{x.pos.label}</span>
+                        <span className="rounded-lg px-2 py-0.5 text-[11px] text-bg" style={{ background: positionColor(x.index) }}>{x.pos.label}</span>
                       </p>
                       <p className="mt-1 text-sm">{x.pos.summary}</p>
                       <blockquote className="mt-2 border-s-2 border-line ps-3 text-xs leading-relaxed text-muted">{h.quote}</blockquote>
@@ -349,7 +350,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                         <h3 className="font-serif text-lg font-bold">{d.topic}</h3>
                         <p className="text-sm text-muted">{d.question}</p>
                       </div>
-                      <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent transition hover:-translate-x-0.5">
+                      <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press shrink-0 rounded-lg bg-accent-soft px-3 py-1 text-xs font-semibold text-accent transition hover:-translate-x-0.5">
                         {heRefFromUrl(d.ref)} ←
                       </Link>
                     </header>
@@ -357,13 +358,13 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                       <div>{side(a, pa!)}</div>
                       <div>{side(b, pb!)}</div>
                       {pa!.index !== pb!.index && (
-                        <span aria-hidden className="absolute left-1/2 top-1/2 hidden h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-surface bg-gradient-to-br from-bavli to-yerushalmi text-xs font-black text-white shadow-md sm:flex">
+                        <span aria-hidden className="absolute left-1/2 top-1/2 hidden h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-surface bg-accent text-xs font-black text-bg shadow-md sm:flex">
                           VS
                         </span>
                       )}
                     </div>
-                    <footer className="border-t border-dashed border-line bg-gradient-to-l from-accent-soft/70 to-transparent px-4 py-3 text-sm">
-                      💡 <span className="font-bold text-accent">נפקא מינה: </span>
+                    <footer className="border-t border-line bg-accent-soft px-4 py-3 text-sm">
+                      <Icon name="bulb" /> <span className="font-bold text-accent">נפקא מינה: </span>
                       {d.nafkaMina}
                     </footer>
                   </article>
@@ -374,9 +375,9 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
         ) : (
           <>
             {weekly && corpus === "ALL" && book === "ALL" && !query && !a && domain === "ALL" && !tag && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-gold/50 bg-accent-soft/50 px-4 py-3" data-dispute-week>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/50 bg-accent-soft/50 px-4 py-3" data-dispute-week>
                 <Link href={`/disputes/${encodeURIComponent(weekly.id)}`} className="min-w-0 hover:underline">
-                  <span className="text-xs font-semibold text-gold">📅 מחלוקת השבוע</span>
+                  <span className="text-xs font-semibold text-gold">מחלוקת השבוע</span>
                   <span className="block font-serif text-lg font-bold">{weekly.topic}</span>
                   <span className="block truncate text-xs text-muted">{weekly.heRef} · {weekly.question}</span>
                 </Link>
@@ -388,14 +389,14 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
             )}
             {today && corpus === "ALL" && book === "ALL" && !query && !a && (
               <div className="mb-6">
-                <Link href={`/disputes/${encodeURIComponent(today.id)}`} className="sefer-frame lift block rounded-sm p-5">
-                  <p className="text-xs font-semibold text-gold">✦ {extra ? "ועוד מחלוקת" : "מחלוקת היום"} · {today.heRef}</p>
+                <Link href={`/disputes/${encodeURIComponent(today.id)}`} className="sefer-frame block rounded-sm p-5">
+                  <p className="text-xs font-semibold text-gold">{extra ? "ועוד מחלוקת" : "מחלוקת היום"} · {today.heRef}</p>
                   <p className="mt-1 font-serif text-xl font-bold">{today.topic}</p>
                   <p className="mt-1 text-sm text-muted">{today.question}</p>
                   <p className="mt-2 text-xs text-muted">{today.positions.map((p) => p.holders.map((h) => h.nameHe).join(", ")).join("  ⟷  ")}</p>
                 </Link>
                 {disputes.length > 1 && (
-                  <button type="button" onClick={() => setExtra((x) => (x + 1) % disputes.length)} className="press mt-2 rounded-full border border-gold/50 px-3 py-1 text-xs font-semibold text-gold hover:bg-accent-soft">
+                  <button type="button" onClick={() => setExtra((x) => (x + 1) % disputes.length)} className="press mt-2 rounded-lg border border-gold/50 px-3 py-1 text-xs font-semibold text-gold hover:bg-accent-soft">
                     ↻ עוד אחת
                   </button>
                 )}
@@ -414,7 +415,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                     }
                     copyText(`${text}\n${url}`, "הקישור למחלוקת הועתק");
                   }}
-                  className="press ms-2 mt-2 rounded-full border border-gold/50 px-3 py-1 text-xs font-semibold text-gold hover:bg-accent-soft"
+                  className="press ms-2 mt-2 rounded-lg border border-gold/50 px-3 py-1 text-xs font-semibold text-gold hover:bg-accent-soft"
                 >
                   ↗ שיתוף
                 </button>
@@ -424,8 +425,8 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
               {filtered.length} מחלוקות{a && !b ? ` · בחרו מפרש שני להשוואה עם ${nameOf(a)}` : ""}
             </p>
             {filtered.length === 0 && (
-              <div className="animate-pop rounded-3xl border-2 border-dashed border-line p-10 text-center text-muted">
-                <p className="mb-2 text-4xl">🔭</p>
+              <div className="animate-pop rounded-3xl border border-line p-10 text-center text-muted">
+                <p className="mb-2 text-4xl"><Icon name="search" /></p>
                 {disputes.length === 0 ? "מסד הנתונים ריק. הריצו npm run db:setup כדי לטעון את המחלוקות המוכנות מראש." : "אין מחלוקות התואמות לסינון."}
               </div>
             )}
@@ -434,7 +435,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                 <div key={ref}>
                   <div className="mb-3 flex items-center justify-between">
                     <h2 className="flex items-center gap-2 font-serif text-2xl font-bold">
-                      <span className="h-3 w-3 rounded-full bg-gradient-to-br from-bavli to-yerushalmi" />
+                      <span className="h-3 w-3 rounded-full bg-accent" />
                       {heRefFromUrl(ref)}
                     </h2>
                     <Link href={studyHref(ref)} className="text-sm font-semibold text-accent hover:underline">
@@ -446,16 +447,16 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                       <div key={d.id}>
                         <DisputeCard dispute={d} index={i} />
                         <div className="mt-1.5 flex flex-wrap gap-3 text-xs">
-                          {isNew(d) && <span className="rounded-full bg-accent px-2 font-bold text-bg">🆕 חדש</span>}
+                          {isNew(d) && <span className="rounded-lg bg-accent px-2 font-bold text-bg">חדש</span>}
                           <Link href={`/disputes/${encodeURIComponent(d.id)}`} className="font-semibold text-accent hover:underline">
-                            📜 דף המחלוקת: שאלות לדיון, מחלוקות דומות, הערה אישית ←
+                            דף המחלוקת: שאלות לדיון, מחלוקות דומות, הערה אישית ←
                           </Link>
                           <button
                             type="button"
                             onClick={() => copyText(`${location.origin}/disputes/${encodeURIComponent(d.id)}`, "הקישור למחלוקת הועתק")}
                             className="text-muted hover:text-gold"
                           >
-                            🔗 העתקת קישור
+                            העתקת קישור
                           </button>
                         </div>
                       </div>

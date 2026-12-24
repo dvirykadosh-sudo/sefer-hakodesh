@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 export default function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
   const all = [{ href: "/", label: "ספרייה" }, ...items];
   return (
-    <nav aria-label="פירורי לחם" className="text-sm text-muted">
+    <nav aria-label="פירורי לחם" className="mb-4 text-sm text-muted">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

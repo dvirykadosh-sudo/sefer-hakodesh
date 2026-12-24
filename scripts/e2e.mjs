@@ -14,7 +14,8 @@ try {
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } : undefined;
-const browser = await chromium.launch(proxy ? { proxy } : {});
+// PW_CHANNEL=chrome / msedge: שימוש בדפדפן שכבר מותקן במחשב, בלי הורדה
+const browser = await chromium.launch({ ...(proxy ? { proxy } : {}), ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 const results = [];
 
 async function check(name, fn) {
@@ -66,6 +67,91 @@ await check("הלימוד שלי ותוכניות", async (p) => {
 await check("עמוד 404 ידידותי", async (p) => {
   const r = await p.goto(`${BASE}/no-such-page-xyz`);
   if (r?.status() !== 404) throw new Error(`סטטוס ${r?.status()}`);
+});
+
+await check("סידור: תוספות לפי תאריך", async (p) => {
+  await p.goto(`${BASE}/siddur/weekday-shacharit`);
+  await p.locator(".sd-day input[type=date]").fill("2026-12-07");
+  await p.locator('[data-cond="chanukah"][data-on="1"]').first().waitFor();
+  await p.locator(".sd-day input[type=date]").fill("2026-09-16");
+  await p.locator('[data-cond="ten"][data-on="1"]').first().waitFor();
+});
+await check("מצפן: חיישן מדומה", async (p) => {
+  await p.goto(`${BASE}/compass`);
+  await p.getByRole("button", { name: "הפעלת המצפן" }).click();
+  await p.waitForTimeout(300);
+  await p.evaluate(() => {
+    const e = new Event("deviceorientationabsolute");
+    Object.defineProperty(e, "alpha", { value: 270 });
+    Object.defineProperty(e, "absolute", { value: true });
+    for (let i = 0; i < 60; i++) window.dispatchEvent(e);
+  });
+  await p.locator("[data-compass-text]").filter({ hasText: /לפנות|פונים/ }).waitFor();
+});
+await check("ספרי הקודש: מצב ספר ודפדוף", async (p) => {
+  await p.goto(`${BASE}/sifrei/is/1`);
+  await p.locator("[data-open-book]").click();
+  await p.locator(".pf").waitFor();
+  await p.keyboard.press("ArrowLeft");
+  await p.locator(".bk-foot").filter({ hasText: /עמוד \d/ }).waitFor();
+});
+await check("ספרי הקודש: סימון והערה נשמרים", async (p) => {
+  await p.goto(`${BASE}/sifrei/ex/yitro`);
+  await p.waitForTimeout(600);
+  await p.locator(".sifrei-prose p").nth(2).click({ position: { x: 200, y: 12 } });
+  await p.locator(".ur-dot").first().click();
+  await p.locator("[data-para-menu] button", { hasText: "הערה" }).click();
+  await p.locator("[data-para-menu] textarea").fill("הערת בדיקה");
+  await p.goto(`${BASE}/sifrei/marks`);
+  await p.getByText("הערת בדיקה").first().waitFor();
+});
+
+await check("מסך לימוד: מצב ספר מהתפריט", async (p) => {
+  await p.addInitScript(() => localStorage.setItem("sefer:onboarded", "true"));
+  await p.goto(`${BASE}/study/Genesis.1`, { waitUntil: "load" });
+  // כשהמפרשים מגיעים המסך מתחלף לגרסה המלאה, ותפריט פתוח נסגר
+  await p.waitForLoadState("networkidle");
+  await p.waitForTimeout(500);
+  await p.locator("[data-study-more] summary").click({ timeout: 8000 });
+  await p.locator("[data-open-book-mode]").click({ timeout: 8000 });
+  await p.locator(".pf").first().waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator(".pf").first().waitFor({ state: "detached" });
+});
+await check("חברותא: הודעה מגיעה מיד לצד השני", async (p) => {
+  const q = await (await browser.newContext()).newPage();
+  try {
+    await p.goto(`${BASE}/study/Genesis.1`, { waitUntil: "commit" });
+    await p.getByRole("button", { name: "פתיחת חדר חברותא" }).click();
+    await p.locator("#chv-name").fill("ראשון");
+    await p.getByRole("button", { name: "פתיחת חדר", exact: true }).click();
+    await p.locator("[data-room-title]").waitFor();
+    const id = await p.evaluate(() => JSON.parse(localStorage["sefer:chavruta"]).roomId);
+    await q.goto(`${BASE}/about`);
+    await q.evaluate(() => { localStorage["sefer:chavruta"] = JSON.stringify({ clientId: "bbbbbbbb1", follow: true, roomId: null, name: "שני" }); });
+    await q.goto(`${BASE}/study/Genesis.1?room=${id}`, { waitUntil: "commit" });
+    await q.locator("[data-room-title]").waitFor();
+    await q.waitForTimeout(2500);
+    await p.getByLabel("הודעה לחברותא").fill("שלום לשני");
+    await p.keyboard.press("Enter");
+    await q.getByText("שלום לשני").waitFor({ timeout: 2000 });
+  } finally {
+    await q.context().close();
+  }
+});
+await check("דף מקורות: קישור קצר נפתח עם הטקסט", async (p) => {
+  await p.goto(`${BASE}/sheet`);
+  await p.evaluate(() => { localStorage["sefer:sheet"] = JSON.stringify({ title: "בדיקה", author: "", items: [{ id: "a", kind: "source", ref: "Genesis 1:3", heRef: "בראשית א׳:ג׳", html: "אבג" }] }); });
+  await p.reload();
+  await p.locator("[data-share-short]").click();
+  const url = await p.getByLabel("קישור לשיתוף").inputValue();
+  await p.goto(`${BASE}/about`);
+  await p.goto(url);
+  await p.getByText(/יְהִ/).first().waitFor({ timeout: 15000 });
+});
+await check("שאל באנגלית", async (p) => {
+  await p.goto(`${BASE}/ask?q=${encodeURIComponent("What does Rashi say on Genesis 1:1?")}`);
+  await p.getByText("רש״י על בראשית").first().waitFor({ timeout: 20000 });
 });
 
 await browser.close();

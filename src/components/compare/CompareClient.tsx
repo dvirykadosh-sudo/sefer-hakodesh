@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useTransition } from "react";
+import BookStats from "./BookStats";
 import { createLocalStore } from "@/lib/local-store";
 import { studyHref } from "@/lib/refs";
 import { downloadText } from "@/lib/browser-tools";
@@ -17,8 +18,11 @@ interface Props {
   versions: VersionInfo[];
   a: string;
   b: string;
+  /** נוסח שלישי, לא חובה. גם הוא מושווה לנוסח א׳ */
+  c?: string;
   segA: VersionSegment[];
   segB: VersionSegment[];
+  segC?: VersionSegment[];
 }
 
 interface Row {
@@ -32,15 +36,28 @@ interface Row {
 
 const vName = (v: VersionInfo | undefined) => (v ? v.heTitle || v.title : "");
 
-export default function CompareClient({ urlRef, heRef, versions, a, b, segA, segB }: Props) {
+export default function CompareClient({ urlRef, heRef, versions, a, b, c, segA, segB, segC }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const prefs = prefsStore.use();
   const va = versions.find((v) => v.title === a);
   const vb = versions.find((v) => v.title === b);
 
-  const go = (na: string, nb: string) => {
+  const vc = versions.find((v) => v.title === c);
+  const diffC = useMemo(() => {
+    const m = new Map<string, SegmentDiff>();
+    if (!segC) return m;
+    const byKey = new Map(segC.map((s) => [s.key, s]));
+    for (const s of segA) {
+      const o = byKey.get(s.key);
+      if (o) m.set(s.key, diffWords(s.html, o.html, prefs.mode));
+    }
+    return m;
+  }, [segA, segC, prefs.mode]);
+
+  const go = (na: string, nb: string, nc: string | undefined = c) => {
     const q = new URLSearchParams({ a: na, b: nb });
+    if (nc && nc !== na && nc !== nb) q.set("c", nc);
     start(() => router.push(`/compare/${urlRef}?${q}`, { scroll: false }));
   };
 
@@ -78,13 +95,13 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, segA, seg
     return { changed, del, ins, similarity: simN ? simSum / simN : 0 };
   }, [rows]);
 
-  const shown = prefs.onlyChanged ? rows.filter((r) => !r.diff || r.diff.changed) : rows;
+  const shown = prefs.onlyChanged ? rows.filter((r) => !r.diff || r.diff.changed || diffC.get(r.key)?.changed) : rows;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-muted">🔀 השוואת נוסחים</p>
+          <p className="text-sm text-muted">השוואת נוסחים</p>
           <h1 className="font-serif text-3xl font-bold">{heRef}</h1>
         </div>
         <span className="flex flex-wrap gap-2">
@@ -96,31 +113,45 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, segA, seg
                 `compare-${urlRef}.md`,
               )
             }
-            className="press rounded-full border-2 border-line px-4 py-1.5 text-sm hover:border-accent"
+            className="press rounded-lg border border-line px-4 py-1.5 text-sm hover:border-accent"
             data-diff-export
           >
-            ⬇️ ייצוא ההבדלים
+            ייצוא ההבדלים
           </button>
-          <Link href={studyHref(urlRef)} className="press rounded-full border-2 border-line px-4 py-1.5 text-sm font-semibold hover:border-accent hover:text-accent">
+          <Link href={studyHref(urlRef)} className="press rounded-lg border border-line px-4 py-1.5 text-sm font-semibold hover:border-accent hover:text-accent">
             חזרה ללימוד ←
           </Link>
         </span>
       </div>
 
       {/* בחירת מהדורות */}
-      <section aria-label="בחירת מהדורות" className="mt-6 grid items-end gap-3 rounded-3xl border-2 border-line bg-surface p-4 sm:grid-cols-[1fr_auto_1fr]">
+      <section aria-label="בחירת מהדורות" className="mt-6 grid items-end gap-3 rounded-3xl border border-line bg-surface p-4 sm:grid-cols-[1fr_auto_1fr]">
         <VersionPicker label="נוסח א׳" tone="del" value={a} versions={versions} onChange={(t) => go(t, t === b ? a : b)} info={va} />
         <button
           onClick={() => go(b, a)}
           disabled={pending}
           aria-label="החלפת הנוסחים"
           title="החלפה"
-          className="press mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 border-line text-lg transition hover:rotate-180 hover:border-accent disabled:opacity-50"
+          className="press mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-line text-lg transition hover:border-accent disabled:opacity-50"
         >
           ⇄
         </button>
         <VersionPicker label="נוסח ב׳" tone="ins" value={b} versions={versions} onChange={(t) => go(t === a ? b : a, t)} info={vb} />
       </section>
+
+      {versions.length > 2 && (
+        <div className="mt-3 text-sm" data-third-version>
+          <label className="flex flex-wrap items-center gap-2">
+            נוסח שלישי
+            <select value={c ?? ""} onChange={(e) => go(a, b, e.target.value)} className="min-w-0 max-w-full flex-1 rounded-xl border border-line bg-surface px-3 py-2">
+              <option value="">בלי</option>
+              {versions.filter((v) => v.title !== a && v.title !== b).map((v) => (
+                <option key={v.title} value={v.title}>{vName(v)}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
 
       {/* אפשרויות */}
       <section aria-label="אפשרויות השוואה" className="mt-4 flex flex-wrap items-center gap-2 text-sm">
@@ -165,7 +196,7 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, segA, seg
       <p className="mt-1 text-xs text-muted">{DIFF_MODES.find((m) => m.id === prefs.mode)?.hint}</p>
 
       {/* סיכום + מפת קטעים */}
-      <section aria-label="סיכום" className={`mt-5 rounded-3xl border-2 border-line bg-surface p-4 transition-opacity ${pending ? "opacity-50" : ""}`}>
+      <section aria-label="סיכום" className={`mt-5 rounded-3xl border border-line bg-surface p-4 transition-opacity ${pending ? "opacity-50" : ""}`}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Stat big={`${Math.round(stats.similarity * 100)}%`} small="דמיון ממוצע" />
           <Stat big={`${stats.changed}/${rows.length}`} small="קטעים עם הבדלים" />
@@ -173,7 +204,7 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, segA, seg
           <Stat big={String(stats.ins)} small="מילים רק בנוסח ב׳" tone="ins" />
           {pending && (
             <span role="status" className="ms-auto text-sm text-muted">
-              ⏳ טוען מהדורה…
+              טוען מהדורה…
             </span>
           )}
         </div>
@@ -187,7 +218,7 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, segA, seg
                 href={`#v-${r.n}`}
                 aria-label={`קטע ${r.label} — ${r.diff ? `${pct}% דומה` : "חסר באחד הנוסחים"}`}
                 title={`קטע ${r.label} · ${r.diff ? `${pct}%` : "חסר"}`}
-                className="h-5 w-5 rounded-md border border-line transition hover:scale-125"
+                className="h-5 w-5 rounded-md border border-line transition"
                 style={{
                   background: !r.diff ? "var(--c-bavli)" : !r.diff.changed ? "var(--surface-2)" : `color-mix(in oklab, var(--c-yerushalmi) ${Math.round(25 + (1 - sim) * 75)}%, var(--surface))`,
                 }}
@@ -205,12 +236,12 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, segA, seg
 
       {/* הקטעים */}
       <ol className={`mt-6 space-y-3 transition-opacity ${pending ? "opacity-50" : ""}`}>
-        {shown.length === 0 && <li className="rounded-3xl border-2 border-dashed border-line p-8 text-center text-muted">🎉 אין הבדלים ברמת ההשוואה הזו — הנוסחים זהים.</li>}
+        {shown.length === 0 && <li className="rounded-3xl border border-line p-8 text-center text-muted">אין הבדלים ברמת ההשוואה הזו — הנוסחים זהים.</li>}
         {shown.map((r) => (
-          <li key={r.key} id={`v-${r.n}`} className="scroll-mt-20 rounded-3xl border-2 border-line bg-surface p-4">
+          <li key={r.key} id={`v-${r.n}`} className="scroll-mt-20 rounded-3xl border border-line bg-surface p-4">
             <div className="mb-2 flex items-center justify-between gap-3 text-xs text-muted">
               <span className="flex items-center gap-2">
-                <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-surface-2 px-1.5 font-serif text-sm text-ink">{r.label}</span>
+                <span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-surface-2 px-1.5 font-serif text-sm text-ink">{r.label}</span>
                 {r.diff ? (r.diff.changed ? `${Math.round(r.diff.similarity * 100)}% דומה` : "✓ זהה") : !r.a ? "חסר בנוסח א׳" : "חסר בנוסח ב׳"}
               </span>
               <Link href={studyHref(r.n > 1 ? `${urlRef}.${r.n}` : urlRef)} className="hover:text-accent">
@@ -228,9 +259,23 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, segA, seg
                 <Side title={vName(vb)} tone="ins" parts={r.diff ? sideB(r.diff.parts) : undefined} fallback={r.b?.html} />
               </div>
             )}
+            {vc && (
+              <div className="mt-3 border-t border-line pt-3" data-row-c>
+                <p className="mb-1 text-xs text-muted">
+                  נוסח ג׳, {vName(vc)}: {diffC.has(r.key) ? (diffC.get(r.key)!.changed ? `${Math.round(diffC.get(r.key)!.similarity * 100)}% דומה לנוסח א׳` : "זהה לנוסח א׳") : "הקטע חסר"}
+                </p>
+                {diffC.get(r.key)?.changed && (
+                  <p className="text-source leading-[2.1]">
+                    <Parts parts={diffC.get(r.key)!.parts} />
+                  </p>
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ol>
+
+      <BookStats key={`${a}|${b}`} urlRef={urlRef} a={a} b={b} mode={prefs.mode} />
 
       <p className="mt-8 text-center text-xs text-muted">
         הטקסטים נטענים חי מ-Sefaria. מהדורות בזכויות יוצרים אינן מוצגות. ההשוואה אוטומטית (מילה מול מילה) ואינה מחליפה עיון בחילופי הנוסח.
@@ -266,7 +311,7 @@ function Parts({ parts }: { parts: DiffPart[] }) {
 
 function Side({ title, tone, parts, fallback }: { title: string; tone: "del" | "ins"; parts?: DiffPart[]; fallback?: string }) {
   return (
-    <div className={`rounded-2xl border-s-4 bg-bg/60 p-3 ${tone === "del" ? "border-[var(--diff-del)]" : "border-[var(--diff-ins)]"}`}>
+    <div className={`rounded-e-lg border-s-4 bg-bg/60 p-3 ${tone === "del" ? "border-[var(--diff-del)]" : "border-[var(--diff-ins)]"}`}>
       <p className="mb-1 truncate text-xs text-muted">{title}</p>
       {parts ? (
         <p className="text-source leading-[2.1]">
@@ -308,8 +353,8 @@ function VersionPicker({
   return (
     <div className="min-w-0">
       <label className="block text-sm">
-        <span className={`mb-1 inline-block rounded-full px-2 text-xs font-semibold ${tone === "del" ? "diff-del-chip" : "diff-ins-chip"}`}>{label}</span>
-        <select value={value} onChange={(e) => onChange(e.target.value)} className="block w-full rounded-xl border-2 border-line bg-bg px-3 py-2">
+        <span className={`mb-1 inline-block rounded-lg px-2 text-xs font-semibold ${tone === "del" ? "diff-del-chip" : "diff-ins-chip"}`}>{label}</span>
+        <select value={value} onChange={(e) => onChange(e.target.value)} className="block w-full rounded-xl border border-line bg-bg px-3 py-2">
           {versions.map((v) => (
             <option key={v.title} value={v.title}>
               {vName(v)}

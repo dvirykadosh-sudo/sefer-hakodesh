@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useState } from "react";
 
 /** כפתורי פעולה קטנים בלוח העורך: דחיית הצעה, מחיקת מחלוקת, יציאה */
@@ -8,7 +9,7 @@ export function RejectButton({ id }: { id: string }) {
   const [note, setNote] = useState("");
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="press rounded-full border border-line px-3 py-1 text-xs hover:border-[var(--c-bavli)]">
+      <button onClick={() => setOpen(true)} className="press rounded-lg border border-line px-3 py-1 text-xs hover:border-[var(--c-bavli)]">
         דחייה
       </button>
     );
@@ -20,7 +21,7 @@ export function RejectButton({ id }: { id: string }) {
           await fetch(`/api/admin/suggestions/${id}`, { method: "POST", body: JSON.stringify({ action: "reject", note }) });
           window.location.reload();
         }}
-        className="press rounded-full bg-[var(--c-bavli)] px-3 py-1 text-xs text-white"
+        className="press rounded-lg bg-[var(--c-bavli)] px-3 py-1 text-xs text-bg"
       >
         לדחות
       </button>
@@ -39,7 +40,7 @@ export function DeleteDisputeButton({ id, topic }: { id: string; topic: string }
       className="text-xs text-muted hover:text-[var(--c-bavli)]"
       data-soft-delete
     >
-      🗑️ הסתרה
+      הסתרה
     </button>
   );
 }
@@ -53,10 +54,10 @@ export function RestoreDisputeButtons({ id, topic }: { id: string; topic: string
           await fetch("/api/admin/disputes", { method: "PATCH", body: JSON.stringify({ id, action: "restore" }) });
           window.location.reload();
         }}
-        className="press rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg"
+        className="press rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-bg"
         data-restore
       >
-        ♻️ שחזור
+        שחזור
       </button>
       <button
         onClick={async () => {
@@ -93,7 +94,7 @@ export function DisputeMeta({ id, note, publishAt, featuredOn }: { id: string; n
   return (
     <details className="mt-1 text-xs" data-dispute-meta>
       <summary className="cursor-pointer text-muted">
-        📝 הערה / תזמון{note ? " · יש הערה" : ""}
+        הערה / תזמון{note ? " · יש הערה" : ""}
         {publishAt ? " · מתוזמן" : ""}
         {featuredOn ? ` · מחלוקת היום: ${featuredOn}` : ""}
       </summary>
@@ -111,7 +112,7 @@ export function DisputeMeta({ id, note, publishAt, featuredOn }: { id: string; n
           <input type="date" value={feat} onChange={(e) => setFeat(e.target.value)} className="mt-0.5 w-full rounded-lg border border-line bg-bg px-2 py-1" data-meta-featured />
         </label>
         <span className="flex items-end gap-2">
-          <button type="button" onClick={save} className="press rounded-full bg-accent px-3 py-1 font-semibold text-bg" data-meta-save>
+          <button type="button" onClick={save} className="press rounded-lg bg-accent px-3 py-1 font-semibold text-bg" data-meta-save>
             שמירה
           </button>
           <span role="status" className="text-muted">
@@ -130,7 +131,7 @@ export function CloseReportButton({ id }: { id: string }) {
         await fetch(`/api/admin/reports/${id}`, { method: "POST" });
         window.location.reload();
       }}
-      className="press rounded-full border border-line px-3 py-1 text-xs"
+      className="press rounded-lg border border-line px-3 py-1 text-xs"
       data-close-report
     >
       סגירה (טופל)
@@ -178,10 +179,10 @@ export function ImportDisputes() {
     }
   };
   return (
-    <div className="rounded-2xl border-2 border-dashed border-line p-4 text-sm" data-admin-import>
-      <p className="font-semibold">📤 ייבוא מחלוקות מקובץ JSON</p>
+    <div className="rounded-2xl border border-line p-4 text-sm" data-admin-import>
+      <p className="font-semibold">ייבוא מחלוקות מקובץ JSON</p>
       <p className="mt-1 text-xs text-muted">מערך מחלוקות בפורמט של קובצי הזרע (או {"{ \"disputes\": [...] }"}). מחלוקת באותו מקום ונושא — מתעדכנת.</p>
-      <label className="press mt-2 inline-block cursor-pointer rounded-full border-2 border-line px-3 py-1">
+      <label className="press mt-2 inline-block cursor-pointer rounded-lg border border-line px-3 py-1">
         בחירת קובץ…
         <input
           type="file"
@@ -208,10 +209,10 @@ export function ImportDisputes() {
       {name && <span className="ms-2 text-muted">{name}</span>}
       {file && (
         <span className="ms-2 inline-flex gap-2">
-          <button type="button" disabled={busy} onClick={() => send(true)} className="press rounded-full border border-line px-3 py-1 disabled:opacity-50">
-            🔎 בדיקה בלבד
+          <button type="button" disabled={busy} onClick={() => send(true)} className="press rounded-lg border border-line px-3 py-1 disabled:opacity-50">
+            בדיקה בלבד
           </button>
-          <button type="button" disabled={busy} onClick={() => confirm(`לייבא ${file.length} מחלוקות?`) && send(false)} className="press rounded-full bg-accent px-3 py-1 font-semibold text-bg disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => confirm(`לייבא ${file.length} מחלוקות?`) && send(false)} className="press rounded-lg bg-accent px-3 py-1 font-semibold text-bg disabled:opacity-50">
             ייבוא
           </button>
         </span>
@@ -261,15 +262,15 @@ export function VerifyReport() {
   return (
     <section className="rounded-3xl border border-line bg-surface p-5" data-verify-report>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-serif text-2xl font-bold">🔍 אימות ציטוטים</h2>
-        <button type="button" onClick={run} disabled={state.status === "loading"} className="press rounded-full border-2 border-accent px-4 py-1.5 text-sm font-semibold text-accent disabled:opacity-50" data-verify-run>
+        <h2 className="font-serif text-2xl font-bold">אימות ציטוטים</h2>
+        <button type="button" onClick={run} disabled={state.status === "loading"} className="press rounded-lg border border-accent px-4 py-1.5 text-sm font-semibold text-accent disabled:opacity-50" data-verify-run>
           {state.status === "loading" ? "בודקים מול Sefaria… (עד כמה דקות)" : state.status === "done" ? "↻ בדיקה חוזרת" : "הרצת בדיקה לכל המחלוקות"}
         </button>
       </div>
       <p className="mt-1 text-xs text-muted">אותה בדיקה של npm run verify:seed: עיגון, מראי מקום, וכל ציטוט במירכאות — אות באות מול Sefaria.</p>
       {state.status === "error" && (
         <p role="alert" className="mt-3 rounded-xl bg-accent-soft p-3 text-sm">
-          😕 {state.error}{" "}
+          <Icon name="sad" /> {state.error}{" "}
           <button type="button" onClick={run} className="font-semibold underline">
             נסו שוב
           </button>
@@ -278,7 +279,7 @@ export function VerifyReport() {
       {state.status === "done" && (
         <>
           <p className="mt-3 text-sm" data-verify-summary>
-            {bad.length ? `⚠️ ${bad.length} מתוך ${rows.length} מחלוקות דורשות תשומת לב` : `✅ כל ${rows.length} המחלוקות תקינות`}
+            {bad.length ? `${bad.length} מתוך ${rows.length} מחלוקות דורשות תשומת לב` : `כל ${rows.length} המחלוקות תקינות`}
             <label className="ms-3 text-xs text-muted">
               <input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad(e.target.checked)} /> רק בעייתיות
             </label>
@@ -286,7 +287,7 @@ export function VerifyReport() {
           <ul className="mt-2 space-y-2 text-sm">
             {shown.map((r) => (
               <li key={r.id} className={`rounded-xl border p-2 ${r.ok ? (r.warnings.length ? "border-[var(--c-yerushalmi)]" : "border-line") : "border-[var(--c-bavli)]"}`} data-verify-row={r.ok ? "ok" : "bad"}>
-                <b>{r.ok ? (r.warnings.length ? "⚠️" : "✓") : "✗"} {r.topic}</b> <span className="text-xs text-muted">· {r.heRef} · {r.oks} בדיקות תקינות</span>{" "}
+                <b>{r.ok ? (r.warnings.length ? <Icon name="warning" /> : "✓") : "✗"} {r.topic}</b> <span className="text-xs text-muted">· {r.heRef} · {r.oks} בדיקות תקינות</span>{" "}
                 <a href={`/admin/disputes/${encodeURIComponent(r.id)}`} className="text-xs text-accent underline">
                   עריכה
                 </a>

@@ -32,11 +32,11 @@ export default function ReminderWatcher() {
   }, []);
   if (!toast) return null;
   return (
-    <div role="status" className="no-print animate-pop fixed bottom-4 start-4 z-50 max-w-xs rounded-3xl border-2 border-gold bg-surface p-4 shadow-2xl">
-      <p className="font-serif text-lg font-bold">📖 זמן ללמוד!</p>
+    <div role="status" className="no-print animate-pop fixed bottom-4 start-4 z-50 max-w-xs rounded-3xl border border-gold bg-surface p-4 shadow-2xl">
+      <p className="font-serif text-lg font-bold">זמן ללמוד!</p>
       <p className="mt-1 text-sm text-muted">{reminderText(r)}</p>
       <div className="mt-3 flex gap-2">
-        <Link href="/me" onClick={() => setToast(false)} className="press rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg">
+        <Link href="/me" onClick={() => setToast(false)} className="press rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-bg">
           ללימוד היומי
         </Link>
         <button onClick={() => setToast(false)} className="text-xs text-muted">

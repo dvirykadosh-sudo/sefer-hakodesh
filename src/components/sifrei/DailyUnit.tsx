@@ -12,9 +12,10 @@ export default function DailyUnit() {
   const u = itemOfDay(all);
   if (!u) return null;
   return (
-    <Link href={`/sifrei/${u.code}/${u.id}`} className="press mt-5 block rounded-2xl border-2 border-line bg-surface px-5 py-4 transition hover:-translate-y-0.5 hover:border-accent" data-daily-unit>
-      <span className="text-xs font-semibold text-muted">✦ פרק היום</span>
-      <span className="block font-serif text-2xl font-bold text-gold">{u.he} — {u.title}</span>
+    <Link href={`/sifrei/${u.code}/${u.id}`} className="group block" data-daily-unit>
+      <span className="text-sm text-muted">פרק היום</span>
+      <span className="mt-1 block font-serif text-3xl font-bold group-hover:text-accent">{u.he}</span>
+      <span className="text-lg text-muted">{u.title}</span>
     </Link>
   );
 }

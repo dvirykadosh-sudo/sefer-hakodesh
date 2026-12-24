@@ -1,23 +1,27 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { offlineSupported, saveManyOffline } from "@/lib/offline";
+import { offlineMetaStore, offlineSupported, saveManyOffline } from "@/lib/offline";
 import { studyHref } from "@/lib/refs";
 import { useClientValue } from "@/lib/local-store";
 import { toast } from "@/lib/toast";
 
 /** הורדת ספר שלם / מסכת שלמה לקריאה בלי רשת — פרק אחרי פרק, עם התקדמות ועצירה */
-export default function OfflineBookButton({ urlRefs, bookHe }: { urlRefs: string[]; bookHe: string }) {
+export default function OfflineBookButton({ urlRefs = [], pages, bookHe }: { urlRefs?: string[]; /** דפים שאינם דפי לימוד: כתובת ושם */ pages?: [string, string][]; bookHe: string }) {
+  const paths = pages ? pages.map((p) => p[0]) : urlRefs.map(studyHref);
   const supported = useClientValue(offlineSupported, false);
   const [prog, setProg] = useState<{ done: number; total: number; failed: number } | null>(null);
   const abort = useRef<AbortController | null>(null);
-  if (!supported || !urlRefs.length) return null;
+  if (!supported || !paths.length) return null;
 
   const start = async () => {
-    if (urlRefs.length > 60 && !window.confirm(`להוריד ${urlRefs.length} פרקים/דפים? זה ייקח כמה דקות ויתפוס מקום במכשיר.`)) return;
+    if (paths.length > 60 && !window.confirm(`להוריד ${paths.length} פרקים/דפים? זה ייקח כמה דקות ויתפוס מקום במכשיר.`)) return;
+    // רכיב מצב הספר נטען רק בלחיצה; טוענים אותו עכשיו כדי שיהיה במטמון גם בלי רשת
+    if (pages) void import("@/components/sifrei/BookMode").catch(() => undefined);
     abort.current = new AbortController();
-    setProg({ done: 0, total: urlRefs.length, failed: 0 });
-    const r = await saveManyOffline(urlRefs.map(studyHref), (done, total, failed) => setProg({ done, total, failed }), abort.current.signal);
+    setProg({ done: 0, total: paths.length, failed: 0 });
+    const r = await saveManyOffline(paths, (done, total, failed) => setProg({ done, total, failed }), abort.current.signal);
+    if (pages) offlineMetaStore.set((m) => { const n = { ...m }; for (const [p, t] of pages) if (n[p]) n[p] = { ...n[p], title: t }; return n; });
     const stopped = abort.current.signal.aborted;
     abort.current = null;
     setProg(null);
@@ -32,7 +36,7 @@ export default function OfflineBookButton({ urlRefs, bookHe }: { urlRefs: string
   };
 
   return prog ? (
-    <span className="inline-flex items-center gap-2 rounded-full border-2 border-accent px-3 py-1 text-sm" role="status" data-book-download-progress>
+    <span className="inline-flex items-center gap-2 rounded-lg border border-accent px-3 py-1 text-sm" role="status" data-book-download-progress>
       <span className="h-2 w-28 overflow-hidden rounded-full bg-surface-2">
         <span className="block h-full bg-accent transition-all" style={{ width: `${(prog.done / prog.total) * 100}%` }} />
       </span>
@@ -43,8 +47,8 @@ export default function OfflineBookButton({ urlRefs, bookHe }: { urlRefs: string
       </button>
     </span>
   ) : (
-    <button type="button" onClick={start} className="press rounded-full border-2 border-line px-4 py-1.5 text-sm hover:border-accent" data-book-download>
-      ⬇️ הורדת {bookHe} כולו לקריאה בלי רשת
+    <button type="button" onClick={start} className="press rounded-lg border border-line px-4 py-1.5 text-sm hover:border-accent" data-book-download>
+      הורדת {bookHe} כולו לקריאה בלי רשת
     </button>
   );
 }

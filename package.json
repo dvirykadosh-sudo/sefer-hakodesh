@@ -23,12 +23,13 @@
     "fixtures:record": "tsx scripts/record-fixtures.ts",
     "check:links": "tsx scripts/check-links.ts",
     "db:backup": "node scripts/db-backup.mjs",
+    "library": "node scripts/build-library.mjs && node scripts/build-sifrei-verses.mjs && node scripts/build-sifrei-index.mjs",
+    "test:axe": "node scripts/axe.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "icons": "node scripts/gen-icons.mjs",
     "app:build": "npm run build && node scripts/prep-standalone.mjs",
     "app": "npm run app:build && electron .",
-    "dist": "npm run app:build && electron-builder --win",
-    "library": "node scripts/build-library.mjs"
+    "dist": "npm run app:build && electron-builder --win"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { StudyText } from "@/lib/sefaria";
@@ -27,7 +28,7 @@ export function ChapterMap({ text, segment, disputeCounts, onSelect }: { text: S
           type="button"
           onClick={() => onSelect(s.n)}
           aria-label={`קטע ${s.label}: ${counts[s.n] ?? 0} פירושים${disputeCounts[s.n] ? `, ${disputeCounts[s.n]} מחלוקות` : ""}`}
-          title={`${s.label} · ${counts[s.n] ?? 0} פירושים${disputeCounts[s.n] ? ` · ⚖️ ${disputeCounts[s.n]}` : ""}`}
+          title={`${s.label} · ${counts[s.n] ?? 0} פירושים${disputeCounts[s.n] ? ` · ${disputeCounts[s.n]}` : ""}`}
           className={`heat-cell heat-${levels[i]} relative min-w-0 flex-1 ${s.n === segment ? "outline outline-2 outline-ink" : ""}`}
           data-heat={levels[i]}
         >
@@ -38,69 +39,23 @@ export function ChapterMap({ text, segment, disputeCounts, onSelect }: { text: S
   );
 }
 
-/** מצב כרטיסיות: קטע אחד בכל פעם, במסך מלא, מעבר בחיצים */
-export function CardMode({ text, segment, settings, onSelect, onClose }: { text: StudyText; segment: number; settings: ReaderSettings; onSelect: (n: number) => void; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const s = text.segments.find((x) => x.n === segment) ?? text.segments[0];
-  const go = (d: number) => onSelect(Math.min(text.segments.length, Math.max(1, segment + d)));
-  useEffect(() => {
-    ref.current?.focus();
-    const on = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowLeft" || e.key === " ") (e.preventDefault(), go(1));
-      else if (e.key === "ArrowRight") (e.preventDefault(), go(-1));
-    };
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
-  });
-  return (
-    <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`כרטיסיות — ${text.heRef}`} className="fixed inset-0 z-[60] flex flex-col bg-bg/97 p-4 outline-none backdrop-blur sm:p-10" data-card-mode>
-      <div className="flex items-center justify-between text-sm text-muted">
-        <span>
-          {text.heRef} · קטע {s.label} מתוך {text.segments.length}
-        </span>
-        <button type="button" onClick={onClose} className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent" aria-label="סגירת מצב כרטיסיות">
-          ✕ סגירה
-        </button>
-      </div>
-      <div key={s.n} className="animate-pop mx-auto flex w-full max-w-3xl flex-1 items-center">
-        <div className="sefer-frame w-full rounded-3xl bg-surface p-6 shadow-2xl sm:p-10">
-          <p className="text-source reader-source sefaria-html text-center text-[1.6rem] leading-loose sm:text-[2rem]" dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, false) }} />
-        </div>
-      </div>
-      <div className="flex items-center justify-center gap-4">
-        <button type="button" onClick={() => go(-1)} disabled={segment <= 1} className="press rounded-full border-2 border-line px-5 py-2 text-lg disabled:opacity-30" aria-label="הקטע הקודם">
-          →
-        </button>
-        <span className="tabular-nums text-sm text-muted">
-          {segment}/{text.segments.length}
-        </span>
-        <button type="button" onClick={() => go(1)} disabled={segment >= text.segments.length} className="press rounded-full bg-accent px-5 py-2 text-lg font-bold text-bg disabled:opacity-30" aria-label="הקטע הבא">
-          ←
-        </button>
-      </div>
-      <p className="mt-2 text-center text-xs text-muted">חיצים או רווח למעבר · Esc ליציאה</p>
-    </div>
-  );
-}
-
 /** סרגל צף לבחירה מרובה: העתקה, לדף המקורות, ביטול */
 export function MultiSelectBar({ text, heRef, picked, onClear }: { text: StudyText; heRef: string; picked: Set<number>; onClear: () => void }) {
   const segs = text.segments.filter((s) => picked.has(s.n));
   const range = segs.length ? (segs.length === 1 ? segs[0].label : `${segs[0].label}–${segs[segs.length - 1].label}`) : "";
   return (
-    <div role="region" aria-label="בחירה מרובה" className="no-print animate-pop fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-full border-2 border-accent bg-surface px-4 py-2 text-sm shadow-2xl lg:bottom-6" data-multi-bar>
+    <div role="region" aria-label="בחירה מרובה" className="no-print animate-pop fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-accent bg-surface px-4 py-2 text-sm shadow-2xl lg:bottom-6" data-multi-bar>
       <span className="font-semibold" aria-live="polite">
-        ☑ {segs.length} קטעים נבחרו{range ? ` (${range})` : ""}
+        <Icon name="checkCircle" /> {segs.length} קטעים נבחרו{range ? ` (${range})` : ""}
       </span>
       <button
         type="button"
         disabled={!segs.length}
         onClick={() => copyText(`${segs.map((s) => stripHtml(s.html)).join("\n")}\n(${heRef}, ${range})`, `הועתקו ${segs.length} קטעים`)}
-        className="press rounded-full border border-line px-3 py-1 hover:border-accent disabled:opacity-40"
+        className="press rounded-lg border border-line px-3 py-1 hover:border-accent disabled:opacity-40"
         data-multi-copy
       >
-        📋 העתקה
+        העתקה
       </button>
       <button
         type="button"
@@ -109,12 +64,12 @@ export function MultiSelectBar({ text, heRef, picked, onClear }: { text: StudyTe
           for (const s of segs) addToSheet({ kind: "source", ref: s.ref, heRef: `${heRef}, ${s.label}`, html: s.html });
           toast(`${segs.length} קטעים נוספו לדף המקורות`, "📄");
         }}
-        className="press rounded-full border border-line px-3 py-1 hover:border-accent disabled:opacity-40"
+        className="press rounded-lg border border-line px-3 py-1 hover:border-accent disabled:opacity-40"
         data-multi-sheet
       >
-        📄 לדף המקורות
+        לדף המקורות
       </button>
-      <button type="button" onClick={onClear} className="press rounded-full px-2 py-1 text-muted hover:text-ink" aria-label="סיום הבחירה המרובה">
+      <button type="button" onClick={onClear} className="press rounded-lg px-2 py-1 text-muted hover:text-ink" aria-label="סיום הבחירה המרובה">
         ✕
       </button>
       <span className="hidden text-xs text-muted sm:inline">לחיצה מוסיפה/מסירה · Shift+לחיצה בוחר טווח</span>
@@ -140,8 +95,8 @@ export function GoalRing() {
   };
   if (!goal)
     return (
-      <button type="button" onClick={set} className="press hidden h-8 items-center rounded-full border-2 border-line px-2 text-[11px] text-muted hover:border-accent md:flex" title="הגדרת יעד לימוד יומי" data-goal-set>
-        🎯 יעד
+      <button type="button" onClick={set} className="press hidden h-8 items-center rounded-lg border border-line px-2 text-[11px] text-muted hover:border-accent md:flex" title="הגדרת יעד לימוד יומי" data-goal-set>
+        יעד
       </button>
     );
   const frac = Math.min(1, today / goal);
@@ -168,7 +123,7 @@ export function UnitSlider({ units, current, navHref }: { units: string[]; curre
   return (
     <div className="no-print mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 text-sm" data-unit-slider>
       <label htmlFor="unit-slider" className="shrink-0 text-muted">
-        🎚️ גלגלת:
+        גלגלת:
       </label>
       <input
         id="unit-slider"
@@ -183,7 +138,7 @@ export function UnitSlider({ units, current, navHref }: { units: string[]; curre
       />
       <span className="w-28 shrink-0 truncate font-serif font-semibold">{heRefFromUrl(target)}</span>
       {v !== idx && (
-        <Link href={navHref(target)} className="press rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg" data-unit-go>
+        <Link href={navHref(target)} className="press rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-bg" data-unit-go>
           מעבר ←
         </Link>
       )}
@@ -206,8 +161,8 @@ export function AudioOnly({ label, onStop, onExit }: { label: string; onStop: ()
   useEffect(() => ref.current?.focus(), []);
   return (
     <div role="dialog" aria-modal="true" aria-label="מצב שמע בלבד" className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 bg-black text-neutral-400" data-audio-only>
-      <p className="text-sm">🎧 {label}</p>
-      <button ref={ref} type="button" onClick={onStop} className="press rounded-full border-2 border-neutral-600 px-8 py-4 text-2xl text-neutral-200">
+      <p className="text-sm"><Icon name="sound" /> {label}</p>
+      <button ref={ref} type="button" onClick={onStop} className="press rounded-lg border border-neutral-600 px-8 py-4 text-2xl text-neutral-200">
         ■ עצירה
       </button>
       <button type="button" onClick={onExit} className="text-sm underline">
@@ -253,7 +208,7 @@ export function WordMagnifier({ rootRef }: { rootRef: { current: HTMLElement | n
   }, [rootRef]);
   if (!bubble) return null;
   return (
-    <div aria-hidden className="text-source pointer-events-none fixed z-50 -translate-x-1/2 rounded-2xl border-2 border-gold bg-surface px-4 py-1 text-4xl shadow-2xl" style={{ left: bubble.x, top: Math.max(8, bubble.y - 90) }} data-magnifier>
+    <div aria-hidden className="text-source pointer-events-none fixed z-50 -translate-x-1/2 rounded-2xl border border-gold bg-surface px-4 py-1 text-4xl shadow-2xl" style={{ left: bubble.x, top: Math.max(8, bubble.y - 90) }} data-magnifier>
       {bubble.word}
     </div>
   );

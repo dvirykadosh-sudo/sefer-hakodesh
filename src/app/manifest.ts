@@ -10,8 +10,10 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#14100b",
-    theme_color: "#14100b",
+    display_override: ["window-controls-overlay", "standalone"],
+    id: "/",
+    background_color: "#0f1a34",
+    theme_color: "#0f1a34",
     categories: ["education", "books"],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
@@ -24,6 +26,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // web+sefer:Genesis.1 (או מראה מקום בעברית) — פותח את האתר במקום
     protocol_handlers: [{ protocol: "web+sefer", url: "/open?u=%s" }],
     shortcuts: [
+      { name: "סידור", url: "/siddur" },
+      { name: "מצפן לתפילה", url: "/compass" },
       { name: "שאל", url: "/ask" },
       { name: "כל הספרים", url: "/library" },
       { name: "מפת המחלוקות", url: "/disputes" },

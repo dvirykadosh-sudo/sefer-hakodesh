@@ -21,10 +21,10 @@ export default function GlossaryQuiz() {
     setQ(glossaryQuestion(Math.random, kind || undefined));
   };
   return (
-    <section className="mt-10 rounded-3xl border-2 border-line bg-surface p-5" aria-labelledby="gq-h" data-glossary-quiz>
+    <section className="mt-10 rounded-3xl border border-line bg-surface p-5" aria-labelledby="gq-h" data-glossary-quiz>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="gq-h" className="font-serif text-2xl font-bold">
-          🎯 חידון מילים
+          חידון מילים
         </h2>
         <p className="text-sm text-muted" aria-live="polite">
           רצף: <b>{streak}</b> · שיא: <b>{best}</b>
@@ -32,7 +32,7 @@ export default function GlossaryQuiz() {
       </div>
       <div role="group" aria-label="סוג המילים" className="mt-2 flex flex-wrap gap-1 text-xs">
         {(["", "abbr", "term", "aramaic"] as const).map((k) => (
-          <button key={k || "all"} type="button" aria-pressed={kind === k} onClick={() => (setKind(k), setStreak(0), setPicked(null))} className={`press rounded-full border-2 px-3 py-1 ${kind === k ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+          <button key={k || "all"} type="button" aria-pressed={kind === k} onClick={() => (setKind(k), setStreak(0), setPicked(null))} className={`press rounded-lg border px-3 py-1 ${kind === k ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
             {k ? GLOSS_KIND_LABELS[k] : "הכול"}
           </button>
         ))}
@@ -57,7 +57,7 @@ export default function GlossaryQuiz() {
                     if (s > best) bestStore.set(s);
                   } else setStreak(0);
                 }}
-                className={`press h-full w-full rounded-2xl border-2 border-line p-3 text-start text-sm hover:border-accent ${state}`}
+                className={`press h-full w-full rounded-2xl border border-line p-3 text-start text-sm hover:border-accent ${state}`}
               >
                 {o}
               </button>
@@ -68,7 +68,7 @@ export default function GlossaryQuiz() {
       {picked !== null && (
         <p className="mt-3 text-center" role="status">
           {picked === q.answer ? "✓ נכון!" : `✗ לא — ${q.entry.term}: ${q.entry.meaning}`}{" "}
-          <button type="button" onClick={next} className="press ms-2 rounded-full bg-accent px-4 py-1 text-sm font-bold text-bg" autoFocus>
+          <button type="button" onClick={next} className="press ms-2 rounded-lg bg-accent px-4 py-1 text-sm font-bold text-bg" autoFocus>
             הבא ←
           </button>
         </p>

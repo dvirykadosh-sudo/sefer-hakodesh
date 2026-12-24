@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
 
@@ -27,7 +28,7 @@ export default function InstallPrompt() {
   return (
     <div role="dialog" aria-label="התקנת ספר הקודש" className="no-print animate-pop fixed inset-x-3 bottom-20 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-gold/50 bg-surface p-3 shadow-2xl lg:bottom-6" data-install-prompt>
       <span className="text-3xl" aria-hidden>
-        📖
+        <Icon name="book" />
       </span>
       <p className="flex-1 text-sm">
         <b>ספר הקודש כאפליקציה</b>
@@ -40,7 +41,7 @@ export default function InstallPrompt() {
           await ev.userChoice.catch(() => null);
           setEv(null);
         }}
-        className="press rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-bg"
+        className="press rounded-lg bg-accent px-4 py-1.5 text-sm font-bold text-bg"
       >
         התקנה
       </button>

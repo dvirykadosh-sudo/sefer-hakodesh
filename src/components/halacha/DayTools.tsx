@@ -24,8 +24,8 @@ export default function DayTools({ prev, next, textSelector }: { prev: string; n
   };
   return (
     <div className="mt-3 flex flex-wrap justify-center gap-2 print:hidden" data-day-tools>
-      <button type="button" onClick={copy} className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">📋 העתק את ההלכה</button>
-      <button type="button" onClick={() => window.print()} className="press rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">🖨️ הדפס</button>
+      <button type="button" onClick={copy} className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">העתק את ההלכה</button>
+      <button type="button" onClick={() => window.print()} className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">הדפס</button>
     </div>
   );
 }

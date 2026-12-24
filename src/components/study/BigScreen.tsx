@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createLocalStore } from "@/lib/local-store";
+import { studyHref } from "@/lib/refs";
+import { useWakeLock } from "@/lib/wake-lock";
+
+const prefs = createLocalStore<{ size: number; count: number }>("sefer:screen", { size: 6, count: 1 });
+
+export default function BigScreen({ urlRef, heRef, start, segments }: { urlRef: string; heRef: string; start: number; segments: { n: number; label: string; html: string }[] }) {
+  const { size, count } = prefs.use();
+  const [i, setI] = useState(Math.min(Math.max(0, start - 1), Math.max(0, segments.length - 1)));
+  const [clock, setClock] = useState("");
+  const text = useRef<HTMLDivElement>(null);
+  useWakeLock(true);
+  const go = useCallback((d: number) => setI((x) => Math.min(Math.max(0, x + d * prefs.get().count), Math.max(0, segments.length - 1))), [segments.length]);
+  useEffect(() => {
+    const tick = () => setClock(new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }));
+    tick();
+    const t = setInterval(tick, 10_000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    // גם שלט של מצגות שולח PageDown/PageUp
+    const on = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest("button, a, select") && e.key === " ") return;
+      const d = { ArrowLeft: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowRight: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      go(d);
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [go]);
+  useEffect(() => text.current?.scrollTo(0, 0), [i]);
+  const btn = "press rounded-md border border-line px-4 py-2 text-lg hover:border-accent disabled:opacity-30";
+  return (
+    <main className="fixed inset-0 z-[70] flex flex-col bg-bg" data-big-screen>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-3">
+        <h1 className="font-serif text-3xl font-bold">{heRef}</h1>
+        <p className="text-2xl tabular-nums" aria-label="השעה">{clock}</p>
+      </header>
+      <div ref={text} tabIndex={0} role="region" aria-label="הטקסט" aria-live="polite" className="flex-1 overflow-y-auto px-[5vw] py-6 font-serif" style={{ fontSize: `${size}vmin`, lineHeight: 1.6 }}>
+        {segments.length ? segments.slice(i, i + count).map((s) => (
+          <p key={s.n} className="mb-[.5em]"><span className="me-[.4em] align-middle text-[.45em] text-accent">{s.label}</span><span className="sefaria-html" dangerouslySetInnerHTML={{ __html: s.html }} /></p>
+        )) : <p className="text-2xl">הטקסט לא נטען כרגע. רעננו את הדף בעוד רגע.</p>}
+      </div>
+      <footer className="flex flex-wrap items-center justify-center gap-2 border-t border-line px-4 py-3">
+        <button type="button" className={btn} onClick={() => go(-1)} disabled={i === 0}>הקודם</button>
+        <span className="min-w-24 text-center tabular-nums">{segments.length ? i + 1 : 0} מתוך {segments.length}</span>
+        <button type="button" className={btn} onClick={() => go(1)} disabled={i + count >= segments.length}>הבא</button>
+        <button type="button" className={btn} aria-label="א− הקטנת האותיות" onClick={() => prefs.set((p) => ({ ...p, size: Math.max(3, p.size - 1) }))}>א−</button>
+        <button type="button" className={btn} aria-label="א+ הגדלת האותיות" onClick={() => prefs.set((p) => ({ ...p, size: Math.min(14, p.size + 1) }))}>א+</button>
+        <label className="text-lg">קטעים במסך <select value={count} onChange={(e) => prefs.set((p) => ({ ...p, count: Number(e.target.value) }))} className="rounded-md border border-line bg-surface px-2 py-1.5">{[1, 2, 3, 5].map((n) => <option key={n}>{n}</option>)}</select></label>
+        <button type="button" className={btn} onClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}>מסך מלא</button>
+        <Link href={studyHref(urlRef)} className={btn}>יציאה</Link>
+      </footer>
+    </main>
+  );
+}

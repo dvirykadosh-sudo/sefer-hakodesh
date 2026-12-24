@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import type { DisputeDTO } from "@/lib/disputes";
 import { positionColor } from "@/lib/disputes";
@@ -30,22 +31,22 @@ export default function DisputeBattle({ dispute: d }: { dispute: DisputeDTO }) {
 
   return (
     <>
-      <button type="button" onClick={() => (setRound(0), setOpen(true))} className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent" data-battle-open>
-        ⚔️ תצוגת קרב
+      <button type="button" onClick={() => (setRound(0), setOpen(true))} className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent" data-battle-open>
+        תצוגת קרב
       </button>
       {open && (
         <div role="dialog" aria-modal aria-label={`קרב השיטות: ${d.topic}`} className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm" onClick={() => setOpen(false)} data-battle>
-          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border-2 border-gold bg-surface p-4 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => setOpen(false)} aria-label="סגירה" className="absolute end-3 top-3 rounded-full px-2 text-xl text-muted hover:text-ink">
+          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-gold bg-surface p-4 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
+            <button type="button" onClick={() => setOpen(false)} aria-label="סגירה" className="absolute end-3 top-3 rounded-lg px-2 text-xl text-muted hover:text-ink">
               ✕
             </button>
             <h2 className="text-center font-serif text-2xl font-bold">{d.topic}</h2>
             <p className="mt-1 text-center text-sm text-muted">{d.question}</p>
             <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-start gap-3">
               {sides.map((p, i) => (
-                <div key={p.id} className={`rounded-2xl border-2 p-3 ${i === 0 ? "battle-in-start col-start-1" : "battle-in-end col-start-3"}`} style={{ borderColor: positionColor(i), background: `color-mix(in oklab, ${positionColor(i)} 10%, var(--surface))` }} data-battle-side={i}>
+                <div key={p.id} className={`rounded-2xl border p-3 ${i === 0 ? "battle-in-start col-start-1" : "battle-in-end col-start-3"}`} style={{ borderColor: positionColor(i), background: `color-mix(in oklab, ${positionColor(i)} 10%, var(--surface))` }} data-battle-side={i}>
                   <p className="text-center">
-                    <span className="inline-block rounded-full px-3 py-0.5 font-bold text-bg" style={{ background: positionColor(i) }}>
+                    <span className="inline-block rounded-lg px-3 py-0.5 font-bold text-bg" style={{ background: positionColor(i) }}>
                       {p.label}
                     </span>
                   </p>
@@ -63,13 +64,13 @@ export default function DisputeBattle({ dispute: d }: { dispute: DisputeDTO }) {
                 </div>
               ))}
               <div className="col-start-2 row-start-1 flex h-full flex-col items-center justify-center">
-                <span className="battle-vs flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-gold to-accent text-lg font-black text-bg shadow-lg">VS</span>
+                <span className="battle-vs flex h-14 w-14 items-center justify-center rounded-full bg-accent text-lg font-black text-bg shadow-lg">VS</span>
               </div>
             </div>
             {done && (d.nafkaMina || d.halakha) && (
               <div className="animate-pop mt-4 space-y-2 rounded-2xl bg-surface-2 p-3 text-sm" data-battle-end>
-                {d.nafkaMina && <p>💡 <b>נפקא מינה:</b> {d.nafkaMina}</p>}
-                {d.halakha && <p>⚖️ <b>להלכה:</b> {d.halakha}</p>}
+                {d.nafkaMina && <p><Icon name="bulb" /> <b>נפקא מינה:</b> {d.nafkaMina}</p>}
+                {d.halakha && <p><Icon name="scales" /> <b>להלכה:</b> {d.halakha}</p>}
               </div>
             )}
             <div className="mt-4 flex items-center justify-between gap-2">
@@ -77,11 +78,11 @@ export default function DisputeBattle({ dispute: d }: { dispute: DisputeDTO }) {
                 סיבוב {Math.min(round, rounds.length)} מתוך {rounds.length}
               </span>
               <span className="flex gap-2">
-                <button type="button" onClick={() => setRound(0)} className="press rounded-full border border-line px-3 py-1 text-sm">
+                <button type="button" onClick={() => setRound(0)} className="press rounded-lg border border-line px-3 py-1 text-sm">
                   ↺ מההתחלה
                 </button>
-                <button type="button" onClick={() => setRound((r) => Math.min(rounds.length, r + 1))} disabled={done} className="press rounded-full bg-accent px-4 py-1 text-sm font-bold text-bg disabled:opacity-50" data-battle-next>
-                  {done ? "הקרב הסתיים" : "⚔️ סיבוב הבא"}
+                <button type="button" onClick={() => setRound((r) => Math.min(rounds.length, r + 1))} disabled={done} className="press rounded-lg bg-accent px-4 py-1 text-sm font-bold text-bg disabled:opacity-50" data-battle-next>
+                  {done ? "הקרב הסתיים" : "סיבוב הבא"}
                 </button>
               </span>
             </div>

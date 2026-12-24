@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { CommentatorProfile } from "@/lib/commentator-profiles";
@@ -37,7 +38,7 @@ export default function CommentatorTimeline({ rows }: { rows: Row[] }) {
     setCenter(Math.round((lo + hi) / 2));
     setZoom(Math.max(1, Math.min(16, 2130 / Math.max(80, hi - lo + 60))));
   };
-  const chip = "press rounded-full border px-2.5 py-0.5 text-xs transition";
+  const chip = "press rounded-lg border px-2.5 py-0.5 text-xs transition";
 
   return (
     <section aria-label="ציר זמן" className="rounded-3xl border border-line bg-surface p-4 sm:p-6" data-timeline>
@@ -58,7 +59,7 @@ export default function CommentatorTimeline({ rows }: { rows: Row[] }) {
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: ERA_COLOR[e] }} /> {ERA_LABELS[e]}
             </button>
             <button type="button" onClick={() => fitEra(e)} title={`זום ל${ERA_LABELS[e]}`} aria-label={`זום לתקופת ה${ERA_LABELS[e]}`} className={`${chip} rounded-s-none border-s-0 border-line`} data-era-fit={e}>
-              🔍
+              <Icon name="search" />
             </button>
           </span>
         ))}
@@ -103,7 +104,7 @@ export default function CommentatorTimeline({ rows }: { rows: Row[] }) {
                     <span className="block text-[11px] text-muted">
                       {y.approx && "~"}
                       {yr(y.from)}-{yr(y.to)}
-                      {c.disputes > 0 && ` · ⚖️ ${c.disputes}`}
+                      {c.disputes > 0 && ` · ${c.disputes}`}
                     </span>
                   </span>
                 </span>

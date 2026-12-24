@@ -7,7 +7,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
       <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#14100b", color: "#efe6d2", fontFamily: "system-ui, Arial, sans-serif", textAlign: "center" }}>
         <main style={{ padding: 24 }}>
           <p style={{ fontSize: 56, margin: 0 }} aria-hidden>
-            📜
+            <Icon name="scroll" />
           </p>
           <h1 style={{ color: "#e2b65c" }}>האתר נתקל בשגיאה</h1>
           <p>אפשר לנסות שוב, או לרענן את הדף.</p>
@@ -18,4 +18,5 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
       </body>
     </html>
   );
-}
+}import Icon from "@/components/ui/Icon";
+

@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { bookmarkFolders, bookmarksStore, bookmarksToMarkdown, inFolder, setBookmarkFolder, setBookmarkNote } from "@/lib/bookmarks";
@@ -49,7 +50,7 @@ export default function BookmarksHistory() {
       <section id="bookmarks" className={`${box} scroll-mt-24`} aria-labelledby="bm-title">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 id="bm-title" className="font-serif text-xl font-bold">
-            🔖 סימניות{" "}
+            סימניות{" "}
             <span className="text-sm font-normal text-muted">
               ({bookmarks.length})
             </span>
@@ -63,7 +64,7 @@ export default function BookmarksHistory() {
                 id="bm-sort"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as BmSort)}
-                className="rounded-full border border-line bg-bg px-2 py-0.5 text-xs"
+                className="rounded-lg border border-line bg-bg px-2 py-0.5 text-xs"
               >
                 {(Object.keys(SORTS) as BmSort[]).map((k) => (
                   <option key={k} value={k}>
@@ -80,15 +81,15 @@ export default function BookmarksHistory() {
                 }
                 className="text-sm font-semibold text-accent hover:underline"
               >
-                ייצוא ⬇
+                ייצוא 
               </button>
             </span>
           )}
         </div>
         {folders.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-1.5 text-xs" role="group" aria-label="תיקיות סימניות" data-bookmark-folders>
-            {[{ id: "", label: "הכול" }, ...folders.map((f) => ({ id: f.name, label: `📁 ${f.name} (${f.count})` })), { id: "__none", label: "בלי תיקייה" }].map((f) => (
-              <button key={f.id} type="button" onClick={() => setFolder(f.id)} aria-pressed={folder === f.id} className={`press rounded-full border px-2.5 py-0.5 ${folder === f.id ? "border-accent bg-accent-soft font-semibold" : "border-line"}`}>
+            {[{ id: "", label: "הכול" }, ...folders.map((f) => ({ id: f.name, label: `${f.name} (${f.count})` })), { id: "__none", label: "בלי תיקייה" }].map((f) => (
+              <button key={f.id} type="button" onClick={() => setFolder(f.id)} aria-pressed={folder === f.id} className={`press rounded-lg border px-2.5 py-0.5 ${folder === f.id ? "border-accent bg-accent-soft font-semibold" : "border-line"}`}>
                 {f.label}
               </button>
             ))}
@@ -96,7 +97,7 @@ export default function BookmarksHistory() {
         )}
         {bookmarks.length === 0 ? (
           <p className="text-sm text-muted">
-            במסך הלימוד לחצו על 🏷️ ליד שם הפרק (או על המקש b) כדי לסמן קטע.
+            במסך הלימוד לחצו על ליד שם הפרק (או על המקש b) כדי לסמן קטע.
           </p>
         ) : (
           <ul className="scrollbar-thin max-h-80 space-y-2 overflow-y-auto">
@@ -117,7 +118,7 @@ export default function BookmarksHistory() {
                   </span>
                   {b.note && (
                     <span className="mt-0.5 block text-xs" data-bookmark-note>
-                      📝 {b.note}
+                      <Icon name="note" /> {b.note}
                     </span>
                   )}
                 </Link>
@@ -130,7 +131,7 @@ export default function BookmarksHistory() {
                   className="shrink-0 px-1 text-muted hover:text-ink"
                   data-bookmark-note-edit
                 >
-                  📝
+                  <Icon name="note" />
                 </button>
                 <button
                   onClick={() => {
@@ -141,7 +142,7 @@ export default function BookmarksHistory() {
                   className="shrink-0 px-1 text-muted hover:text-ink"
                   data-bookmark-folder-edit
                 >
-                  📁
+                  <Icon name="folder" />
                 </button>
                 <button
                   onClick={() =>
@@ -162,7 +163,7 @@ export default function BookmarksHistory() {
       <section className={box} aria-labelledby="hist-title">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 id="hist-title" className="font-serif text-xl font-bold">
-            🕘 היסטוריה
+            היסטוריה
           </h2>
           {history.length > 0 && (
             <button

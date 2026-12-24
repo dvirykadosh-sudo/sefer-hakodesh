@@ -68,7 +68,7 @@ export default function RefJumpBar({ compact = false, autoFocus = false }: { com
           e.preventDefault();
           go(q);
         }}
-        className={`flex items-center gap-2 border-2 border-line bg-surface transition-all focus-within:border-accent focus-within:shadow-[0_0_0_6px_var(--accent-soft)] ${compact ? "rounded-xl p-1" : "rounded-3xl p-2 shadow-lg"}`}
+        className={`flex items-center gap-2 border border-line bg-surface transition-all focus-within:border-accent focus-within:shadow-[0_0_0_6px_var(--accent-soft)] ${compact ? "rounded-xl p-1" : "rounded-3xl p-2 shadow-lg"}`}
       >
         <svg aria-hidden viewBox="0 0 24 24" className="ms-2 h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="7" />
@@ -91,15 +91,15 @@ export default function RefJumpBar({ compact = false, autoFocus = false }: { com
         <button
           type="submit"
           disabled={busy || !q.trim()}
-          className={`press shrink-0 bg-gradient-to-l from-bavli to-yerushalmi font-bold text-white shadow transition hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 ${compact ? "rounded-lg px-3 py-1.5 text-sm" : "rounded-2xl px-6 py-2.5"}`}
+          className={`press shrink-0 bg-accent font-bold text-bg shadow transition disabled:opacity-40 disabled: ${compact ? "rounded-lg px-3 py-1.5 text-sm" : "rounded-2xl px-6 py-2.5"}`}
         >
-          {busy ? "🔎…" : compact ? "פתח" : "פתח ✨"}
+          {busy ? "…" : compact ? "פתח" : "פתח"}
         </button>
       </form>
 
       {open && !q.trim() && history.length > 0 && (
         <div className="animate-pop absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl" data-jump-history>
-          <p className="px-4 pt-2 text-xs font-semibold text-muted">🕘 קפיצות אחרונות</p>
+          <p className="px-4 pt-2 text-xs font-semibold text-muted">קפיצות אחרונות</p>
           {history.map((h) => (
             <button key={h.urlRef} onMouseDown={(e) => e.preventDefault()} onClick={() => router.push(studyHref(h.urlRef))} className="flex w-full items-center px-4 py-2 text-start font-serif hover:bg-surface-2">
               {h.heRef}
@@ -165,7 +165,7 @@ export default function RefJumpBar({ compact = false, autoFocus = false }: { com
         <p className="mt-2 text-sm text-pos-b">
           {error}{" "}
           <Link href={`/search?q=${encodeURIComponent(q.trim())}`} className="font-semibold text-accent underline">
-            🔎 לחפש ״{q.trim().slice(0, 30)}״ בכל הספרייה
+            לחפש ״{q.trim().slice(0, 30)}״ בכל הספרייה
           </Link>
           {(() => {
             const first = q.trim().split(/\s+/)[0] ?? "";
@@ -196,7 +196,7 @@ export default function RefJumpBar({ compact = false, autoFocus = false }: { com
             <button
               key={ex}
               onClick={() => go(ex)}
-              className="animate-pop press rounded-full border border-line bg-surface/90 px-3 py-1 text-muted transition hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow"
+              className="animate-pop press rounded-lg border border-line bg-surface/90 px-3 py-1 text-muted transition hover:border-accent hover:text-accent hover:shadow"
               style={{ ["--i" as string]: i + 6 }}
             >
               {ex}

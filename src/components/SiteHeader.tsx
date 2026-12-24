@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -14,7 +15,7 @@ const NAV = [
   {
     href: "/ask",
     label: "שאל",
-    icon: "✦",
+    icon: "chat",
     match: (p: string) => p.startsWith("/ask"),
   },
   {
@@ -28,6 +29,12 @@ const NAV = [
     label: "ספרי הקודש",
     icon: "📖",
     match: (p: string) => p.startsWith("/sifrei"),
+  },
+  {
+    href: "/siddur",
+    label: "סידור",
+    icon: "candle",
+    match: (p: string) => p.startsWith("/siddur") || p.startsWith("/compass"),
   },
   {
     href: "/study/Berakhot.2a",
@@ -53,17 +60,16 @@ const NAV = [
     icon: "🌱",
     match: (p: string) => p.startsWith("/me") || p.startsWith("/plans"),
   },
-  {
-    href: "/sheet",
-    label: "דף מקורות",
-    icon: "📄",
-    match: (p: string) => p.startsWith("/sheet"),
-  },
 ];
 
 /** עמודים משניים — מופיעים בתפריט הטלפון רק בחיפוש בתוכו */
 const MORE_PAGES = [
   { href: "/library", label: "כל הספרים", icon: "🗂️" },
+  { href: "/compass", label: "מצפן לתפילה", icon: "compass" },
+  { href: "/sheet", label: "דף מקורות", icon: "📄" },
+  { href: "/sifrei/essays", label: "מפתח המאמרים", icon: "note" },
+  { href: "/sifrei/mefarshim", label: "מפתח המפרשים", icon: "people" },
+  { href: "/sifrei/marks", label: "הסימונים שלי", icon: "bookmark" },
   { href: "/halacha", label: "הלכה יומית", icon: "⚖️" },
   { href: "/dictionary", label: "מילון", icon: "📘" },
   { href: "/calendar", label: "לוח שנה וזמנים", icon: "🗓️" },
@@ -151,24 +157,21 @@ export default function SiteHeader() {
     <>
       <header
         data-site-header
-        className={`no-print sticky top-0 z-30 border-b border-gold/25 bg-bg/85 backdrop-blur-md transition-transform duration-300 ${isHidden ? "-translate-y-full" : ""} ${scrolled ? "hdr-scrolled" : ""}`}
+        className={`no-print sticky top-0 z-30 border-b transition-[translate,border-color] duration-200 ${isHidden ? "-translate-y-full" : ""} ${scrolled || open || pathname !== "/" ? "border-line" : "border-transparent"}`}
       >
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
-          <div className="flex min-w-0 items-center gap-6">
+          <div className="flex min-w-0 items-center gap-10">
             <Link
               href="/"
               className="group flex items-center gap-2"
               aria-label="ספר הקודש — דף הבית"
             >
-              <BrandEmblem size={36} className="transition-transform group-hover:scale-110" />
-              <span className="brand-title whitespace-nowrap font-serif text-lg font-black tracking-tight sm:text-xl">
+              <BrandEmblem size={26} />
+              <span className="whitespace-nowrap font-serif text-xl font-bold">
                 ספר הקודש
               </span>
             </Link>
-            <nav
-              aria-label="ניווט ראשי"
-              className="hidden items-center gap-1 text-sm min-[1440px]:flex"
-            >
+            <nav aria-label="ניווט ראשי" className="hidden h-14 items-stretch gap-6 text-[0.95rem] min-[1180px]:flex">
               {NAV.map((n) => {
                 const active = n.match(pathname);
                 return (
@@ -177,26 +180,33 @@ export default function SiteHeader() {
                     href={n.href}
                     aria-current={active ? "page" : undefined}
                     title={n.href === "/ask" ? "שאל (Ctrl+K)" : undefined}
-                    className={`group flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 transition ${active ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
+                    className={`flex items-center whitespace-nowrap border-b-2 pt-0.5 transition-colors ${active ? "border-accent font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}
                   >
-                    <span className="transition-transform group-hover:-translate-y-0.5 group-hover:scale-125">
-                      {n.icon}
-                    </span>
                     {n.label}
                   </Link>
                 );
               })}
             </nav>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setQuickAsk(true)}
+              aria-label="חיפוש ושאלה מהירה"
+              aria-haspopup="dialog"
+              title="חיפוש ושאלה (Ctrl+K)"
+              className="press flex h-10 w-10 items-center justify-center rounded-lg text-lg text-muted hover:bg-surface-2 hover:text-ink"
+            >
+              <Icon name="search" />
+            </button>
             <Link
               href="/me#bookmarks"
               aria-label="הסימניות שלי"
               title="הסימניות שלי"
-              className="press flex h-9 w-9 items-center justify-center rounded-xl border border-line text-base hover:border-accent"
+              className="press hidden h-10 w-10 items-center justify-center rounded-lg text-lg text-muted hover:bg-surface-2 hover:text-ink sm:flex"
               data-header-bookmarks
             >
-              🔖
+              <Icon name="bookmark" />
             </Link>
             <ConnectionDot />
             <ThemeSwitcher />
@@ -205,14 +215,14 @@ export default function SiteHeader() {
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
-              className="press flex h-9 w-9 items-center justify-center rounded-xl border border-line text-lg min-[1440px]:hidden"
+              className="press flex h-10 w-10 items-center justify-center rounded-lg text-xl hover:bg-surface-2 min-[1180px]:hidden"
             >
-              {open ? "✕" : "☰"}
+              <Icon name={open ? "close" : "menu"} />
             </button>
           </div>
         </div>
         {open && (
-          <div className="border-t border-line bg-bg p-3 text-sm min-[1440px]:hidden" data-mobile-menu>
+          <div className="border-t border-line bg-bg p-3 text-sm max-h-[calc(100dvh-3.5rem)] overflow-y-auto min-[1180px]:hidden" data-mobile-menu>
             <form
               role="search"
               aria-label="חיפוש בתפריט"
@@ -237,26 +247,26 @@ export default function SiteHeader() {
                 data-menu-search
               />
             </form>
-            <nav id="mobile-nav" aria-label="ניווט ראשי" className="animate-pop grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {(menuQ.trim() ? filterMenu([...NAV, ...MORE_PAGES], menuQ) : NAV).map((n) => {
+            <nav id="mobile-nav" aria-label="ניווט ראשי" className="grid sm:grid-cols-2 sm:gap-x-8">
+              {(menuQ.trim() ? filterMenu([...NAV, ...MORE_PAGES], menuQ) : [...NAV, ...MORE_PAGES]).map((n) => {
                 const active = "match" in n && typeof n.match === "function" && (n.match as (p: string) => boolean)(pathname);
                 return (
                   <Link
                     key={n.href}
                     href={n.href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex flex-col items-center gap-1 rounded-2xl border py-3 text-center ${active ? "border-gold bg-accent-soft font-semibold text-gold shadow-[0_0_0_1px_var(--gold)]" : "border-line bg-surface"}`}
+                    className={`flex min-h-12 items-center gap-3 border-b border-line px-1 text-base ${active ? "font-semibold text-accent" : ""}`}
                     data-menu-item
                   >
-                    <span className="text-xl">{n.icon}</span>
+                    <Icon name={n.icon} className="text-lg text-muted" />
                     {n.label}
                   </Link>
                 );
               })}
             </nav>
             {menuQ.trim() && (
-              <Link href={`/ask?q=${encodeURIComponent(menuQ.trim())}`} className="mt-3 block rounded-xl border border-dashed border-gold/60 px-3 py-2 text-center text-gold" data-menu-ask>
-                ✦ לשאול: „{menuQ.trim()}"
+              <Link href={`/ask?q=${encodeURIComponent(menuQ.trim())}`} className="mt-3 block rounded-xl border border-gold/60 px-3 py-2 text-center text-gold" data-menu-ask>
+                לשאול: „{menuQ.trim()}"
               </Link>
             )}
           </div>

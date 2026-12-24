@@ -36,7 +36,7 @@ export default function CommentatorEntries({ items, nameHe }: { items: EntryItem
     return out.sort((a, b) => (sort === "topic" ? a.topic.localeCompare(b.topic, "he") : sort === "rivals" ? b.others.length - a.others.length || a.order - b.order : a.order - b.order));
   }, [items, sort, book, q]);
 
-  if (!items.length) return <p className="rounded-2xl border-2 border-dashed border-line p-6 text-center text-muted">עדיין לא מופו מחלוקות עם {nameHe}.</p>;
+  if (!items.length) return <p className="rounded-2xl border border-line p-6 text-center text-muted">עדיין לא מופו מחלוקות עם {nameHe}.</p>;
 
   return (
     <>
@@ -45,13 +45,13 @@ export default function CommentatorEntries({ items, nameHe }: { items: EntryItem
           <label className="sr-only" htmlFor="ce-q">
             חיפוש בשיטות
           </label>
-          <input id="ce-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 חיפוש בשיטות…" className="min-w-0 flex-1 rounded-full border-2 border-line bg-surface px-3 py-1 outline-none focus:border-accent" />
+          <input id="ce-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש בשיטות…" className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-1 outline-none focus:border-accent" />
           {books.length > 1 && (
             <>
               <label className="sr-only" htmlFor="ce-book">
                 סינון לפי ספר
               </label>
-              <select id="ce-book" value={book} onChange={(e) => setBook(e.target.value)} className="rounded-full border-2 border-line bg-surface px-2 py-1">
+              <select id="ce-book" value={book} onChange={(e) => setBook(e.target.value)} className="rounded-lg border border-line bg-surface px-2 py-1">
                 <option value="">כל הספרים</option>
                 {books.map((b) => (
                   <option key={b} value={b}>
@@ -64,7 +64,7 @@ export default function CommentatorEntries({ items, nameHe }: { items: EntryItem
           <label className="sr-only" htmlFor="ce-sort">
             מיון
           </label>
-          <select id="ce-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-full border-2 border-line bg-surface px-2 py-1" data-entries-sort>
+          <select id="ce-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border border-line bg-surface px-2 py-1" data-entries-sort>
             <option value="book">לפי סדר הספרים</option>
             <option value="topic">לפי נושא (א-ב)</option>
             <option value="rivals">הכי הרבה חולקים</option>
@@ -80,7 +80,7 @@ export default function CommentatorEntries({ items, nameHe }: { items: EntryItem
             </Link>
             <p className="text-xs text-muted">{d.heRef}</p>
             <p className="mt-2 text-sm">
-              <span className="me-1 rounded-full border-2 px-2 py-0.5 text-xs font-bold text-ink" style={{ borderColor: positionColor(d.position), background: `color-mix(in oklab, ${positionColor(d.position)} 14%, var(--surface))` }}>
+              <span className="me-1 rounded-lg border px-2 py-0.5 text-xs font-bold text-ink" style={{ borderColor: positionColor(d.position), background: `color-mix(in oklab, ${positionColor(d.position)} 14%, var(--surface))` }}>
                 {d.label}
               </span>
               {d.summary}
@@ -108,10 +108,10 @@ export function StartWith({ slug, nameHe, href }: { slug: string; nameHe: string
         depthTabStore.set("all");
         router.push(href);
       }}
-      className="press rounded-full bg-gradient-to-l from-bavli to-yerushalmi px-4 py-1.5 text-sm font-bold text-white shadow"
+      className="press rounded-lg bg-accent px-4 py-1.5 text-sm font-bold text-bg shadow"
       data-start-with
     >
-      📖 להתחיל ללמוד עם {nameHe}
+      להתחיל ללמוד עם {nameHe}
     </button>
   );
 }

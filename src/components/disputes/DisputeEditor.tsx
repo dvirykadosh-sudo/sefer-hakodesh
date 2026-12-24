@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { CommentatorGroup, StudyText } from "@/lib/sefaria";
@@ -47,7 +48,7 @@ const LEVEL_STYLE: Record<Check["level"], string> = {
 };
 const LEVEL_ICON: Record<Check["level"], string> = { ok: "✓", info: "ℹ️", warn: "⚠️", error: "✗" };
 
-const input = "w-full rounded-xl border-2 border-line bg-bg px-3 py-2 text-sm outline-none transition focus:border-accent";
+const input = "w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none transition focus:border-accent";
 
 export default function DisputeEditor({ mode, initial, replaceId, correctsId, suggestionId, commentators }: Props) {
   const [d, setD] = useState<SeedDispute>(
@@ -247,18 +248,18 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
 
   if (submit.state === "done") {
     return (
-      <div className="animate-pop mx-auto max-w-xl rounded-3xl border-2 border-mint bg-surface p-8 text-center">
-        <p className="text-5xl">{mode === "suggest" ? "🙏" : "✅"}</p>
+      <div className="animate-pop mx-auto max-w-xl rounded-3xl border border-mint bg-surface p-8 text-center">
+        <p className="text-5xl">{mode === "suggest" ? <Icon name="hand" /> : <Icon name="checkCircle" />}</p>
         <h2 className="mt-3 font-serif text-2xl font-bold">{submit.queued ? "ההצעה נשמרה במכשיר" : mode === "suggest" ? "תודה! ההצעה התקבלה" : "המחלוקת נשמרה"}</h2>
         <p className="mt-2 text-muted">
           {submit.queued ? "אין כרגע חיבור לרשת. ההצעה תישלח לבד כשהחיבור יחזור והאתר יהיה פתוח." : mode === "suggest" ? "עורך יעבור עליה, יבדוק את המקורות, ויפרסם אותה במפת המחלוקות — עם קרדיט לשמך." : "היא כבר מופיעה במסך הלימוד ובמפת המחלוקות."}
         </p>
         <div className="mt-5 flex justify-center gap-3">
-          <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press rounded-full bg-accent px-4 py-2 text-sm font-semibold text-bg">
+          <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg">
             למקור ←
           </Link>
           {mode === "admin" && (
-            <Link href="/admin" className="press rounded-full border border-line px-4 py-2 text-sm">
+            <Link href="/admin" className="press rounded-lg border border-line px-4 py-2 text-sm">
               ללוח העורך
             </Link>
           )}
@@ -305,7 +306,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
         {draft && (
           <div role="status" className="flex flex-wrap items-center gap-2 rounded-2xl border border-gold/50 bg-accent-soft p-3 text-sm" data-draft>
             <span>
-              📝 נמצאה טיוטה שמורה{draft.d.topic ? ` („${draft.d.topic}”)` : ""} מ-{new Date(draft.at).toLocaleDateString("he-IL")}.
+              נמצאה טיוטה שמורה{draft.d.topic ? ` („${draft.d.topic}”)` : ""} מ-{new Date(draft.at).toLocaleDateString("he-IL")}.
             </span>
             <button
               type="button"
@@ -315,7 +316,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
                 setAuthor(draft.author);
                 setDraft(null);
               }}
-              className="press rounded-full bg-accent px-3 py-1 font-semibold text-bg"
+              className="press rounded-lg bg-accent px-3 py-1 font-semibold text-bg"
             >
               המשך מהטיוטה
             </button>
@@ -325,7 +326,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
                 localStorage.removeItem(DRAFT_KEY);
                 setDraft(null);
               }}
-              className="press rounded-full border border-line px-3 py-1"
+              className="press rounded-lg border border-line px-3 py-1"
             >
               התחלה מחדש
             </button>
@@ -335,7 +336,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
         <Section n={1} title="איפה המחלוקת?">
           {(dups.same.length > 0 || dups.nearby.length > 0) && (
             <div className={`mb-3 rounded-2xl border p-3 text-sm ${dups.same.length ? "border-[var(--c-yerushalmi)]" : "border-line"}`} data-duplicates>
-              <p className="font-semibold">{dups.same.length ? "⚠️ ייתכן שהמחלוקת כבר קיימת:" : "ℹ️ מחלוקות שכבר ממופות על המקום הזה:"}</p>
+              <p className="font-semibold">{dups.same.length ? "ייתכן שהמחלוקת כבר קיימת:" : "מחלוקות שכבר ממופות על המקום הזה:"}</p>
               <ul className="mt-1 list-inside list-disc">
                 {[...dups.same, ...dups.nearby].slice(0, 6).map((x) => (
                   <li key={x.id}>
@@ -356,7 +357,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
             </button>
           </div>
           {textState === "loading" && <div className="shimmer mt-3 h-24 rounded-xl" />}
-          {textState === "error" && <p className="mt-2 text-sm text-[var(--c-bavli)]">😕 {textError}</p>}
+          {textState === "error" && <p className="mt-2 text-sm text-[var(--c-bavli)]"><Icon name="sad" /> {textError}</p>}
           {text && (
             <div className="mt-3">
               <p className="mb-2 text-xs text-muted">
@@ -379,11 +380,11 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
                 <div className="mt-3 rounded-2xl bg-surface-2 p-3">
                   <p className="text-source sefaria-html text-lg leading-loose" dangerouslySetInnerHTML={{ __html: seg.html }} />
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                    <button type="button" onClick={useSelectionAsAnchor} className="press rounded-full border border-accent px-3 py-1 font-semibold text-accent">
-                      📌 סמנו מילים בטקסט ולחצו כאן לעיגון
+                    <button type="button" onClick={useSelectionAsAnchor} className="press rounded-lg border border-accent px-3 py-1 font-semibold text-accent">
+                      סמנו מילים בטקסט ולחצו כאן לעיגון
                     </button>
                     {d.anchorText && (
-                      <span className="rounded-full bg-surface px-2 py-1">
+                      <span className="rounded-lg bg-surface px-2 py-1">
                         עיגון: <b className="font-serif">{d.anchorText}</b>{" "}
                         <button type="button" onClick={() => patch({ anchorText: undefined })} aria-label="הסרת העיגון" className="text-muted">
                           ✕
@@ -416,8 +417,8 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
         {/* 3. השיטות */}
         <Section n={3} title="השיטות">
           <label className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted">📋 תבנית:</span>
-            <select value="" onChange={(e) => applyTemplate(e.target.value)} className="rounded-xl border-2 border-line bg-bg px-2 py-1 text-sm" data-editor-template>
+            <span className="text-muted">תבנית:</span>
+            <select value="" onChange={(e) => applyTemplate(e.target.value)} className="rounded-xl border border-line bg-bg px-2 py-1 text-sm" data-editor-template>
               <option value="">בחרו תבנית…</option>
               {DISPUTE_TEMPLATES.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -430,7 +431,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
             {d.positions.map((p, i) => (
               <div
                 key={i}
-                className={`rounded-2xl border-2 border-line p-3 transition ${dragOver === i ? "ring-2 ring-accent" : ""}`}
+                className={`rounded-2xl border border-line p-3 transition ${dragOver === i ? "ring-2 ring-accent" : ""}`}
                 style={{ borderColor: `color-mix(in oklab, var(--pos-${"abcd"[i % 4]}) 45%, transparent)` }}
                 onDragOver={(e) => {
                   if (dragFrom === null) return;
@@ -473,7 +474,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
                   <input value={p.label ?? ""} onChange={(e) => patchPos(i, { label: e.target.value || undefined })} placeholder={`שיטה ${toHebrewNumeral(i + 1)}`} className={`${input} max-w-48 font-semibold`} aria-label="כותרת השיטה" />
                   {d.positions.length > 2 && (
                     <button type="button" onClick={() => patch({ positions: d.positions.filter((_, j) => j !== i) })} className="ms-auto text-xs text-muted hover:text-[var(--c-bavli)]">
-                      🗑️ הסרת שיטה
+                      הסרת שיטה
                     </button>
                   )}
                 </div>
@@ -498,7 +499,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
               </div>
             ))}
             {d.positions.length < 6 && (
-              <button type="button" onClick={() => patch({ positions: [...d.positions, emptyPosition()] })} className="press w-full rounded-2xl border-2 border-dashed border-line py-2 text-sm text-muted hover:border-accent hover:text-accent">
+              <button type="button" onClick={() => patch({ positions: [...d.positions, emptyPosition()] })} className="press w-full rounded-2xl border border-line py-2 text-sm text-muted hover:border-accent hover:text-accent">
                 + שיטה נוספת
               </button>
             )}
@@ -507,15 +508,15 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
 
         {/* 4. בדיקה ושליחה */}
         <Section n={4} title={mode === "suggest" ? "בדיקה ושליחה" : "בדיקה ושמירה"}>
-          <button type="button" onClick={validate} disabled={validating || !d.ref} className="press rounded-full border-2 border-accent px-4 py-1.5 text-sm font-semibold text-accent disabled:opacity-50">
-            {validating ? "בודקים מול Sefaria…" : "🔍 בדיקת המקורות מול Sefaria"}
+          <button type="button" onClick={validate} disabled={validating || !d.ref} className="press rounded-lg border border-accent px-4 py-1.5 text-sm font-semibold text-accent disabled:opacity-50">
+            {validating ? "בודקים מול Sefaria…" : "בדיקת המקורות מול Sefaria"}
           </button>
           {validation && (
             <ul className="mt-3 space-y-1 rounded-2xl bg-surface-2 p-3 text-sm">
-              <li className="font-semibold">{validation.ok ? "✅ המקורות תקינים" : "יש לתקן את השגיאות לפני הפרסום"}</li>
+              <li className="font-semibold">{validation.ok ? "המקורות תקינים" : "יש לתקן את השגיאות לפני הפרסום"}</li>
               {validation.checks.map((c, i) => (
                 <li key={i} className={LEVEL_STYLE[c.level]}>
-                  {LEVEL_ICON[c.level]} {c.message}
+                  <Icon name={LEVEL_ICON[c.level]} /> {c.message}
                 </li>
               ))}
             </ul>
@@ -534,23 +535,23 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
               <textarea value={reviewNote} onChange={(e) => setReviewNote(e.target.value.slice(0, 500))} rows={2} className={input} data-review-note />
             </Field>
           )}
-          {submit.state === "error" && <p className="rounded-xl bg-accent-soft p-3 text-sm">😕 {submit.message}</p>}
+          {submit.state === "error" && <p className="rounded-xl bg-accent-soft p-3 text-sm"><Icon name="sad" /> {submit.message}</p>}
           <button
             type="submit"
             disabled={!canSubmit || submit.state === "sending" || (mode === "suggest" && !author.trim())}
-            className="press mt-2 w-full rounded-2xl bg-gradient-to-l from-bavli to-yerushalmi py-3 font-bold text-white shadow-lg transition disabled:opacity-40"
+            className="press mt-2 w-full rounded-2xl bg-accent py-3 font-bold text-bg shadow-lg transition disabled:opacity-40"
           >
-            {submit.state === "sending" ? "שולחים…" : mode === "suggest" ? "שליחת ההצעה 🚀" : suggestionId ? "אישור ופרסום ✅" : "שמירה ✅"}
+            {submit.state === "sending" ? "שולחים…" : mode === "suggest" ? "שליחת ההצעה" : suggestionId ? "אישור ופרסום" : "שמירה"}
           </button>
           {!canSubmit && <p className="text-center text-xs text-muted">צריך: מראה מקום, נושא, שאלה, נפקא מינה, ולפחות שתי שיטות עם תמצית ומפרש.</p>}
           <p className="text-center text-[11px] text-muted" data-editor-shortcuts>
-            ⌨️ <kbd>Ctrl+Enter</kbd> שליחה · <kbd>Ctrl+Shift+Enter</kbd> בדיקת המקורות · <kbd>Alt+P</kbd> שיטה נוספת
+            <Icon name="keyboard" /> <kbd>Ctrl+Enter</kbd> שליחה · <kbd>Ctrl+Shift+Enter</kbd> בדיקת המקורות · <kbd>Alt+P</kbd> שיטה נוספת
           </p>
         </Section>
       </form>
 
       <aside className="xl:sticky xl:top-20 xl:self-start">
-        <p className="mb-2 text-sm font-semibold text-muted">👀 תצוגה מקדימה חיה</p>
+        <p className="mb-2 text-sm font-semibold text-muted">תצוגה מקדימה חיה</p>
         <DisputeCard dispute={preview} text={text ?? undefined} />
       </aside>
     </div>
@@ -561,7 +562,7 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   return (
     <section className="animate-fade-up rounded-3xl border border-line bg-surface p-5 shadow-sm" style={{ ["--i" as string]: n }}>
       <h2 className="mb-3 flex items-center gap-2 font-serif text-xl font-bold">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-bavli to-yerushalmi font-sans text-sm text-white">{n}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent font-sans text-sm text-bg">{n}</span>
         {title}
       </h2>
       <div className="space-y-3">{children}</div>
@@ -611,17 +612,17 @@ function HolderEditor({
       <div className="flex items-center gap-2">
         <input
           list={listId}
-          value={h.slug}
-          onChange={(e) => onChange({ slug: e.target.value })}
-          placeholder="מפרש (למשל Rashi, Tosafot, Ramban)"
+          value={options.find(([en]) => en === h.slug)?.[1] ?? h.slug}
+          onChange={(e) => onChange({ slug: options.find(([, he]) => he === e.target.value.trim())?.[0] ?? e.target.value })}
+          placeholder="חיפוש מפרש: רש״י, תוספות, רמב״ן…"
           className={`${input} font-semibold`}
           aria-label="מפרש"
           dir="auto"
         />
         <datalist id={listId}>
           {options.map(([en, he]) => (
-            <option key={en} value={en}>
-              {he}
+            <option key={en} value={he}>
+              {en}
             </option>
           ))}
         </datalist>
@@ -642,7 +643,7 @@ function HolderEditor({
           }}
           className="mt-2 text-xs font-semibold text-accent hover:underline"
         >
-          {loading ? "טוען…" : `📥 טעינת הפירושים של ${options.find(([en]) => en === h.slug)?.[1] ?? h.slug} על הקטע`}
+          {loading ? "טוען…" : `טעינת הפירושים של ${options.find(([en]) => en === h.slug)?.[1] ?? h.slug} על הקטע`}
         </button>
       )}
       {group && group.comments.length > 0 && (
@@ -666,7 +667,7 @@ function HolderEditor({
       <textarea value={h.quote} onChange={(e) => onChange({ quote: e.target.value })} rows={2} placeholder='תמצית/ציטוט קצר מדבריו (מה שבתוך "מירכאות" נבדק מול המקור)' className={`${input} mt-2`} aria-label="תמצית דברי המפרש" />
       {live.status !== "none" && (
         <p className={`mt-1 text-xs ${live.status === "ok" ? "text-[var(--c-mishnah)]" : "text-[var(--c-yerushalmi)]"}`} role="status" data-live-quote={live.status}>
-          {live.status === "ok" ? `✓ ${live.checked === 1 ? "הציטוט נמצא" : `כל ${live.checked} הציטוטים נמצאו`} במקור מילה במילה` : `⚠️ לא נמצא בפירוש שנטען: "${live.missing[0].slice(0, 50)}" — בדקו את הנוסח`}
+          {live.status === "ok" ? `✓ ${live.checked === 1 ? "הציטוט נמצא" : `כל ${live.checked} הציטוטים נמצאו`} במקור מילה במילה` : `לא נמצא בפירוש שנטען: "${live.missing[0].slice(0, 50)}" — בדקו את הנוסח`}
         </p>
       )}
       <div className="mt-2 grid gap-2 sm:grid-cols-2">

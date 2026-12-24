@@ -101,8 +101,15 @@ export interface SpeakOptions {
   pauseMs?: number;
   /** חזרה על הרשימה בלולאה */
   loop?: boolean;
+  /** המילה שנקראת עכשיו (לא כל קול מדווח) */
+  onWord?: (id: number, text: string, charIndex: number) => void;
   /** נקרא רק כשההקראה הגיעה לסוף מעצמה (לא בעצירה) */
   onDone?: () => void;
+}
+
+/** הברה אשכנזית: ת בלי דגש נקראת ס. רק בטקסט מנוקד, כי בלי ניקוד אין לדעת */
+export function ashkenazi(t: string): string {
+  return /[\u05b0-\u05bb]/.test(t) ? t.replace(/ת(?![\u0591-\u05c7]*\u05bc)/g, "ס") : t;
 }
 
 /** מקריא רשימת קטעים ברצף; onSegment נקרא בתחילת כל קטע. מחזיר פונקציית עצירה. */
@@ -125,6 +132,7 @@ export function speakSequence(items: { id: number; text: string }[], rate: numbe
     if (voice) u.voice = voice;
     u.rate = rate;
     u.onstart = () => onSegment(items[i].id);
+    u.onboundary = (e) => { if (!stopped && (!e.name || e.name === "word")) opts.onWord?.(items[i].id, items[i].text, e.charIndex); };
     const after = () => {
       if (opts.pauseMs) timer = setTimeout(() => next(i + 1), opts.pauseMs);
       else next(i + 1);

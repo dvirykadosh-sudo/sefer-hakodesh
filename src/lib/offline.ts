@@ -20,6 +20,19 @@ async function openCache(name: string): Promise<Cache | null> {
   }
 }
 
+/** דף שמור נשמר דחוס; כאן הוא נפתח לקריאה */
+async function pageHtml(res: Response): Promise<string> {
+  if (res.headers.get("x-sefer-gz") !== "1" || !res.body) return res.clone().text().catch(() => "");
+  return new Response(res.clone().body!.pipeThrough(new DecompressionStream("gzip"))).text().catch(() => "");
+}
+
+/** רישום הורדה יומית ברקע של הדף היומי. עובד רק בדפדפנים שתומכים, כשהאתר מותקן כאפליקציה */
+export async function syncDafInBackground(on: boolean): Promise<void> {
+  const reg = (await navigator.serviceWorker.ready) as ServiceWorkerRegistration & { periodicSync?: { register: (t: string, o: { minInterval: number }) => Promise<void>; unregister: (t: string) => Promise<void> } };
+  if (!reg.periodicSync) return;
+  await (on ? reg.periodicSync.register("sefer-daf", { minInterval: 12 * 3_600_000 }) : reg.periodicSync.unregister("sefer-daf")).catch(() => undefined);
+}
+
 export async function savePageOffline(path: string): Promise<void> {
   const reg = await navigator.serviceWorker.ready;
   const sw = reg.active;
@@ -72,6 +85,8 @@ export async function removeSavedPage(path: string): Promise<void> {
 
 export interface OfflineMeta {
   savedAt: number;
+  /** שם לתצוגה, לדפים שאינם דפי לימוד */
+  title?: string;
   openedAt?: number;
 }
 /** מתי נשמר כל דף ומתי נפתח לאחרונה — לניקוי ולעדכון אוטומטיים */
@@ -156,7 +171,7 @@ export async function checkSavedIntegrity(): Promise<{ ok: string[]; broken: str
   for (const req of await c.keys()) {
     const path = new URL(req.url).pathname;
     const res = await c.match(req);
-    const html = res ? await res.clone().text().catch(() => "") : "";
+    const html = res ? await pageHtml(res) : "";
     if (res && pageLooksIntact(res.status, res.headers.get("content-type") ?? "", html)) ok.push(path);
     else broken.push(path);
   }
@@ -185,6 +200,7 @@ export async function offlineMaintenance(): Promise<void> {
   const saved = await listCachedPages(PAGES_CACHE);
   for (const p of stalePaths(meta, saved, prefs.cleanDays)) await removePageTracked(p);
   if (!navigator.onLine) return;
+  await syncDafInBackground(prefs.autoDaf);
   if (prefs.autoRefresh) for (const p of refreshPaths(meta, saved).slice(0, 5)) await savePageTracked(p).catch(() => undefined);
   if (prefs.autoDaf) {
     try {
@@ -211,10 +227,10 @@ export async function searchSaved(q: string, limit = 30): Promise<{ path: string
     if (!c) continue;
     for (const req of await c.keys()) {
       const path = new URL(req.url).pathname;
-      if (!path.startsWith("/study/") || out.some((o) => o.path === path)) continue;
+      if (!/^\/(study|siddur|sifrei)\//.test(path) || out.some((o) => o.path === path)) continue;
       const res = await c.match(req);
       if (!res) continue;
-      const html = await res.clone().text().catch(() => "");
+      const html = await pageHtml(res);
       const main = html.match(/<main[\s\S]*<\/main>/i)?.[0] ?? html;
       const plain = stripHtml(main.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " "));
       const r = snippetFor(plain, nq);

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Icon from "@/components/ui/Icon";
+import { bookMotif } from "@/data/motifs";
 import { perakimOf } from "@/lib/perakim";
 import { useMemo, useState } from "react";
-import { BOOKS, CORPUS_LABELS, CORPUS_STYLE, bookSize, groupBooks, listAmudim, sectionNoun, sectionNounPlural, type Book, type Corpus, bookSections } from "@/lib/catalog";
+import { BOOKS, CORPUS_LABELS, CORPUS_STYLE, groupBooks, listAmudim, sectionNoun, sectionNounPlural, type Book, type Corpus, bookSections } from "@/lib/catalog";
 import { makeUrlRef, sectionLabelHe, studyHref, toHebrewNumeral } from "@/lib/refs";
 import { bookUnits } from "@/lib/catalog";
 import { statsStore } from "@/lib/stats";
@@ -32,7 +34,7 @@ export function SectionGrid({ book, onPick, done }: { book: Book; onPick?: () =>
           <ol className="mt-2 flex flex-wrap gap-1.5">
             {perakim.map((p) => (
               <li key={p.n}>
-                <Link onClick={onPick} href={studyHref(p.segment > 1 ? `${makeUrlRef(book, p.section)}.${p.segment}` : makeUrlRef(book, p.section))} className="press inline-block rounded-full border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent" title={sectionLabelHe(book, p.section)}>
+                <Link onClick={onPick} href={studyHref(p.segment > 1 ? `${makeUrlRef(book, p.section)}.${p.segment}` : makeUrlRef(book, p.section))} className="press inline-block rounded-lg border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent" title={sectionLabelHe(book, p.section)}>
                   <span className="text-muted">{toHebrewNumeral(p.n)}</span> {p.he}
                 </Link>
               </li>
@@ -42,7 +44,7 @@ export function SectionGrid({ book, onPick, done }: { book: Book; onPick?: () =>
       )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5">
         {dafs.map((d) => (
-          <div key={d} className="flex overflow-hidden rounded-lg border border-line bg-surface text-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div key={d} className="flex overflow-hidden rounded-lg border border-line bg-surface text-sm transition hover:shadow-md">
             {(["a", "b"] as const).map((a) =>
               amudim.includes(`${d}${a}`) ? (
                 <Link
@@ -74,7 +76,7 @@ export function SectionGrid({ book, onPick, done }: { book: Book; onPick?: () =>
           href={studyHref(makeUrlRef(book, String(ch)))}
           title={done?.has(makeUrlRef(book, String(ch))) ? "נלמד ✓" : undefined}
           data-learned={done?.has(makeUrlRef(book, String(ch))) ? "" : undefined}
-          className={`${done?.has(makeUrlRef(book, String(ch))) ? "learned-cell " : ""}press rounded-lg border border-line bg-surface py-1 text-center font-serif text-sm transition hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-bg hover:shadow-md`}
+          className={`${done?.has(makeUrlRef(book, String(ch))) ? "learned-cell " : ""}press rounded-lg border border-line bg-surface py-1 text-center font-serif text-sm hover:border-accent hover:bg-accent hover:text-bg`}
         >
           {toHebrewNumeral(ch, false)}
         </Link>
@@ -90,117 +92,89 @@ function spinePct(b: Book, learned: Set<string>): number {
   return u.length ? Math.round((n / u.length) * 100) : 0;
 }
 
-/** שם קצר לשדרת הספר: הקורפוס כבר מסומן בלשונית ובכותרת המדף */
-export function spineLabel(book: Book): string {
-  const short = book.he.replace(/^רמב״ם הלכות /, "").replace(/^שולחן ערוך /, "").replace(/^תוספתא /, "");
-  // שמות ארוכים (״תפילין ומזוזה וספר תורה״) — עד 3 מילים על השדרה; השם המלא בכותרת ובכרטיס
-  const words = short.split(" ");
-  return words.length > 3 ? `${words.slice(0, 2).join(" ")}…` : short;
-}
-
-function spineStyle(book: Book, i: number): React.CSSProperties {
-  const color = CORPUS_STYLE[book.corpus].color;
-  const size = bookSize(book);
-  const letters = spineLabel(book).replace(/\s/g, "").length;
-  const h = Math.max(6.5 + Math.min(4, Math.sqrt(size) * 0.35), letters * 0.95 + 2.6);
-  const mix = [100, 82, 92, 74, 88][i % 5];
-  return {
-    height: `${h}rem`,
-    width: `${2.35 + (i % 3) * 0.3}rem`,
-    background: `linear-gradient(90deg, color-mix(in oklab, ${color} ${mix}%, black 8%), color-mix(in oklab, ${color} ${mix}%, white))`,
-    ["--i" as string]: i,
-  };
-}
-
+/** הספרייה: שמונת התחומים (פס צבע לכל תחום), ומתחתיהם הספרים לפי סדר. בחירת ספר פותחת את פרקיו */
 export default function LibraryShelves() {
   const [corpus, setCorpus] = useState<Corpus>("TANAKH");
   const [openBook, setOpenBook] = useState<string | null>(null);
-  // התקדמות אישית על השדרה (פרקים/עמודים שהושלמו)
+  // התקדמות אישית ליד שם הספר (פרקים/עמודים שהושלמו)
   const refs = statsStore.use().refs;
   const learned = useMemo(() => new Set(Object.keys(refs).filter((k) => refs[k]?.completedAt)), [refs]);
   const groups = groupBooks(BOOKS.filter((b) => b.corpus === corpus));
+  const color = CORPUS_STYLE[corpus].color;
 
   return (
-    <section>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="font-serif text-3xl font-bold">הספרייה 📚</h2>
-          <p className="mt-1 text-sm text-muted">שלפו ספר מהמדף ובחרו פרק או דף</p>
-        </div>
-        <div role="tablist" className="flex flex-wrap gap-1.5">
-          {CORPORA.map((c) => {
-            const on = corpus === c.id;
-            return (
-              <button
-                key={c.id}
-                role="tab"
-                aria-selected={on}
-                onClick={() => {
-                  setCorpus(c.id);
-                  setOpenBook(null);
-                }}
-                className="press group flex items-center gap-2 rounded-2xl border-2 px-4 py-2 text-sm transition"
-                style={{
-                  borderColor: on ? CORPUS_STYLE[c.id].color : "var(--line)",
-                  background: on ? `color-mix(in oklab, ${CORPUS_STYLE[c.id].color} 14%, var(--surface))` : "var(--surface)",
-                  color: on ? `color-mix(in oklab, ${CORPUS_STYLE[c.id].color} 55%, var(--ink))` : undefined,
-                }}
-              >
-                <span className={`text-lg transition-transform group-hover:scale-125 ${on ? "animate-bounce-soft" : ""}`}>{CORPUS_STYLE[c.id].icon}</span>
-                <span className="font-semibold">{CORPUS_LABELS[c.id]}</span>
-                <span className="hidden text-xs opacity-90 md:inline">{c.desc}</span>
-              </button>
-            );
-          })}
-        </div>
+    <section aria-labelledby="home-library">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="home-library" className="font-serif text-4xl font-bold">
+          הספרייה
+        </h2>
+        <Link href="/library" className="font-semibold text-accent underline-offset-4 hover:underline">
+          אינדקס כל הספרים
+        </Link>
+      </div>
+      <div role="tablist" aria-label="תחומי הספרייה" className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 md:grid-cols-4">
+        {CORPORA.map((c) => {
+          const on = corpus === c.id;
+          return (
+            <button
+              key={c.id}
+              role="tab"
+              aria-selected={on}
+              aria-controls="library-books"
+              onClick={() => {
+                setCorpus(c.id);
+                setOpenBook(null);
+              }}
+              className={`press flex flex-col items-start border-t-4 px-3 pb-3 pt-3 text-start ${on ? "bg-surface-2" : "hover:bg-surface-2"}`}
+              style={{ borderColor: CORPUS_STYLE[c.id].color }}
+            >
+              <span className="font-serif text-xl font-bold sm:text-2xl">{CORPUS_LABELS[c.id]}</span>
+              <span className="mt-1 text-sm leading-snug text-muted">{c.desc}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div key={corpus} className={groups.length > 6 ? "grid items-start gap-6 md:grid-cols-2" : "space-y-8"}>
-        {groups.map((g, gi) => {
+      <div id="library-books" role="tabpanel" aria-label={CORPUS_LABELS[corpus]} key={corpus} className="animate-pop mt-10 space-y-10">
+        {groups.map((g) => {
           const open = g.books.find((b) => b.en === openBook);
           return (
-            <div key={g.group} className="animate-fade-up rounded-3xl border border-line bg-surface p-5 shadow-sm" style={{ ["--i" as string]: gi }}>
-              <h3 className="mb-2 flex items-center gap-2 font-serif text-lg font-bold">
-                <span className="h-3 w-3 rounded-full" style={{ background: CORPUS_STYLE[corpus].color }} />
-                {g.group}
-                <span className="rounded-full bg-surface-2 px-2 font-sans text-xs font-normal text-muted">{g.books.length} ספרים</span>
+            <div key={g.group}>
+              <h3 className="border-b border-line pb-2 font-semibold">
+                {g.group} <span className="font-normal text-muted">({g.books.length})</span>
               </h3>
-              <div className="scrollbar-thin overflow-x-auto pb-1 pt-5">
-                <div className="flex min-w-max items-end gap-1.5 px-2">
-                  {g.books.map((b, i) => {
-                    const pct = spinePct(b, learned);
-                    return (
-                    <button
-                      key={b.en}
-                      onClick={() => setOpenBook(openBook === b.en ? null : b.en)}
-                      aria-label={pct ? `${b.he} — למדתם ${pct}%` : b.he}
-                      aria-expanded={openBook === b.en}
-                      title={`${b.he} · ${b.corpus === "BAVLI" ? `${toHebrewNumeral(Number(b.lastDaf!.slice(0, -1)), false)} דפים` : `${b.chapters} ${sectionNounPlural(b)}`}`}
-                      className="book-spine relative animate-pop flex flex-col items-center justify-center font-serif text-[0.95rem] font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,.35)]"
-                      style={spineStyle(b, i)}
-                    >
-                      {[...spineLabel(b)].map((ch, k) => (ch === " " ? <span key={k} className="h-1.5" /> : <span key={k} aria-hidden>{ch}</span>))}
-                      {pct > 0 && (
-                        <span aria-hidden className="absolute inset-x-1 bottom-1 h-1.5 overflow-hidden rounded-full bg-black/30" data-spine-progress={pct}>
-                          <span className="block h-full rounded-full bg-[var(--gold)]" style={{ width: `${Math.max(6, pct)}%` }} />
-                        </span>
-                      )}
-                    </button>
-                    );
-                  })}
-                  <span aria-hidden className="ms-3 self-end pb-0.5 text-2xl">🪴</span>
-                </div>
-                <div className="wood-shelf mt-0" />
-              </div>
+              <ul className="mt-2 grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-5">
+                {g.books.map((b) => {
+                  const pct = spinePct(b, learned);
+                  const isOpen = openBook === b.en;
+                  return (
+                    <li key={b.en}>
+                      <button
+                        onClick={() => setOpenBook(isOpen ? null : b.en)}
+                        aria-expanded={isOpen}
+                        title={b.corpus === "BAVLI" ? `${toHebrewNumeral(Number(b.lastDaf!.slice(0, -1)), false)} דפים` : `${b.chapters} ${sectionNounPlural(b)}`}
+                        className="press flex min-h-11 w-full items-center gap-2 py-1.5 text-start font-serif text-lg leading-snug hover:text-accent"
+                        style={isOpen ? { color } : undefined}
+                      >
+                        <Icon name={bookMotif(b)} className="shrink-0 text-base text-muted" />
+                        <span className={isOpen ? "font-bold underline decoration-2 underline-offset-[6px]" : ""}>{b.he}</span>
+                        {pct > 0 && (
+                          <span className="font-sans text-xs text-muted" data-spine-progress={pct}>
+                            {pct}%<span className="sr-only"> נלמד</span>
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
               {open && (
-                <div className="animate-pop mt-5 rounded-2xl border-2 p-4" style={{ borderColor: CORPUS_STYLE[corpus].color, background: `color-mix(in oklab, ${CORPUS_STYLE[corpus].color} 6%, var(--bg))` }}>
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-serif text-2xl font-bold" style={{ color: CORPUS_STYLE[corpus].color }}>
-                      {open.he}
-                    </p>
-                    <p className="text-xs text-muted">{open.corpus === "BAVLI" ? "בחרו דף ועמוד ( . = ע״א , : = ע״ב )" : `בחרו ${sectionNoun(open)} ✨`}</p>
+                <div className="animate-pop mt-3 border-t-4 bg-surface-2 p-4 sm:p-6" style={{ borderColor: color }}>
+                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-serif text-2xl font-bold">{open.he}</p>
+                    <p className="text-sm text-muted">{open.corpus === "BAVLI" ? "בחרו דף ועמוד ( . = ע״א , : = ע״ב )" : `בחרו ${sectionNoun(open)}`}</p>
                   </div>
-                  <SectionGrid book={open} />
+                  <SectionGrid book={open} done={learned} />
                 </div>
               )}
             </div>

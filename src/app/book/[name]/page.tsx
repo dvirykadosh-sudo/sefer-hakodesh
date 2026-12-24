@@ -1,3 +1,4 @@
+import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { perakimOf } from "@/lib/perakim";
 import Link from "next/link";
@@ -20,7 +21,7 @@ async function BookDescription({ title }: { title: string }) {
   if (!d || (!d.he && !d.en)) return null;
   return (
     <p className="mt-2 max-w-2xl text-sm leading-relaxed" data-book-desc lang={d.he ? "he" : "en"} dir={d.he ? "rtl" : "ltr"}>
-      📖 {d.he ?? d.en} <span className="text-xs text-muted">(מתוך Sefaria)</span>
+      <Icon name="book" /> {d.he ?? d.en} <span className="text-xs text-muted">(מתוך Sefaria)</span>
     </p>
   );
 }
@@ -56,7 +57,7 @@ export default async function BookPage({ params }: Props) {
         <div>
           <p className="text-sm font-semibold text-muted">
             <span aria-hidden className="me-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: style.color }} />
-            {style.icon} {CORPUS_LABELS[book.corpus]} · {book.group}
+            {CORPUS_LABELS[book.corpus]} · {book.group}
           </p>
           <h1 className="orn-h font-serif text-5xl font-bold">{book.he}</h1>
           <p className="mt-1 text-muted">
@@ -70,7 +71,7 @@ export default async function BookPage({ params }: Props) {
             const a = bookAuthor(book);
             return (
               <p className="mt-1 text-sm" data-book-author>
-                ✍️ <b>{a.author}</b> · <span className="text-muted">{a.era}</span>
+                <Icon name="pencil" /> <b>{a.author}</b> · <span className="text-muted">{a.era}</span>
                 {a.source && (
                   <>
                     {" "}
@@ -84,21 +85,21 @@ export default async function BookPage({ params }: Props) {
             );
           })()}
         </div>
-        <Link href={studyHref(makeUrlRef(book, firstSection(book)))} className="press rounded-full bg-accent px-6 py-2.5 font-bold text-bg shadow">
+        <Link href={studyHref(makeUrlRef(book, firstSection(book)))} className="press rounded-lg bg-accent px-6 py-2.5 font-bold text-bg shadow">
           התחלה מההתחלה ←
         </Link>
       </header>
       {PARASHOT.some((p) => p.book === book.en) && (
-        <nav aria-labelledby="parashot-h" className="mt-6 rounded-3xl border-2 border-line bg-surface p-4" data-parashot>
+        <nav aria-labelledby="parashot-h" className="mt-6 rounded-3xl border border-line bg-surface p-4" data-parashot>
           <h2 id="parashot-h" className="font-serif text-xl font-bold">
-            📜 פרשות השבוע
+            פרשות השבוע
           </h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {PARASHOT.filter((p) => p.book === book.en).map((p) => (
               <li key={p.en}>
                 <Link
                   href={studyHref(`${bookUrlTitle(book)}.${p.start[0]}.${p.start[1]}`)}
-                  className="press inline-block rounded-full border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent"
+                  className="press inline-block rounded-lg border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent"
                   title={`${p.start[0]}:${p.start[1]}–${p.end[0]}:${p.end[1]}`}
                 >
                   {p.he}
@@ -109,14 +110,14 @@ export default async function BookPage({ params }: Props) {
         </nav>
       )}
       {perakimOf(book.en).length > 1 && (
-        <nav aria-labelledby="perakim-h" className="mt-6 rounded-3xl border-2 border-line bg-surface p-4" data-perakim-nav>
+        <nav aria-labelledby="perakim-h" className="mt-6 rounded-3xl border border-line bg-surface p-4" data-perakim-nav>
           <h2 id="perakim-h" className="font-serif text-xl font-bold">
-            📖 פרקי המסכת
+            פרקי המסכת
           </h2>
           <ol className="mt-2 flex flex-wrap gap-2">
             {perakimOf(book.en).map((p) => (
               <li key={p.n}>
-                <Link href={studyHref(p.segment > 1 ? `${makeUrlRef(book, p.section)}.${p.segment}` : makeUrlRef(book, p.section))} className="press inline-block rounded-full border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent">
+                <Link href={studyHref(p.segment > 1 ? `${makeUrlRef(book, p.section)}.${p.segment}` : makeUrlRef(book, p.section))} className="press inline-block rounded-lg border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent">
                   <span className="text-muted">{toHebrewNumeral(p.n)}</span> {p.he} <span className="text-xs text-muted">({sectionLabelHe(book, p.section)})</span>
                 </Link>
               </li>

@@ -15,7 +15,7 @@ export default async function ToolsPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ label: "כלי לשון" }]} />
-      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">🧮 כלי לשון</h1>
+      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">כלי לשון</h1>
       <p className="mt-1 text-muted">
         חישובים מקומיים בדפדפן, בלי רשת. לפירוש מילים — <Link href="/dictionary" className="font-semibold text-accent underline">המילון</Link>. לוח חודשי עם חגים — <Link href="/calendar" className="font-semibold text-accent underline">לוח השנה</Link>.
       </p>

@@ -1,13 +1,14 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 
 export type Theme = "day" | "sepia" | "night";
 
-const THEMES: { id: Theme; label: string; icon: string }[] = [
-  { id: "day", label: "יום", icon: "☀️" },
-  { id: "sepia", label: "קלף", icon: "📜" },
-  { id: "night", label: "לילה", icon: "🌙" },
+export const THEMES: { id: Theme; label: string; short: string; icon: string }[] = [
+  { id: "day", label: "מצב אור", short: "אור", icon: "☀️" },
+  { id: "sepia", label: "מצב קלף", short: "קלף", icon: "📜" },
+  { id: "night", label: "מצב לילה", short: "לילה", icon: "🌙" },
 ];
 
 export const THEME_STORAGE_KEY = "sefer:theme";
@@ -82,12 +83,7 @@ export default function ThemeSwitcher() {
   }
 
   return (
-    <div role="radiogroup" aria-label="ערכת נושא לקריאה" className="relative flex items-center rounded-full border border-line bg-surface p-1 shadow-sm">
-      <span
-        aria-hidden
-        className="absolute top-1 bottom-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-accent-soft transition-all duration-300 ease-[cubic-bezier(.2,.9,.3,1.3)]"
-        style={{ insetInlineStart: `calc(0.25rem + ${THEMES.findIndex((t) => t.id === theme)} * (100% - 0.5rem) / 3)` }}
-      />
+    <div role="radiogroup" aria-label="מצב תצוגה" className="flex items-center rounded-lg bg-surface-2 p-0.5">
       {THEMES.map((t) => (
         <button
           key={t.id}
@@ -97,12 +93,11 @@ export default function ThemeSwitcher() {
           onPointerEnter={(e) => e.pointerType === "mouse" && startPreview(t.id)}
           onPointerLeave={endPreview}
           title={t.label}
-          className={`press relative z-10 flex w-[2.6rem] items-center justify-center gap-1 sm:w-[4.2rem] rounded-full py-1 text-xs transition ${
-            theme === t.id ? "font-semibold text-accent" : "text-muted hover:text-ink"
-          }`}
+          aria-label={t.label}
+          className={`press flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-md px-2 text-base ${theme === t.id ? "bg-bg text-accent shadow-[0_0_0_1px_var(--line)]" : "text-muted hover:text-ink"}`}
         >
-          <span className={`inline-block transition-transform duration-500 ${theme === t.id ? "rotate-[360deg] scale-110" : ""}`}>{t.icon}</span>
-          <span className="hidden sm:inline">{t.label}</span>
+          <Icon name={t.icon} />
+          {theme === t.id && <span className="hidden text-xs font-semibold min-[1180px]:inline">{t.short}</span>}
         </button>
       ))}
     </div>

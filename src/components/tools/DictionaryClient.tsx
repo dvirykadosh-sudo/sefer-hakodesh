@@ -8,6 +8,8 @@ import { GLOSS_KIND_LABELS, GLOSSARY, searchGlossary, type GlossKind } from "@/d
 import { itemOfDay } from "@/lib/extras";
 import { createLocalStore, useClientValue } from "@/lib/local-store";
 import type { WordEntry } from "@/lib/sefaria";
+import { posHe } from "@/lib/grammar";
+import WordExtras from "@/components/study/WordExtras";
 import { speakSequence, ttsSupported } from "@/lib/browser-tools";
 
 /** מילים שחיפשתי — היסטוריה מקומית */
@@ -30,10 +32,10 @@ function Flashcards({ kind }: { kind: GlossKind | null }) {
   };
   if (!card) return null;
   return (
-    <section className="rounded-3xl border-2 border-accent/50 bg-surface p-5" aria-labelledby="fc-h">
+    <section className="rounded-3xl border border-accent/50 bg-surface p-5" aria-labelledby="fc-h">
       <div className="flex items-center justify-between">
         <h2 id="fc-h" className="font-serif text-2xl font-bold">
-          🃏 כרטיסיות לחזרה
+          כרטיסיות לחזרה
         </h2>
         <span className="text-sm text-muted" aria-live="polite">
           ידעתי {score.knew} מתוך {score.total}
@@ -45,17 +47,17 @@ function Flashcards({ kind }: { kind: GlossKind | null }) {
         <>
           <p className="animate-pop mt-3 text-center text-lg">{card.meaning}</p>
           <div className="mt-4 flex justify-center gap-2">
-            <button type="button" onClick={() => next(true)} className="press rounded-full bg-accent px-5 py-2 font-bold text-bg">
+            <button type="button" onClick={() => next(true)} className="press rounded-lg bg-accent px-5 py-2 font-bold text-bg">
               ידעתי ✓
             </button>
-            <button type="button" onClick={() => next(false)} className="press rounded-full border-2 border-line px-5 py-2">
+            <button type="button" onClick={() => next(false)} className="press rounded-lg border border-line px-5 py-2">
               עוד לא
             </button>
           </div>
         </>
       ) : (
         <div className="mt-4 flex justify-center">
-          <button type="button" onClick={() => setShown(true)} className="press rounded-full border-2 border-accent px-6 py-2 font-bold">
+          <button type="button" onClick={() => setShown(true)} className="press rounded-lg border border-accent px-6 py-2 font-bold">
             הצג פירוש
           </button>
         </div>
@@ -128,7 +130,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
             value={q}
             onChange={(e) => setQ(e.target.value.slice(0, 40))}
             placeholder="מילה, ראשי תיבות או מונח: ק״ו, איבעיא להו, מאימתי…"
-            className="min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-3 font-serif text-lg outline-none transition focus:border-accent"
+            className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 py-3 font-serif text-lg outline-none transition focus:border-accent"
             autoFocus={settingsStore.get().autoFocus !== false}
           />
           <button type="submit" className="press rounded-2xl bg-accent px-6 font-bold text-bg shadow">
@@ -142,7 +144,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
               type="button"
               aria-pressed={kind === k}
               onClick={() => setKind(k)}
-              className={`press rounded-full border-2 px-3 py-1 text-xs ${kind === k ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
+              className={`press rounded-lg border px-3 py-1 text-xs ${kind === k ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
             >
               {k ? GLOSS_KIND_LABELS[k] : "הכול"} ({k ? GLOSSARY.filter((g) => g.kind === k).length : GLOSSARY.length})
             </button>
@@ -151,12 +153,12 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
 
         <section aria-labelledby="dict-local" className="mt-5">
           <h2 id="dict-local" className="font-serif text-xl font-bold">
-            📘 במילון המובנה <span className="text-sm font-normal text-muted">({local.length})</span>
+            במילון המובנה <span className="text-sm font-normal text-muted">({local.length})</span>
           </h2>
           {local.length ? (
             <dl className="mt-2 grid gap-2 sm:grid-cols-2">
               {local.slice(0, q ? 40 : 24).map((g) => (
-                <div key={g.kind + g.term} className="rounded-2xl border-2 border-line bg-surface px-4 py-2.5">
+                <div key={g.kind + g.term} className="rounded-2xl border border-line bg-surface px-4 py-2.5">
                   <dt className="flex items-baseline justify-between gap-2">
                     <b className="font-serif text-lg">{g.term}</b>
                     <span className="text-[11px] text-muted">{GLOSS_KIND_LABELS[g.kind]}</span>
@@ -172,7 +174,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
 
         <section aria-labelledby="dict-sefaria" className="mt-6" aria-busy={loading}>
           <h2 id="dict-sefaria" className="font-serif text-xl font-bold">
-            📚 במילוני Sefaria (ג׳סטרו, קליין, BDB)
+            במילוני Sefaria (ג׳סטרו, קליין, BDB)
           </h2>
           {looked && (
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-word-tools>
@@ -180,26 +182,26 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
                 <button
                   type="button"
                   onClick={() => speakSequence([{ id: 0, text: looked }], 0.75, () => {}, { voice: settingsStore.get().ttsVoice })}
-                  className="press rounded-full border border-line px-3 py-1 hover:border-accent"
+                  className="press rounded-lg border border-line px-3 py-1 hover:border-accent"
                   data-pronounce
                 >
-                  🔊 הגייה של "{looked}"
+                  הגייה של "{looked}"
                 </button>
               )}
-              <Link href={`/search?q=${encodeURIComponent(looked)}&corpus=TANAKH&exact=1`} className="press rounded-full border border-line px-3 py-1 hover:border-accent" data-concordance>
-                📖 הופעות בתנ״ך (קונקורדנציה)
+              <Link href={`/search?q=${encodeURIComponent(looked)}&corpus=TANAKH&exact=1`} className="press rounded-lg border border-line px-3 py-1 hover:border-accent" data-concordance>
+                הופעות בתנ״ך (קונקורדנציה)
               </Link>
-              <Link href={`/search?q=${encodeURIComponent(looked)}`} className="press rounded-full border border-line px-3 py-1 hover:border-accent">
-                🔎 בכל הספרייה
+              <Link href={`/search?q=${encodeURIComponent(looked)}`} className="press rounded-lg border border-line px-3 py-1 hover:border-accent">
+                בכל הספרייה
               </Link>
-              <Link href={`/ask?q=${encodeURIComponent(`כמה פעמים מופיעה המילה ${looked} בתנ״ך`)}`} className="press rounded-full border border-line px-3 py-1 hover:border-accent" data-word-count>
+              <Link href={`/ask?q=${encodeURIComponent(`כמה פעמים מופיעה המילה ${looked} בתנ״ך`)}`} className="press rounded-lg border border-line px-3 py-1 hover:border-accent" data-word-count>
                 # כמה פעמים?
               </Link>
             </p>
           )}
           {loading && <p className="mt-2 text-sm text-muted">טוען…</p>}
           {error && (
-            <p role="alert" className="mt-2 rounded-2xl border-2 border-red-400/60 p-3 text-sm">
+            <p role="alert" className="mt-2 rounded-2xl border border-red-400/60 p-3 text-sm">
               {error}.{" "}
               <button type="button" onClick={() => lookup(q)} className="font-bold underline">
                 נסו שוב
@@ -207,14 +209,15 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
             </p>
           )}
           {entries && !entries.length && !loading && <p className="mt-2 text-sm text-muted">לא נמצא ערך במילונים של Sefaria. נסו את המילה בלי אותיות שימוש.</p>}
+          {entries && !loading && looked && <div className="mt-2"><WordExtras word={looked} entries={entries} onWord={(w) => { setQ(w); void lookup(w); }} /></div>}
           {entries && entries.length > 0 && (
             <ul className="mt-2 space-y-2" aria-live="polite">
               {entries.map((e, i) => (
-                <li key={i} className="rounded-2xl border-2 border-line bg-surface px-4 py-3">
+                <li key={i} className="rounded-2xl border border-line bg-surface px-4 py-3">
                   <p className="flex flex-wrap items-baseline gap-2">
                     <b className="font-serif text-xl">{e.headword}</b>
                     <span className="text-xs text-muted">{e.lexicon}</span>
-                    {e.morphology && <span className="text-xs text-muted">· {e.morphology}</span>}
+                    {e.morphology && <span className="text-xs text-muted" data-pos>· {posHe(e.morphology) ?? e.morphology}</span>}
                   </p>
                   <ol className="mt-1 list-decimal space-y-0.5 ps-5 text-sm" dir="auto">
                     {e.definitions.slice(0, 6).map((d, j) => (
@@ -231,18 +234,18 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
 
       <aside className="space-y-5">
         {word && (
-          <section className="rounded-3xl border-2 border-accent bg-accent-soft/60 p-5" aria-labelledby="wod-h">
+          <section className="rounded-3xl border border-accent bg-accent-soft/60 p-5" aria-labelledby="wod-h">
             <h2 id="wod-h" className="text-sm font-bold text-muted">
-              ✨ מילת היום
+              מילת היום
             </h2>
             <p className="mt-1 font-serif text-3xl font-bold">{word.term}</p>
             <p className="mt-1 text-sm">{word.meaning}</p>
           </section>
         )}
-        <section className="rounded-3xl border-2 border-line bg-surface p-5" aria-labelledby="wh-h">
+        <section className="rounded-3xl border border-line bg-surface p-5" aria-labelledby="wh-h">
           <div className="flex items-center justify-between">
             <h2 id="wh-h" className="font-bold">
-              🕘 מילים שחיפשתי
+              מילים שחיפשתי
             </h2>
             {history.length > 0 && (
               <button type="button" onClick={() => wordHistoryStore.set([])} className="text-xs text-muted underline">
@@ -260,7 +263,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
                       setQ(h);
                       void lookup(h);
                     }}
-                    className="press rounded-full border-2 border-line px-3 py-0.5 font-serif hover:border-accent"
+                    className="press rounded-lg border border-line px-3 py-0.5 font-serif hover:border-accent"
                   >
                     {h}
                   </button>

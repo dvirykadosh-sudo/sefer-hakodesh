@@ -1002,6 +1002,8 @@ export interface WordEntry {
   lexicon: string;
   headword: string;
   morphology?: string;
+  /** בניינים שהמילון מונה לפועל */
+  stems?: string[];
   definitions: string[];
 }
 
@@ -1026,21 +1028,32 @@ function collectDefinitions(senses: unknown, out: string[], depth = 0): void {
   }
 }
 
+function collectStems(senses: unknown, out: Set<string>, depth = 0): void {
+  if (!Array.isArray(senses) || depth > 3) return;
+  for (const s of senses as { grammar?: { verbal_stem?: string }; senses?: unknown }[]) {
+    if (s.grammar?.verbal_stem) out.add(s.grammar.verbal_stem);
+    collectStems(s.senses, out, depth + 1);
+  }
+}
+
 function slimWords(raw: unknown): WordEntry[] {
   if (!Array.isArray(raw)) return [];
   return (raw as { parent_lexicon?: string; headword?: string; content?: { morphology?: string; senses?: unknown } }[])
     .map((w) => {
       const definitions: string[] = [];
       collectDefinitions(w.content?.senses, definitions);
+      const stems = new Set<string>();
+      collectStems(w.content?.senses, stems);
       return {
         lexicon: LEXICON_HE[w.parent_lexicon ?? ""] ?? w.parent_lexicon ?? "",
         headword: w.headword ?? "",
         morphology: w.content?.morphology,
+        ...(stems.size ? { stems: [...stems] } : {}),
         definitions,
       };
     })
     .filter((w) => w.headword && w.definitions.length)
-    .slice(0, 6);
+    .slice(0, 24);
 }
 
 export async function lookupWord(word: string, contextRef?: string): Promise<WordEntry[]> {
@@ -1150,6 +1163,8 @@ export interface TopicSource {
   studyRef: string | null;
   title: string | null;
   prompt: string | null;
+  /** הטקסט עצמו (במקורות הראשונים בתשובת "שאל") */
+  html?: string;
 }
 export interface TopicInfo {
   slug: string;
@@ -1159,12 +1174,14 @@ export interface TopicInfo {
   period: string | null;
   numSources: number;
   sources: TopicSource[];
+  /** מושגים קשורים */
+  related: { slug: string; he: string }[];
 }
 
 /** נושא ב-Sefaria (מושג או אישיות): תיאור עברי ומקורות מרכזיים — נשמר במטמון בצורה מצומצמת */
 export async function getTopic(slug: string): Promise<TopicInfo | null> {
   if (!/^[a-z0-9()'-]{2,100}$/.test(slug)) return null;
-  return getJson(`${SEFARIA_BASE}/api/v2/topics/${encodeURIComponent(slug)}?with_refs=1`, (raw) => {
+  return getJson(`${SEFARIA_BASE}/api/v2/topics/${encodeURIComponent(slug)}?with_refs=1&with_links=1&annotate_links=1`, (raw) => {
     type RawRef = { ref?: string; is_sheet?: boolean; order?: { curatedPrimacy?: { he?: number }; pr?: number; tfidf?: number }; descriptions?: { he?: { title?: string; prompt?: string } } };
     const t = raw as {
       slug?: string;
@@ -1173,6 +1190,7 @@ export async function getTopic(slug: string): Promise<TopicInfo | null> {
       timePeriod?: { name?: { he?: string }; yearRange?: { he?: string } };
       numSources?: number;
       refs?: { about?: { refs?: RawRef[] } };
+      links?: Record<string, { links?: { topic?: string; title?: { he?: string }; shouldDisplay?: boolean; order?: { numSources?: number } }[] }>;
     };
     if (!t?.slug) return null;
     const refs = (t.refs?.about?.refs ?? []).filter((r) => r.ref && !r.is_sheet);
@@ -1190,8 +1208,30 @@ export async function getTopic(slug: string): Promise<TopicInfo | null> {
       period,
       numSources: t.numSources ?? refs.length,
       sources,
+      related: Object.values(t.links ?? {})
+        .flatMap((g) => g.links ?? [])
+        .filter((l) => l.topic && l.title?.he && l.shouldDisplay !== false && l.topic !== t.slug)
+        .sort((a, b) => (b.order?.numSources ?? 0) - (a.order?.numSources ?? 0))
+        .filter((l, i, a) => a.findIndex((x) => x.topic === l.topic) === i)
+        .slice(0, 10)
+        .map((l) => ({ slug: l.topic!, he: l.title!.he! })),
     };
   });
+}
+
+/** פירושים של מפרשים מסוימים מכל הפרק, לפי סדר הקטעים (עד max פירושים) */
+export async function getChapterCommentary(urlRef: string, names: string[], max: number): Promise<{ n: number; groups: CommentatorGroup[] }[]> {
+  const [raw, links] = await Promise.all([getRawText(urlRef), getLinks(urlRef)]);
+  const { ref, segments } = buildSegments(raw, urlRef);
+  const picked = assignLinks(links, anchorResolver(ref, segments))
+    .filter((a) => names.includes(a.info.en))
+    .sort((a, b) => a.n - b.n || refCompare(a.link.sourceRef, b.link.sourceRef))
+    .slice(0, max);
+  const { texts, failed } = await fetchTexts(picked.map((a) => a.link.sourceRef));
+  if (failed.length && failed.length === picked.length) throw new SefariaError("הפירושים לא נטענו כרגע מ-Sefaria. נסו שוב בעוד רגע.", 503);
+  return Object.entries(buildGroups(picked, texts, segments))
+    .map(([n, groups]) => ({ n: Number(n), groups }))
+    .sort((a, b) => a.n - b.n);
 }
 
 // ---------------------------------------------------------------------------
@@ -1232,4 +1272,37 @@ export async function getVersionSegments(urlRef: string, versionTitle: string): 
   );
   const { segments } = buildSegments({ ...raw, text: undefined }, urlRef);
   return segments.map((s) => ({ n: s.n, key: s.path.join(":"), label: s.label, html: s.html }));
+}
+
+/** חלק מספר בעל מבנה מיוחד (ספרא, הגדה): פסקאות ושם המהדורה */
+export async function getLiveText(ref: string): Promise<{ paragraphs: string[]; version: string }> {
+  const d = await getJson(`${SEFARIA_BASE}/api/v3/texts/${encodeURIComponent(ref)}?version=hebrew`, (raw) => {
+    const v = (raw as { versions?: { versionTitle?: string; text?: unknown }[] })?.versions?.[0];
+    const flat = (x: unknown): string[] => (Array.isArray(x) ? x.flatMap(flat) : typeof x === "string" && x.trim() ? [x] : []);
+    return { paragraphs: flat(v?.text), version: v?.versionTitle ?? "" };
+  });
+  return { paragraphs: d.paragraphs.map((p) => sanitizeHtml(p)), version: d.version };
+}
+
+/** גרסאות של פירוש אחד: אותו פירוש בכל המהדורות הפתוחות שלו */
+export async function getCommentVersions(ref: string): Promise<{ title: string; heTitle: string; html: string }[]> {
+  const index = ref.replace(/ \d[\d:ab-]*$/, "");
+  const list = (await getHebrewVersions(index)).slice(0, 6);
+  if (list.length < 2) return [];
+  const out = await pool(list, 2, async (v) => {
+    const d = await getJson(`${SEFARIA_BASE}/api/v3/texts/${encodeURIComponent(ref)}?version=${encodeURIComponent(`hebrew|${v.title}`)}`, (raw) => ({ he: joinHe((raw as { versions?: { text?: unknown }[] })?.versions?.[0]?.text) })).catch(() => ({ he: "" }));
+    return { title: v.title, heTitle: v.heTitle, html: sanitizeHtml(d.he) };
+  });
+  return out.filter((v) => stripHtml(v.html));
+}
+
+/** החיבורים של מחבר ב-Sefaria */
+export async function getAuthorWorks(slug: string): Promise<{ he: string; en: string; desc: string; year: number | null }[]> {
+  if (!/^[a-z0-9()-]{2,80}$/.test(slug)) return [];
+  return getJson(`${SEFARIA_BASE}/api/v2/topics/${encodeURIComponent(slug)}?with_indexes=1`, (raw) =>
+    ((raw as { indexes?: { url?: string; title?: { en?: string; he?: string }; description?: { he?: string }; compDate?: number | number[] }[] })?.indexes ?? [])
+      .filter((x) => x.title?.he)
+      .slice(0, 60)
+      .map((x) => ({ he: x.title!.he!.replace(/"/g, "״"), en: x.title?.en ?? "", desc: (x.description?.he ?? "").slice(0, 240), year: Array.isArray(x.compDate) ? (x.compDate[0] ?? null) : (x.compDate ?? null) })),
+  );
 }

@@ -1,14 +1,16 @@
+import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getHebrewVersions, getVersionSegments, SefariaError } from "@/lib/sefaria";
 import { heRefFromUrl, parseUrlRef, studyHref } from "@/lib/refs";
 import type { VersionInfo } from "@/lib/versions";
 import CompareClient from "@/components/compare/CompareClient";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RetryButton from "@/components/RetryButton";
 
 export const dynamic = "force-dynamic";
 
-type Params = { params: Promise<{ ref: string }>; searchParams: Promise<{ a?: string; b?: string }> };
+type Params = { params: Promise<{ ref: string }>; searchParams: Promise<{ a?: string; b?: string; c?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ref } = await params;
@@ -36,7 +38,7 @@ export default async function ComparePage({ params, searchParams }: Params) {
   const urlRef = parsed.base;
   const heRef = heRefFromUrl(urlRef);
   const back = (
-    <Link href={studyHref(urlRef)} className="press mt-6 inline-block rounded-full bg-accent px-5 py-2 font-semibold text-bg">
+    <Link href={studyHref(urlRef)} className="press mt-6 inline-block rounded-lg bg-accent px-5 py-2 font-semibold text-bg">
       חזרה ללימוד {heRef}
     </Link>
   );
@@ -68,9 +70,11 @@ export default async function ComparePage({ params, searchParams }: Params) {
   let b = known(sp.b) ?? db;
   if (b === a) b = versions.find((v) => v.title !== a)!.title;
 
-  let segA, segB;
+  const c = [a, b].includes(sp.c ?? "") ? undefined : known(sp.c);
+
+  let segA, segB, segC;
   try {
-    [segA, segB] = await Promise.all([getVersionSegments(urlRef, a), getVersionSegments(urlRef, b)]);
+    [segA, segB, segC] = await Promise.all([getVersionSegments(urlRef, a), getVersionSegments(urlRef, b), c ? getVersionSegments(urlRef, c).catch(() => undefined) : undefined]);
   } catch (e) {
     return (
       <Problem title="לא הצלחנו לטעון את הנוסחים" detail={e instanceof SefariaError ? e.message : "Sefaria לא זמינה כרגע — נסו שוב בעוד רגע."}>
@@ -79,13 +83,20 @@ export default async function ComparePage({ params, searchParams }: Params) {
     );
   }
 
-  return <CompareClient urlRef={urlRef} heRef={heRef} versions={versions} a={a} b={b} segA={segA} segB={segB} />;
+  return (
+    <>
+      <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
+        <Breadcrumbs items={[{ label: "ספרייה", href: "/library" }, { label: heRef, href: studyHref(urlRef) }, { label: "השוואת נוסחים" }]} />
+      </div>
+      <CompareClient urlRef={urlRef} heRef={heRef} versions={versions} a={a} b={b} c={c} segA={segA} segB={segB} segC={segC} />
+    </>
+  );
 }
 
 function Problem({ title, detail, children }: { title: string; detail: string; children?: React.ReactNode }) {
   return (
     <main className="animate-pop mx-auto max-w-2xl px-4 py-20 text-center">
-      <p className="text-6xl">🔀</p>
+      <p className="text-6xl"><Icon name="shuffle" /></p>
       <h1 className="mt-4 font-serif text-3xl font-bold">{title}</h1>
       <p className="mt-3 text-muted">{detail}</p>
       {children}

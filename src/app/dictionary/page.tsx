@@ -19,7 +19,7 @@ export default async function DictionaryPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ label: "מילון" }]} />
-      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">📖 מילון</h1>
+      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">מילון</h1>
       <p className="mt-1 text-muted">ראשי תיבות, מונחי לימוד וארמית של הגמרא — ומילוני Sefaria לכל מילה.</p>
       <DictionaryClient initialQ={(q ?? "").slice(0, 40)} />
       <GlossaryQuiz />

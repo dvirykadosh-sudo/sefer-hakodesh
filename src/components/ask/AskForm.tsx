@@ -1,11 +1,12 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { settingsStore } from "@/lib/reader";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
-import { searchBooks } from "@/lib/refs";
+import { parseHebrewRef, searchBooks, studyHref } from "@/lib/refs";
 import { knownCommentators } from "@/lib/commentators";
 import HebrewKeyboard, { applyVirtualKey } from "@/components/ui/HebrewKeyboard";
 
@@ -80,7 +81,7 @@ const SUGGEST = [
   "איבעיא להו",
 ];
 
-export default function AskForm({ initial = "", autoFocus = false, compact = false, onDone, slashFocus = false }: { initial?: string; autoFocus?: boolean; compact?: boolean; onDone?: () => void; slashFocus?: boolean }) {
+export default function AskForm({ initial = "", autoFocus = false, compact = false, onDone, slashFocus = false, jump = false }: { jump?: boolean; initial?: string; autoFocus?: boolean; compact?: boolean; onDone?: () => void; slashFocus?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState(initial);
   const history = askHistoryStore.use();
@@ -162,7 +163,9 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
     setMenu(false);
     rememberQuestion(x);
     onDone?.();
-    router.push(`/ask?q=${encodeURIComponent(x)}`);
+    // בדף הבית: מראה מקום מלא ("שמות כ") נפתח ישר במסך הלימוד
+    const ref = jump ? parseHebrewRef(x) : null;
+    router.push(ref ? studyHref(ref.urlRef) : `/ask?q=${encodeURIComponent(x)}`);
   };
   return (
     <div>
@@ -172,9 +175,9 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
         e.preventDefault();
         go(q);
       }}
-      className={`relative flex items-center gap-2 rounded-2xl border border-gold/40 bg-surface p-1.5 shadow-[0_10px_30px_-18px_var(--glow)] focus-within:border-gold ${compact ? "" : "sm:p-2"}`}
+      className={`relative flex items-center gap-1 rounded-xl border border-muted/50 bg-surface p-1.5 transition-shadow focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--accent-soft)] ${compact ? "" : "sm:p-2"}`}
     >
-      <span aria-hidden className="ps-2 text-gold">✦</span>
+      <Icon name="search" className="ms-2 text-lg text-muted" />
       <input
         ref={inputRef}
         value={q}
@@ -197,11 +200,11 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
         aria-label="שאלה לספרייה"
-        placeholder='שאלו כל דבר: "מה אומר רש״י על בראשית א א", "רמב״ן ורש״י", "תפילין"'
-        className="min-w-0 flex-1 bg-transparent px-1 py-2 text-base outline-none placeholder:text-muted"
+        placeholder="פסוק, דף, מפרש או נושא"
+        className="min-w-0 flex-1 bg-transparent px-2 py-2 text-base outline-none sm:text-lg placeholder:text-muted"
       />
       {menu && options.length > 0 && (
-        <ul id={listId} role="listbox" aria-label="השלמות" className="animate-pop absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-2xl border border-gold/40 bg-surface p-1 text-start shadow-2xl" data-ask-menu>
+        <ul id={listId} role="listbox" aria-label="השלמות" className="animate-pop absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-2xl border border-line bg-[var(--pop)] p-1 text-start shadow-2xl" data-ask-menu>
           {options.map((o, i) => (
             <li
               key={o.text}
@@ -213,7 +216,7 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
               onClick={() => go(o.text)}
               className={`flex cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-sm ${i === active ? "bg-accent-soft text-ink" : "hover:bg-surface-2"}`}
             >
-              <span aria-hidden className="w-5 text-center text-xs">{o.kind === "complete" ? "✦" : o.kind === "history" ? "🕘" : "💡"}</span>
+              <span aria-hidden className="w-5 text-center text-xs">{o.kind === "complete" ? <Icon name="book" /> : o.kind === "history" ? <Icon name="history" /> : <Icon name="bulb" />}</span>
               <span className="min-w-0 flex-1 truncate">{o.text}</span>
               <span className="text-[10px] text-muted">{o.kind === "complete" ? "השלמה" : o.kind === "history" ? "שאלתם" : "הצעה"}</span>
             </li>
@@ -230,7 +233,7 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
         className="press shrink-0 rounded-lg px-1.5 py-1 text-sm text-muted hover:text-gold"
         data-kbd-toggle
       >
-        ⌨️
+        <Icon name="keyboard" />
       </button>
       {voiceOk && (
         <button
@@ -242,15 +245,15 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
           className={`press shrink-0 rounded-lg px-1.5 py-1 text-sm ${listening ? "animate-pulse text-accent" : "text-muted hover:text-gold"}`}
           data-voice-ask
         >
-          🎙️
+          <Icon name="mic" />
         </button>
       )}
       <kbd className="hidden shrink-0 rounded border border-line px-1.5 text-[10px] text-muted sm:inline" title="קיצור מקלדת מכל מקום">Ctrl+K</kbd>
-      <button type="submit" className="seal press shrink-0 rounded-xl px-4 py-2 font-bold">
-        שאל
+      <button type="submit" className="seal press shrink-0 rounded-lg px-5 py-2 font-semibold">
+        {jump ? "חיפוש" : "שאל"}
       </button>
     </form>
-    {listening && <p role="status" className="mt-1 text-center text-xs text-accent">🎙️ מקשיבים… אמרו את השאלה בעברית</p>}
+    {listening && <p role="status" className="mt-1 text-center text-xs text-accent">מקשיבים… אמרו את השאלה בעברית</p>}
     {voiceMsg && <p role="status" className="mt-1 text-center text-xs text-muted">{voiceMsg}</p>}
     {kbd && <HebrewKeyboard onKey={(k) => (setQ((v) => applyVirtualKey(v, k)), inputRef.current?.focus())} />}
     </div>

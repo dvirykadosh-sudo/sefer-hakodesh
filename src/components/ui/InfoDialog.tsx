@@ -22,7 +22,7 @@ export default function InfoDialog({ title, onClose, children, wide }: { title: 
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`animate-pop scrollbar-thin max-h-[85vh] w-full ${wide ? "max-w-5xl" : "max-w-md"} overflow-y-auto rounded-3xl border border-line bg-surface p-5 shadow-2xl outline-none`}>
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-serif text-lg font-bold">{title}</h2>
-          <button type="button" onClick={onClose} className="press rounded-full border-2 border-line px-3 py-0.5 text-sm hover:border-accent" aria-label="סגירה">
+          <button type="button" onClick={onClose} className="press rounded-lg border border-line px-3 py-0.5 text-sm hover:border-accent" aria-label="סגירה">
             ✕
           </button>
         </div>

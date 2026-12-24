@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DisputeEditor from "@/components/disputes/DisputeEditor";
 import { dtoToSeed, getCommentatorList, getDispute } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
@@ -28,8 +28,8 @@ export default async function SuggestPage({ searchParams }: Search) {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
       <header className="animate-fade-up mb-6">
-        <Link href="/disputes" className="text-sm text-muted hover:text-ink">→ למפת המחלוקות</Link>
-        <h1 className="mt-2 font-serif text-4xl font-bold">{correcting ? "✏️ הצעת תיקון למחלוקת" : "💡 הצעת מחלוקת חדשה"}</h1>
+        <Breadcrumbs items={[{ href: "/disputes", label: "מחלוקות" }, { label: correcting ? "הצעת תיקון" : "הצעת מחלוקת" }]} />
+        <h1 className="mt-2 font-serif text-4xl font-bold">{correcting ? "הצעת תיקון למחלוקת" : "הצעת מחלוקת חדשה"}</h1>
         <p className="mt-2 max-w-2xl text-muted">
           מצאתם מחלוקת יפה בין המפרשים? מפו אותה כאן. בחרו את הקטע, נסחו את השאלה, שייכו כל מפרש לשיטה ובחרו את הפירוש המדויק שלו — המערכת תבדוק שכל מראי המקום קיימים ב-Sefaria.
         </p>

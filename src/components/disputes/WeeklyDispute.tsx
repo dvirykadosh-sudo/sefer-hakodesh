@@ -25,7 +25,7 @@ export default function WeeklyDisputeNudge() {
       .then((j: { disputes?: DisputeDTO[] } | DisputeDTO[] | null) => {
         const list = Array.isArray(j) ? j : (j?.disputes ?? []);
         const d = alive ? disputeOfWeek(list) : null;
-        if (d) toast(`📅 מחלוקת השבוע: ${d.topic} — ${d.heRef}`, "⚖️");
+        if (d) toast(`מחלוקת השבוע: ${d.topic} — ${d.heRef}`, "⚖️");
       })
       .catch(() => weeklyReminderStore.set({ on: true, lastWeek: "" })); // נסיון חוזר בכניסה הבאה
     return () => {

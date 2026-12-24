@@ -21,7 +21,7 @@ export function QrButton({ value, title, className }: { value: string | (() => s
   const [url, setUrl] = useState<string | null>(null);
   return (
     <>
-      <button type="button" onClick={() => setUrl(typeof value === "function" ? value() : value)} className={className ?? "press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent"} data-qr-open>
+      <button type="button" onClick={() => setUrl(typeof value === "function" ? value() : value)} className={className ?? "press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent"} data-qr-open>
         ▦ קוד QR
       </button>
       {url && (

@@ -15,14 +15,14 @@ export default function SearchOpsHelp({ draft, setDraft, submit }: { draft: stri
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-2 text-sm" data-search-ops>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press rounded-full border border-line px-3 py-1 text-xs text-muted hover:text-ink">
-        🧰 חיפוש מתקדם {open ? "▴" : "▾"}
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press rounded-lg border border-line px-3 py-1 text-xs text-muted hover:text-ink">
+        חיפוש מתקדם {open ? "▴" : "▾"}
       </button>
       {open && (
         <div className="animate-pop mt-2 space-y-2 rounded-2xl border border-line bg-surface p-3">
           <div className="flex flex-wrap gap-1.5">
             {OPS.map((o) => (
-              <button key={o.label} type="button" onClick={() => setDraft(`${draft.trim()} ${o.insert}`.trim())} title={o.hint} className="press rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold" data-search-op>
+              <button key={o.label} type="button" onClick={() => setDraft(`${draft.trim()} ${o.insert}`.trim())} title={o.hint} className="press rounded-lg bg-accent-soft px-3 py-1 text-xs font-semibold" data-search-op>
                 {o.label}
               </button>
             ))}
@@ -34,7 +34,7 @@ export default function SearchOpsHelp({ draft, setDraft, submit }: { draft: stri
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => submit(draft)} className="press rounded-full bg-accent px-4 py-1 text-xs font-bold text-bg" disabled={!draft.trim()}>
+          <button type="button" onClick={() => submit(draft)} className="press rounded-lg bg-accent px-4 py-1 text-xs font-bold text-bg" disabled={!draft.trim()}>
             חפשו
           </button>
         </div>

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { ogImage, SPLASH } from "@/lib/og";
+import "./fonts.css";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
@@ -27,15 +29,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   applicationName: "ספר הקודש",
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "ספר הקודש", statusBarStyle: "black" },
-  openGraph: { siteName: "ספר הקודש", locale: "he_IL", type: "website" },
+  appleWebApp: { capable: true, title: "ספר הקודש", statusBarStyle: "black", startupImage: SPLASH },
+  openGraph: { siteName: "ספר הקודש", locale: "he_IL", type: "website", images: [ogImage("home")] },
+  twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
   alternates: { types: { "application/rss+xml": [{ url: "/disputes/feed.xml", title: "מפת המחלוקות — RSS" }] } },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14100b",
-  colorScheme: "dark light",
+  themeColor: "#0f1a34",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -43,13 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="he" dir="rtl" data-theme="night" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/frank-ruhl-libre-hebrew-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/ibm-plex-sans-hebrew-hebrew-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://www.sefaria.org" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;600;700&family=Noto+Rashi+Hebrew:wght@400;600&family=Noto+Serif+Hebrew:wght@400;600;700&family=David+Libre:wght@400;500;700&display=swap"
-        />
       </head>
       <body className="min-h-screen">
         <script
@@ -65,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }),
           }}
         />
-        <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:font-bold focus:text-bg">
+        <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-bold focus:text-bg">
           דילוג לתוכן
         </a>
         <SiteHeader />

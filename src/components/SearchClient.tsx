@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { HitStudyLink, HitWideContext } from "./search/HitContext";
 import { SaveSearchAlert, SearchAlertsList } from "./search/SearchAlerts";
 
@@ -216,7 +217,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">🔎 חיפוש בספרייה</h1>
+      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">חיפוש בספרייה</h1>
       <p className="mt-1 text-muted">מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש, רמב״ם, שולחן ערוך וספרי מוסר — מנוע החיפוש של Sefaria.</p>
 
       <form
@@ -235,14 +236,14 @@ export default function SearchClient({ initial }: { initial: Params }) {
           placeholder="למשל: הוו מתונים בדין, או באנגלית"
           aria-label="מילות חיפוש"
           list="search-suggest"
-          className="min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-3 font-serif text-lg outline-none transition focus:border-accent"
+          className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 py-3 font-serif text-lg outline-none transition focus:border-accent"
         />
         <datalist id="search-suggest">
           {typeAhead.map((x) => (
             <option key={x} value={x} />
           ))}
         </datalist>
-        <button type="submit" className="press rounded-2xl bg-gradient-to-l from-bavli to-yerushalmi px-6 font-bold text-white shadow">
+        <button type="submit" className="press rounded-2xl bg-accent px-6 font-bold text-bg shadow">
           חיפוש
         </button>
       </form>
@@ -255,10 +256,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
               key={c ?? "all"}
               aria-pressed={on}
               onClick={() => setParams((p) => ({ ...p, corpus: c }))}
-              className="press rounded-full border-2 px-3 py-1 text-xs transition"
+              className="press rounded-lg border px-3 py-1 text-xs transition"
               style={{ borderColor: on ? (c ? CORPUS_STYLE[c].color : "var(--accent)") : "var(--line)", background: on ? `color-mix(in oklab, ${c ? CORPUS_STYLE[c].color : "var(--accent)"} 14%, var(--surface))` : undefined, fontWeight: on ? 600 : undefined }}
             >
-              {c ? `${CORPUS_STYLE[c].icon} ${CORPUS_LABELS[c]}` : "הכל"}
+              {c ? CORPUS_LABELS[c] : "הכל"}
             </button>
           );
         })}
@@ -289,7 +290,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
       )}
       {params.book && (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm" data-book-scope>
-          <span className="rounded-full border-2 border-accent bg-accent-soft px-3 py-0.5 font-semibold">📖 מחפשים רק בספר: {BOOKS.find((b) => b.en === params.book)?.he ?? params.book}</span>
+          <span className="rounded-lg border border-accent bg-accent-soft px-3 py-0.5 font-semibold">מחפשים רק בספר: {BOOKS.find((b) => b.en === params.book)?.he ?? params.book}</span>
           <button type="button" onClick={() => setParams((p) => ({ ...p, book: undefined }))} className="text-xs text-muted underline hover:text-accent">
             חיפוש בכל הספרייה
           </button>
@@ -297,7 +298,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
       )}
 
       {asRef?.book && (
-        <Link href={studyHref(asRef.urlRef)} className="press animate-pop mt-4 flex items-center justify-between rounded-2xl border-2 border-accent bg-accent-soft px-4 py-2.5">
+        <Link href={studyHref(asRef.urlRef)} className="press animate-pop mt-4 flex items-center justify-between rounded-2xl border border-accent bg-accent-soft px-4 py-2.5">
           <span>
             התכוונתם למראה המקום <b>{params.q}</b>?
           </span>
@@ -311,7 +312,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
             <SearchAlertsList />
             {recent.length > 0 && (
               <div>
-                <p className="mb-1.5 text-xs font-semibold text-muted">🕘 חיפושים אחרונים</p>
+                <p className="mb-1.5 text-xs font-semibold text-muted">חיפושים אחרונים</p>
                 <div className="flex flex-wrap gap-1.5">
                   {recent.map((r) => (
                     <span key={r} className="inline-flex items-center rounded-full bg-surface-2 text-sm">
@@ -319,7 +320,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
                         {r}
                         {searchMeta[r] && <span className="ms-1.5 text-[11px] text-muted">{timeAgoHe(searchMeta[r].at)}</span>}
                       </button>
-                      <button onClick={() => recentStore.set((x) => x.filter((y) => y !== r))} className="rounded-full px-2 py-1 text-xs text-muted hover:text-ink" aria-label={`הסרת ״${r}״ מהחיפושים האחרונים`}>
+                      <button onClick={() => recentStore.set((x) => x.filter((y) => y !== r))} className="rounded-lg px-2 py-1 text-xs text-muted hover:text-ink" aria-label={`הסרת ״${r}״ מהחיפושים האחרונים`}>
                         ×
                       </button>
                     </span>
@@ -332,10 +333,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
             )}
             {popular.length > 0 && (
               <div data-search-popular>
-                <p className="mb-1.5 text-xs font-semibold text-muted">⭐ החיפושים שלכם שחוזרים הכי הרבה</p>
+                <p className="mb-1.5 text-xs font-semibold text-muted">החיפושים שלכם שחוזרים הכי הרבה</p>
                 <div className="flex flex-wrap gap-1.5">
                   {popular.map(([q, v]) => (
-                    <button key={q} onClick={() => submit(q)} className="press rounded-full border border-line px-3 py-1 text-sm hover:border-accent">
+                    <button key={q} onClick={() => submit(q)} className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent">
                       {q} <span className="text-xs text-muted">×{v.n}</span>
                     </button>
                   ))}
@@ -343,10 +344,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
               </div>
             )}
             <div>
-              <p className="mb-1.5 text-xs font-semibold text-muted">✨ נסו למשל</p>
+              <p className="mb-1.5 text-xs font-semibold text-muted">נסו למשל</p>
               <div className="flex flex-wrap gap-1.5">
                 {EXAMPLES.map((r) => (
-                  <button key={r} onClick={() => submit(r)} className="press rounded-full border border-line px-3 py-1 font-serif hover:border-accent">
+                  <button key={r} onClick={() => submit(r)} className="press rounded-lg border border-line px-3 py-1 font-serif hover:border-accent">
                     {r}
                   </button>
                 ))}
@@ -358,7 +359,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
         {params.q && (
           <p className="mb-2 text-sm">
             <Link href={`/ask?q=${encodeURIComponent(params.q)}`} className="text-gold hover:underline">
-              ✦ לשאול על ״{params.q}״ — מקורות, מחלוקות ומפרשים
+              לשאול על ״{params.q}״ — מקורות, מחלוקות ומפרשים
             </Link>
           </p>
         )}
@@ -369,10 +370,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
                 לא נמצאו תוצאות ל״{params.q}״{params.corpus ? ` ב${CORPUS_LABELS[params.corpus]}` : ""}. {params.exact ? "נסו בלי ״ביטוי מדויק״" : !params.commentary ? "נסו לסמן ״גם במפרשים״" : "נסו מילים אחרות"}.
                 <span className="mt-2 flex flex-wrap gap-3">
                   <Link href={`/ask?q=${encodeURIComponent(params.q)}`} className="font-semibold text-gold underline">
-                    ✦ אולי זו שאלה? נסו בשאל — מזהה מפרשים, מושגים ומקומות
+                    אולי זו שאלה? נסו בשאל — מזהה מפרשים, מושגים ומקומות
                   </Link>
                   <Link href={`/dictionary?q=${encodeURIComponent(params.q)}`} className="underline">
-                    📖 במילון
+                    במילון
                   </Link>
                   <a href={`https://www.google.com/search?tbm=bks&q=${encodeURIComponent(params.q)}`} target="_blank" rel="noopener noreferrer" className="underline">
                     Google ספרים ↗
@@ -403,7 +404,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
                     key={c}
                     onClick={() => setFilterCorpus((f) => (f === c ? null : c))}
                     aria-pressed={filterCorpus === c}
-                    className={`press rounded-full border px-2.5 py-0.5 ${filterCorpus === c ? "border-accent bg-accent-soft font-semibold" : "border-line hover:border-accent"}`}
+                    className={`press rounded-lg border px-2.5 py-0.5 ${filterCorpus === c ? "border-accent bg-accent-soft font-semibold" : "border-line hover:border-accent"}`}
                   >
                     {CORPUS_LABELS[c]} · {n}
                   </button>
@@ -418,9 +419,9 @@ export default function SearchClient({ initial }: { initial: Params }) {
                 downloadText(hitsToCsv(hits), "search-results.csv", "text/csv");
                 toast("קובץ CSV ירד", "⬇️");
               }}
-              className="press ms-auto rounded-full border border-line px-2.5 py-0.5 hover:border-accent"
+              className="press ms-auto rounded-lg border border-line px-2.5 py-0.5 hover:border-accent"
             >
-              ⬇️ CSV ({hits.length})
+              CSV ({hits.length})
             </button>
             <button
               type="button"
@@ -429,23 +430,23 @@ export default function SearchClient({ initial }: { initial: Params }) {
                 for (const h of shown.slice(0, 20)) addToSheet({ kind: h.isCommentary ? "comment" : "source", ref: h.ref, heRef: h.heRef, html: h.snippet ?? "" });
                 toast(`${Math.min(20, shown.length)} תוצאות נוספו לדף המקורות`, "📄");
               }}
-              className="press rounded-full border border-line px-2.5 py-0.5 hover:border-accent"
+              className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent"
               data-search-to-sheet
             >
-              📄 הכול לדף ({Math.min(20, shown.length)})
+              הכול לדף ({Math.min(20, shown.length)})
             </button>
-            <button type="button" onClick={() => compactStore.set(!compact)} aria-pressed={compact} className="press rounded-full border border-line px-2.5 py-0.5 hover:border-accent" data-compact-toggle>
+            <button type="button" onClick={() => compactStore.set(!compact)} aria-pressed={compact} className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent" data-compact-toggle>
               {compact ? "☰ תצוגה מלאה" : "≡ תצוגה צפופה"}
             </button>
-            <button onClick={() => copyText(location.href, "הקישור לחיפוש הועתק")} className="press rounded-full border border-line px-2.5 py-0.5 hover:border-accent">
-              🔗 קישור לחיפוש
+            <button onClick={() => copyText(location.href, "הקישור לחיפוש הועתק")} className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent">
+              קישור לחיפוש
             </button>
           </div>
         )}
         {books.length > 1 && (
           <details className="mb-3 rounded-2xl border border-line bg-surface px-3 py-2 text-sm" data-book-filter>
             <summary className="cursor-pointer text-muted">
-              📊 לפי ספר ({books.length} ספרים){filterBook ? ` · מסונן: ${books.find((b) => b.en === filterBook)?.he ?? ""}` : ""}
+              לפי ספר ({books.length} ספרים){filterBook ? ` · מסונן: ${books.find((b) => b.en === filterBook)?.he ?? ""}` : ""}
             </summary>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-1.5">
@@ -460,8 +461,8 @@ export default function SearchClient({ initial }: { initial: Params }) {
                 </select>
               </label>
               {filterBook && (
-                <button type="button" onClick={() => setParams((p) => ({ ...p, book: filterBook }))} className="press rounded-full border border-accent px-3 py-1 text-xs font-semibold text-accent hover:bg-accent-soft" data-search-in-book>
-                  🔎 חיפוש מלא רק בספר הזה
+                <button type="button" onClick={() => setParams((p) => ({ ...p, book: filterBook }))} className="press rounded-lg border border-accent px-3 py-1 text-xs font-semibold text-accent hover:bg-accent-soft" data-search-in-book>
+                  חיפוש מלא רק בספר הזה
                 </button>
               )}
               <label className="flex items-center gap-1.5">
@@ -490,7 +491,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
         )}
         {error && (
           <div className="rounded-2xl border border-line bg-surface p-4 text-sm">
-            ⚠️ {error}{" "}
+            <Icon name="warning" /> {error}{" "}
             <button onClick={() => run(params)} className="font-semibold text-accent underline">
               נסו שוב
             </button>
@@ -502,13 +503,13 @@ export default function SearchClient({ initial }: { initial: Params }) {
             const corpus = corpusOfStudyRef(h.studyRef);
             const color = corpus ? CORPUS_STYLE[corpus].color : "var(--muted)";
             return (
-              <li key={h.ref} data-hit tabIndex={-1} className={`animate-fade-up rounded-2xl border border-line bg-surface shadow-sm ${compact ? "px-3 py-1.5" : "p-4"} outline-none focus:ring-2 focus:ring-[var(--gold)]`} style={{ ["--i" as string]: Math.min(i, 10), borderInlineStartWidth: 4, borderInlineStartColor: color }}>
+              <li key={h.ref} data-hit tabIndex={-1} className={`animate-fade-up rounded-e-lg border border-line bg-surface shadow-sm ${compact ? "px-3 py-1.5" : "p-4"} outline-none focus:ring-2 focus:ring-[var(--gold)]`} style={{ ["--i" as string]: Math.min(i, 10), borderInlineStartWidth: 4, borderInlineStartColor: color }}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-semibold">
                     {h.heRef}
-                    {h.isCommentary && <span className="ms-2 rounded-full bg-surface-2 px-2 text-[11px] font-normal text-muted">מפרש</span>}
+                    {h.isCommentary && <span className="ms-2 rounded-lg bg-surface-2 px-2 text-[11px] font-normal text-muted">מפרש</span>}
                     {h.score !== undefined && order === "relevance" && (
-                      <span className="ms-2 rounded-full border border-line px-2 text-[11px] font-normal text-muted" title="התאמה יחסית לתוצאה הטובה ביותר" data-hit-score>
+                      <span className="ms-2 rounded-lg border border-line px-2 text-[11px] font-normal text-muted" title="התאמה יחסית לתוצאה הטובה ביותר" data-hit-score>
                         {Math.round(h.score * 100)}% התאמה
                       </span>
                     )}
@@ -522,7 +523,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
                       }}
                       className="text-muted hover:text-ink"
                     >
-                      📄 לדף
+                      לדף
                     </button>
                     <button onClick={() => copyText(`${plain(h.snippet ?? "")}\n— ${h.heRef}`, "הקטע הועתק")} className="text-muted hover:text-ink" aria-label={`⧉ העתקה: ${h.heRef}`}>
                       ⧉ העתקה
@@ -551,7 +552,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
         {nextFrom !== null && hits.length > 0 && autoLoads.current < 5 && <AutoMore sentinelRef={sentinelRef} disabled={loading} onMore={() => ((autoLoads.current += 1), run(params, nextFrom))} />}
         {!loading && nextFrom !== null && hits.length > 0 && (
           <div className="mt-5 flex justify-center">
-            <button onClick={() => run(params, nextFrom)} className="press rounded-full border-2 border-line px-5 py-2 text-sm font-semibold hover:border-accent">
+            <button onClick={() => run(params, nextFrom)} className="press rounded-lg border border-line px-5 py-2 text-sm font-semibold hover:border-accent">
               עוד תוצאות
             </button>
           </div>

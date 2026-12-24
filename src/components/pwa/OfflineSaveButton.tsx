@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { isPageSaved, markOpened, offlineSupported, removePageTracked, savedPageSize, savePageTracked } from "@/lib/offline";
 import { studyHref } from "@/lib/refs";
@@ -55,9 +56,9 @@ export default function OfflineSaveButton({ urlRef }: { urlRef: string }) {
       aria-label={state === "saved" ? "שמור לקריאה בלי רשת — לחצו להסרה" : "שמירת הדף לקריאה בלי רשת"}
       data-offline-size={size ?? undefined}
       title={state === "saved" ? `שמור לקריאה בלי רשת${size ? ` (${fmtSize(size)})` : ""} — לחצו להסרה` : state === "error" ? error : "שמירת הדף לקריאה בלי רשת"}
-      className={`press no-print inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-xs font-semibold transition disabled:opacity-50 ${state === "saved" ? "border-[var(--c-mishnah)] text-[var(--c-mishnah)]" : "border-line hover:border-accent hover:text-accent"}`}
+      className={`press no-print inline-flex items-center gap-1 min-h-9 rounded-lg px-2 text-sm disabled:opacity-50 ${state === "saved" ? "text-[var(--c-mishnah)]" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
     >
-      <span aria-hidden>{state === "saving" ? "⏳" : state === "saved" ? "✓" : state === "error" ? "⚠️" : "⬇️"}</span>
+      <span aria-hidden>{state === "saving" ? <Icon name="hourglass" /> : state === "saved" ? "✓" : state === "error" ? <Icon name="warning" /> : <Icon name="download" />}</span>
       <span className="hidden sm:inline">{state === "saving" ? "שומר…" : state === "saved" ? `שמור בלי רשת${size ? ` · ${fmtSize(size)}` : ""}` : state === "error" ? "לא נשמר" : "בלי רשת"}</span>
     </button>
   );

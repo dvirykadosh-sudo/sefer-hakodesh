@@ -20,16 +20,16 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { label: "חידון" }]} />
-      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">🎯 מי אמר?{chosen && <span className="text-2xl"> — {books.get(chosen)!.he}</span>}</h1>
+      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">מי אמר?{chosen && <span className="text-2xl"> — {books.get(chosen)!.he}</span>}</h1>
       <p className="mt-1 text-muted">
         שיטה מתוך מחלוקת ממופה — בחרו מי מהמפרשים אמר אותה. השאלות מבוססות על {pool.length} {chosen ? `המחלוקות ב${books.get(chosen)!.he}` : "המחלוקות המאומתות"}.
       </p>
       <nav aria-label="חידון לפי ספר" className="mt-3 flex flex-wrap gap-1.5 text-sm" data-quiz-books>
-        <Link href="/disputes/quiz" aria-current={!chosen ? "page" : undefined} className={`press rounded-full border-2 px-3 py-0.5 ${!chosen ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+        <Link href="/disputes/quiz" aria-current={!chosen ? "page" : undefined} className={`press rounded-lg border px-3 py-0.5 ${!chosen ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
           כל הספרים
         </Link>
         {[...books.entries()].map(([en, b]) => (
-          <Link key={en} href={`/disputes/quiz?book=${encodeURIComponent(en)}`} aria-current={chosen === en ? "page" : undefined} className={`press rounded-full border-2 px-3 py-0.5 ${chosen === en ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+          <Link key={en} href={`/disputes/quiz?book=${encodeURIComponent(en)}`} aria-current={chosen === en ? "page" : undefined} className={`press rounded-lg border px-3 py-0.5 ${chosen === en ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
             {b.he} ({b.n})
           </Link>
         ))}
@@ -37,7 +37,7 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
       <QuizClient key={chosen ?? "all"} disputes={pool} />
       <p className="mt-6 text-center text-sm">
         <Link href="/disputes/cards" className="text-accent underline">
-          🃏 כרטיסיות זיכרון מהמחלוקות ←
+          כרטיסיות זיכרון מהמחלוקות ←
         </Link>
       </p>
     </main>

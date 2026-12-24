@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AskAnswer, AskSection } from "@/lib/ask";
@@ -72,7 +73,7 @@ export default function QuickAsk({ open, onClose }: { open: boolean; onClose: ()
 
   return (
     <div className="fixed inset-0 z-[80] flex items-start justify-center bg-black/40 p-3 pt-[10vh] backdrop-blur-sm" onClick={onClose} data-quick-ask>
-      <div role="dialog" aria-modal aria-label="שאל — חלון מהיר" className="animate-pop w-full max-w-2xl overflow-hidden rounded-3xl border-2 border-gold bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal aria-label="שאל — חלון מהיר" className="animate-pop w-full max-w-2xl overflow-hidden rounded-3xl border border-gold bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <form
           className="flex items-center gap-2 border-b border-line p-3"
           onSubmit={(e) => {
@@ -80,7 +81,7 @@ export default function QuickAsk({ open, onClose }: { open: boolean; onClose: ()
             void ask();
           }}
         >
-          <span aria-hidden className="text-xl">✦</span>
+          <Icon name="search" className="text-xl" />
           <input
             ref={input}
             value={q}
@@ -90,7 +91,7 @@ export default function QuickAsk({ open, onClose }: { open: boolean; onClose: ()
             aria-label="שאלה מהירה"
             data-quick-ask-input
           />
-          <button type="submit" className="press rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-bg">
+          <button type="submit" className="press rounded-lg bg-accent px-4 py-1.5 text-sm font-bold text-bg">
             שאל
           </button>
           <kbd className="hidden text-[11px] text-muted sm:inline">Esc</kbd>
@@ -100,7 +101,7 @@ export default function QuickAsk({ open, onClose }: { open: boolean; onClose: ()
           {state.status === "loading" && <div className="shimmer h-24 rounded-2xl" />}
           {state.status === "error" && (
             <p role="alert" className="rounded-2xl bg-accent-soft p-3 text-sm">
-              😕 {state.error}{" "}
+              <Icon name="sad" /> {state.error}{" "}
               <button type="button" onClick={ask} className="font-semibold underline">
                 נסו שוב
               </button>
@@ -115,7 +116,7 @@ export default function QuickAsk({ open, onClose }: { open: boolean; onClose: ()
                 return (
                   <section key={i} className="rounded-2xl border border-line p-3" data-quick-ask-section={s.kind}>
                     <h3 className="mb-1 font-serif font-bold">
-                      {b.icon} {b.title}
+                      <Icon name={b.icon} /> {b.title}
                     </h3>
                     <ul className="space-y-1 text-sm">
                       {b.lines.filter((l) => l.text).map((l, k) => (

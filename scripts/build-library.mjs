@@ -91,12 +91,13 @@ function toBlocks(lines) {
   let opening = "";
   const blocks = [];
   for (const raw of lines) {
-    const l = raw.trim();
+    const l = raw.trim().replace(/(^|[\s"״(«])\*{1,2}([^*\s][^*]*)\*{1,2}/g, "$1$2").replace(/`/g, ""); // הדגשות של Markdown
+    if (/^[-*_=]{3,}$/.test(l) || l.startsWith("# ")) continue; // קו מפריד, או כותרת הקובץ
     if (l.startsWith("= ")) { opening = l.slice(2).trim(); continue; }
     if (l.startsWith("## ")) { blocks.push({ t: "h2", x: l.slice(3).replace(/^מאמר[^:]*:\s*/, "").trim(), essay: /^## מאמר/.test(l) }); continue; }
     if (l.startsWith("### ")) { blocks.push({ t: "h3", x: l.slice(4).trim() }); continue; }
     if (l.startsWith("> ")) { blocks.push({ t: "msg", x: l.slice(2).replace(/^המסר:\s*/, "").trim() }); continue; }
-    blocks.push({ t: "p", x: l });
+    blocks.push({ t: "p", x: l.replace(/^[*•-]\s+/, "") });
   }
   return { opening, blocks };
 }
@@ -190,7 +191,7 @@ const pdfs = { files: {}, books: {}, parashot: {} };
 const mb = (n) => Math.max(0.1, Math.round((have[n] / 1e6) * 10) / 10);
 for (const n of Object.keys(have)) pdfs.files[n] = mb(n);
 for (const [code, vols] of Object.entries(VOL)) pdfs.books[code] = vols.filter((n) => have[n]);
-for (const [code, n] of Object.entries(SEFER)) if (have[n]) pdfs.books[code] = [n];
+for (const [code, n] of Object.entries(SEFER)) pdfs.books[code] = have[n + '-1'] ? [n + '-1', n + '-2', n + '-3'].filter((x) => have[x]) : have[n] ? [n] : []; // חומש שחולק לכרכים: הכרכים הם הגרסה העדכנית
 for (const [code, list] of Object.entries(PARASHOT)) for (const [pid] of list) if (have['parashat-' + pid]) pdfs.parashot[code + '/' + pid] = 'parashat-' + pid;
 fs.writeFileSync(path.join(OUT, 'pdfs.json'), JSON.stringify(pdfs));
 console.log('pdfs', Object.keys(have).length);

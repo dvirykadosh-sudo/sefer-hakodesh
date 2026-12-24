@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { applyTheme, THEMES, type Theme } from "@/components/ThemeSwitcher";
 import { DEFAULT_SETTINGS, HIGHLIGHT_COLORS, settingsStore, type ReaderSettings } from "@/lib/reader";
 import { remapKey, STUDY_KEYS } from "@/lib/shortcuts";
 import { copyText, toast } from "@/lib/toast";
 import { hebrewVoices } from "@/lib/browser-tools";
 import { errorLogStore, errorLogText } from "@/lib/error-log";
 
-const box = "rounded-3xl border-2 border-line bg-surface p-5";
+const box = "rounded-3xl border border-line bg-surface p-5";
 
 function Toggle({ k, label, hint }: { k: keyof ReaderSettings; label: string; hint?: string }) {
   const s = settingsStore.use();
@@ -30,7 +31,7 @@ function Choice<K extends keyof ReaderSettings>({ k, label, options }: { k: K; l
       <legend className="font-semibold">{label}</legend>
       <div className="mt-1 flex flex-wrap gap-1.5">
         {options.map(([v, l]) => (
-          <label key={String(v)} className={`press cursor-pointer rounded-full border-2 px-3 py-1 text-sm ${(s[k] ?? DEFAULT_SETTINGS[k]) === v ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+          <label key={String(v)} className={`press cursor-pointer rounded-lg border px-3 py-1 text-sm ${(s[k] ?? DEFAULT_SETTINGS[k]) === v ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
             <input type="radio" name={String(k)} className="sr-only" checked={(s[k] ?? DEFAULT_SETTINGS[k]) === v} onChange={() => settingsStore.set((x) => ({ ...x, [k]: v }))} />
             {l}
           </label>
@@ -54,21 +55,43 @@ function Slider({ k, label, min, max, step, fmt }: { k: "uiScale" | "letterSpaci
   );
 }
 
+function ThemeCards() {
+  const [t, setT] = useState<Theme | null>(null);
+  useEffect(() => {
+    const read = () => setT(document.documentElement.getAttribute("data-theme") as Theme);
+    read();
+    window.addEventListener("sefer:theme-change", read);
+    return () => window.removeEventListener("sefer:theme-change", read);
+  }, []);
+  return (
+    <div role="group" aria-label="מצב התצוגה" className="my-4 grid grid-cols-3 gap-3">
+      {THEMES.map((x) => (
+        <button key={x.id} type="button" aria-pressed={t === x.id} onClick={() => applyTheme(x.id)} className="press thc" data-theme={x.id} data-theme-card={x.id}>
+          <span className="thc-t">בראשית</span>
+          <span className="thc-l" /><span className="thc-l" /><span className="thc-l" />
+          <b>{x.label}</b>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function SettingsClient() {
   const s = settingsStore.use();
   return (
     <div className="mt-6 grid gap-5 md:grid-cols-2">
       <section className={box} aria-labelledby="st-look">
         <h2 id="st-look" className="font-serif text-2xl font-bold">
-          🎨 מראה
+          מראה
         </h2>
-        <Choice k="gilt" label="צבע העיטורים בערכת הלילה" options={[["gold", "זהב"], ["silver", "כסף"], ["copper", "נחושת"], ["tekhelet", "תכלת"]]} />
-        <Toggle k="shabbatTheme" label="ערכת תכלת בשבת" hint="בערב שבת ובשבת העיטורים הופכים לתכלת, אוטומטית (קירוב: שישי מ-16:00 עד מוצאי שבת 20:00)." />
-        <Toggle k="hcTheme" label="ניגודיות גבוהה מלאה" hint="שחור ולבן עם הדגשות צהובות, בכל ערכת נושא." />
+        <ThemeCards />
+        <Choice k="gilt" label="צבע ההדגשה במצב לילה" options={[["gold", "זהב"], ["silver", "כסף"], ["copper", "נחושת"], ["tekhelet", "תכלת"]]} />
+        <Toggle k="shabbatTheme" label="גוון תכלת בשבת" hint="בערב שבת ובשבת העיטורים הופכים לתכלת, אוטומטית (קירוב: שישי מ-16:00 עד מוצאי שבת 20:00)." />
+        <Toggle k="hcTheme" label="ניגודיות גבוהה מלאה" hint="שחור ולבן עם הדגשות צהובות, בכל אחד מהמצבים." />
         <Toggle k="aaa" label="ניגודיות AAA (7:1)" hint="טקסט משני כהה יותר, לעמידה בתקן AAA." />
         <Toggle k="pocket" label="מצב ספר כיס" hint="שוליים צרים וטקסט גדול יותר, לטלפון קטן." />
         <Slider k="uiScale" label="גודל הממשק כולו" min={0.85} max={1.3} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
-        <Toggle k="autoNight" label="לילה אוטומטי" hint="ערכת לילה מ-19:00 עד 06:00, ויום בשאר השעות." />
+        <Toggle k="autoNight" label="החלפה אוטומטית" hint="מצב לילה מ-19:00 עד 06:00, ומצב אור בשאר השעות." />
         <Toggle k="warm" label="עיניים עייפות" hint="גוון חם ופחות אור כחול — נעים בלילה." />
         <Toggle k="motion" label="אנימציות" hint="כבו אם התנועה מפריעה." />
         <Toggle k="celebrate" label="חגיגות סיום" hint="קונפטי בסיום פרק, תוכנית או תעודה. כבוי = מצב שקט." />
@@ -79,13 +102,13 @@ export default function SettingsClient() {
 
       <section className={box} aria-labelledby="st-access">
         <h2 id="st-access" className="font-serif text-2xl font-bold">
-          ♿ נגישות ונוחות
+          נגישות ונוחות
         </h2>
         <Toggle k="colorblind" label="צבעים לעיוורי צבעים" hint="צבעי השיטות במחלוקות בפלטה שמובחנת גם בעיוורון צבעים (כחול, כתום, ירוק-טורקיז, ורוד)." />
         <Toggle k="bigTargets" label="כפתורים גדולים" hint="אזורי לחיצה של 44 פיקסלים לפחות — נוח בטלפון ולמי שמתקשה לדייק." />
-        <Toggle k="minimal" label="מצב מינימלי" hint="בלי עיטורים, אותיות מרחפות וזהב — עיצוב שקט ונקי בכל האתר." />
-        <Toggle k="dropCap" label="אות פותחת מעוטרת" hint="האות הראשונה של הפרק בגדול ובזהב (N384)." />
-        <Toggle k="parchment" label="מרקם קלף עתיק" hint="גרעיניות וכתמים עדינים ברקע, כמו דף ישן (יפה במיוחד בערכת הקלף)." />
+        <Toggle k="minimal" label="מצב מינימלי" hint="בלי צבע הדגשה משני ובלי התגית ״קטע חם״. רק הטקסט והצבע המוביל." />
+        <Toggle k="dropCap" label="אות פותחת מעוטרת" hint="האות הראשונה של הפרק בגדול." />
+        <Toggle k="parchment" label="מרקם קלף עתיק" hint="גרעיניות וכתמים עדינים ברקע, כמו דף ישן (יפה במיוחד במצב קלף)." />
         <Toggle k="hourTint" label="רקע לפי שעות היום" hint="גוון עדין שמשתנה: שחר, יום, בין הערביים ולילה." />
         <Toggle k="seasonal" label="צבעי עונה" hint="פס צבע עדין בראש המסך לפי הלוח העברי: ימים נוראים, סוכות, חנוכה, פסח, שבועות ובין המצרים." />
         <Toggle k="clickSound" label="צליל בלחיצה" hint="קליק שקט ועדין בלחיצה על כפתורים." />
@@ -99,7 +122,7 @@ export default function SettingsClient() {
 
       <section className={box} aria-labelledby="st-read">
         <h2 id="st-read" className="font-serif text-2xl font-bold">
-          📖 קריאה
+          קריאה
         </h2>
         <Slider k="scale" label="גודל טקסט המקור" min={0.8} max={1.8} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Slider k="leading" label="ריווח שורות" min={1.6} max={2.6} step={0.1} fmt={(v) => v.toFixed(1)} />
@@ -141,7 +164,7 @@ export default function SettingsClient() {
             toast("ההגדרות אופסו", "↺");
           }}
           disabled={JSON.stringify(s) === JSON.stringify(DEFAULT_SETTINGS)}
-          className="press mt-2 rounded-full border-2 border-line px-4 py-1.5 hover:border-accent disabled:opacity-60"
+          className="press mt-2 rounded-lg border border-line px-4 py-1.5 hover:border-accent disabled:opacity-60"
         >
           איפוס הגדרות
         </button>
@@ -158,7 +181,7 @@ function HighlightNames() {
   return (
     <section className={box} aria-labelledby="st-hl">
       <h2 id="st-hl" className="font-serif text-2xl font-bold">
-        🖍️ צבעים לפי נושא
+        צבעים לפי נושא
       </h2>
       <p className="text-sm text-muted">תנו שם לכל צבע (״קושיות״, ״הלכה״, ״מוסר״). השם מופיע במסך הלימוד וב״הלימוד שלי״.</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2" data-highlight-names>
@@ -187,7 +210,7 @@ function KeysSection() {
   return (
     <section className={box} aria-labelledby="st-keys">
       <h2 id="st-keys" className="font-serif text-2xl font-bold">
-        ⌨️ קיצורי מקלדת בלימוד
+        קיצורי מקלדת בלימוד
       </h2>
       <p className="text-sm text-muted">לחצו על תיבה והקישו את המקש הרצוי.</p>
       <ul className="scrollbar-thin mt-3 max-h-80 space-y-1 overflow-y-auto" data-shortcut-editor>
@@ -207,12 +230,12 @@ function KeysSection() {
                 if ("error" in r) toast(r.error, "⚠️");
                 else settingsStore.set((x) => ({ ...x, keys: r.map }));
               }}
-              className={`w-12 rounded-lg border-2 bg-bg px-2 py-1 text-center font-bold outline-none focus:border-accent ${s.keys?.[action] ? "border-gold" : "border-line"}`}
+              className={`w-12 rounded-lg border bg-bg px-2 py-1 text-center font-bold outline-none focus:border-accent ${s.keys?.[action] ? "border-gold" : "border-line"}`}
             />
           </li>
         ))}
       </ul>
-      <button type="button" disabled={!changed} onClick={() => settingsStore.set((x) => ({ ...x, keys: {} }))} className="press mt-3 rounded-full border-2 border-line px-4 py-1 text-sm hover:border-accent disabled:opacity-60">
+      <button type="button" disabled={!changed} onClick={() => settingsStore.set((x) => ({ ...x, keys: {} }))} className="press mt-3 rounded-lg border border-line px-4 py-1 text-sm hover:border-accent disabled:opacity-60">
         חזרה לקיצורים הרגילים
       </button>
     </section>
@@ -225,7 +248,7 @@ function ErrorLog() {
   return (
     <section className={`${box} md:col-span-2`} aria-labelledby="st-errors" data-error-log>
       <h2 id="st-errors" className="font-serif text-xl font-bold">
-        🩺 יומן תקלות
+        יומן תקלות
       </h2>
       <p className="text-sm text-muted">שגיאות שקרו בדפדפן שלכם באתר (נשמר רק אצלכם, לא נשלח לשום מקום). אם משהו לא עבד — אפשר להעתיק ולצרף לדיווח.</p>
       {list.length === 0 ? (
@@ -241,10 +264,10 @@ function ErrorLog() {
             ))}
           </ul>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => copyText(errorLogText(list), "היומן הועתק")} className="press rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent">
+            <button type="button" onClick={() => copyText(errorLogText(list), "היומן הועתק")} className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent">
               ⧉ העתקה
             </button>
-            <button type="button" onClick={() => errorLogStore.set([])} className="press rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent">
+            <button type="button" onClick={() => errorLogStore.set([])} className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent">
               ניקוי
             </button>
           </div>
@@ -274,7 +297,7 @@ function StorageManager() {
   return (
     <section className={`${box} md:col-span-2`} aria-labelledby="st-storage" data-storage>
       <h2 id="st-storage" className="font-serif text-xl font-bold">
-        💾 אחסון בדפדפן
+        אחסון בדפדפן
       </h2>
       {!info ? (
         <p className="text-sm text-muted">בודק…</p>
@@ -299,7 +322,7 @@ function StorageManager() {
               toast("המטמון פונה", "💾");
               load();
             }}
-            className="press mt-2 rounded-full border-2 border-line px-4 py-1.5 text-sm hover:border-accent disabled:opacity-60"
+            className="press mt-2 rounded-lg border border-line px-4 py-1.5 text-sm hover:border-accent disabled:opacity-60"
           >
             פינוי מטמון הקריאה
           </button>
@@ -358,11 +381,11 @@ function TtsSection() {
   return (
     <section className={box} aria-labelledby="st-tts" data-tts-settings>
       <h2 id="st-tts" className="font-serif text-2xl font-bold">
-        🔊 הקראה
+        הקראה
       </h2>
       <label className="block py-1.5">
         <span className="font-semibold">קול</span>
-        <select value={s.ttsVoice ?? ""} onChange={(e) => settingsStore.set((x) => ({ ...x, ttsVoice: e.target.value }))} className="mt-1 w-full rounded-xl border-2 border-line bg-bg px-3 py-1.5" data-tts-voice>
+        <select value={s.ttsVoice ?? ""} onChange={(e) => settingsStore.set((x) => ({ ...x, ttsVoice: e.target.value }))} className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-1.5" data-tts-voice>
           <option value="">ברירת המחדל של המכשיר</option>
           {voices.map((v) => (
             <option key={v.name} value={v.name}>

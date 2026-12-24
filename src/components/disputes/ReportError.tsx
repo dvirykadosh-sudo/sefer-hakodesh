@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /** דיווח קצר על טעות במחלוקת — נשמר ללוח העורך */
-export default function ReportError({ disputeId, label = "🚩 מצאתם טעות? דווחו", prompt = "מה הטעות? (ציטוט, מראה מקום, שיטה שמיוחסת למפרש לא נכון…)" }: { disputeId: string; label?: string; prompt?: string }) {
+export default function ReportError({ disputeId, label = "מצאתם טעות? דווחו", prompt = "מה הטעות? (ציטוט, מראה מקום, שיטה שמיוחסת למפרש לא נכון…)" }: { disputeId: string; label?: string; prompt?: string }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [contact, setContact] = useState("");
@@ -32,12 +32,12 @@ export default function ReportError({ disputeId, label = "🚩 מצאתם טעו
   if (state === "done")
     return (
       <p className="mt-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm" role="status" data-report-done>
-        תודה! הדיווח הועבר לעורכים 🙏
+        תודה! הדיווח הועבר לעורכים 
       </p>
     );
   return (
     <div className="mt-6 text-sm" data-report>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press rounded-full border border-line px-3 py-1 text-xs text-muted hover:text-ink" data-report-open>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="press rounded-lg border border-line px-3 py-1 text-xs text-muted hover:text-ink" data-report-open>
         {label}
       </button>
       {open && (
@@ -62,7 +62,7 @@ export default function ReportError({ disputeId, label = "🚩 מצאתם טעו
               {msg}
             </p>
           )}
-          <button type="submit" disabled={state === "busy" || text.trim().length < 5} className="press rounded-full bg-accent px-4 py-1.5 font-bold text-bg disabled:opacity-50" data-report-send>
+          <button type="submit" disabled={state === "busy" || text.trim().length < 5} className="press rounded-lg bg-accent px-4 py-1.5 font-bold text-bg disabled:opacity-50" data-report-send>
             {state === "busy" ? "שולחים…" : state === "error" ? "ניסיון חוזר" : "שליחה"}
           </button>
         </form>

@@ -2,10 +2,15 @@ import "server-only";
 // פרופיל מפרש = נתוני המסד (מחלוקות) + נתוני Sefaria (ביוגרפיה, שנים, מקומות).
 
 import { within } from "./within";
-import { getAuthor, type AuthorProfile } from "./sefaria";
+import { unstable_cache } from "next/cache";
+import { getAuthor as fetchAuthor, getAuthorWorks as fetchWorks, type AuthorProfile } from "./sefaria";
 import { APPROX_YEARS, classifyCommentator, topicForCommentator, type Era } from "./commentators";
 import { getAllDisputes, getCommentatorList } from "./disputes-server";
 import type { DisputeDTO } from "./disputes";
+
+// נשמר יממה. כישלון נזרק ולכן לא נשמר
+const getAuthor = unstable_cache(fetchAuthor, ["author-v1"], { revalidate: 86_400 });
+export const getAuthorWorks = unstable_cache(fetchWorks, ["author-works-v1"], { revalidate: 86_400 });
 
 export interface CommentatorProfile {
   slug: string;

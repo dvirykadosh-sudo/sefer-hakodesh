@@ -22,11 +22,12 @@ export interface VersionSegment {
 }
 
 /** רמת ההשוואה */
-export type DiffMode = "exact" | "letters" | "loose";
+export type DiffMode = "exact" | "letters" | "loose" | "major";
 
 export const DIFF_MODES: { id: DiffMode; label: string; hint: string }[] = [
   { id: "letters", label: "אותיות", hint: "מתעלם מניקוד, טעמים, פיסוק ואותיות סופיות" },
   { id: "loose", label: "גם כתיב מלא/חסר", hint: "כמו 'אותיות', ובנוסף מתעלם מ-ו׳ ו-י׳ באמצע מילה (מאימתי = מאמתי)" },
+  { id: "major", label: "הבדלים משמעותיים", hint: "רק הבדלי מילים: מתעלם גם מ-ו׳ החיבור, מסיומות מתחלפות (ם/ן, ה/א) ומקיצורים כמו ר׳ = רבי" },
   { id: "exact", label: "מדויק", hint: "כל תו — כולל ניקוד, טעמים ופיסוק" },
 ];
 
@@ -59,7 +60,11 @@ export function compareKey(word: string, mode: DiffMode): string {
   if (/^[{(\[][פס][})\]]$/.test(word.replace(/[\u0591-\u05C7]/g, ""))) return "";
   const n = normalizeHebrew(word).replace(/\s+/g, "");
   if (mode === "letters") return n;
-  return n.length > 1 ? n[0] + n.slice(1).replace(/[וי]/g, "") : n;
+  const loose = (s: string) => (s.length > 1 ? s[0] + s.slice(1).replace(/[וי]/g, "") : s);
+  if (mode === "loose") return loose(n);
+  if (n === "רבי" || n === "ר") return "ר";
+  const base = n.length > 3 && n[0] === "ו" ? n.slice(1) : n;
+  return loose(base).replace(/[אה]$/, "ה").replace(/[מנםן]$/, "נ");
 }
 
 /** `text` — כפי שבנוסח א׳ (או ב׳ ב-ins); `textB` — המילים המשותפות כפי שהן בנוסח ב׳ (לתצוגה "זה מול זה") */

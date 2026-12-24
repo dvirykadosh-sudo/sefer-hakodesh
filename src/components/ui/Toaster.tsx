@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { onToast, type ToastMsg } from "@/lib/toast";
 import { haptic, settingsStore } from "@/lib/reader";
@@ -19,8 +20,8 @@ export default function Toaster() {
   return (
     <div role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 bottom-24 z-[80] flex flex-col items-center gap-2 lg:bottom-8">
       {list.map((m) => (
-        <p key={m.id} className="animate-pop flex items-center gap-2 rounded-full border border-gold/50 bg-surface px-4 py-2 text-sm font-semibold shadow-xl">
-          <span aria-hidden>{m.icon}</span>
+        <p key={m.id} className="animate-pop flex items-center gap-2 rounded-lg border border-gold/50 bg-surface px-4 py-2 text-sm font-semibold shadow-xl">
+          {m.icon && <Icon name={m.icon} />}
           {m.text}
         </p>
       ))}

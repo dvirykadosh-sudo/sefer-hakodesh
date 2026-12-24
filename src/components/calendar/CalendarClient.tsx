@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { monthGrid } from "@/lib/progress-extras";
@@ -85,14 +86,14 @@ export default function CalendarClient() {
   return (
     <div className="mt-6" data-calendar>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <button type="button" onClick={() => setOff((o) => o - 1)} disabled={off <= -12} className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent disabled:opacity-60">
+        <button type="button" onClick={() => setOff((o) => o - 1)} disabled={off <= -12} className="press rounded-lg border border-line px-3 py-1 hover:border-accent disabled:opacity-60">
           › הקודם
         </button>
         <h2 className="text-center font-serif text-2xl font-bold" aria-live="polite">
           {title}
           <span className="block text-sm font-normal text-muted">{heSpan}</span>
         </h2>
-        <button type="button" onClick={() => setOff((o) => o + 1)} disabled={off >= 12} className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent disabled:opacity-60">
+        <button type="button" onClick={() => setOff((o) => o + 1)} disabled={off >= 12} className="press rounded-lg border border-line px-3 py-1 hover:border-accent disabled:opacity-60">
           הבא ‹
         </button>
       </div>
@@ -131,16 +132,16 @@ export default function CalendarClient() {
                       type="button"
                       onClick={() => setSel(d)}
                       aria-pressed={!!isSel}
-                      aria-label={`${d.getDate()} — ${p?.text ?? ""}${h ? ` — ${h.holiday.he}` : ""}${isToday ? " (היום)" : ""}`}
+                      aria-label={`${p ? toHebrewNumeral(p.day) + " " : ""}${d.getDate()} — ${p?.text ?? ""}${h ? ` — ${h.holiday.he}` : ""}${isToday ? " (היום)" : ""}`}
                       data-day={d.getDate()}
                       data-holiday-day={h?.holiday.id}
                       className={`flex h-16 w-full flex-col items-center justify-center rounded-xl border text-sm transition sm:h-20 ${isSel ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent"} ${isToday ? "ring-2 ring-gold" : ""} ${j === 6 ? "font-semibold" : ""}`}
                     >
-                      <span className="font-serif text-base sm:text-lg">{p ? toHebrewNumeral(p.day) : ""}</span>
+                      <span className="font-serif text-base sm:text-lg">{p ? toHebrewNumeral(p.day) : ""}</span>{" "}
                       <span className="text-[11px] text-muted">{d.getDate()}</span>
                       {h && (
                         <span className="text-xs" aria-hidden>
-                          {HOLIDAY_ICONS[h.holiday.id] ?? "✨"}
+                          <Icon name={HOLIDAY_ICONS[h.holiday.id] ?? "calendar"} />
                         </span>
                       )}
                     </button>
@@ -160,13 +161,13 @@ export default function CalendarClient() {
           </h2>
           {selHoliday && (
             <p className="mt-3 text-lg">
-              <span aria-hidden>{HOLIDAY_ICONS[selHoliday.holiday.id] ?? "✨"}</span> <b>{selHoliday.holiday.he}</b>
+              <Icon name={HOLIDAY_ICONS[selHoliday.holiday.id] ?? "calendar"} /> <b>{selHoliday.holiday.he}</b>
               {selHoliday.day && selHoliday.day > 1 ? ` — היום ${ORDINAL_DAY[selHoliday.day]}` : ""}
             </p>
           )}
           {yahrzeitsOn(selParts).length > 0 && (
             <div className="mt-3" data-yahrzeits>
-              <h3 className="font-bold">🕯️ יום הפטירה של</h3>
+              <h3 className="font-bold">יום הפטירה של</h3>
               <ul className="mt-1 space-y-0.5">
                 {yahrzeitsOn(selParts).map((y) => (
                   <li key={y.he}>
@@ -177,29 +178,29 @@ export default function CalendarClient() {
               <p className="mt-1 text-xs text-muted">לפי דפי ימי השנה בוויקיפדיה העברית.</p>
             </div>
           )}
-          <h3 className="mt-4 font-bold">📖 הלימודים היומיים</h3>
+          <h3 className="mt-4 font-bold">הלימודים היומיים</h3>
           <DayLearning date={sel} />
           <ul className="mt-3 flex flex-wrap gap-2 text-sm">
             {selHoliday && (
               <li>
-                <Link href={`/ask?q=${encodeURIComponent(`מקורות ל${selHoliday.holiday.he}`)}`} className="press inline-block rounded-full border border-line px-3 py-1 hover:border-gold">
-                  📚 מקורות ל{selHoliday.holiday.he}
+                <Link href={`/ask?q=${encodeURIComponent(`מקורות ל${selHoliday.holiday.he}`)}`} className="press inline-block rounded-lg border border-line px-3 py-1 hover:border-gold">
+                  מקורות ל{selHoliday.holiday.he}
                 </Link>
               </li>
             )}
             {sameDay(sel, today) && (
               <>
                 <li>
-                  <Link href={`/ask?q=${encodeURIComponent("זמני היום")}`} className="press inline-block rounded-full border border-line px-3 py-1 hover:border-gold">
-                    🌅 זמני היום
+                  <Link href={`/ask?q=${encodeURIComponent("זמני היום")}`} className="press inline-block rounded-lg border border-line px-3 py-1 hover:border-gold">
+                    זמני היום
                   </Link>
                 </li>
               </>
             )}
             {sel.getDay() === 6 || sel.getDay() === 5 ? (
               <li>
-                <Link href={`/ask?q=${encodeURIComponent("פרשת השבוע")}`} className="press inline-block rounded-full border border-line px-3 py-1 hover:border-gold">
-                  📜 פרשת השבוע
+                <Link href={`/ask?q=${encodeURIComponent("פרשת השבוע")}`} className="press inline-block rounded-lg border border-line px-3 py-1 hover:border-gold">
+                  פרשת השבוע
                 </Link>
               </li>
             ) : null}

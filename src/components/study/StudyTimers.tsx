@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
 import { toast } from "@/lib/toast";
@@ -34,7 +35,7 @@ export default function StudyTimers() {
       setLeft((l) => {
         if (l > 1) return l - 1;
         const next = phase === "work" ? "rest" : "work";
-        toast(next === "rest" ? `כל הכבוד! הפסקה של ${prefs.rest} דקות ☕` : "חוזרים ללמוד 📖", "⏱️");
+        toast(next === "rest" ? `כל הכבוד! הפסקה של ${prefs.rest} דקות ` : "חוזרים ללמוד", "⏱️");
         navigator.vibrate?.(200);
         setPhase(next);
         return (next === "rest" ? prefs.rest : prefs.work) * 60;
@@ -84,22 +85,22 @@ export default function StudyTimers() {
   }, [scrolling]);
 
   const active = phase !== "idle" || scrolling;
-  const btn = `press flex h-9 items-center gap-1 rounded-xl border-2 px-2.5 text-sm transition ${active || open ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface hover:border-accent"}`;
+  const btn = `press flex h-9 items-center gap-1 rounded-xl border px-2.5 text-sm transition ${active || open ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface hover:border-accent"}`;
 
   return (
     <div className="relative" ref={ref}>
       <button type="button" className={btn} onClick={() => setOpen((o) => !o)} aria-expanded={open} title="טיימר לימוד וגלילה אוטומטית">
-        ⏱️
+        <Icon name="clock" />
         {phase !== "idle" && (
           <span className="font-mono text-xs tabular-nums" aria-label={`נותרו ${fmt(left)}`}>
-            {phase === "rest" ? "☕" : ""}
+            {phase === "rest" ? <Icon name="cup" /> : ""}
             {fmt(left)}
           </span>
         )}
       </button>
       {open && (
-        <div role="dialog" aria-label="טיימר וגלילה" className="animate-pop absolute start-0 top-11 z-50 w-72 rounded-2xl border-2 border-line bg-surface p-4 text-sm shadow-xl">
-          <h3 className="font-bold">⏱️ טיימר לימוד (פומודורו)</h3>
+        <div role="dialog" aria-label="טיימר וגלילה" className="animate-pop absolute start-0 top-11 z-50 w-72 rounded-2xl border border-line bg-surface p-4 text-sm shadow-xl">
+          <h3 className="font-bold">טיימר לימוד (פומודורו)</h3>
           <div className="mt-2 flex items-center gap-2">
             <label className="flex items-center gap-1">
               לימוד
@@ -134,24 +135,24 @@ export default function StudyTimers() {
                   setLeft(prefs.work * 60);
                   toast(`${prefs.work} דקות של לימוד — בהצלחה!`, "⏱️");
                 }}
-                className="press rounded-full bg-accent px-4 py-1 font-bold text-bg"
+                className="press rounded-lg bg-accent px-4 py-1 font-bold text-bg"
               >
                 התחלה
               </button>
             ) : (
-              <button type="button" onClick={() => setPhase("idle")} className="press rounded-full border-2 border-line px-4 py-1">
+              <button type="button" onClick={() => setPhase("idle")} className="press rounded-lg border border-line px-4 py-1">
                 עצירה ({phase === "work" ? "לימוד" : "הפסקה"} · {fmt(left)})
               </button>
             )}
           </div>
 
-          <h3 className="mt-4 font-bold">📜 גלילה אוטומטית</h3>
+          <h3 className="mt-4 font-bold">גלילה אוטומטית</h3>
           <label className="mt-2 flex items-center gap-2">
             <span className="shrink-0">מהירות</span>
             <input type="range" min={1} max={10} value={prefs.speed} onChange={(e) => timerPrefs.set((p) => ({ ...p, speed: Number(e.target.value) }))} className="w-full accent-[var(--color-accent)]" aria-valuetext={`מהירות ${prefs.speed} מתוך 10`} />
             <span className="w-5 text-center tabular-nums">{prefs.speed}</span>
           </label>
-          <button type="button" onClick={() => setScrolling((s) => !s)} aria-pressed={scrolling} className={`press mt-2 rounded-full px-4 py-1 font-bold ${scrolling ? "border-2 border-line" : "bg-accent text-bg"}`}>
+          <button type="button" onClick={() => setScrolling((s) => !s)} aria-pressed={scrolling} className={`press mt-2 rounded-lg px-4 py-1 font-bold ${scrolling ? "border border-line" : "bg-accent text-bg"}`}>
             {scrolling ? "עצירה" : "התחלת גלילה"}
           </button>
           <p className="mt-1 text-xs text-muted">נעצרת בגלגלת, במגע, ברווח או ב-Esc.</p>

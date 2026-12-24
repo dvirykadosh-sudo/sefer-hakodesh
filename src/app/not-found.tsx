@@ -19,7 +19,7 @@ export const metadata = { title: "הדף לא נמצא" };
 export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
-      <p className="animate-bounce-soft font-serif text-8xl font-bold text-accent" aria-hidden>
+      <p className=" font-serif text-8xl font-bold text-accent" aria-hidden>
         ת״ד
       </p>
       <h1 className="orn-h mt-4 font-serif text-4xl font-bold">הדף הזה לא נמצא</h1>
@@ -29,14 +29,14 @@ export default function NotFound() {
       </div>
       <nav aria-label="קישורים מהירים" className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
         {[
-          ["/", "📚 לספרייה"],
-          ["/disputes", "⚖️ מפת המחלוקות"],
-          ["/commentators", "🕰️ המפרשים"],
-          ["/me", "🌱 הלימוד שלי"],
-          ["/library", "📖 כל הספרים"],
-          ["/help", "🧭 עזרה"],
+          ["/", "לספרייה"],
+          ["/disputes", "מפת המחלוקות"],
+          ["/commentators", "המפרשים"],
+          ["/me", "הלימוד שלי"],
+          ["/library", "כל הספרים"],
+          ["/help", "עזרה"],
         ].map(([href, label]) => (
-          <Link key={href} href={href} className="press rounded-full border-2 border-line px-4 py-1.5 hover:border-accent">
+          <Link key={href} href={href} className="press rounded-lg border border-line px-4 py-1.5 hover:border-accent">
             {label}
           </Link>
         ))}

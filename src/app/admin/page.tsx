@@ -1,3 +1,4 @@
+import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
@@ -6,6 +7,7 @@ import { getAllDisputesAdmin } from "@/lib/disputes-server";
 import { studyHref } from "@/lib/refs";
 import type { ValidationResult } from "@/lib/dispute-validate";
 import { WebVitalsPanel } from "@/components/pwa/WebVitals";
+import BulkDisputes from "@/components/admin/BulkDisputes";
 import AdminLogin from "@/components/admin/AdminLogin";
 import { CloseReportButton, DeleteDisputeButton, DisputeMeta, ImportDisputes, LogoutButton, RejectButton, RestoreDisputeButtons, VerifyReport } from "@/components/admin/AdminActions";
 
@@ -36,11 +38,11 @@ export default async function AdminPage() {
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif text-4xl font-bold">🛠️ לוח העורך</h1>
-          {mode === "open-dev" && <p className="mt-1 rounded-full bg-accent-soft px-3 py-1 text-xs">מצב פיתוח: אין ADMIN_PASSWORD, ולכן העריכה פתוחה. בייצור היא תיחסם עד שתוגדר סיסמה.</p>}
+          <h1 className="font-serif text-4xl font-bold">לוח העורך</h1>
+          {mode === "open-dev" && <p className="mt-1 rounded-lg bg-accent-soft px-3 py-1 text-xs">מצב פיתוח: אין ADMIN_PASSWORD, ולכן העריכה פתוחה. בייצור היא תיחסם עד שתוגדר סיסמה.</p>}
         </div>
         <div className="flex items-center gap-3">
-          <Link href="/admin/disputes/new" className="press rounded-full bg-gradient-to-l from-bavli to-yerushalmi px-4 py-2 text-sm font-bold text-white shadow">
+          <Link href="/admin/disputes/new" className="press rounded-lg bg-accent px-4 py-2 text-sm font-bold text-bg shadow">
             + מחלוקת חדשה
           </Link>
           {mode === "password" && <LogoutButton />}
@@ -51,9 +53,9 @@ export default async function AdminPage() {
 
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-serif text-2xl font-bold">📥 הצעות ממתינות ({pending.length})</h2>
+          <h2 className="font-serif text-2xl font-bold">הצעות ממתינות ({pending.length})</h2>
           <p className="flex gap-2 text-sm" data-suggestions-export>
-            ⬇️ ייצוא:
+            ייצוא:
             <a href="/api/admin/suggestions/export?format=json&status=ALL" className="font-semibold text-accent underline">
               JSON (הכול)
             </a>
@@ -66,7 +68,7 @@ export default async function AdminPage() {
           </p>
         </div>
         {pending.length === 0 ? (
-          <p className="rounded-2xl border-2 border-dashed border-line p-6 text-center text-muted">אין הצעות ממתינות 🎉</p>
+          <p className="rounded-2xl border border-line p-6 text-center text-muted">אין הצעות ממתינות</p>
         ) : (
           <ul className="space-y-3">
             {pending.map((s) => {
@@ -80,10 +82,10 @@ export default async function AdminPage() {
                     <p className="text-xs text-muted">
                       {s.heRef} · קטע {s.segment} · {s.authorName} · {fmt.format(s.createdAt)} {s.disputeId && "· תיקון למחלוקת קיימת"}
                     </p>
-                    <p className="mt-1 text-xs">{v ? (errors ? `✗ ${errors} שגיאות במקורות` : warns ? `⚠️ ${warns} אזהרות` : "✓ המקורות אומתו") : "⏳ לא אומת (Sefaria לא הייתה זמינה)"}</p>
+                    <p className="mt-1 text-xs">{v ? (errors ? `✗ ${errors} שגיאות במקורות` : warns ? `${warns} אזהרות` : "✓ המקורות אומתו") : "לא אומת (Sefaria לא הייתה זמינה)"}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Link href={`/admin/suggestions/${s.id}`} className="press rounded-full bg-accent px-3 py-1 text-xs font-semibold text-bg">
+                    <Link href={`/admin/suggestions/${s.id}`} className="press rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-bg">
                       בדיקה ואישור
                     </Link>
                     <RejectButton id={s.id} />
@@ -99,7 +101,7 @@ export default async function AdminPage() {
             <ul className="mt-2 space-y-1">
               {recent.map((s) => (
                 <li key={s.id}>
-                  {s.status === "APPROVED" ? "✅" : "❌"} {s.topic} — {s.authorName}
+                  {s.status === "APPROVED" ? <Icon name="checkCircle" /> : <Icon name="close" />} {s.topic} — {s.authorName}
                   {s.reviewNote && <span className="text-muted"> ({s.reviewNote})</span>}
                 </li>
               ))}
@@ -110,13 +112,13 @@ export default async function AdminPage() {
 
       {reports.length > 0 && (
         <section data-reports>
-          <h2 className="mb-3 font-serif text-2xl font-bold">🚩 דיווחי טעויות ({reports.length})</h2>
+          <h2 className="mb-3 font-serif text-2xl font-bold">דיווחי טעויות ({reports.length})</h2>
           <ul className="space-y-2">
             {reports.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
                 <div className="min-w-0">
                   {r.disputeId === "a11y" ? (
-                    <span className="font-semibold">♿ {r.topic}</span>
+                    <span className="font-semibold"><Icon name="access" /> {r.topic}</span>
                   ) : (
                     <Link href={`/admin/disputes/${r.disputeId}`} className="font-semibold hover:underline">
                       {r.topic}
@@ -138,10 +140,11 @@ export default async function AdminPage() {
       <VerifyReport />
 
       <section>
-        <h2 className="mb-3 font-serif text-2xl font-bold">⚖️ כל המחלוקות ({disputes.length})</h2>
+        <h2 className="mb-3 font-serif text-2xl font-bold">כל המחלוקות ({disputes.length})</h2>
         <div className="mb-3">
           <ImportDisputes />
         </div>
+        <BulkDisputes items={disputes.map((d) => ({ id: d.id, topic: d.topic, heRef: d.heRef }))} />
         <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {disputes.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -150,14 +153,14 @@ export default async function AdminPage() {
                   {d.topic}
                 </Link>
                 <p className="text-xs text-muted">
-                  {d.heRef} · קטע {d.segment} · {d.positions.length} שיטות {d.origin === "COMMUNITY" && `· 🤝 ${d.credit ?? "קהילה"}`}
-                  {d.publishAt && new Date(d.publishAt) > new Date() ? ` · ⏰ יפורסם ${fmt.format(new Date(d.publishAt))}` : ""}
+                  {d.heRef} · קטע {d.segment} · {d.positions.length} שיטות {d.origin === "COMMUNITY" && `· ${d.credit ?? "קהילה"}`}
+                  {d.publishAt && new Date(d.publishAt) > new Date() ? ` · יפורסם ${fmt.format(new Date(d.publishAt))}` : ""}
                 </p>
                 <DisputeMeta id={d.id} note={d.internalNote} publishAt={d.publishAt} featuredOn={d.featuredOn} />
               </div>
               <div className="flex items-center gap-3">
                 <Link href={`/admin/disputes/${d.id}`} className="text-xs font-semibold text-accent hover:underline">
-                  ✏️ עריכה
+                  עריכה
                 </Link>
                 <DeleteDisputeButton id={d.id} topic={d.topic} />
               </div>
@@ -168,8 +171,8 @@ export default async function AdminPage() {
 
       {hiddenOnes.length > 0 && (
         <section data-hidden-disputes>
-          <h2 className="mb-3 font-serif text-2xl font-bold">🗑️ מוסתרות ({hiddenOnes.length})</h2>
-          <ul className="divide-y divide-line rounded-2xl border border-dashed border-line bg-surface">
+          <h2 className="mb-3 font-serif text-2xl font-bold">מוסתרות ({hiddenOnes.length})</h2>
+          <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
             {hiddenOnes.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                 <span>
@@ -183,7 +186,7 @@ export default async function AdminPage() {
       )}
 
       <section data-audit-log>
-        <h2 className="mb-3 font-serif text-2xl font-bold">📜 יומן פעולות</h2>
+        <h2 className="mb-3 font-serif text-2xl font-bold">יומן פעולות</h2>
         {audit.length === 0 ? (
           <p className="text-sm text-muted">עדיין אין פעולות ביומן.</p>
         ) : (

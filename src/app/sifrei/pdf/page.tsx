@@ -1,3 +1,4 @@
+import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getBook, getIndex, getPdfs, pdfLabel } from "@/lib/sifrei";
@@ -16,7 +17,7 @@ export default function PdfIndexPage() {
       <p className="mt-2 text-muted">קבצים מעוצבים עם כריכה ותוכן עניינים — לקריאה במכשיר או להדפסה.</p>
       {idx.sections.map((s) => (
         <section key={s.id} className="mt-8" aria-labelledby={`pdf-${s.id}`}>
-          <h2 id={`pdf-${s.id}`} className="font-serif text-3xl font-bold text-gold">{s.he}</h2>
+          <h2 id={`pdf-${s.id}`} className="font-serif text-3xl font-bold">{s.he}</h2>
           <ul className="mt-3 space-y-3">
             {s.books.map((bk) => {
               const vols = pdfs.books[bk.code] ?? [];
@@ -24,13 +25,13 @@ export default function PdfIndexPage() {
               vols.forEach((v) => seen.add(v));
               const book = bk.parashot ? getBook(bk.code) : null;
               return (
-                <li key={bk.code} className="rounded-2xl border-2 border-line bg-surface p-4">
+                <li key={bk.code} className="rounded-2xl border border-line bg-surface p-4">
                   <div className="font-serif text-xl font-bold">{bk.he}</div>
                   {vols.length === 0 && <p className="text-sm text-muted">אין קובץ PDF זמין.</p>}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {vols.map((n) => (
-                      <a key={n} href={`/pdf/${n}.pdf`} download={`${n}.pdf`} className="press rounded-xl border-2 border-line px-3 py-1.5 text-sm font-semibold hover:border-accent">
-                        📄 {pdfLabel(n, vols)} <span className="text-xs text-muted">({pdfs.files[n]} MB)</span>
+                      <a key={n} href={`/pdf/${n}.pdf`} download={`${n}.pdf`} className="press rounded-xl border border-line px-3 py-1.5 text-sm font-semibold hover:border-accent">
+                        <Icon name="doc" /> {pdfLabel(n, vols)} <span className="text-xs text-muted">({pdfs.files[n]} MB)</span>
                       </a>
                     ))}
                   </div>
@@ -42,7 +43,7 @@ export default function PdfIndexPage() {
                         {book.parashot.map((p) => {
                           const f = pdfs.parashot[`${bk.code}/${p.id}`];
                           return f ? (
-                            <li key={p.id}><a href={`/pdf/${f}.pdf`} download={`${f}.pdf`} className="press block rounded-lg border border-line px-2 py-1.5 text-sm hover:border-accent">📄 {p.he} <span className="text-xs text-muted">({pdfs.files[f]} MB)</span></a></li>
+                            <li key={p.id}><a href={`/pdf/${f}.pdf`} download={`${f}.pdf`} className="press block rounded-lg border border-line px-2 py-1.5 text-sm hover:border-accent"><Icon name="doc" /> {p.he} <span className="text-xs text-muted">({pdfs.files[f]} MB)</span></a></li>
                           ) : null;
                         })}
                       </ul>

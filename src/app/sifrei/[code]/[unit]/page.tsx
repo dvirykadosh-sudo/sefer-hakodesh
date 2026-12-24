@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RichText from "@/components/sifrei/RichText";
-import ScrollTitle from "@/components/motion/ScrollTitle";
-import ReaderTools from "@/components/sifrei/ReaderTools";
+import UnitReader, { type TocItem } from "@/components/sifrei/UnitReader";
+import Dedication from "@/components/sifrei/Dedication";
 import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
+import { essayHref, getEssays, getVerseMap, mefarshimOf, questionsOf, related, unitEssays, unitTitle, bookMeta } from "@/lib/sifrei-enrich";
 import { countWords, readingMinutes } from "@/lib/extras";
+import { studyHref } from "@/lib/refs";
 
 type Props = { params: Promise<{ code: string; unit: string }> };
 
@@ -23,8 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code, unit } = await params;
   const r = resolve(code, unit);
   if (!r) return { title: "לא נמצא" };
-  return { title: `${r.b.he} — ${r.list[r.i].title}`, description: `${r.list[r.i].title} בספר ${r.b.he}: פתיחה, מאמרים והמסר.` };
+  const es = unitEssays(code, unit).slice(0, 3).map((e) => e.t).join("; ");
+  return { title: `${r.b.he}, ${r.list[r.i].title}`, description: `${r.list[r.i].title} בספר ${r.b.he}: ${es || "פתיחה, מאמרים והמסר"}.` };
 }
+
+const PART = { a: " (תחילתו)", b: " (המשכו)", full: "" } as const;
 
 export default async function SifrUnitPage({ params }: Props) {
   const { code, unit } = await params;
@@ -32,53 +37,121 @@ export default async function SifrUnitPage({ params }: Props) {
   if (!r) notFound();
   const { b, list, i } = r;
   const torah = isTorah(b);
-  const prev = list[i - 1];
-  const next = list[i + 1];
+  const [prev, next] = [list[i - 1], list[i + 1]];
   const parasha = torah ? b.parashot[i] : null;
-  const chapter = torah ? null : b.chapters[i];
+  const items = parasha ? parasha.items : [b.chapters[i]];
+  const blocks = items.flatMap((it) => it.blocks);
+  const essays = unitEssays(code, unit);
+  const words = countWords(blocks.map((x) => x.x));
   const pdf = parasha ? getPdfs().parashot[`${b.code}/${parasha.id}`] : null;
-  const words = (parasha ? parasha.items.flatMap((it) => it.blocks) : chapter?.blocks ?? []).reduce((n, bl) => n + countWords([bl.x]), 0);
+  const verses = getVerseMap(code);
+  const questions = questionsOf(blocks);
+  const mef = mefarshimOf(code, unit);
+  const near = related(code, unit);
+  const { themes } = getEssays();
+  let start = 0;
+  let lastCh = 0;
+  const toc: TocItem[] = essays.map((e) => {
+    const ch = parasha && e.h !== lastCh ? `פרק ${hebNum(e.h)}` : undefined;
+    lastCh = e.h;
+    return { i: e.i, t: e.t, w: e.w, ch };
+  });
+  const cover = parasha?.cover ?? b.cover;
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
-      <header className="mt-4 text-center">
-        <ScrollTitle title={list[i].title} sub={<>{b.he}{parasha ? ` · ${parasha.items.length} פרקים` : ""} · כ-{readingMinutes(words, 200)} דק׳ קריאה</>} />
-        <ReaderTools code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} />
-        {pdf && (
-          <p className="mt-3 sifrei-noprint" data-parasha-pdf>
-            <a href={`/pdf/${pdf}.pdf`} download={`${pdf}.pdf`} className="press inline-block rounded-xl border-2 border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent">📄 הורד את הפרשה כ-PDF</a>
-          </p>
-        )}
-        {chapter && (
-          <p className="mt-3 sifrei-noprint">
-            <Link href={`/study/${b.en}.${chapter.ch}`} className="press inline-block rounded-xl border-2 border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">📜 לטקסט ולמפרשים של הפרק</Link>
-          </p>
-        )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {cover && <img src={cover} alt="" className="ur-print" />}
+      <header className="ur-head">
+        <div className="atz" aria-hidden><i /><i /></div>
+        <div className="atz-sheet">
+          <p>{b.he}{!torah && items[0].opening ? <> · {items[0].opening}</> : null}</p>
+          <h1>{list[i].title}</h1>
+          <p>{essays.length} מאמרים, כ-{readingMinutes(words, 200)} דקות קריאה</p>
+        </div>
+        <div className="atz atz-end" aria-hidden><i /><i /></div>
       </header>
-      <article className="mt-8" lang="he" dir="rtl">
-        {parasha ? (
-          parasha.items.map((it) => (
-            <section key={`${it.ch}${it.part}`} className="mb-12" aria-label={`פרק ${hebNum(it.ch)}`}>
-              <h2 className="font-serif text-3xl font-bold text-gold">
-                פרק {hebNum(it.ch)}
-                {it.part === "a" && " (תחילתו)"}
-                {it.part === "b" && " (המשכו)"}
-              </h2>
-              {it.opening && <p className="mb-4 font-serif text-lg text-muted">{it.opening}</p>}
-              <RichText blocks={it.blocks} />
-              <p className="sifrei-noprint mt-2 text-center"><Link href={`/study/${b.en}.${it.ch}`} className="text-sm text-accent underline decoration-dotted underline-offset-4">הטקסט והמפרשים של פרק {hebNum(it.ch)}</Link></p>
-            </section>
-          ))
-        ) : (
-          <>
-            {chapter?.opening && <p className="mb-4 text-center font-serif text-xl text-muted">{chapter.opening}</p>}
-            <RichText blocks={chapter?.blocks ?? []} />
-          </>
+
+      <UnitReader code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} cover={cover} toc={toc}>
+        <article lang="he" dir="rtl">
+          {items.map((it) => {
+            const s = start;
+            start += it.blocks.length;
+            return (
+              <section key={`${it.ch}${it.part}`} aria-label={`פרק ${hebNum(it.ch)}`}>
+                {!parasha && <h2 className="sr-only">המאמרים</h2>}
+                {parasha && (
+                  <div data-chap className="ur-chap">
+                    <h2>פרק {hebNum(it.ch)}{PART[it.part ?? "full"]}</h2>
+                    {it.opening && <p className="ur-open">{it.opening}</p>}
+                  </div>
+                )}
+                <RichText blocks={it.blocks} verses={verses} en={b.en} ch={it.ch} start={s} />
+                <p className="sifrei-noprint ur-src">
+                  <Link href={studyHref(`${b.en}.${it.ch}`)}>פסוקי פרק {hebNum(it.ch)} עם המפרשים</Link>
+                </p>
+              </section>
+            );
+          })}
+        </article>
+      </UnitReader>
+
+      <div className="sifrei-noprint mx-auto mt-16 grid max-w-5xl gap-12 border-t border-line pt-12 md:grid-cols-2">
+        {essays.some((e) => e.m) && (
+          <section aria-labelledby="u-msg" className="md:col-span-2">
+            <h2 id="u-msg" className="font-serif text-3xl font-bold">המסרים של {torah ? "הפרשה" : "הפרק"}</h2>
+            <ol className="ur-msgs">
+              {essays.filter((e) => e.m).map((e) => (
+                <li key={e.i}><p>{e.m}</p><a href={`#b${e.i}`}>{e.t}</a></li>
+              ))}
+            </ol>
+          </section>
         )}
-      </article>
-      <nav aria-label="ניווט בין יחידות" className="sifrei-noprint mt-10 grid grid-cols-2 gap-3">
-        {next ? <Link href={`/sifrei/${b.code}/${next.id}`} rel="next" className="press rounded-2xl border-2 border-accent bg-accent-soft px-4 py-3 text-start font-bold text-accent">‹ {next.title}</Link> : <span />}
-        {prev ? <Link href={`/sifrei/${b.code}/${prev.id}`} rel="prev" className="press rounded-2xl border-2 border-line bg-surface px-4 py-3 text-end font-semibold hover:border-accent">{prev.title} ›</Link> : <span />}
+        {questions.length > 1 && (
+          <section aria-labelledby="u-q">
+            <h2 id="u-q" className="font-serif text-2xl font-bold">שאלות לשולחן ולחברותא</h2>
+            <ul className="mt-4 space-y-3">
+              {questions.map((q) => <li key={q.x}><a href={`#b${q.i}`} className="leading-relaxed hover:text-accent">{q.x}</a></li>)}
+            </ul>
+          </section>
+        )}
+        {mef.length > 0 && (
+          <section aria-labelledby="u-m">
+            <h2 id="u-m" className="font-serif text-2xl font-bold">המקורות שמובאים כאן</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6">
+              {mef.slice(0, 14).map((m) => (
+                <li key={m.name} className="border-b border-line">
+                  <Link href={`/sifrei/mefarshim?name=${encodeURIComponent(m.name)}`} className="flex min-h-11 items-center justify-between gap-2 hover:text-accent"><span>{m.name}</span><span className="text-sm text-muted">{m.n === 1 ? "פעם אחת" : `${m.n} פעמים`}</span></Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {near.length > 0 && (
+          <section aria-labelledby="u-n" className="md:col-span-2">
+            <h2 id="u-n" className="font-serif text-2xl font-bold">באותו עניין, בספרים אחרים</h2>
+            <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+              {near.map((e) => (
+                <li key={`${e.c}${e.u}${e.i}`} className="border-b border-line py-4">
+                  <Link href={essayHref(e)} className="group block">
+                    <span className="text-sm text-muted">{bookMeta(e.c)?.he}, {unitTitle(e.c, e.u)} · {themes[e.th]}</span>
+                    <span className="mt-1 block font-serif text-xl font-bold group-hover:text-accent">{e.t}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {pdf && (
+          <p className="text-sm md:col-span-2" data-parasha-pdf>
+            <a href={`/pdf/${pdf}.pdf`} download={`${pdf}.pdf`} className="font-semibold text-accent underline underline-offset-4">הורדת הפרשה כ-PDF</a>
+          </p>
+        )}
+      </div>
+      <Dedication />
+      <nav aria-label="ניווט בין יחידות" className="sifrei-noprint mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
+        {prev ? <Link href={`/sifrei/${b.code}/${prev.id}`} rel="prev" className="ur-nav"><small>הקודם</small>{prev.title}</Link> : <span className="ur-nav" />}
+        {next ? <Link href={`/sifrei/${b.code}/${next.id}`} rel="next" className="ur-nav text-end"><small>הבא</small>{next.title}</Link> : <Link href={`/sifrei/${b.code}`} className="ur-nav text-end"><small>סוף הספר</small>חזרה לספר {b.he}</Link>}
       </nav>
     </main>
   );

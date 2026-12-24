@@ -85,7 +85,7 @@ export const getPdfs = () => load<PdfInfo>("pdfs") ?? { files: {}, books: {}, pa
 
 /** תוויות קריאות לקובצי ה-PDF ("כרך 2 מתוך 6") */
 export function pdfLabel(name: string, volumes: string[]): string {
-  if (name.startsWith("sefer-")) return "הספר השלם";
+  if (name.startsWith("sefer-") && volumes.length === 1) return "הספר השלם";
   const i = volumes.indexOf(name);
   return volumes.length > 1 ? `כרך ${i + 1} מתוך ${volumes.length}` : "הספר המלא";
 }

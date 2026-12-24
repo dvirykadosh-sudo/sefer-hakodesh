@@ -1,31 +1,37 @@
+import Link from "next/link";
 import type { Block } from "@/lib/sifrei";
+import { pieces } from "@/lib/sifrei-enrich";
 
-/** «ציטוט» → <q>; שאר הטקסט כמות שהוא */
-function Inline({ text }: { text: string }) {
-  const parts = text.split(/(«[^»]*»)/g);
+/** טקסט המאמר: כל ציטוט שזוהה עם פסוק מקבל מראה מקום קטן, ומראי מקום בסוגריים הופכים לקישורים */
+function Inline({ text, verses, en, ch }: { text: string; verses: Record<string, string>; en: string; ch: number }) {
   return (
     <>
-      {parts.map((p, i) =>
-        p.startsWith("«") ? (
-          <q key={i} className="sifrei-q">
-            {p.slice(1, -1)}
-          </q>
+      {pieces(text, verses, en, ch).map((p, i) =>
+        p.k === "q" ? (
+          <span key={i}>
+            <q className="sifrei-q">{p.x}</q>
+            {p.href && <Link href={p.href} prefetch={false} className="sifrei-v" title={`לפסוק במקומו: ${p.label}`}>{p.label}</Link>}
+          </span>
+        ) : p.k === "ref" ? (
+          <Link key={i} href={p.href!} prefetch={false} className="sifrei-ref">{p.x}</Link>
         ) : (
-          <span key={i}>{p}</span>
+          <span key={i}>{p.x}</span>
         ),
       )}
     </>
   );
 }
 
-export default function RichText({ blocks }: { blocks: Block[] }) {
+export default function RichText({ blocks, verses, en, ch, start = 0 }: { blocks: Block[]; verses: Record<string, string>; en: string; ch: number; start?: number }) {
   return (
     <div className="sifrei-prose">
-      {blocks.map((b, i) => {
-        if (b.t === "h2") return <h3 key={i} className={b.essay ? "sifrei-essay" : "sifrei-h2"}>{b.essay && <span className="sifrei-essay-tag">מאמר</span>}{b.x}</h3>;
-        if (b.t === "h3") return <h4 key={i} className="sifrei-h3">{b.x}</h4>;
-        if (b.t === "msg") return <aside key={i} className="sifrei-msg"><b>המסר: </b><Inline text={b.x} /></aside>;
-        return <p key={i}><Inline text={b.x} /></p>;
+      {blocks.map((b, k) => {
+        const id = `b${start + k}`;
+        const inner = <Inline text={b.x} verses={verses} en={en} ch={ch} />;
+        if (b.t === "h2") return <h3 key={id} id={id} data-b={start + k} data-essay={b.essay ? "" : undefined} className={b.essay ? "sifrei-essay" : "sifrei-h2"}>{b.x}</h3>;
+        if (b.t === "h3") return <h4 key={id} id={id} data-b={start + k} className="sifrei-h3">{b.x}</h4>;
+        if (b.t === "msg") return <div role="note" key={id} id={id} data-b={start + k} aria-label="המסר" className="sifrei-msg"><b>המסר</b><span>{inner}</span></div>;
+        return <p key={id} id={id} data-b={start + k}>{inner}</p>;
       })}
     </div>
   );

@@ -4,6 +4,7 @@
 // אותו פורמט משמש גם לייבוא קבצים: `npm run extract -- --import <file.json>`.
 
 import type { Era } from "@/lib/commentators";
+import { SEED_DISPUTES_2 } from "./disputes-seed-2";
 
 export interface SeedCommentator {
   slug: string;
@@ -68,6 +69,8 @@ export const SEED_COMMENTATORS: SeedCommentator[] = [
   { slug: "Targum Jonathan", nameHe: "תרגום יונתן", nameEn: "Targum Jonathan", era: "TARGUM" },
   { slug: "Radak", nameHe: "רד״ק", nameEn: "Radak", era: "RISHONIM" },
   { slug: "Hasagot HaRa'avad", nameHe: "הראב״ד", nameEn: "Ra'avad", era: "RISHONIM" },
+  { slug: "Mishnah Berurah", nameHe: "משנה ברורה", nameEn: "Mishnah Berurah", era: "ACHARONIM" },
+  { slug: "Rabbi Yehuda", nameHe: "רבי יהודה", nameEn: "Rabbi Yehuda", era: "TANNAIM_AMORAIM" },
   { slug: "Rabbi Shimon bar Yochai", nameHe: "רבי שמעון בר יוחאי", nameEn: "Rabbi Shimon bar Yochai", era: "TANNAIM_AMORAIM" },
 ];
 
@@ -693,4 +696,5 @@ export const SEED_DISPUTES: SeedDispute[] = [
       },
     ],
   },
+  ...SEED_DISPUTES_2,
 ];

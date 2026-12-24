@@ -2,7 +2,8 @@
 
 import type { DisputeDTO } from "./disputes";
 import { ERA_LABELS } from "./commentators";
-import { parseHebrewRef, studyHref } from "./refs";
+import { heRefFromUrl, parseHebrewRef, studyHref } from "./refs";
+import { guideFor } from "../data/dispute-guides";
 
 const holders = (d: DisputeDTO) => new Set(d.positions.flatMap((p) => p.holders.map((h) => h.slug)));
 
@@ -375,4 +376,14 @@ export function halakhaSourceLinks(text: string | null | undefined): { label: st
     add(`הלכות ${m[1].trim()}${m[2] ? ` ${m[2]}` : ""}`, m[0]);
   }
   return out.slice(0, 6);
+}
+
+/** מקורות הפסק של מחלוקת: מה שמוזכר בטקסט "להלכה", ואחריו המקורות הקבועים שלה */
+export function disputeHalakhaLinks(d: { topic: string; halakha: string | null }): { label: string; href: string }[] {
+  const out = halakhaSourceLinks(d.halakha);
+  for (const r of guideFor(d.topic)?.sources ?? []) {
+    const href = studyHref(r);
+    if (!out.some((x) => x.href === href)) out.push({ label: heRefFromUrl(r), href });
+  }
+  return out;
 }

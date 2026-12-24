@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { AuthorProfile } from "@/lib/sefaria";
@@ -58,14 +59,14 @@ export default function AuthorCard({ index, slug, onClose }: { index?: string; s
   }, [key, slug, index]);
 
   return (
-    <div className="animate-pop rounded-2xl border-2 border-accent/40 bg-bg p-4 text-sm shadow-lg">
+    <div className="animate-pop rounded-2xl border border-accent/40 bg-bg p-4 text-sm shadow-lg">
       {state.status === "loading" && (
         <div className="space-y-2">
           <div className="shimmer h-5 w-1/2 rounded" />
           <div className="shimmer h-12 rounded" />
         </div>
       )}
-      {state.status === "error" && <p className="text-muted">😕 {state.message}</p>}
+      {state.status === "error" && <p className="text-muted"><Icon name="sad" /> {state.message}</p>}
       {state.status === "done" && (
         <div className="flex gap-3">
           {state.profile.image && (

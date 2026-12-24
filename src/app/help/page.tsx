@@ -25,6 +25,7 @@ const KEYS: [string, string][] = [
 export default function HelpPage() {
   return (
     <InfoPage title="עזרה" icon="🧭" lead="כל מה שצריך כדי להתחיל ללמוד — בחמש דקות.">
+      <p><Link href="/guide" className="font-semibold text-accent underline">למדריך המאויר, עם תמונות של כל מסך</Link></p>
       <InfoSection title="1. מוצאים מקום">
         <p>
           בדף הבית כותבים מראה מקום (<code>ברכות ב עמוד א</code>, <code>בראשית א ג</code>, <code>רמב״ם הלכות שבת א</code>), בוחרים מהמדפים, או נכנסים ל
@@ -70,7 +71,7 @@ export default function HelpPage() {
         </table>
       </InfoSection>
       <InfoSection title="6. בלי אינטרנט">
-        <p>אחרי התקנה כאפליקציה (״הוספה למסך הבית״), אפשר לשמור פרקים ללימוד בלי רשת בכפתור ⬇️ במסך הלימוד. הרשימה ב<Link href="/offline" className="underline">דף התוכן השמור</Link>.</p>
+        <p>אחרי התקנה כאפליקציה (״הוספה למסך הבית״), אפשר לשמור פרקים ללימוד בלי רשת בכפתור במסך הלימוד. הרשימה ב<Link href="/offline" className="underline">דף התוכן השמור</Link>.</p>
       </InfoSection>
       <InfoSection title="7. ההתקדמות שלי">
         <p>

@@ -30,7 +30,7 @@ export default async function DisputeStatsPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { label: "מספרים" }]} />
-      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">📊 מפת המחלוקות במספרים</h1>
+      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">מפת המחלוקות במספרים</h1>
 
       <section aria-label="סיכום" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -39,15 +39,15 @@ export default async function DisputeStatsPage() {
           [all.length ? (positions / all.length).toFixed(1) : "0", "שיטות בממוצע"],
           [`${all.length ? Math.round((withHalakha / all.length) * 100) : 0}%`, "עם הכרעה להלכה"],
         ].map(([v, l]) => (
-          <div key={String(l)} className="rounded-3xl border-2 border-line bg-surface p-4 text-center">
-            <p className="font-serif text-3xl font-bold text-gold">{v}</p>
+          <div key={String(l)} className="rounded-3xl border border-line bg-surface p-4 text-center">
+            <p className="font-serif text-3xl font-bold">{v}</p>
             <p className="text-sm text-muted">{l}</p>
           </div>
         ))}
       </section>
       {most && (
         <p className="mt-4 rounded-2xl bg-accent-soft/60 px-4 py-2">
-          ⚔️ הזוג החלוק ביותר: <b>{most.aHe}</b> ו<b>{most.bHe}</b> — {most.disagree} מחלוקות{" "}
+          הזוג החלוק ביותר: <b>{most.aHe}</b> ו<b>{most.bHe}</b> — {most.disagree} מחלוקות{" "}
           <Link href={`/disputes?a=${encodeURIComponent(most.a)}&b=${encodeURIComponent(most.b)}`} className="text-accent underline">
             להשוואה ←
           </Link>
@@ -59,7 +59,7 @@ export default async function DisputeStatsPage() {
       {chains.length > 0 && (
         <section aria-labelledby="chains" className="mt-10" data-chains>
           <h2 id="chains" className="font-serif text-2xl font-bold">
-            🔗 מי הולך בשיטת מי
+            מי הולך בשיטת מי
           </h2>
           <p className="mt-1 text-sm text-muted">קבוצות מפרשים שנמצאים שוב ושוב באותה שיטה (לפחות פעמיים, ויותר מפעמים שהם חלוקים).</p>
           <ul className="mt-3 space-y-2">
@@ -81,11 +81,11 @@ export default async function DisputeStatsPage() {
 
       <section aria-labelledby="domains" className="mt-10" data-domains>
         <h2 id="domains" className="font-serif text-2xl font-bold">
-          🧭 תחומים ונושאים
+          תחומים ונושאים
         </h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {domains.map(({ dm, n }) => (
-            <Link key={dm} href={`/disputes?domain=${encodeURIComponent(dm)}`} className="press rounded-full border-2 border-line px-3 py-1 text-sm hover:border-accent">
+            <Link key={dm} href={`/disputes?domain=${encodeURIComponent(dm)}`} className="press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent">
               {dm} <b>{n}</b>
             </Link>
           ))}
@@ -93,7 +93,7 @@ export default async function DisputeStatsPage() {
         {tags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {tags.map(({ tag, count }) => (
-              <Link key={tag} href={`/disputes?tag=${encodeURIComponent(tag)}`} className="press rounded-full bg-surface-2 px-3 py-1 text-sm hover:text-gold">
+              <Link key={tag} href={`/disputes?tag=${encodeURIComponent(tag)}`} className="press rounded-lg bg-surface-2 px-3 py-1 text-sm hover:text-gold">
                 #{tag} <span className="text-muted">{count}</span>
               </Link>
             ))}
@@ -104,7 +104,7 @@ export default async function DisputeStatsPage() {
 
       <section aria-labelledby="lead" className="mt-8">
         <h2 id="lead" className="font-serif text-2xl font-bold">
-          🏆 המפרשים הפעילים ביותר במפה
+          המפרשים הפעילים ביותר במפה
         </h2>
         <table className="mt-3 w-full text-sm">
           <caption className="sr-only">מפרשים לפי מספר מחלוקות</caption>
@@ -138,7 +138,7 @@ export default async function DisputeStatsPage() {
       {matrixPeople.length > 1 && (
         <section aria-labelledby="mx" className="mt-8">
           <h2 id="mx" className="font-serif text-2xl font-bold">
-            🧮 מטריצת הסכמה
+            מטריצת הסכמה
           </h2>
           <p className="text-sm text-muted">בכל תא: באחוז כמה מהמחלוקות המשותפות הם באותה שיטה (ובסוגריים — כמה מחלוקות משותפות). ריק = לא נפגשו במפה.</p>
           <div className="mt-3 overflow-x-auto">
@@ -183,7 +183,7 @@ export default async function DisputeStatsPage() {
 
       <section aria-labelledby="bc" className="mt-8">
         <h2 id="bc" className="font-serif text-2xl font-bold">
-          📚 לפי תחום
+          לפי תחום
         </h2>
         <ul className="mt-3 space-y-2">
           {byCorpus.map(([c, n]) => (

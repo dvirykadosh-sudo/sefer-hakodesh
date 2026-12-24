@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CommentatorGroup, CommentEntry, CommentLink } from "@/lib/sefaria";
@@ -28,17 +29,17 @@ export function CompareCommentators({ groups, initial, heRef, sourceHtml, onClos
         {sourceHtml && <p className="text-source sefaria-html mb-3 rounded-2xl bg-accent-soft/60 p-3" dangerouslySetInnerHTML={{ __html: sourceHtml }} />}
         <div className="mb-3 flex flex-wrap gap-2 text-xs">
           {picked.length < 3 && groups.length > picked.length && (
-            <button type="button" className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent" onClick={() => setPicked((p) => [...p, groups.find((g) => !p.includes(g.en))!.en])} data-compare-add>
+            <button type="button" className="press rounded-lg border border-line px-3 py-1 hover:border-accent" onClick={() => setPicked((p) => [...p, groups.find((g) => !p.includes(g.en))!.en])} data-compare-add>
               + מפרש שלישי
             </button>
           )}
           {picked.length === 3 && (
-            <button type="button" className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent" onClick={() => setPicked((p) => p.slice(0, 2))}>
+            <button type="button" className="press rounded-lg border border-line px-3 py-1 hover:border-accent" onClick={() => setPicked((p) => p.slice(0, 2))}>
               − חזרה לשניים
             </button>
           )}
           {targumim.length > 1 && (
-            <button type="button" className="press rounded-full border-2 border-line px-3 py-1 hover:border-accent" onClick={() => setPicked(targumim.slice(0, 3).map((g) => g.en))} data-compare-targumim>
+            <button type="button" className="press rounded-lg border border-line px-3 py-1 hover:border-accent" onClick={() => setPicked(targumim.slice(0, 3).map((g) => g.en))} data-compare-targumim>
               התרגומים זה מול זה
             </button>
           )}
@@ -47,7 +48,7 @@ export function CompareCommentators({ groups, initial, heRef, sourceHtml, onClos
           {picked.map((en, i) => {
             const g = groups.find((x) => x.en === en);
             return (
-              <section key={i} aria-label={g?.he} className="min-w-0 rounded-2xl border-2 border-line bg-bg p-3" data-compare-col>
+              <section key={i} aria-label={g?.he} className="min-w-0 rounded-2xl border border-line bg-bg p-3" data-compare-col>
                 <label className="sr-only" htmlFor={`cmp-${i}`}>
                   מפרש {i + 1}
                 </label>
@@ -94,7 +95,7 @@ export function CommentLinks({ refEn }: { refEn: string }) {
   if (state.status === "error")
     return (
       <p className="mt-2 text-xs text-muted">
-        😕 {state.message}{" "}
+        <Icon name="sad" /> {state.message}{" "}
         <button type="button" className="underline" onClick={() => (setState({ status: "loading" }), setAttempt((a) => a + 1))}>
           נסו שוב
         </button>
@@ -102,7 +103,7 @@ export function CommentLinks({ refEn }: { refEn: string }) {
     );
   if (!state.on.length && !state.cites.length) return <p className="mt-2 text-xs text-muted">ב-Sefaria אין פירושים על הפירוש הזה ואין מקורות שמקושרים אליו.</p>;
   return (
-    <div className="mt-2 space-y-3 rounded-xl border-s-4 border-gold/50 bg-bg p-3 text-sm" data-comment-links-panel>
+    <div className="mt-2 space-y-3 rounded-e-lg border-s-4 border-gold/50 bg-bg p-3 text-sm" data-comment-links-panel>
       {state.on.length > 0 && (
         <div>
           <h3 className="text-xs font-bold text-gold">פירושים על הפירוש</h3>
@@ -122,7 +123,7 @@ export function CommentLinks({ refEn }: { refEn: string }) {
           <ul className="scrollbar-thin mt-1 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
             {state.cites.map((l) => (
               <li key={l.ref}>
-                <a href={sefariaSiteUrl(l.ref)} target="_blank" rel="noreferrer" className="inline-block rounded-full bg-surface-2 px-2.5 py-0.5 text-xs hover:text-accent">
+                <a href={sefariaSiteUrl(l.ref)} target="_blank" rel="noreferrer" className="inline-block rounded-lg bg-surface-2 px-2.5 py-0.5 text-xs hover:text-accent">
                   {l.heRef} ↗
                 </a>
               </li>
@@ -189,7 +190,7 @@ export function FloatingCommentWindow() {
       ref={box}
       role="region"
       aria-label={`חלון צף: ${c.title}`}
-      className="no-print animate-pop fixed z-40 flex max-h-[60vh] w-[min(22rem,calc(100vw-1rem))] flex-col rounded-2xl border-2 border-accent/50 bg-surface shadow-2xl"
+      className="no-print animate-pop fixed z-40 flex max-h-[60vh] w-[min(22rem,calc(100vw-1rem))] flex-col rounded-2xl border border-accent/50 bg-surface shadow-2xl"
       style={{ insetBlockStart: at.y, insetInlineStart: at.x, resize: "both", overflow: "hidden" }}
       data-floating-comment
     >
@@ -223,7 +224,7 @@ export function FloatingCommentWindow() {
         >
           ⠿ {c.title}
         </button>
-        <button type="button" onClick={() => setC(null)} aria-label="סגירת החלון הצף" className="press rounded-full border border-line px-2 text-sm hover:border-accent">
+        <button type="button" onClick={() => setC(null)} aria-label="סגירת החלון הצף" className="press rounded-lg border border-line px-2 text-sm hover:border-accent">
           ✕
         </button>
       </div>

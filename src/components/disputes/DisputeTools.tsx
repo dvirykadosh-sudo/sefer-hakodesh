@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { createLocalStore } from "@/lib/local-store";
 import type { DisputeDTO } from "@/lib/disputes";
 import { addToSheet, sheetStore } from "@/lib/reader";
@@ -36,35 +37,35 @@ export default function DisputeTools({ dispute: d, url }: { dispute: DisputeDTO;
   return (
     <div className="w-full space-y-3">
       <div className="flex flex-wrap justify-end gap-2">
-        <button type="button" onClick={() => copyText(url, "הקישור למחלוקת הועתק")} className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent">
-          🔗 העתקת קישור
+        <button type="button" onClick={() => copyText(url, "הקישור למחלוקת הועתק")} className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent">
+          העתקת קישור
         </button>
         <QrButton value={url} title={`מחלוקת: ${d.topic}`} />
-        <button type="button" onClick={toSheet} disabled={inSheet} className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent disabled:opacity-60">
-          {inSheet ? "✓ בדף המקורות" : "📄 לדף המקורות"}
+        <button type="button" onClick={toSheet} disabled={inSheet} className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent disabled:opacity-60">
+          {inSheet ? "✓ בדף המקורות" : "לדף המקורות"}
         </button>
-        <button type="button" onClick={() => window.print()} className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent">
-          🖨️ הדפסה / PDF
+        <button type="button" onClick={() => window.print()} className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent">
+          הדפסה / PDF
         </button>
         <DisputePresent dispute={d} />
         <DisputeBattle dispute={d} />
-        <button type="button" onClick={() => disputeParchmentStore.set((v) => !v)} aria-pressed={parchment} className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent" data-parchment-toggle>
-          📜 {parchment ? "כרטיס רגיל" : "עיצוב קלף"}
+        <button type="button" onClick={() => disputeParchmentStore.set((v) => !v)} aria-pressed={parchment} className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent" data-parchment-toggle>
+          <Icon name="scroll" /> {parchment ? "כרטיס רגיל" : "עיצוב קלף"}
         </button>
         <button
           type="button"
           onClick={() => copyText(`<iframe src="${url.replace("/disputes/", "/embed/disputes/")}" width="100%" height="420" style="border:1px solid #ccc;border-radius:12px" title="${d.topic.replace(/"/g, "")} — ספר הקודש" loading="lazy"></iframe>`, "קוד ההטמעה הועתק")}
-          className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent"
+          className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent"
           data-embed-code
         >
           {"</>"} הטמעה באתר
         </button>
       </div>
-      <fieldset className="rounded-2xl border-2 border-line bg-surface p-3">
+      <fieldset className="rounded-2xl border border-line bg-surface p-3">
         <legend className="px-1 text-sm font-bold">איזו שיטה משכנעת אותך? (נשמר רק אצלך)</legend>
         <div className="flex flex-wrap gap-2">
           {d.positions.map((p, i) => (
-            <label key={p.id} className={`press flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm ${vote === i ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+            <label key={p.id} className={`press flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1 text-sm ${vote === i ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
               <input
                 type="radio"
                 name={`vote-${d.id}`}
@@ -97,7 +98,7 @@ export default function DisputeTools({ dispute: d, url }: { dispute: DisputeDTO;
       </fieldset>
       <div>
         <label htmlFor={`note-${d.id}`} className="text-sm font-bold">
-          ✍️ ההערה שלי על המחלוקת
+          ההערה שלי על המחלוקת
         </label>
         <textarea
           id={`note-${d.id}`}
@@ -113,7 +114,7 @@ export default function DisputeTools({ dispute: d, url }: { dispute: DisputeDTO;
           }}
           rows={3}
           placeholder="סברה, קושיה, מקור נוסף…"
-          className="mt-1 w-full rounded-2xl border-2 border-line bg-surface px-3 py-2 outline-none focus:border-accent"
+          className="mt-1 w-full rounded-2xl border border-line bg-surface px-3 py-2 outline-none focus:border-accent"
         />
       </div>
     </div>

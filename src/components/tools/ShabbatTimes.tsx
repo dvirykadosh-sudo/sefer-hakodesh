@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createLocalStore } from "@/lib/local-store";
+import { cityPref as prefs } from "@/lib/city-pref";
 import { hebrewDateParts } from "@/lib/lashon";
 import { CITIES, DAY_TIME_LABELS, dayTimes, fmtTime, nextFriday, shabbatTimes } from "@/lib/zmanim";
 
-const prefs = createLocalStore<{ city: string; offset: number | null }>("sefer:shabbat-city", { city: "jerusalem", offset: null });
 
 /** זמני כניסת השבת ויציאתה לעיר נבחרת (בלי מיקום אוטומטי) — לשבת הקרובה ולשלוש הבאות */
 export default function ShabbatTimes() {
@@ -29,14 +28,14 @@ export default function ShabbatTimes() {
   }, [day, city]);
 
   return (
-    <section id="shabbat" className="scroll-mt-24 rounded-3xl border-2 border-line bg-surface p-5 lg:col-span-2" aria-labelledby="t-shabbat">
+    <section id="shabbat" className="scroll-mt-24 rounded-3xl border border-line bg-surface p-5 lg:col-span-2" aria-labelledby="t-shabbat">
       <h2 id="t-shabbat" className="font-serif text-2xl font-bold">
-        🕯️ זמני שבת
+        זמני שבת
       </h2>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="text-sm">
           <span className="block text-muted">עיר</span>
-          <select value={city.id} onChange={(e) => prefs.set({ city: e.target.value, offset: null })} className="mt-1 rounded-xl border-2 border-line bg-bg px-3 py-2 outline-none focus:border-accent">
+          <select value={city.id} onChange={(e) => prefs.set({ city: e.target.value, offset: null })} className="mt-1 rounded-xl border border-line bg-bg px-3 py-2 outline-none focus:border-accent">
             {CITIES.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.he}
@@ -46,7 +45,7 @@ export default function ShabbatTimes() {
         </label>
         <label className="text-sm">
           <span className="block text-muted">הדלקת נרות — דקות לפני השקיעה</span>
-          <select value={offset} onChange={(e) => prefs.set({ city: city.id, offset: Number(e.target.value) })} className="mt-1 rounded-xl border-2 border-line bg-bg px-3 py-2 outline-none focus:border-accent">
+          <select value={offset} onChange={(e) => prefs.set({ city: city.id, offset: Number(e.target.value) })} className="mt-1 rounded-xl border border-line bg-bg px-3 py-2 outline-none focus:border-accent">
             {[18, 20, 22, 30, 40].map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -62,9 +61,9 @@ export default function ShabbatTimes() {
           <thead className="text-muted">
             <tr>
               <th scope="col" className="py-1 text-start">שבת</th>
-              <th scope="col" className="py-1 text-start">🕯️ הדלקת נרות</th>
-              <th scope="col" className="py-1 text-start">🌅 שקיעה</th>
-              <th scope="col" className="py-1 text-start">✨ צאת השבת</th>
+              <th scope="col" className="py-1 text-start">הדלקת נרות</th>
+              <th scope="col" className="py-1 text-start">שקיעה</th>
+              <th scope="col" className="py-1 text-start">צאת השבת</th>
             </tr>
           </thead>
           <tbody>
@@ -86,11 +85,11 @@ export default function ShabbatTimes() {
         </table>
       </div>
       <h3 id="t-day" className="mt-6 font-serif text-xl font-bold">
-        ☀️ זמני היום ב{city.he}
+        זמני היום ב{city.he}
       </h3>
       <label className="mt-2 inline-block text-sm">
         <span className="block text-muted">תאריך</span>
-        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="mt-1 rounded-xl border-2 border-line bg-bg px-3 py-2 outline-none focus:border-accent" />
+        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="mt-1 rounded-xl border border-line bg-bg px-3 py-2 outline-none focus:border-accent" />
       </label>
       {times && (
         <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3" aria-labelledby="t-day" data-day-times>

@@ -14,7 +14,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const sp = await searchParams;
   return (
     <>
-      <div className="no-print mx-auto max-w-6xl px-4 pt-6">
+      <div className="no-print mx-auto max-w-4xl px-4 pt-6">
         <Breadcrumbs items={[{ label: "חיפוש" }]} />
       </div>
       <SearchClient

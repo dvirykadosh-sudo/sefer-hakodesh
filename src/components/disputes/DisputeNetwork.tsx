@@ -11,7 +11,7 @@ export default function DisputeNetwork({ all }: { all: DisputeDTO[] }) {
   return (
     <section aria-labelledby="net" className="mt-10" data-network>
       <h2 id="net" className="font-serif text-2xl font-bold">
-        🕸️ רשת המפרשים
+        רשת המפרשים
       </h2>
       <p className="mt-1 text-sm text-muted">
         כל צומת הוא מפרש (גודלו — מספר המחלוקות שלו). קו <span className="font-semibold text-[var(--net-bad)]">אדום</span> — חולקים זה על זה; קו <span className="font-semibold text-[var(--net-ok)]">ירוק</span> — באותה שיטה. עובי הקו — מספר המחלוקות.

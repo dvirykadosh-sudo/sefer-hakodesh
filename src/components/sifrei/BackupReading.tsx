@@ -36,8 +36,8 @@ export default function BackupReading() {
     <details className="mt-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm" data-backup-reading>
       <summary className="cursor-pointer font-semibold">גיבוי ושחזור של הסימניות והמשך הקריאה</summary>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={exportIt} className="press rounded-xl border-2 border-line px-3 py-1.5 font-semibold hover:border-accent">⬇ הורד גיבוי</button>
-        <button type="button" onClick={() => file.current?.click()} className="press rounded-xl border-2 border-line px-3 py-1.5 font-semibold hover:border-accent">⬆ שחזר מקובץ</button>
+        <button type="button" onClick={exportIt} className="press rounded-xl border border-line px-3 py-1.5 font-semibold hover:border-accent">הורד גיבוי</button>
+        <button type="button" onClick={() => file.current?.click()} className="press rounded-xl border border-line px-3 py-1.5 font-semibold hover:border-accent">שחזר מקובץ</button>
         <input ref={file} type="file" accept="application/json" className="sr-only" aria-label="קובץ גיבוי" onChange={(e) => void importIt(e.target.files?.[0])} />
         <span role="status" className="text-muted">{msg}</span>
       </div>

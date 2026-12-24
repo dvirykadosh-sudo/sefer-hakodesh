@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { burstConfetti } from "@/components/fun/confetti";
@@ -48,7 +49,7 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
   if (!title)
     return (
       <main className="mx-auto max-w-xl px-4 py-20 text-center">
-        <p className="text-5xl">📜</p>
+        <p className="text-5xl"><Icon name="scroll" /></p>
         <h1 className="mt-3 font-serif text-3xl font-bold">תעודות סיום</h1>
         <p className="mt-2 text-muted">כשתסיימו פרק, מסכת או תוכנית — התעודה תחכה לכם בדף הלימוד שלי.</p>
         <Link href="/me" className="mt-4 inline-block font-semibold text-accent hover:underline">
@@ -59,7 +60,7 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 text-center">
-      <p className="animate-pop text-6xl">🎉</p>
+      <p className="animate-pop text-6xl"><Icon name="award" /></p>
       <h1 className="orn-h animate-fade-up mt-2 font-serif text-4xl font-bold">
         מזל טוב! <span className="text-gradient">הדרן עלך {title}</span>
       </h1>
@@ -73,7 +74,7 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
           }}
           maxLength={40}
           placeholder="השם שיופיע בתעודה"
-          className="min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 py-2 outline-none focus:border-accent"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2 outline-none focus:border-accent"
           aria-label="שם בתעודה"
         />
         <button
@@ -84,12 +85,12 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
             await shareOrDownload(blobRef.current, `siyum-${title.replace(/\s+/g, "-")}.png`, `סיימתי את ${title}!`);
             setBusy(false);
           }}
-          className="press rounded-xl bg-gradient-to-l from-bavli to-yerushalmi px-4 py-2 font-bold text-white shadow"
+          className="press rounded-xl bg-accent px-4 py-2 font-bold text-bg shadow"
         >
-          ⬇️ הורדה / שיתוף
+          הורדה / שיתוף
         </button>
-        <button onClick={() => window.print()} className="press rounded-xl border-2 border-line px-4 py-2">
-          🖨️ הדפסה
+        <button onClick={() => window.print()} className="press rounded-xl border border-line px-4 py-2">
+          הדפסה
         </button>
         <button
           type="button"
@@ -104,21 +105,21 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
             window.addEventListener("afterprint", done);
             window.print();
           }}
-          className="press rounded-xl border-2 border-line px-4 py-2 disabled:opacity-50"
+          className="press rounded-xl border border-line px-4 py-2 disabled:opacity-50"
           title="בחלון ההדפסה בחרו ״שמירה כ-PDF״"
           data-cert-pdf
         >
-          📄 תעודה כ-PDF
+          תעודה כ-PDF
         </button>
         <button
           type="button"
           onClick={async () => {
-            const text = `סיימתי את ${title}! 🎉 הדרן עלך ${title}`;
+            const text = `סיימתי את ${title}! הדרן עלך ${title}`;
             const url = location.href;
             if (navigator.share) await navigator.share({ title: "סיום", text, url }).catch(() => {});
             else copyText(`${text}\n${url}`, "הודעת הסיום הועתקה");
           }}
-          className="press rounded-xl border-2 border-line px-4 py-2"
+          className="press rounded-xl border border-line px-4 py-2"
           data-siyum-share
         >
           ↗ שיתוף הסיום
@@ -127,7 +128,7 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
       <fieldset className="no-print mx-auto mt-3 flex flex-wrap justify-center gap-2" data-cert-design>
         <legend className="sr-only">עיצוב התעודה</legend>
         {(Object.keys(CERT_DESIGN_LABELS) as CertDesign[]).map((d) => (
-          <label key={d} className={`press cursor-pointer rounded-full border-2 px-3 py-1 text-sm ${design === d ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+          <label key={d} className={`press cursor-pointer rounded-lg border px-3 py-1 text-sm ${design === d ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
             <input type="radio" name="cert-design" className="sr-only" checked={design === d} onChange={() => setDesign(d)} />
             {CERT_DESIGN_LABELS[d]}
           </label>
@@ -141,12 +142,12 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
           <div className="shimmer aspect-[2000/1414] w-full" />
         )}
       </div>
-      <section className="mx-auto mt-8 max-w-2xl rounded-3xl border-2 border-line bg-surface p-6 text-start" aria-labelledby="hadran-title">
+      <section className="mx-auto mt-8 max-w-2xl rounded-3xl border border-line bg-surface p-6 text-start" aria-labelledby="hadran-title">
         <div className="flex items-center justify-between gap-2">
           <h2 id="hadran-title" className="font-serif text-2xl font-bold">
             נוסח ההדרן
           </h2>
-          <button onClick={() => copyText(hadranText(title), "נוסח ההדרן הועתק")} className="no-print press rounded-full border border-line px-3 py-1 text-sm hover:border-accent">
+          <button onClick={() => copyText(hadranText(title), "נוסח ההדרן הועתק")} className="no-print press rounded-lg border border-line px-3 py-1 text-sm hover:border-accent">
             ⧉ העתקה
           </button>
         </div>
@@ -157,7 +158,7 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
           <p className="mt-1 text-xs text-muted">
             נאמר בעשרה (מניין) אחרי לימוד תורה שבעל פה — נוסח אשכנז. בסיום מסכת נוהגים לומר את הקדיש הארוך (״דהוא עתיד לאתחדתא״) שבסוף כל מסכת בש״ס.
           </p>
-          <button type="button" onClick={() => copyText(KADDISH_DERABBANAN, "הקדיש הועתק")} className="no-print press mt-2 rounded-full border border-line px-3 py-1 text-sm hover:border-accent">
+          <button type="button" onClick={() => copyText(KADDISH_DERABBANAN, "הקדיש הועתק")} className="no-print press mt-2 rounded-lg border border-line px-3 py-1 text-sm hover:border-accent">
             ⧉ העתקה
           </button>
         </details>

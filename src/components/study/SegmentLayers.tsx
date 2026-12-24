@@ -1,9 +1,11 @@
 "use client";
 
+import Icon from "@/components/ui/Icon";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { CommentatorGroup, ConnectionGroup, ConnectionItem, StudyText } from "@/lib/sefaria";
 import { studyHref } from "@/lib/refs";
+import { SifreiVerseLink } from "./SifreiLinks";
 import { quotedWords } from "@/lib/study-layers";
 
 /** מטמון לכל כתובת; תשובה שנכשלה נמחקת כדי שאפשר יהיה לנסות שוב */
@@ -67,7 +69,7 @@ function Steinsaltz({ text, n }: { text: StudyText; n: number }) {
   if (!loaded && !pending) return null;
   const comments = (loaded ?? remote.data?.groups[0])?.comments;
   return (
-    <span ref={ref} className="mt-2 block rounded-xl border-s-4 border-gold/50 bg-surface-2/60 px-3 py-2 font-sans text-[0.95rem] leading-relaxed" data-steinsaltz>
+    <span ref={ref} className="mt-2 block rounded-e-lg border-s-4 border-gold/50 bg-surface-2/60 px-3 py-2 font-sans text-[0.95rem] leading-relaxed" data-steinsaltz>
       <span className="mb-1 block text-[10px] font-semibold text-muted">ביאור שטיינזלץ</span>
       {comments ? (
         <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: comments.map((c) => c.bodyHtml).join(" ") }} />
@@ -90,10 +92,10 @@ function VerseWindow({ urlRef, item, segmentHtml, onClose }: { urlRef: string; i
       data-verse-window
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="no-print fixed inset-x-3 bottom-20 z-50 mx-auto max-h-[50vh] max-w-md overflow-y-auto rounded-2xl border-2 border-gold/50 bg-surface p-4 text-start shadow-2xl"
+      className="no-print fixed inset-x-3 bottom-20 z-50 mx-auto max-h-[50vh] max-w-md overflow-y-auto rounded-2xl border border-gold/50 bg-surface p-4 text-start shadow-2xl"
     >
       <span className="flex items-start justify-between gap-3">
-        <b className="font-serif">📜 {item.heRef}</b>
+        <b className="font-serif"><Icon name="scroll" /> {item.heRef}</b>
         <button type="button" autoFocus onClick={onClose} aria-label="סגירה" className="press h-7 w-7 shrink-0 rounded-full bg-surface-2">
           ✕
         </button>
@@ -120,7 +122,7 @@ function Verses({ text, n }: { text: StudyText; n: number }) {
     <span className="no-print mt-2 flex flex-wrap items-center gap-1.5 font-sans text-xs" data-verses>
       <span className="text-muted">תורה אור:</span>
       {items.map((i) => (
-        <button key={i.ref} type="button" onClick={(e) => (e.stopPropagation(), setOpen(i))} className="press rounded-full border border-gold/50 px-2.5 py-0.5 hover:bg-surface-2">
+        <button key={i.ref} type="button" onClick={(e) => (e.stopPropagation(), setOpen(i))} className="press rounded-lg border border-gold/50 px-2.5 py-0.5 hover:bg-surface-2">
           {i.heRef}
         </button>
       ))}
@@ -134,6 +136,7 @@ export default function SegmentLayers({ text, n, selected, steinsaltz }: { text:
   return (
     <>
       {steinsaltz && <Steinsaltz text={text} n={n} />}
+      {selected && text.corpus === "TANAKH" && <SifreiVerseLink urlRef={text.urlRef} n={n} />}
       {talmud && selected && !!text.connectionCounts[n] && <Verses text={text} n={n} />}
     </>
   );

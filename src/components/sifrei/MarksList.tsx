@@ -2,6 +2,7 @@
 
 import { countOf } from "@/lib/count";
 import Link from "next/link";
+import EmptyState from "@/components/ui/EmptyState";
 import { useState } from "react";
 import { MARK_COLORS, sifreiMarks } from "@/lib/sifrei-prefs";
 import { useClientValue } from "@/lib/local-store";
@@ -16,7 +17,16 @@ export default function MarksList() {
   if (!ready) return <div className="shimmer mt-8 h-40 rounded-xl" aria-hidden />;
   const all = Object.entries(marks).sort((a, b) => b[1].at - a[1].at);
   const list = all.filter(([, m]) => (!c || (c === "note" ? !!m.note : m.c === c)) && (!q || `${m.text} ${m.note ?? ""} ${m.title}`.includes(q)));
-  if (!all.length) return <p className="mt-10 text-lg text-muted">עוד לא סימנתם פסקאות. בקריאת מאמר לוחצים על פסקה, ובוחרים צבע או כותבים הערה. <Link href="/sifrei" className="font-semibold text-accent underline underline-offset-4">לספרי הקודש</Link></p>;
+  if (!all.length) return (
+    <EmptyState title="עוד אין כאן סימונים" steps={[
+      { href: "/sifrei/gn", icon: "book", title: "להתחיל בבראשית", text: "המאמר הראשון בספר הראשון" },
+      { href: "/sifrei/essays", icon: "tag", title: "לבחור לפי נושא", text: "מפתח המאמרים: אמונה, תפילה, חסד ועוד" },
+      { href: "/sifrei/pasuk", icon: "search", title: "לבחור פסוק", text: "כל המאמרים שמביאים אותו" },
+    ]}>
+      <p>בזמן הקריאה לוחצים על פסקה, ובוחרים צבע או כותבים הערה. כל מה שתסמנו יתאסף בדף הזה, עם חיפוש והעתקה.</p>
+      <div aria-hidden className="mt-5 max-w-xl border-s-4 ps-4 font-serif text-xl leading-loose" style={{ borderColor: "var(--hl-sun, var(--gold))" }}>כך נראית פסקה מסומנת, עם פס צבע בצידה.</div>
+    </EmptyState>
+  );
   const copy = () => navigator.clipboard.writeText(list.map(([k, m]) => `${m.title}\n${m.text}${m.note ? `\nהערה: ${m.note}` : ""}`).join("\n\n")).then(() => setMsg("הועתק"), () => setMsg("ההעתקה נכשלה"));
   return (
     <div data-marks>

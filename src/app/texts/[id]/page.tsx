@@ -20,16 +20,16 @@ export default async function LiveBookPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ label: b.he }]} />
-      <h1 className="mt-2 font-serif text-4xl font-bold">{b.he}</h1>
-      <p className="mt-2 max-w-2xl text-lg text-muted">{b.about}</p>
+      <h1 className="mt-3 text-balance font-serif text-5xl font-bold sm:text-6xl">{b.he}</h1>
+      <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{b.about}</p>
       <Link href={`/texts/${b.id}/1`} className="press mt-5 inline-block rounded-lg bg-accent px-6 py-2.5 font-semibold text-bg">קריאה מההתחלה</Link>
-      <nav aria-label="תוכן העניינים" className="mt-8 space-y-6">
+      <nav aria-label="תוכן העניינים" className="mt-12">
         {gates.map((g) => (
-          <section key={g || "_"}>
-            {g && <h2 className="mb-2 font-serif text-xl font-bold">{g}</h2>}
+          <section key={g || "_"} className="gap-6 border-t border-line py-5 sm:grid sm:grid-cols-[12rem_1fr]">
+            {g ? <h2 className="mb-3 font-serif text-2xl font-bold">{g}</h2> : <span />}
             <ol className="flex flex-wrap gap-2">
               {b.parts.map((p, i) => p[2] === g && (
-                <li key={p[0]}><Link href={`/texts/${b.id}/${i + 1}`} className="inline-flex min-h-9 items-center rounded-lg border border-line px-3 font-serif hover:border-accent hover:text-accent">{p[1]}</Link></li>
+                <li key={p[0]}><Link href={`/texts/${b.id}/${i + 1}`} className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 font-serif text-lg hover:border-accent hover:text-accent">{p[1]}</Link></li>
               ))}
             </ol>
           </section>

@@ -63,11 +63,8 @@ export default function PlansClient() {
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
       <header className="animate-fade-up">
-        <Link href="/me" className="text-sm text-muted hover:text-ink">
-          → הלימוד שלי
-        </Link>
-        <h1 className="orn-h mt-2 font-serif text-4xl font-bold">תוכניות לימוד</h1>
-        <p className="mt-1 max-w-2xl text-muted">
+        <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">תוכניות לימוד</h1>
+        <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">
           בחרו יעד, ואנחנו נחלק אותו לימים. ההתקדמות נספרת אוטומטית מכל פרק או דף שתסיימו במסך הלימוד; אפשר גם לסמן ידנית מה שלמדתם בספר.
         </p>
       </header>
@@ -80,8 +77,6 @@ export default function PlansClient() {
         </section>
       )}
 
-      <FamilyCircle />
-
       <section>
         <h2 className="mb-3 font-serif text-2xl font-bold">תוכניות מוכנות</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -89,8 +84,8 @@ export default function PlansClient() {
             const units = (t.units ?? unitsForBooks(t.books)).length;
             const active = plans.some((p) => p.title === t.title && !planProgress(p, stats).complete);
             return (
-              <div key={t.id} className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" style={{ ["--i" as string]: i }}>
-                <p className="text-4xl"><Icon name={t.emoji} /></p>
+              <div key={t.id} className="flex flex-col rounded-2xl border border-line bg-surface p-5" style={{ ["--i" as string]: i }}>
+                <p className="text-3xl text-accent"><Icon name={t.emoji} /></p>
                 <h3 className="mt-2 font-serif text-xl font-bold">{t.title}</h3>
                 <p className="mt-1 flex-1 text-sm text-muted">{t.description}</p>
                 <p className="mt-2 text-xs text-muted">
@@ -106,8 +101,8 @@ export default function PlansClient() {
               </div>
             );
           })}
-          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-tehillim-month>
-            <p className="text-4xl"><Icon name="calendar" /></p>
+          <div className="flex flex-col rounded-2xl border border-line bg-surface p-5" data-tehillim-month>
+            <p className="text-3xl text-accent"><Icon name="calendar" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">תהילים לפי ימי החודש</h3>
             <p className="mt-1 flex-1 text-sm text-muted">החלוקה המסורתית ל-30 ימי החודש העברי (פרק קי״ט מתחלק בין כ״ה לכ״ו; בחודש חסר אומרים בכ״ט גם את של ל׳). מתחדשת כל חודש.</p>
             <button
@@ -118,8 +113,8 @@ export default function PlansClient() {
               {plans.some((p) => p.hebrewMonthDays) ? "✓ פעילה" : "מתחילים"}
             </button>
           </div>
-          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-dafyomi-plan>
-            <p className="text-4xl"><Icon name="book" /></p>
+          <div className="flex flex-col rounded-2xl border border-line bg-surface p-5" data-dafyomi-plan>
+            <p className="text-3xl text-accent"><Icon name="book" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">הדף היומי — מהדף של היום</h3>
             <p className="mt-1 flex-1 text-sm text-muted">
               מצטרפים למחזור העולמי מהדף של היום ועד סוף הש״ס, דף (שני עמודים) ביום.
@@ -133,8 +128,8 @@ export default function PlansClient() {
               {plans.some((p) => p.title === "הדף היומי") ? "✓ פעילה" : dafRef ? `מתחילים (${bavliFrom(dafRef).length} עמודים)` : "טוען…"}
             </button>
           </div>
-          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-avot-shabbat>
-            <p className="text-4xl"><Icon name="leaf" /></p>
+          <div className="flex flex-col rounded-2xl border border-line bg-surface p-5" data-avot-shabbat>
+            <p className="text-3xl text-accent"><Icon name="leaf" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">פרקי אבות בשבתות הקיץ</h3>
             <p className="mt-1 flex-1 text-sm text-muted">
               {avot?.ch
@@ -150,8 +145,8 @@ export default function PlansClient() {
               </Link>
             )}
           </div>
-          <div className=" animate-fade-up flex flex-col rounded-3xl border border-line bg-surface p-5 shadow-sm" data-parasha-plan>
-            <p className="text-4xl"><Icon name="scroll" /></p>
+          <div className="flex flex-col rounded-2xl border border-line bg-surface p-5 sm:col-span-2 lg:col-span-3" data-parasha-plan>
+            <p className="text-3xl text-accent"><Icon name="scroll" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">חומש עם רש״י — לפי הפרשה</h3>
             <p className="mt-1 flex-1 text-sm text-muted">פרקי הפרשה, פרק ביום — מתאים גם ל״שניים מקרא ואחד תרגום״ (אונקלוס מופיע בחלונית המפרשים).</p>
             <label htmlFor="plan-parasha" className="mt-2 text-xs font-semibold text-muted">
@@ -258,6 +253,8 @@ export default function PlansClient() {
           </div>
         </div>
       </section>
+
+      <FamilyCircle />
     </main>
   );
 }

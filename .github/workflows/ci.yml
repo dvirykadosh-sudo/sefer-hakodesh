@@ -22,7 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: מסד נתונים מקומי
-        run: npx prisma db push --skip-generate && npx prisma db seed
+        run: npx prisma db push && npx prisma db seed
       - run: npm run typecheck
       - run: npm test
       - run: npm run verify:seed

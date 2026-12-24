@@ -8,6 +8,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "12טז",
+    title: "עיצוב מחודש לכל הדפים",
+    items: [
+      { text: "כל 491 הספרים עם כריכות תלת-ממדיות, מסודרים לפי תחום", href: "/library" },
+      { text: "דף ספר חדש: כריכה גדולה, תוכן עניינים נוח וקישור לספר העיון", href: "/book/Genesis" },
+      { text: "דף מחלוקת ברור יותר: השאלה והשיטות בראש הדף", href: "/disputes" },
+      { text: "בחירת פסוק, וכל המאמרים שמביאים אותו", href: "/sifrei/pasuk" },
+      { text: "לוח ההלכה היומית לפי החודש העברי, עם סימנים וסעיפים במילים", href: "/halacha/month" },
+      { text: "הורדת הספרים עם תמונת הכריכה", href: "/sifrei/pdf" },
+      { text: "דוגמה לתעודת סיום, ורשימת הספרים שסיימתם", href: "/siyum" },
+      { text: "תוכן עניינים בצד בדפי העזרה והמידע", href: "/help" },
+    ],
+  },
+  {
     version: "12טו",
     title: "תיקוני תצוגה וניסוח",
     items: [

@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "@/components/ui/Icon";
+import { NextSteps } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { checkSavedIntegrity, listCachedPages, offlineMetaStore, offlinePrefsStore, offlineSupported, PAGES_CACHE, removePageTracked, RUNTIME_CACHE, savePageTracked, searchSaved } from "@/lib/offline";
@@ -60,11 +61,10 @@ export default function OfflineClient() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-      <div className="text-center">
-        <p className="text-6xl">{online ? <Icon name="books" /> : <Icon name="offline" />}</p>
-        <h1 className="orn-h mt-2 font-serif text-4xl font-bold">{online ? "לימוד בלי רשת" : "אין חיבור לאינטרנט"}</h1>
-        <p className="mx-auto mt-2 max-w-lg text-muted">
+    <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
+      <div>
+        <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">{!online && <Icon name="offline" />} {online ? "לימוד בלי רשת" : "אין חיבור לאינטרנט"}</h1>
+        <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">
           {online
             ? "במסך הלימוד לחצו על ״בלי רשת״ כדי לשמור פרק או דף — הוא ייפתח גם בלי חיבור, עם הפירושים שנטענו בו."
             : "הדף שביקשתם לא נשמר במכשיר. אלה הדפים שזמינים עכשיו:"}
@@ -76,7 +76,14 @@ export default function OfflineClient() {
         {saved === null ? (
           <p className="text-sm text-muted">טוען…</p>
         ) : saved.length === 0 ? (
-          <p className="text-sm text-muted">עדיין לא נשמרו דפים.</p>
+          <>
+            <p className="text-muted">עדיין לא נשמרו דפים. כדאי לשמור לפני נסיעה או לפני שבת.</p>
+            {online && <NextSteps steps={[
+              { href: "/siddur", icon: "menorah", title: "הסידור", text: "כל התפילות, בכפתור אחד" },
+              { href: "/sifrei/gn", icon: "book", title: "ספר העיון על בראשית", text: "הורדת הספר כולו לקריאה" },
+              { href: "/book/Psalms", icon: "music", title: "תהילים", text: "כל המזמורים עם המפרשים" },
+            ]} />}
+          </>
         ) : (
           <ul className="space-y-1.5">
             {saved.map((p) => (

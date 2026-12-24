@@ -5,7 +5,7 @@
 
 ## למה לא SQLite באוויר?
 ב-Vercel כל בקשה רצה במופע זמני, והדיסק לא נשמר בין מופעים. לכן הצעות מהקהילה, חדרי חברותא ומטמון Sefaria
-חייבים מסד חיצוני. הסכמה (`prisma/schema.prisma`) כתובה בלי תכונות ייחודיות ל-SQLite, כך שהמעבר הוא שתי שורות.
+חייבים מסד חיצוני. הסכמה (`prisma/schema.prisma`) כתובה בלי תכונות ייחודיות ל-SQLite, כך שהמעבר הוא שינוי קטן בשני קבצים.
 
 ## צעד 1 — מסד נתונים
 1. פותחים פרויקט ב-Neon (או Supabase) ומעתיקים את כתובת החיבור, בצורה:
@@ -14,10 +14,12 @@
    ```prisma
    datasource db {
      provider = "postgresql"   // היה: "sqlite"
-     url      = env("DATABASE_URL")
    }
    ```
-3. מהמחשב, עם הכתובת החדשה, יוצרים את הטבלאות וטוענים את 18 המחלוקות המוכנות:
+   הכתובת נקראת מ-`DATABASE_URL` דרך `prisma.config.ts`. ב-Prisma 7 צריך גם מתאם: `npm install @prisma/adapter-pg`,
+   וב-`src/lib/db-client.ts` להחליף את `PrismaLibSql` ב-`PrismaPg({ connectionString: process.env.DATABASE_URL })`.
+   (המעבר ל-PostgreSQL לא נוסה עדיין.)
+3. מהמחשב, עם הכתובת החדשה, יוצרים את הטבלאות וטוענים את 28 המחלוקות המוכנות:
    ```
    DATABASE_URL="postgresql://..." npx prisma db push
    DATABASE_URL="postgresql://..." npx prisma db seed

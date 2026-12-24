@@ -6,7 +6,7 @@
 FROM node:22-slim AS deps
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json prisma.config.ts ./
 COPY prisma ./prisma
 RUN npm ci
 
@@ -26,4 +26,4 @@ USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD node -e "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 # בהפעלה הראשונה: יצירת המסד ואכלוס המחלוקות (רק אם הוא עוד לא קיים)
-CMD ["sh", "-c", "[ -f prisma/db/sefer.db ] || (npx prisma db push --skip-generate && npx prisma db seed); npx next start -p ${PORT}"]
+CMD ["sh", "-c", "[ -f prisma/db/sefer.db ] || (npx prisma db push && npx prisma db seed); npx next start -p ${PORT}"]

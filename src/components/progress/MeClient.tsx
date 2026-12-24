@@ -4,6 +4,7 @@ import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
+import EmptyState from "@/components/ui/EmptyState";
 import TransferCard from "./TransferCard";
 import { useMemo, useState } from "react";
 import { hourProfile, monthlyReport, resetStats, statsStore, statsToCsv, studiedOnDay, summarize } from "@/lib/stats";
@@ -92,6 +93,7 @@ export default function MeClient() {
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const maxDay = Math.max(1, ...sum.heatmap.map((d) => d.segments));
   const hours = Math.floor(sum.totalMinutes / 60);
+  const fresh = !sum.totalSegments && !sum.totalMinutes && !noteValues.length && !bookmarkCount && !plans.length;
 
   // שבועות לעמודות (ראשון בראש העמודה)
   const weeks: (typeof sum.heatmap)[] = [];
@@ -100,11 +102,12 @@ export default function MeClient() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <header className="animate-fade-up">
-        <h1 className="orn-h font-serif text-4xl font-bold">הלימוד שלי</h1>
-        <p className="mt-1 text-muted">הכול נשמר בדפדפן שלך בלבד — בלי הרשמה ובלי מעקב. אפשר לגבות ולשחזר בתחתית הדף.</p>
+        <h1 className="font-serif text-5xl font-bold sm:text-6xl">הלימוד שלי</h1>
+        <p className="mt-3 max-w-2xl text-lg text-muted">הכול נשמר בדפדפן שלך בלבד — בלי הרשמה ובלי מעקב. אפשר לגבות ולשחזר בתחתית הדף.</p>
         <button
           type="button"
-          className="press mt-2 rounded-lg border border-line px-3 py-1 text-sm hover:border-accent"
+          hidden={fresh}
+          className="press mt-3 rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent"
           data-me-share-image
           onClick={async () => {
             try {
@@ -128,7 +131,16 @@ export default function MeClient() {
         </button>
       </header>
 
-      <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-4 sm:grid-cols-3 lg:grid-cols-6">
+      {fresh ? (
+        <EmptyState title="מתחילים ללמוד, והדף הזה יתמלא" steps={[
+          { href: "/study/Genesis.1", icon: "book", title: "בראשית פרק א׳", text: "עם רש״י ושאר המפרשים" },
+          { href: "/plans", icon: "target", title: "תוכנית לימוד", text: "יעד שמתחלק לימים, עם מעקב" },
+          { href: "/halacha", icon: "scroll", title: "ההלכה היומית", text: "כמה דקות ביום" },
+        ]}>
+          <p>רצף הימים, זמן הלימוד, הפרקים שסיימתם, ההערות והסימניות נרשמים כאן מעצמם.</p>
+        </EmptyState>
+      ) : (
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-4 sm:grid-cols-3 lg:grid-cols-6" data-me-totals>
         <Stat icon="🔥" value={streak.streak} label={streak.learnedToday ? "ימי רצף (כולל היום)" : "ימי רצף — למדו היום!"} />
         <Stat icon="⏱️" value={hours ? `${hours}:${String(sum.totalMinutes % 60).padStart(2, "0")}` : sum.totalMinutes} label={hours ? "שעות לימוד" : "דקות לימוד"} />
         <Stat icon="📖" value={sum.totalSegments} label="קטעים שנלמדו" />
@@ -136,7 +148,9 @@ export default function MeClient() {
         <Stat icon="📝" value={`${writtenNotes} · ${highlights}`} label="הערות · הדגשות" />
         <Stat icon="🔖" value={bookmarkCount} label="סימניות" />
       </div>
+      )}
 
+      {!fresh && (<>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card
           title={heatWeeks === 12 ? "12 השבועות האחרונים" : "השנה האחרונה"}
@@ -444,6 +458,8 @@ export default function MeClient() {
           </>
         )}
       </Card>
+
+      </>)}
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card title="תזכורת יומית">

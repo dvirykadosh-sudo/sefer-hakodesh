@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getDailyLearning, getRawText, buildSegments } from "@/lib/sefaria";
 import { studyHref } from "@/lib/refs";
 import { addDays, gregDate, hebrewDate, inRange, parseIso, todayIso } from "@/lib/halacha-days";
+import { readableHalachaRef } from "@/lib/ref-text";
 import { within } from "@/lib/within";
 
 type Props = { searchParams: Promise<{ date?: string }> };
@@ -34,14 +35,12 @@ export default async function HalachaPage({ searchParams }: Props) {
   let others: Awaited<ReturnType<typeof getDailyLearning>>["items"] = [];
   let segments: { n: number; label: string; html: string }[] = [];
   let failed = false;
-  let heRef = "";
   try {
     const d = await within(getDailyLearning(date), 12_000);
     item = d.items.find((i) => i.titleEn === "Halakhah Yomit") ?? null;
     others = d.items.filter((i) => i.titleEn !== "Halakhah Yomit" && OTHER_LABELS[i.titleEn]);
     if (item?.url) {
       const raw = await within(getRawText(item.url), 12_000);
-      heRef = raw.heRef ?? "";
       segments = buildSegments(raw, item.url).segments.map((s) => ({ n: s.n, label: s.label, html: s.html }));
     }
   } catch {
@@ -53,17 +52,17 @@ export default async function HalachaPage({ searchParams }: Props) {
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Breadcrumbs items={[{ label: "הלכה יומית" }]} />
       <header className="mt-3 text-center">
-        <h1 className="orn-h font-serif text-5xl font-bold">הלכה יומית</h1>
+        <h1 className="font-serif text-5xl font-bold sm:text-6xl">הלכה יומית</h1>
         <p className="mt-2 text-lg font-semibold" data-halacha-date>{hebrewDate(date)}</p>
         <p className="text-sm text-muted">{gregDate(date)}{iso === today ? " · היום" : ""}</p>
         <nav aria-label="מעבר בין ימים" className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <Link href={`/halacha?date=${prev}`} rel="prev" className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">‹ אתמול</Link>
+          <Link href={`/halacha?date=${prev}`} rel="prev" className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">היום הקודם</Link>
           {iso !== today && <Link href="/halacha" className="press rounded-xl border border-accent bg-accent-soft px-4 py-2 text-sm font-bold text-accent">היום</Link>}
-          <Link href={`/halacha?date=${next}`} rel="next" className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">מחר ›</Link>
+          <Link href={`/halacha?date=${next}`} rel="next" className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">היום הבא</Link>
           <form action="/halacha" className="flex items-center gap-1">
             <label className="sr-only" htmlFor="hd">בחירת תאריך</label>
             <input id="hd" name="date" type="date" defaultValue={iso} className="rounded-xl border border-line bg-surface px-2 py-1.5 text-sm" />
-            <button className="press rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold hover:border-accent">עבור</button>
+            <button className="press rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold hover:border-accent">מעבר</button>
           </form>
           <Link href={`/halacha/month?date=${iso}`} className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">לוח החודש</Link>
         </nav>
@@ -73,8 +72,7 @@ export default async function HalachaPage({ searchParams }: Props) {
       {!failed && !item && <p className="mt-8 rounded-2xl border border-line bg-surface p-6 text-center">אין הלכה יומית רשומה ליום זה.</p>}
       {item && (
         <section className="mt-8" aria-label="ההלכה היומית">
-          <h2 className="font-serif text-2xl font-bold" data-halacha-ref>{item.displayHe}</h2>
-          {heRef && heRef !== item.displayHe && <p className="text-sm text-muted">{heRef}</p>}
+          <h2 className="font-serif text-2xl font-bold" data-halacha-ref>{readableHalachaRef(item.displayHe)}</h2>
           <div className="mt-4 rounded-3xl border border-line bg-surface p-5 font-serif text-xl leading-[2] sm:p-7" data-halacha-text>
             {segments.map((s) => (
               <p key={s.n} className="mb-4 text-justify">

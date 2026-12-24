@@ -8,7 +8,7 @@ export default function SettingsPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ label: "הגדרות" }]} />
-      <h1 className="orn-h font-serif text-4xl font-bold">הגדרות</h1>
+      <h1 className="font-serif text-5xl font-bold sm:text-6xl">הגדרות</h1>
       <p className="mt-1 text-muted">נשמר רק בדפדפן הזה. רוב ההגדרות זמינות גם בכפתור Aא במסך הלימוד.</p>
       <SettingsClient />
     </main>

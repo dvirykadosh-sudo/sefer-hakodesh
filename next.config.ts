@@ -46,7 +46,7 @@ const nextConfig: NextConfig = {
     "/api/lashon": ["./content/lashon/*"],
     "/siddur/**": ["./content/siddur/*"],
   },
-  serverExternalPackages: ["@prisma/client"],
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client", "libsql"],
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

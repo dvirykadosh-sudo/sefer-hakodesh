@@ -20,7 +20,7 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { label: "חידון" }]} />
-      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">מי אמר?{chosen && <span className="text-2xl"> — {books.get(chosen)!.he}</span>}</h1>
+      <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">מי אמר?{chosen && <span className="text-2xl"> — {books.get(chosen)!.he}</span>}</h1>
       <p className="mt-1 text-muted">
         שיטה מתוך מחלוקת ממופה — בחרו מי מהמפרשים אמר אותה. השאלות מבוססות על {pool.length} {chosen ? `המחלוקות ב${books.get(chosen)!.he}` : "המחלוקות המאומתות"}.
       </p>

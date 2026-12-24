@@ -50,7 +50,7 @@ export default function ChavrutaLauncher({ urlRef, segment }: { urlRef: string; 
   return (
     <span className="no-print relative">
       <button onClick={open} disabled={busy} className="press inline-flex items-center gap-1 min-h-9 rounded-lg px-2 text-sm text-muted hover:bg-surface-2 hover:text-ink disabled:opacity-50" title="לימוד משותף עם חבר — מיקום משותף וצ׳אט" aria-label="פתיחת חדר חברותא">
-        <Icon name="people" /> <span className="hidden sm:inline">{busy ? "פותח…" : "חברותא"}</span>
+        <Icon name="people" /> <span className="hidden 2xl:inline">{busy ? "פותח…" : "חברותא"}</span>
       </button>
       {asking && (
         <form

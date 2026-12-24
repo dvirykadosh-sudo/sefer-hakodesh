@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { monthGrid } from "@/lib/progress-extras";
 import { hebrewDateParts } from "@/lib/lashon";
 import { HOLIDAY_ICONS, ORDINAL_DAY, holidayOn } from "@/data/holidays";
+import { readableHalachaRef } from "@/lib/ref-text";
 import { yahrzeitsOn } from "@/data/yahrzeits";
 import { studyHref, toHebrewNumeral } from "@/lib/refs";
 
@@ -41,7 +42,7 @@ function DayLearning({ date }: { date: Date }) {
   if (!state.items?.length) return <p className="mt-3 text-sm text-muted">אין לימודים רשומים ליום הזה.</p>;
   return (
     <ul className="mt-3 grid gap-2 sm:grid-cols-2" data-calendar-learning>
-      {state.items.map((i) => (
+      {state.items.map((x) => ({ ...x, displayHe: readableHalachaRef(x.displayHe) })).map((i) => (
         <li key={i.titleEn}>
           {i.studyRef ? (
             <Link href={studyHref(i.studyRef)} className="press block rounded-xl border border-line px-3 py-2 hover:border-gold">
@@ -135,13 +136,14 @@ export default function CalendarClient() {
                       aria-label={`${p ? toHebrewNumeral(p.day) + " " : ""}${d.getDate()} — ${p?.text ?? ""}${h ? ` — ${h.holiday.he}` : ""}${isToday ? " (היום)" : ""}`}
                       data-day={d.getDate()}
                       data-holiday-day={h?.holiday.id}
-                      className={`flex h-16 w-full flex-col items-center justify-center rounded-xl border text-sm transition sm:h-20 ${isSel ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent"} ${isToday ? "ring-2 ring-gold" : ""} ${j === 6 ? "font-semibold" : ""}`}
+                      className={`flex h-16 w-full flex-col items-center justify-center rounded-xl border text-sm transition sm:h-24 ${isSel ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent"} ${isToday ? "ring-2 ring-gold" : ""} ${j === 6 ? "font-semibold text-gold" : ""}`}
                     >
-                      <span className="font-serif text-base sm:text-lg">{p ? toHebrewNumeral(p.day) : ""}</span>{" "}
+                      <span className="font-serif text-lg sm:text-2xl">{p ? toHebrewNumeral(p.day) : ""}</span>{" "}
                       <span className="text-[11px] text-muted">{d.getDate()}</span>
                       {h && (
-                        <span className="text-xs" aria-hidden>
-                          <Icon name={HOLIDAY_ICONS[h.holiday.id] ?? "calendar"} />
+                        <span className="max-w-full text-xs text-gold" aria-hidden>
+                          <span className="sm:hidden"><Icon name={HOLIDAY_ICONS[h.holiday.id] ?? "calendar"} /></span>
+                          <span className="hidden truncate px-1 sm:block">{h.holiday.he}</span>
                         </span>
                       )}
                     </button>

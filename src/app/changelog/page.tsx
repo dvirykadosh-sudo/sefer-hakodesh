@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "מה חדש", description: "יומן
 
 export default function ChangelogPage() {
   return (
-    <InfoPage title="מה חדש" icon="🆕" lead="מה נוסף לאתר, מהחדש לישן.">
+    <InfoPage title="מה חדש" icon="🆕" lead="מה נוסף לאתר, מהחדש לישן. כל שורה מובילה ישר לדבר עצמו.">
       {CHANGELOG.map((e) => (
-        <InfoSection key={e.version} title={`${e.version} — ${e.title}`}>
+        <InfoSection key={e.version} title={e.title}>
           <ul className="list-disc space-y-1 ps-6">
             {e.items.map((it) => (
               <li key={it.text}>

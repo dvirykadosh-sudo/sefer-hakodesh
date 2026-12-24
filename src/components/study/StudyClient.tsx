@@ -720,7 +720,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             className="press no-print inline-flex items-center gap-1 min-h-9 rounded-lg px-2 text-sm text-muted hover:bg-surface-2 hover:text-ink"
           >
             <span aria-hidden><Icon name="shuffle" /></span>
-            <span className="hidden sm:inline">נוסחים</span>
+            <span className="hidden 2xl:inline">נוסחים</span>
           </Link>}
           <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
           {commentaryLoading && (

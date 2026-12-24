@@ -183,6 +183,23 @@ await check("טלפון: סרגל הקריאה אינו מכסה את כפתור
   if (!bar || !btn || btn.y + btn.height > bar.y) throw new Error("חפיפה");
 });
 
+await check("ספרייה: כריכות, סינון לפי תחום ורשימה", async (p) => {
+  await p.goto(`${BASE}/library`);
+  await p.locator(".lb").nth(400).waitFor({ state: "attached" });
+  await p.getByRole("group", { name: "סינון לפי תחום" }).getByRole("button", { name: "משנה", exact: true }).click();
+  await p.waitForFunction(() => document.querySelectorAll("[data-book-link]").length === 63);
+  await p.getByRole("button", { name: "רשימה", exact: true }).click();
+  await p.waitForFunction(() => !document.querySelector(".lb"));
+});
+await check("מאמרים על פסוק: בחירה בטופס", async (p) => {
+  await p.goto(`${BASE}/sifrei/pasuk`);
+  await p.locator("main select[name=b]").selectOption("dt");
+  await p.locator("main [name=c]").fill("6");
+  await p.locator("main [name=v]").fill("4");
+  await p.locator("main form button").click();
+  await p.getByRole("heading", { level: 1, name: /דברים ו/ }).waitFor();
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

@@ -10,7 +10,7 @@
   כולם מ-Google Fonts ב-`<link>` ב-layout.
 - ערכות נושא: **לילה = ברירת המחדל** (עור וזהב: רקע `#14100B`, זהב `#E2B65C`), יום `#FAF8F5`, ספיה/קלף `#F4ECD8` — משתני CSS על `html[data-theme]`, נשמר ב-`localStorage`.
   `--gold` כהה יותר ביום/קלף (ניגודיות AA לטקסט). מחלקות עיטור ב-globals.css: `orn-title`, `orn-h`, `orn-rule`, `sefer-frame`, `tevah`, `gilt`, `seal`, `daf-*`.
-- מסד נתונים: Prisma 6 + SQLite (`file:./dev.db`). הסכמה ללא תכונות ייחודיות ל-SQLite (ללא enum, מחרוזות בלבד) — מעבר ל-PostgreSQL = שינוי `provider` ו-`DATABASE_URL` בלבד.
+- מסד נתונים: Prisma 7 + SQLite (`file:./dev.db`), דרך המתאם `@prisma/adapter-libsql` (`src/lib/db-client.ts`; הכתובת ב-`prisma.config.ts` וב-`prisma/url.ts`). הסכמה ללא תכונות ייחודיות ל-SQLite (ללא enum, מחרוזות בלבד) — מעבר ל-PostgreSQL = שינוי `provider`, המתאם ו-`DATABASE_URL` (ראו `DEPLOY.md`).
 
 ## מקורות נתונים (Sefaria, ללא AI)
 - דף יומי: `https://www.sefaria.org/api/calendars` → הפריט שבו `title.en === "Daf Yomi"` (`displayValue.he`, `url`).
@@ -118,3 +118,4 @@
   סידור: `content/siddur` (CC0), `src/lib/siddur.ts`, `siddur-day.ts` (מה נאמר היום, נבדק ב-selftest). מצפן: `src/lib/compass.ts`.
   `npm run test:e2e` עם `PW_CHANNEL=chrome` משתמש בכרום המותקן. כתובת חיצונית שה-Service Worker מביא חייבת להופיע ב-connect-src.
 - 12יג: הגופנים מקומיים (`public/fonts`, `scripts/fetch-fonts.mjs`). תמונות שיתוף ומסכי פתיחה: `scripts/gen-og.mjs` (להריץ אחרי הוספת מחלוקת). תמונות המדריך: `scripts/gen-guide.mjs`. נגישות: `npm run test:axe`. ספרים בעלי מבנה מיוחד: `src/data/live-texts.ts`. חברותא: `src/lib/room-bus.ts` חי בזיכרון של מופע אחד. בדף סטטי (`revalidate`) קריאה ל-Sefaria חייבת לעבור ב-`unstable_cache`, אחרת הדף נופל ב-500.
+- 12טז: רכיבים משותפים לדפים: `ui/BookCover.tsx` (כריכה ב-CSS לפי תחום), `ui/EmptyState.tsx` (`EmptyState`, `NextSteps`), `ui/InfoPage.tsx` (כותרת, תוכן עניינים בצד, דפים קרובים). מראה מקום קריא (סימן, סעיף, משנה): `src/lib/ref-text.ts`. מספר ושם עצם: `src/lib/count.ts`.

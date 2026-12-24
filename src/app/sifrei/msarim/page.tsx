@@ -15,7 +15,7 @@ export default async function MessagesPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${book}`, label: bookMeta(book)!.he }, { label: "המסרים" }]} />
-      <h1 className="font-serif text-5xl font-bold">המסרים של ספר {bookMeta(book)?.he}</h1>
+      <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">המסרים של ספר {bookMeta(book)?.he}</h1>
       <p className="mt-2 text-muted">{list.length} מסרים. מתאים לחזרה מהירה על הספר ולדבר תורה קצר.</p>
       <form className="mt-6 flex items-end gap-3">
         <label className="grid gap-1 text-sm">ספר<select name="book" defaultValue={book} className="min-h-11 rounded-lg border px-3 text-base">{getIndex()?.sections.map((s) => <optgroup key={s.id} label={s.he}>{s.books.map((b) => <option key={b.code} value={b.code}>{b.he}</option>)}</optgroup>)}</select></label>

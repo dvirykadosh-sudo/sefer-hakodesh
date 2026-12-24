@@ -134,7 +134,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
             autoFocus={settingsStore.get().autoFocus !== false}
           />
           <button type="submit" className="press rounded-2xl bg-accent px-6 font-bold text-bg shadow">
-            חפש
+            חיפוש
           </button>
         </form>
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="סינון לפי סוג">
@@ -228,7 +228,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
               ))}
             </ul>
           )}
-          {!entries && !loading && !error && <p className="mt-2 text-sm text-muted">הקלידו מילה ולחצו "חפש".</p>}
+          {!entries && !loading && !error && <p className="mt-2 text-sm text-muted">הקלידו מילה ולחצו על כפתור החיפוש.</p>}
         </section>
       </div>
 

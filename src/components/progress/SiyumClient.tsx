@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { burstConfetti } from "@/components/fun/confetti";
 import { CERT_DESIGN_LABELS, renderCertificate, shareOrDownload, type CertDesign } from "@/lib/browser-tools";
 import { createLocalStore } from "@/lib/local-store";
+import { completedBooks } from "@/lib/plans";
+import { statsStore } from "@/lib/stats";
+import { NextSteps } from "@/components/ui/EmptyState";
 import { copyText } from "@/lib/toast";
 
 const nameStore = createLocalStore<string>("sefer:name", "", (raw) => (typeof raw === "string" ? raw : ""));
@@ -24,9 +27,25 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
   const [design, setDesign] = useState<CertDesign>("parchment");
   const blobRef = useRef<Blob | null>(null);
 
+  const stats = statsStore.use();
+  const finished = title ? [] : completedBooks(stats);
+  const [sample, setSample] = useState<string | null>(null);
   useEffect(() => {
+    if (title) return;
+    let alive = true;
+    let u: string | null = null;
+    renderCertificate({ title: "מסכת ברכות", name: "ישראל ישראלי", date: new Date(), design: "parchment" }).then((b) => {
+      if (alive) setSample((u = URL.createObjectURL(b)));
+    }, () => {});
+    return () => {
+      alive = false;
+      if (u) URL.revokeObjectURL(u);
+    };
+  }, [title]);
+  useEffect(() => {
+    if (!title) return;
     burstConfetti(window.innerWidth / 2, window.innerHeight / 3, 120);
-  }, []);
+  }, [title]);
 
   useEffect(() => {
     if (!title) return;
@@ -48,13 +67,33 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
 
   if (!title)
     return (
-      <main className="mx-auto max-w-xl px-4 py-20 text-center">
-        <p className="text-5xl"><Icon name="scroll" /></p>
-        <h1 className="mt-3 font-serif text-3xl font-bold">תעודות סיום</h1>
-        <p className="mt-2 text-muted">כשתסיימו פרק, מסכת או תוכנית — התעודה תחכה לכם בדף הלימוד שלי.</p>
-        <Link href="/me" className="mt-4 inline-block font-semibold text-accent hover:underline">
-          להתקדמות שלי ←
-        </Link>
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">תעודות סיום</h1>
+        <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">סיימתם פרק, מסכת או תוכנית לימוד? כאן מקבלים תעודה עם השם שלכם, נוסח ההדרן וקדיש דרבנן.</p>
+        {finished.length > 0 && (
+          <section className="mt-8" aria-labelledby="fin-h">
+            <h2 id="fin-h" className="font-serif text-3xl font-bold">סיימתם כבר</h2>
+            <ul className="mt-3 border-t border-line">
+              {finished.map((b) => (
+                <li key={b.book.en} className="border-b border-line">
+                  <Link href={`/siyum?title=${encodeURIComponent(b.book.he)}`} className="group flex justify-between gap-4 py-4"><b className="font-serif text-xl group-hover:text-accent">{b.book.he}</b><span className="text-accent">לתעודה</span></Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <figure className="mt-8 max-w-2xl">
+          <div className="overflow-hidden rounded-xl border border-line">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {sample ? <img src={sample} alt="דוגמה לתעודת סיום: מסכת ברכות" className="w-full" /> : <div className="shimmer aspect-[2000/1414] w-full" />}
+          </div>
+          <figcaption className="mt-2 text-sm text-muted">דוגמה לתעודה. אפשר לבחור עיצוב, להוריד, להדפיס ולשתף.</figcaption>
+        </figure>
+        <NextSteps steps={[
+          { href: "/plans", icon: "target", title: "לבחור תוכנית", text: "פרק אבות בשבוע, תהילים בחודש, הדף היומי" },
+          { href: "/study/Pirkei_Avot.1", icon: "book", title: "להתחיל במסכת קצרה", text: "פרקי אבות: שישה פרקים" },
+          { href: "/me", icon: "chart", title: "ההתקדמות שלי", text: "מה למדתם ומה נשאר לסיום" },
+        ]} />
       </main>
     );
 

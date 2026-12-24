@@ -29,36 +29,29 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
       <section className="mb-8 border-b border-line">
         <div className="relative mx-auto max-w-6xl px-4 py-12">
           <Breadcrumbs items={[{ label: "מפת המחלוקות" }]} />
-        <h1 className="mt-4 font-serif text-4xl font-bold sm:text-6xl">מפת המחלוקות</h1>
-        <p className="animate-fade-up mt-3 max-w-3xl text-lg text-muted" style={{ ["--i" as string]: 2 }}>
-          {disputes.length} מחלוקות. כל מחלוקת מחולקת לשיטות, ולכל שיטה המפרשים שמחזיקים בה. סננו לפי תחום וספר, או בחרו שני מפרשים כדי לראות את כל המקומות שבהם הם חלוקים זה על זה.
-        </p>
-        <div className="animate-fade-up mt-5 flex flex-wrap gap-3" style={{ ["--i" as string]: 3 }}>
-          <Link href="/disputes/new" className="press rounded-lg bg-accent px-5 py-2 font-semibold text-bg shadow-md transition">
-            הציעו מחלוקת
-          </Link>
-          <Link href="/commentators" className="press rounded-lg border border-line bg-surface px-5 py-2 font-semibold transition hover:border-accent">
-            המפרשים על ציר הזמן
-          </Link>
-          <Link href="/disputes/stats" className="press rounded-lg border border-line bg-surface px-4 py-2 text-sm transition hover:border-accent">
-            במספרים
-          </Link>
-          <Link href="/disputes/quiz" className="press rounded-lg border border-line bg-surface px-4 py-2 text-sm transition hover:border-accent">
-            חידון: מי אמר?
-          </Link>
-          <a href="/api/disputes?format=csv" download className="press rounded-lg border border-line bg-surface px-4 py-2 text-sm transition hover:border-accent">
-            CSV
-          </a>
-          <a href="/api/disputes" className="press rounded-lg border border-line bg-surface px-4 py-2 text-sm transition hover:border-accent">
-            {"{ }"} JSON
-          </a>
-          <a href="/disputes/feed.xml" className="press rounded-lg border border-line bg-surface px-4 py-2 text-sm transition hover:border-accent">
-            RSS
-          </a>
-        </div>
-        <p className="mt-4 max-w-3xl text-xs text-muted">
-          הסיכומים הם עריכה של האתר (או הצעות קהילה שאושרו בידי עורך), ואינם ציטוט. הלשון המלאה של כל מפרש נטענת חי מ-Sefaria ומאומתת מול מראה המקום.
-        </p>
+          <h1 className="mt-4 font-serif text-5xl font-bold sm:text-7xl">מפת המחלוקות</h1>
+          <p className="mt-4 max-w-2xl text-xl leading-relaxed text-muted">
+            מי סובר מה, מאיפה זה נלמד, ומה יוצא מזה למעשה. {disputes.length} מחלוקות, וכל אחת מחולקת לשיטות ולמפרשים שמחזיקים בהן.
+          </p>
+          <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4" data-dispute-nav>
+            {([
+              ["/commentators", "people", "המפרשים", "מי חי מתי ואיפה"],
+              ["/disputes/quiz", "help", "חידון: מי אמר?", "מזהים את בעל השיטה"],
+              ["/disputes/cards", "cards", "כרטיסיות", "לחזרה ולזיכרון"],
+              ["/disputes/stats", "chart", "במספרים", "מי חולק על מי"],
+            ] as const).map(([href, icon, title, text]) => (
+              <li key={href} className="border-t border-line">
+                <Link href={href} className="group flex items-start gap-3 py-4">
+                  <span className="mt-0.5 text-2xl text-accent"><Icon name={icon} /></span>
+                  <span><span className="block font-serif text-xl font-bold group-hover:text-accent">{title}</span><span className="block text-sm text-muted">{text}</span></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 max-w-3xl text-sm text-muted">
+            הסיכומים הם עריכה של האתר (או הצעות קהילה שאושרו בידי עורך), ואינם ציטוט. הלשון המלאה של כל מפרש נטענת חי מ-Sefaria ומאומתת מול מראה המקום. חסרה מחלוקת?{" "}
+            <Link href="/disputes/new" className="font-semibold text-accent underline underline-offset-4">הציעו אותה</Link>.
+          </p>
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-4">
@@ -85,6 +78,12 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
         </p>
       )}
       <DisputesExplorer disputes={disputes} initialA={sp.a} initialB={sp.b} initialCorpus={sp.corpus} featuredId={featuredId} initialDomain={sp.domain} initialTag={sp.tag} />
+        <p className="mt-14 border-t border-line pt-5 text-sm text-muted">
+          כל המחלוקות פתוחות לשימוש:{" "}
+          <a href="/api/disputes?format=csv" download className="underline underline-offset-4 hover:text-accent">טבלה (CSV)</a>,{" "}
+          <a href="/api/disputes" className="underline underline-offset-4 hover:text-accent">נתונים למפתחים (JSON)</a>,{" "}
+          <a href="/disputes/feed.xml" className="underline underline-offset-4 hover:text-accent">עדכונים על מחלוקות חדשות (RSS)</a>
+        </p>
       </div>
     </main>
   );

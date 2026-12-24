@@ -30,7 +30,7 @@ export default async function DisputeStatsPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { label: "מספרים" }]} />
-      <h1 className="orn-h mt-3 font-serif text-4xl font-bold">מפת המחלוקות במספרים</h1>
+      <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">מפת המחלוקות במספרים</h1>
 
       <section aria-label="סיכום" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[

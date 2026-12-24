@@ -21,7 +21,7 @@ export default async function EssaysPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: "מפתח המאמרים" }]} />
-      <h1 className="font-serif text-5xl font-bold">{theme ? themes[theme] : "מפתח המאמרים"}</h1>
+      <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">{theme ? themes[theme] : "מפתח המאמרים"}</h1>
       <p className="mt-2 text-muted" role="status">{list.length.toLocaleString("he-IL")} מאמרים{book ? ` בספר ${bookMeta(book)?.he}` : ""}{theme ? ". השיוך לנושא נעשה לפי מילות המפתח שבמאמר." : ""}</p>
       <form className="mt-6 flex flex-wrap items-end gap-3" role="search">
         <label className="grid min-w-52 flex-1 gap-1 text-sm">מילה בכותרת או במסר<input name="q" type="search" defaultValue={sp.q ?? ""} className="min-h-11 rounded-lg border px-3 text-base" /></label>

@@ -102,7 +102,7 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, c, segA, 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted">השוואת נוסחים</p>
-          <h1 className="font-serif text-3xl font-bold">{heRef}</h1>
+          <h1 className="font-serif text-5xl font-bold">{heRef}</h1>
         </div>
         <span className="flex flex-wrap gap-2">
           <button
@@ -237,6 +237,7 @@ export default function CompareClient({ urlRef, heRef, versions, a, b, c, segA, 
       {/* הקטעים */}
       <ol className={`mt-6 space-y-3 transition-opacity ${pending ? "opacity-50" : ""}`}>
         {shown.length === 0 && <li className="rounded-3xl border border-line p-8 text-center text-muted">אין הבדלים ברמת ההשוואה הזו — הנוסחים זהים.</li>}
+        {!prefs.onlyChanged && stats.changed === 0 && rows.length > 0 && <li className="rounded-2xl border border-line bg-surface p-6 text-lg" data-identical><b>שני הנוסחים זהים ברמת ההשוואה הזו.</b> <span className="text-muted">כדי לראות הבדלי ניקוד, טעמים או כתיב, בחרו למעלה רמת השוואה מדויקת יותר.</span></li>}
         {shown.map((r) => (
           <li key={r.key} id={`v-${r.n}`} className="scroll-mt-20 rounded-3xl border border-line bg-surface p-4">
             <div className="mb-2 flex items-center justify-between gap-3 text-xs text-muted">

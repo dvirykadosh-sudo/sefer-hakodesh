@@ -1,8 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { createPrisma } from "../src/lib/db-client";
 import { SEED_COMMENTATORS, SEED_DISPUTES } from "../src/data/disputes-seed";
 import { importDispute, upsertCommentators, validateDispute } from "../src/data/import";
 
-const prisma = new PrismaClient();
+const prisma = createPrisma();
 
 async function main() {
   const errors = SEED_DISPUTES.flatMap((d, i) => validateDispute(d, i));

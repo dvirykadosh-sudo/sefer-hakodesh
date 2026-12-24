@@ -8,7 +8,7 @@ export default async function SiyumPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   return (
     <>
-      <div className="no-print mx-auto max-w-4xl px-4 pt-6"><Breadcrumbs items={[{ href: "/me", label: "הלימוד שלי" }, { label: "תעודת סיום" }]} /></div>
+      <div className="no-print mx-auto max-w-5xl px-4 pt-6"><Breadcrumbs items={[{ href: "/me", label: "הלימוד שלי" }, { label: "תעודת סיום" }]} /></div>
       <SiyumClient title={(sp.title ?? "").slice(0, 80)} detail={sp.detail?.slice(0, 80)} at={Number(sp.at) || undefined} />
     </>
   );

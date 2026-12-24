@@ -14,8 +14,8 @@ import type { SeedDispute } from "../src/data/disputes-seed";
 
 async function loadDisputes(): Promise<SeedDispute[]> {
   if (!process.argv.includes("--db")) return SEED_DISPUTES;
-  const { PrismaClient } = await import("@prisma/client");
-  const prisma = new PrismaClient();
+  const { createPrisma } = await import("../src/lib/db-client");
+  const prisma = createPrisma();
   const rows = await prisma.dispute.findMany({ include: { positions: { orderBy: { order: "asc" }, include: { holders: { include: { commentator: true } } } } } });
   await prisma.$disconnect();
   return rows.map((d) => ({

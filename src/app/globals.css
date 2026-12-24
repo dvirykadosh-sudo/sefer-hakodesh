@@ -1186,3 +1186,39 @@ html[data-theme="day"] .seg-badges { --muted: #465871; --gold: #7a4f08; }
   body > header, [data-site-header] { app-region: drag; -webkit-app-region: drag; padding-inline-end: calc(100vw - env(titlebar-area-width, 100vw)); }
   body > header :is(a, button, input, summary, select), [data-site-header] :is(a, button, input, summary, select) { app-region: no-drag; -webkit-app-region: no-drag; }
 }
+
+/* ═══ כריכות ספרים ═══ — צבע העור לפי התחום, קבוע בכל ערכות הנושא (הזהב תמיד על עור כהה) */
+.lb { --lb: #5c1f1c; display: block; perspective: 800px; container-type: inline-size; aspect-ratio: 5 / 7; }
+.lb[data-group="נביאים"] { --lb: #1f3f6e; }
+.lb[data-group="כתובים"] { --lb: #1d4a37; }
+.lb[data-corpus="MISHNAH"] { --lb: #2c4d1f; }
+.lb[data-corpus="BAVLI"] { --lb: #4d2d18; }
+.lb[data-corpus="YERUSHALMI"] { --lb: #17464f; }
+.lb[data-corpus="TOSEFTA"] { --lb: #45451b; }
+.lb[data-corpus="MIDRASH"] { --lb: #45285c; }
+.lb[data-corpus="HALAKHA"] { --lb: #20376b; }
+.lb[data-corpus="MACHSHAVA"] { --lb: #5a2440; }
+.lb-body { display: block; height: 100%; transform-origin: 100% 50%; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.lb-face {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqi;
+  height: 100%; padding: 9cqi 15cqi 9cqi 10cqi; text-align: center; color: #f3dfab; border-radius: 3px 5px 5px 3px;
+  background-color: var(--lb);
+  background-image: linear-gradient(270deg, rgb(0 0 0 / .42) 0, rgb(255 255 255 / .1) 3.5%, rgb(0 0 0 / .3) 8%, transparent 13%);
+  box-shadow: -2px 1px 0 #e9dcbb, -3px 2px 0 #b9a77c, -4px 3px 0 #e9dcbb, -5px 4px 0 var(--lb), -9px 12px 18px rgb(0 0 0 / .32);
+}
+.lb-face::before { content: ""; position: absolute; inset: 5cqi 12cqi 5cqi 5cqi; border: 1px solid rgb(226 190 114 / .75); outline: 1px solid rgb(226 190 114 / .35); outline-offset: -4px; border-radius: 2px; pointer-events: none; }
+.lb-title { font-family: var(--font-serif); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.lb-label { font-size: max(.68rem, 6.5cqi); line-height: 1.25; color: #ead9b0; }
+a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body { transform: rotateY(-16deg) translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .lb-body { transition: none; } a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body { transform: none; } }
+.reduce-motion .lb-body { transition: none; transform: none !important; }
+
+/* דוגמאות להקלדה בדפי העזרה */
+.info-prose code { font-family: var(--font-serif); background: var(--surface-2); border-radius: .35rem; padding: .05em .45em; }
+.info-prose li::marker { color: var(--accent); }
+
+/* הפיכת כרטיסיית זיכרון */
+.card-turn { animation: card-turn .38s cubic-bezier(.2,.8,.2,1); }
+@keyframes card-turn { from { transform: perspective(1200px) rotateY(-70deg); opacity: .3; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .card-turn { animation: none; } }
+.reduce-motion .card-turn { animation: none; }

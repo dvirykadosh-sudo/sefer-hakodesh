@@ -51,7 +51,7 @@ export default async function AskPage({ searchParams }: Props) {
     <main className="mx-auto max-w-4xl px-4 py-10">
       <Breadcrumbs items={[{ label: "שאל" }]} />
       <header className="animate-fade-up text-center">
-        <h1 className="orn-title font-serif text-4xl font-black sm:text-5xl">
+        <h1 className="orn-title font-serif text-5xl font-bold sm:text-6xl">
           <span className="gilt">שאל</span>
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-muted">

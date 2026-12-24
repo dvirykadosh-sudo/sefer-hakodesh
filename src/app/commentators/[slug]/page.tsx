@@ -66,7 +66,7 @@ export default async function CommentatorPage({ params }: Params) {
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="orn-h font-serif text-4xl font-bold">{c.nameHe}</h1>
+          <h1 className="font-serif text-5xl font-bold sm:text-6xl">{c.nameHe}</h1>
           <p className="mt-1 text-sm text-muted">
             {[ERA_LABELS[c.era], c.years && `${c.years.approx ? "~" : ""}${yr(c.years.from)}-${yr(c.years.to)}`, place(p?.birthPlace), p?.deathPlace !== p?.birthPlace ? place(p?.deathPlace) : null].filter(Boolean).join(" · ")}
           </p>

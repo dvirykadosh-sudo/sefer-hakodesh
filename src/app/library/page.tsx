@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import LibraryIndex from "@/components/library/LibraryIndex";
-import { CORPORA, type Corpus } from "@/lib/catalog";
+import { BOOKS, CORPORA, type Corpus } from "@/lib/catalog";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
 
@@ -22,8 +22,8 @@ export default async function LibraryPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ label: "כל הספרים" }]} />
-      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">כל הספרים</h1>
-      <p className="mt-1 text-muted">אינדקס הספרייה — כל ספר עם תוכן עניינים, התקדמות אישית ומחלוקות.</p>
+      <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">כל הספרים</h1>
+      <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{BOOKS.length} ספרים, מבראשית ועד ספרי המוסר. לכל ספר יש תוכן עניינים, המפרשים שלו והמקום שבו עצרתם.</p>
       <LibraryIndex initialCorpus={CORPORA.includes(sp.corpus as Corpus) ? (sp.corpus as Corpus) : null} initialQ={(sp.q ?? "").slice(0, 40)} disputeCounts={disputeCounts} />
     </main>
   );

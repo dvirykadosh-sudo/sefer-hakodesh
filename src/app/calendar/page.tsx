@@ -11,7 +11,7 @@ export default function CalendarPage() {
   return (
     <main id="main" className="mx-auto max-w-4xl px-4 py-10">
       <Breadcrumbs items={[{ label: "לוח שנה עברי" }]} />
-      <h1 className="text-center font-serif text-4xl font-bold">לוח שנה עברי</h1>
+      <h1 className="text-center font-serif text-5xl font-bold sm:text-6xl">לוח שנה עברי</h1>
       <p className="mt-2 text-center text-muted">כל יום עם התאריך העברי והמועדים (לפי לוח ארץ ישראל). בחרו יום לפרטים.</p>
       <CalendarClient />
     </main>

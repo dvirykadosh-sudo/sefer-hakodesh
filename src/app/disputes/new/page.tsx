@@ -29,7 +29,7 @@ export default async function SuggestPage({ searchParams }: Search) {
     <main className="mx-auto max-w-7xl px-4 py-8">
       <header className="animate-fade-up mb-6">
         <Breadcrumbs items={[{ href: "/disputes", label: "מחלוקות" }, { label: correcting ? "הצעת תיקון" : "הצעת מחלוקת" }]} />
-        <h1 className="mt-2 font-serif text-4xl font-bold">{correcting ? "הצעת תיקון למחלוקת" : "הצעת מחלוקת חדשה"}</h1>
+        <h1 className="mt-2 font-serif text-5xl font-bold sm:text-6xl">{correcting ? "הצעת תיקון למחלוקת" : "הצעת מחלוקת חדשה"}</h1>
         <p className="mt-2 max-w-2xl text-muted">
           מצאתם מחלוקת יפה בין המפרשים? מפו אותה כאן. בחרו את הקטע, נסחו את השאלה, שייכו כל מפרש לשיטה ובחרו את הפירוש המדויק שלו — המערכת תבדוק שכל מראי המקום קיימים ב-Sefaria.
         </p>

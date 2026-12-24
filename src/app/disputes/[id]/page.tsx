@@ -7,7 +7,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { DisputeCard } from "@/components/study/DepthPanel";
 import DisputeCase from "@/components/disputes/DisputeCase";
 import FullQuote from "@/components/disputes/FullQuote";
-import DisputeTools from "@/components/disputes/DisputeTools";
+import DisputeTools, { DisputePersonal } from "@/components/disputes/DisputeTools";
 import { disputeHistory, getAllDisputes, getDispute } from "@/lib/disputes-server";
 import { discussionQuestions, disputeDomain, disputeTags, eraTimeline, disputeHalakhaLinks, similarDisputes } from "@/lib/dispute-extras";
 import ReportError from "@/components/disputes/ReportError";
@@ -62,13 +62,11 @@ export default async function DisputePage({ params }: Props) {
             ...(d.createdAt ? { datePublished: d.createdAt } : {}),
           }} />
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { href: studyHref(d.ref), label: d.heRef }, { label: d.topic }]} />
-      <h1 className="orn-h mt-3 font-serif text-3xl font-bold">
-        מחלוקת ב{d.heRef}
-        <span className="block text-base font-normal text-muted">
-          {d.positions.map((p) => p.holders.map((h) => h.nameHe).join(" ו")).join(" ⟷ ")}
-        </span>
-      </h1>
-      <p className="mt-2 text-sm" data-verified>
+      <p className="mt-4 font-semibold text-muted">מחלוקת ב{d.heRef}</p>
+      <h1 className="mt-1 text-balance font-serif text-4xl font-bold leading-tight sm:text-5xl">{d.topic}</h1>
+      <p className="mt-3 text-xl leading-relaxed">{d.question}</p>
+      <p className="mt-2 text-muted">{d.positions.map((p) => p.holders.map((h) => h.nameHe).join(" ו")).join(" מול ")}</p>
+      <p className="mt-4 text-sm" data-verified>
         {d.origin === "SEED" ? (
           <span className="rounded-lg border border-[var(--c-mishnah)] px-2.5 py-0.5 text-[var(--c-mishnah)]" title="כל ציטוט במחלוקת נבדק אות באות מול מראה המקום ב-Sefaria">
             ✓ מאומת — הציטוטים נבדקו מול המקור
@@ -94,15 +92,16 @@ export default async function DisputePage({ params }: Props) {
           </Link>
         )}
       </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press rounded-lg bg-accent px-5 py-2 font-bold text-bg shadow">
-          ללמוד במקור: {d.heRef} ←
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press rounded-lg bg-accent px-6 py-2.5 font-bold text-bg">
+          ללמוד במקור: {d.heRef}
         </Link>
         <DisputeTools dispute={d} url={url} />
       </div>
       <div className="mt-5">
-        <DisputeCard dispute={d} />
+        <DisputeCard dispute={d} bare />
       </div>
+      <DisputePersonal dispute={d} />
       <DisputeCase dispute={d} />
       {(d.nafkaMina || d.halakha || sources.length > 0) && (
         <section className="mt-5 grid gap-3 sm:grid-cols-2" aria-label="נפקא מינה והלכה">
@@ -230,14 +229,14 @@ export default async function DisputePage({ params }: Props) {
       <nav aria-label="מחלוקת קודמת והבאה" className="mt-8 flex justify-between gap-2 text-sm">
         {prev ? (
           <Link href={`/disputes/${encodeURIComponent(prev.id)}`} className="press rounded-lg border border-line px-4 py-1.5 hover:border-accent">
-            → {prev.topic}
+            הקודמת: {prev.topic}
           </Link>
         ) : (
           <span />
         )}
         {next && (
           <Link href={`/disputes/${encodeURIComponent(next.id)}`} className="press rounded-lg border border-line px-4 py-1.5 hover:border-accent">
-            {next.topic} ←
+            הבאה: {next.topic}
           </Link>
         )}
       </nav>

@@ -223,7 +223,7 @@ function findLiveComment(text: StudyText, segment: number, holder: HolderDTO): {
   return { entry: g.comments[0] };
 }
 
-export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO; text?: StudyText; index?: number }) {
+export function DisputeCard({ dispute, text, index = 0, bare = false }: { dispute: DisputeDTO; text?: StudyText; index?: number; bare?: boolean }) {
   const [active, setActive] = useState<{ pos: number; slug: string } | null>(null);
   const [shape, setShape] = useState<"cards" | "tree">("cards");
   const [collapsed, setCollapsed] = useState(false);
@@ -267,7 +267,7 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
             ))}
           </div>
         </div>
-        <h2 className="flex items-start justify-between gap-2 font-serif text-xl font-bold leading-snug">
+        {bare ? <h2 className="font-serif text-2xl font-bold">השיטות</h2> : <><h2 className="flex items-start justify-between gap-2 font-serif text-xl font-bold leading-snug">
           {dispute.topic}
           <button
             type="button"
@@ -283,7 +283,7 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
         <p className="mt-2 text-sm leading-relaxed">
           <span className="font-semibold text-accent">השאלה: </span>
           {dispute.question}
-        </p>
+        </p></>}
       </header>
 
       {!collapsed && shape === "tree" && <DisputeTree dispute={dispute} onPick={(pos, slug) => setActive({ pos, slug })} />}

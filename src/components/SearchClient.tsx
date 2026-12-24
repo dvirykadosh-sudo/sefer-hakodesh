@@ -7,6 +7,7 @@ import { SaveSearchAlert, SearchAlertsList } from "./search/SearchAlerts";
 import { settingsStore } from "@/lib/reader";
 
 import Link from "next/link";
+import { NextSteps } from "@/components/ui/EmptyState";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKS, CORPORA, CORPUS_LABELS, CORPUS_STYLE, type Corpus } from "@/lib/catalog";
 import { parseHebrewRef, parseUrlRef, studyHref } from "@/lib/refs";
@@ -217,8 +218,8 @@ export default function SearchClient({ initial }: { initial: Params }) {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">חיפוש בספרייה</h1>
-      <p className="mt-1 text-muted">מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש, רמב״ם, שולחן ערוך וספרי מוסר — מנוע החיפוש של Sefaria.</p>
+      <h1 className="font-serif text-5xl font-bold sm:text-6xl">חיפוש בספרייה</h1>
+      <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש, רמב״ם, שולחן ערוך וספרי מוסר — מנוע החיפוש של Sefaria.</p>
 
       <form
         role="search"
@@ -352,6 +353,17 @@ export default function SearchClient({ initial }: { initial: Params }) {
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="pt-6">
+              <h2 className="font-serif text-2xl font-bold">מחפשים משהו אחר?</h2>
+              <NextSteps steps={[
+                { href: "/ask", icon: "chat", title: "לשאול שאלה", text: "מה אומר רש״י על..., מה מקור המנהג" },
+                { href: "/dictionary", icon: "letters", title: "פירוש של מילה", text: "ארמית, ראשי תיבות ומונחים" },
+                { href: "/sifrei/search", icon: "books", title: "בספרי העיון", text: "המאמרים על כל התנ״ך" },
+                { href: "/siddur/search", icon: "menorah", title: "בסידור", text: "תפילה או ברכה מסוימת" },
+                { href: "/commentators", icon: "people", title: "מפרש", text: "מי הוא, ומתי חי" },
+                { href: "/library", icon: "book", title: "ספר", text: "כל הספרייה לפי תחומים" },
+              ]} />
             </div>
           </div>
         )}

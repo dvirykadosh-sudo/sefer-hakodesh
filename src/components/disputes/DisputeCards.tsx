@@ -47,15 +47,16 @@ export default function DisputeCards({ disputes }: { disputes: DisputeDTO[] }) {
             type="button"
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? "הצגת השאלה" : "הצגת התשובה"}
-            className="press mt-4 block min-h-64 w-full rounded-3xl border border-gold/50 bg-surface p-6 text-start shadow-lg"
+            key={`${d.id}-${flipped}`}
+            className="card-turn mt-4 flex min-h-80 w-full flex-col justify-center rounded-2xl border border-gold/50 bg-surface p-7 text-start sm:p-10"
             data-card-side={flipped ? "back" : "front"}
           >
-            <p className="text-xs text-muted">
+            <p className="text-sm text-muted">
               {d.heRef} · כרטיס {(i % deck.length) + 1} מתוך {deck.length} · {flipped ? "תשובה" : "שאלה — לחצו להפוך"}
             </p>
-            <h2 className="mt-2 font-serif text-2xl font-bold">{d.topic}</h2>
+            <h2 className="mt-3 text-balance font-serif text-3xl font-bold leading-snug sm:text-4xl">{d.topic}</h2>
             {!flipped ? (
-              <p className="mt-3 text-lg leading-relaxed">{d.question}</p>
+              <p className="mt-4 text-xl leading-relaxed">{d.question}</p>
             ) : (
               <ul className="mt-3 space-y-2">
                 {d.positions.map((p, k) => (
@@ -69,7 +70,7 @@ export default function DisputeCards({ disputes }: { disputes: DisputeDTO[] }) {
           </button>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => go(-1)} className="press rounded-lg border border-line px-4 py-1.5">
-              → הקודם
+              הקודם
             </button>
             <button
               type="button"
@@ -80,10 +81,10 @@ export default function DisputeCards({ disputes }: { disputes: DisputeDTO[] }) {
               }}
               className="press rounded-lg bg-accent px-4 py-1.5 font-semibold text-bg"
             >
-              ✓ ידעתי
+              ידעתי
             </button>
             <button type="button" onClick={() => go(1)} className="press rounded-lg border border-line px-4 py-1.5">
-              עוד לא — הבא ←
+              עוד לא, הבא
             </button>
           </div>
           <p className="mt-3 text-center text-sm">

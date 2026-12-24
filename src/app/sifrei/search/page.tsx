@@ -21,7 +21,7 @@ export default async function SifreiSearchPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: "חיפוש" }]} />
-      <h1 className="font-serif text-5xl font-bold">חיפוש בספרי הקודש</h1>
+      <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">חיפוש בספרי הקודש</h1>
       <form className="mt-6 flex flex-wrap gap-2" role="search">
         <input name="q" type="search" defaultValue={q} required minLength={2} aria-label="חיפוש" className="min-h-12 min-w-0 flex-1 rounded-lg border px-4 text-lg" />
         <select name="section" defaultValue={sp.section ?? ""} aria-label="חלק בתנ״ך" className="min-h-12 rounded-lg border px-3"><option value="">כל התנ״ך</option>{getIndex()?.sections.map((s) => <option key={s.id} value={s.id}>{s.he}</option>)}</select>

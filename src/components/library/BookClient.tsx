@@ -49,7 +49,7 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
           onClick={() => toast(toggleFavoriteBook(bookEn) ? `${bookHe} נוסף למועדפים` : `${bookHe} הוסר מהמועדפים`, "★")}
           className={`press rounded-lg border px-4 py-1.5 text-sm ${fav ? "border-accent bg-accent-soft font-bold" : "border-line"}`}
         >
-          {fav ? "★ במועדפים" : "☆ הוספה למועדפים"}
+          <Icon name="star" filled={fav} /> {fav ? "במועדפים" : "הוספה למועדפים"}
         </button>
         <OfflineBookButton urlRefs={items.map((i) => i.urlRef)} bookHe={bookHe} />
         {next && progress.studied > 0 && (
@@ -59,8 +59,8 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
         )}
       </div>
 
-      <section aria-labelledby="bk-progress" className="mt-5 rounded-3xl border border-line bg-surface p-5">
-        <h2 id="bk-progress" className="font-bold">
+      {progress.studied > 0 && <section aria-labelledby="bk-progress" className="mt-8">
+        <h2 id="bk-progress" className="font-serif text-2xl font-bold">
           ההתקדמות שלי
         </h2>
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.pct} aria-label={`הושלמו ${progress.pct}% מ${bookHe}`}>
@@ -69,14 +69,14 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
         <p className="mt-1 text-sm text-muted">
           {progress.done} הושלמו · {progress.studied} התחלתם · מתוך {items.length} ({progress.pct}%)
         </p>
-      </section>
+      </section>}
 
-      <section aria-labelledby="bk-toc" className="mt-6">
-        <h2 id="bk-toc" className="font-serif text-2xl font-bold">
+      <section aria-labelledby="bk-toc" className="mt-10">
+        <h2 id="bk-toc" className="font-serif text-3xl font-bold">
           תוכן עניינים
         </h2>
-        <p className="text-xs text-muted">מסגרת צבועה: הושלם · פס תחתון: התקדמות · רקע כהה יותר: יותר מחלוקות ממופות</p>
-        <ol className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
+        <p className="mt-1 text-sm text-muted">{[items.some((i) => i.disputes) && "מאזניים: מספר המחלוקות בפרק", progress.studied > 0 && "פס תחתון: כמה למדתם, מסגרת צבועה: הושלם"].filter(Boolean).join(" · ")}</p>
+        <ol className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]">
           {items.map((it) => {
             const p = progress.per[it.urlRef] ?? 0;
             const inLater = later.some((l) => l.urlRef === it.urlRef);
@@ -84,10 +84,10 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
               <li key={it.section} className="group relative">
                 <Link
                   href={studyHref(it.urlRef)}
-                  className={`press relative flex h-full flex-col items-center overflow-hidden rounded-xl border px-2 pb-2.5 pt-2 text-center font-serif transition hover:shadow-md ${p === 1 ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
+                  className={`press relative flex h-full min-h-16 flex-col items-center justify-center overflow-hidden rounded-xl border px-2 pb-2.5 pt-2 text-center font-serif transition hover:shadow-md ${p === 1 ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
                   style={it.disputes ? { boxShadow: `inset 0 0 0 999px color-mix(in srgb, var(--accent) ${Math.round((it.disputes / maxDisputes) * 18)}%, transparent)` } : undefined}
                 >
-                  <span className="text-lg">{it.label}</span>
+                  <span className="text-xl font-bold">{it.label}</span>
                   {it.disputes > 0 && <span className="text-[11px] text-muted"><Icon name="scales" /> {it.disputes}</span>}
                   {p > 0 && <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" style={{ width: `${Math.round(p * 100)}%` }} aria-hidden />}
                   <span className="sr-only">{p === 1 ? " — הושלם" : p > 0 ? ` — ${Math.round(p * 100)}% נלמד` : ""}</span>

@@ -7,7 +7,7 @@ export default function MarksPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: "הסימונים שלי" }]} />
-      <h1 className="font-serif text-5xl font-bold">הסימונים וההערות שלי</h1>
+      <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">הסימונים וההערות שלי</h1>
       <p className="mt-2 text-muted">נשמרים בדפדפן הזה בלבד.</p>
       <MarksList />
     </main>

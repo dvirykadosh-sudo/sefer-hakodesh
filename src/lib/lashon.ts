@@ -221,5 +221,7 @@ export function bookFact(b: Book): string {
     const amudim = (last - first + 1) * 2 - (b.firstDaf.endsWith("b") ? 1 : 0) - (b.lastDaf.endsWith("a") ? 1 : 0);
     return `מדף ${toHebrewNumeral(first)} עד דף ${toHebrewNumeral(last)} — ${amudim} עמודים`;
   }
-  return `${(b.chapters ?? 0) - (b.skip?.length ?? 0)} ${sectionNounPlural(b)}`;
+  const n = (b.chapters ?? 0) - (b.skip?.length ?? 0);
+  const noun = sectionNounPlural(b);
+  return n === 1 && noun === "פרקים" ? "פרק אחד" : `${n} ${noun}`;
 }

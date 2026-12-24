@@ -31,15 +31,13 @@
     "app": "npm run app:build && electron .",
     "dist": "npm run app:build && electron-builder --win"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
+    "@prisma/client": "^7.10.1",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "@prisma/adapter-libsql": "^7.10.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -51,10 +49,22 @@
     "electron-builder": "^26.18.0",
     "png-to-ico": "^3.0.2",
     "postcss": "^8.5.34",
-    "prisma": "^6.19.3",
+    "prisma": "^7.10.1",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "mysql2": "^3.26.1",
+    "effect": "^3.22.6",
+    "tar": "^8.0.2",
+    "app-builder-lib": {
+      "semver": "^7.8.6",
+      "minimatch": "^11.0.22"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.22"
+    }
   }
 }

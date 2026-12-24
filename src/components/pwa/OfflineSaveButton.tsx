@@ -59,7 +59,7 @@ export default function OfflineSaveButton({ urlRef }: { urlRef: string }) {
       className={`press no-print inline-flex items-center gap-1 min-h-9 rounded-lg px-2 text-sm disabled:opacity-50 ${state === "saved" ? "text-[var(--c-mishnah)]" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
     >
       <span aria-hidden>{state === "saving" ? <Icon name="hourglass" /> : state === "saved" ? "✓" : state === "error" ? <Icon name="warning" /> : <Icon name="download" />}</span>
-      <span className="hidden sm:inline">{state === "saving" ? "שומר…" : state === "saved" ? `שמור בלי רשת${size ? ` · ${fmtSize(size)}` : ""}` : state === "error" ? "לא נשמר" : "בלי רשת"}</span>
+      <span className="hidden 2xl:inline">{state === "saving" ? "שומר…" : state === "saved" ? `שמור בלי רשת${size ? ` · ${fmtSize(size)}` : ""}` : state === "error" ? "לא נשמר" : "בלי רשת"}</span>
     </button>
   );
 }

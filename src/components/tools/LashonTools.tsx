@@ -6,7 +6,7 @@ import { albam, atbash, gematria, GEMATRIA_LABELS, hebrewDateParts, omerDay, ome
 import { copyText } from "@/lib/toast";
 import ShabbatTimes from "./ShabbatTimes";
 
-const card = "rounded-3xl border border-line bg-surface p-5 shadow-sm";
+const card = "break-inside-avoid rounded-2xl border border-line bg-surface p-5";
 const input = "w-full rounded-2xl border border-line bg-bg px-4 py-3 font-serif text-lg outline-none transition focus:border-accent";
 
 function Result({ label, value }: { label: string; value: string | number }) {
@@ -43,7 +43,7 @@ export default function LashonTools({ initialText = "" }: { initialText?: string
   const omer = d ? omerDay(d) : null;
 
   return (
-    <div className="mt-6 grid gap-5 lg:grid-cols-2">
+    <div className="mt-8 gap-5 space-y-5 lg:columns-2">
       <section className={card} aria-labelledby="t-text">
         <h2 id="t-text" className="font-serif text-2xl font-bold">
           גימטריה, אתב״ש ותעתיק

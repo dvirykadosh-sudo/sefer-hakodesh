@@ -10,6 +10,6 @@ const dbFile = path.join(root, "prisma", "dev.db");
 
 if (!existsSync(dbFile)) {
   console.log("[ספר הקודש] יוצר מסד נתונים מקומי ומאכלס מחלוקות מוכנות מראש...");
-  execSync("npx prisma db push --skip-generate", { cwd: root, stdio: "inherit" });
+  execSync("npx prisma db push", { cwd: root, stdio: "inherit" });
   execSync("npx prisma db seed", { cwd: root, stdio: "inherit" });
 }

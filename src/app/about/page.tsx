@@ -9,17 +9,17 @@ export default function AboutPage() {
   return (
     <InfoPage title="אודות" icon="📜" lead="ספריית קודש בעברית מלאה, עם המפרשים הקלאסיים ומפת מחלוקות לפי מפרש. בלי הרשמה ובלי עלות.">
       <InfoSection title="מה יש בספרייה">
-        <ul className="list-disc space-y-1 ps-6">
+        <ul className="grid grid-cols-2 gap-x-8 sm:grid-cols-4">
           {CORPORA.map((c) => (
-            <li key={c}>
-              <Link href={`/library?corpus=${c}`} className="font-semibold underline">
-                {CORPUS_LABELS[c]}
-              </Link>{" "}
-              — {booksByCorpus(c).length} ספרים
+            <li key={c} className="border-t border-line">
+              <Link href={`/library?corpus=${c}`} className="group block py-4">
+                <span className="block font-serif text-4xl font-bold text-accent">{booksByCorpus(c).length}</span>
+                <span className="block font-semibold group-hover:underline">{CORPUS_LABELS[c]}</span>
+              </Link>
             </li>
           ))}
         </ul>
-        <p className="text-sm text-muted">סך הכול {BOOKS.length} ספרים.</p>
+        <p className="text-muted">סך הכול {BOOKS.length} ספרים.</p>
       </InfoSection>
       <InfoSection title="מאיפה הטקסטים?">
         <p>

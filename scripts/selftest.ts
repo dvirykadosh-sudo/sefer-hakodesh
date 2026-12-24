@@ -23,6 +23,7 @@ import { parseQuestion, findRef, contentTokens, scoreDispute, specialIntent, seg
 import { readingMinutes, countWords, itemOfDay, randomUnit, greeting, localDayNumber } from "../src/lib/extras";
 import type { DisputeDTO } from "../src/lib/disputes";
 import { hebrewDate as halachaDate, addDays, inRange, monthDays, parseIso, toIso, todayIso } from "../src/lib/halacha-days";
+import { readableHalachaRef } from "../src/lib/ref-text";
 import { gematria, atbash, albam, transliterate, omerDay, omerText, omerSefira, hebrewDateParts, suggestBooks, editDistance, bookFact, textCounts } from "../src/lib/lashon";
 import { searchGlossary, glossaryExact } from "../src/data/glossary";
 import { similarDisputes, discussionQuestions, disputesToCsv, disputesToRss } from "../src/lib/dispute-extras";
@@ -300,7 +301,12 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12טו");
+eq("changelog newest first", CHANGELOG[0].version, "12טז");
+eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
+eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
+eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
+eq("readable ref untouched", ["תמורה ד׳", "ישעיהו י״א (345)", "הלכות עדות י״א-י״ג"].map(readableHalachaRef), ["תמורה ד׳", "ישעיהו י״א (345)", "הלכות עדות י״א-י״ג"]);
+eq("book fact single chapter", bookFact(findBook("Obadiah")!), "פרק אחד");
 eq("changelog links internal", CHANGELOG.every((e) => e.items.every((i) => !i.href || i.href.startsWith("/"))), true);
 
 // --- 12ג ---

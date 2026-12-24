@@ -16,7 +16,7 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { createPrisma } from "../src/lib/db-client";
 import { getStudyText, stripHtml, type CommentatorGroup, type StudyText } from "../src/lib/sefaria";
 import { parseHebrewRef, parseUrlRef, heRefFromUrl } from "../src/lib/refs";
 import type { SeedDispute } from "../src/data/disputes-seed";
@@ -193,7 +193,7 @@ async function runImport(file: string) {
     console.error("✗ הקובץ אינו תקין:\n  " + errors.join("\n  "));
     process.exit(1);
   }
-  const prisma = new PrismaClient();
+  const prisma = createPrisma();
   try {
     let created = 0;
     let updated = 0;

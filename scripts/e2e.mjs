@@ -237,7 +237,7 @@ await check("כריכות אמיתיות: ספרייה, תצוגה מלאה, ק�
   await p.goto(`${BASE}/book/Mishnah_Berakhot`);
   await p.waitForFunction(() => document.querySelector(".lb-art img")?.naturalWidth >= 200 && document.querySelector(".lb-foot b")?.textContent === "מסכת ברכות");
   await p.goto(`${BASE}/library/covers`);
-  await p.waitForFunction(() => document.querySelectorAll(".cw li").length === 119);
+  await p.waitForFunction(() => document.querySelectorAll(".cw li").length === 122);
   await p.getByRole("button", { name: "פרשות השבוע", exact: true }).click();
   await p.locator(".cw button").nth(1).click();
   await p.locator('dialog[open] img[alt="כריכת נח"]').waitFor();

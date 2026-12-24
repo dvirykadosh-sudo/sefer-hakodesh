@@ -52,9 +52,9 @@ const SCENES = {
   is: { base: B("divrei-hayamim"), scene: [N("isaiah"), 0.5, 0.792, 1.1], top: 655, prop: "coal" },
   jr: { base: B("yirmiyahu"), scene: [N("jeremiah"), 0.5, 0.792, 1.27], top: 625, clean: 640, skip: [400, 640, 738], prop: "almond" },
   // שנים עשר הנביאים: לכל אחד ציור משלו (art/nevim)
-  ...Object.fromEntries([["ho", "hosea", 0.745, 1.06], ["jl", "joel", 0.775, 1.04], ["am", "amos", 0.745, 1.02], ["ob", "obadiah", 0.775, 1.1], ["mi", "micah", 0.785, 1], ["na", "nahum", 0.765, 1.07], ["hb", "habakkuk", 0.745, 1], ["zp", "zephaniah", 0.735, 1], ["hg", "haggai", 0.735, 1], ["zc", "zechariah", 0.79, 1]]
+  ...Object.fromEntries([["ho", "hosea", 0.745, 1.06], ["jl", "joel", 0.775, 1.04], ["am", "amos", 0.745, 1.02], ["ob", "obadiah", 0.775, 1.1], ["mi", "micah", 0.785, 1], ["na", "nahum", 0.765, 1.07], ["hb", "habakkuk", 0.745, 1], ["zp", "zephaniah", 0.735, 1], ["hg", "haggai", 0.735, 1], ["zc", "zechariah", 0.79, 1], ["ml", "malachi", 0.76, 1.02]]
     .map(([c, n, y, w]) => [c, { ...twelve([N(n), 0.5, y, w]), top: 640 }])),
-  jn: { ...twelve([M("jonah"), 0.5, 0.79, 1.08]), top: 640 }, ml: twelve([N("trei-asar"), 0.5, 0.792, 1.1]),
+  jn: { ...twelve([M("jonah"), 0.5, 0.79, 1.08]), top: 640 },
   ps: { base: B("tehillim"), scene: [K("tehilim"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "crown", ink: ["כֹּל הַנְּשָׁמָה", "תְּהַלֵּל", "יָהּ"] },
   pr: { base: B("trei-asar"), scene: [K("mishlei"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "olive" },
   ss: { base: B("shir-hashirim"), scene: [K("shir"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "lily" },
@@ -67,7 +67,7 @@ const SCENES = {
   // ששה סדרי משנה, אבות ותלמוד בבלי: ציור לסדר, ושם המסכת נכתב באתר
   ...Object.fromEntries([["zr", "zeraim"], ["mo", "moed", 0.77], ["ns", "nashim", 0.78], ["nz", "nezikin"], ["kd", "kodashim", 0.78], ["th", "tahorot"], ["av", "avot"], ["bv", "bavli"],
     ["yr", "yerushalmi"], ["ts", "tosefta"], ["rt", "raba-torah"], ["rm", "raba-megilot"], ["mh", "mekhilta"], ["ag", "agada"], ["tn", "tanhuma"], ["rb", "rambam"], ["sa", "shulchan"],
-    ["tu", "tur"], ["mr", "brura"], ["ch", "chinuch"], ["mu", "musar"], ["sl", "lashon"], ["cl", "chovot"], ["ms", "machshava"], ["zh", "zohar"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
+    ["tu", "tur"], ["mr", "brura"], ["ch", "chinuch"], ["mu", "musar"], ["sl", "lashon"], ["cl", "chovot"], ["ms", "machshava"], ["zh", "zohar"], ["mn", "moreh"], ["kt", "kitzur"], ["hd", "haggadah"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
   // הסידור: קרוב לבימה ולארון, בלי הקצוות
   "seder-sd": { ...twelve([M("siddur"), 0.5, 0.765, 0.53]), top: 645 },
   ma: { base: B("melachim-a"), prop: "crown", ink: ["וּשְׁלֹמֹה", "יָשַׁב עַל", "כִּסֵּא דָּוִד"] },

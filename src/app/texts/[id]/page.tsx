@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import BookCover from "@/components/ui/BookCover";
 import { LIVE_BOOKS } from "@/data/live-texts";
 
 type Props = { params: Promise<{ id: string }> };
@@ -20,9 +21,16 @@ export default async function LiveBookPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ label: b.he }]} />
-      <h1 className="mt-3 text-balance font-serif text-5xl font-bold sm:text-6xl">{b.he}</h1>
-      <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{b.about}</p>
-      <Link href={`/texts/${b.id}/1`} className="press mt-5 inline-block rounded-lg bg-accent px-6 py-2.5 font-semibold text-bg">קריאה מההתחלה</Link>
+      <div className="mt-3 flex flex-wrap items-center gap-x-10 gap-y-6 sm:flex-nowrap">
+        {b.id === "haggadah"
+          ? <BookCover en="HAGGADAH" he="הגדה של פסח" corpus="MACHSHAVA" group="סדר ליל פסח" size="large" className="!w-32 shrink-0 sm:!w-48" />
+          : <BookCover he="ספרא" corpus="MIDRASH" group="מדרשי הלכה" size="large" className="!w-32 shrink-0 sm:!w-48" />}
+        <div>
+          <h1 className="text-balance font-serif text-5xl font-bold sm:text-6xl">{b.he}</h1>
+          <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{b.about}</p>
+          <Link href={`/texts/${b.id}/1`} className="press mt-5 inline-block rounded-lg bg-accent px-6 py-2.5 font-semibold text-bg">קריאה מההתחלה</Link>
+        </div>
+      </div>
       <nav aria-label="תוכן העניינים" className="mt-12">
         {gates.map((g) => (
           <section key={g || "_"} className="gap-6 border-t border-line py-5 sm:grid sm:grid-cols-[12rem_1fr]">

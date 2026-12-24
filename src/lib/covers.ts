@@ -14,7 +14,7 @@ const SEDERS = seders as unknown as Record<string, [code: string, color: string,
 /** ציור משותף למסכתות, למדרשים ולספרי ההלכה, לפי הסדר, הקבוצה או התחום: כריכה בלי שם, והשם נכתב עליה באתר. null אם אין */
 export function sederCover(en: string | undefined, corpus: string, group = ""): { color: string; large: string; small: string } | null {
   // בתלמודים ובתוספתא הציור לפי התחום, כי גם אצלם הקבוצה היא "סדר זרעים"
-  const c = SEDERS[corpus] ?? SEDERS[en ?? ""] ?? SEDERS[group] ?? SEDERS[group.split(" — ")[0]];
+  const c = SEDERS[corpus] ?? SEDERS[(en ?? "").replace(/, Part \d$/, "")] ?? SEDERS[group] ?? SEDERS[group.split(" — ")[0]];
   return c ? { color: c[1], large: `/covers/${c[0]}-b.webp`, small: `/covers/${c[0]}-b-s.webp` } : null;
 }
 

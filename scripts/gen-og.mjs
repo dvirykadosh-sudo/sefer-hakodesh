@@ -1,4 +1,5 @@
 // בונה תמונות שיתוף (1200x630) לדפים הראשיים, לכל תחום בספרייה ולכל מחלוקת במאגר, ומסכי פתיחה לאייפון.
+// רק תמונות של ספרים, בלי שרת:  node scripts/gen-og.mjs books ys sf
 // הרצה: שרת רץ + Playwright זמין:  BASE_URL=http://localhost:3100 PW_CHANNEL=chrome node scripts/gen-og.mjs
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -8,7 +9,8 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = "public/og";
 fs.mkdirSync(OUT, { recursive: true });
 
-const res = await fetch(`${BASE}/api/disputes`);
+const only = process.argv[2] === "books" ? new Set(process.argv.slice(3)) : null;
+const res = only ? Response.json([]) : await fetch(`${BASE}/api/disputes`);
 if (!res.ok) throw new Error(`/api/disputes ${res.status}`);
 const raw = await res.json();
 const disputes = Array.isArray(raw) ? raw : raw.disputes;
@@ -36,7 +38,7 @@ const shot = async (name, html) => {
   await page.screenshot({ path: `${OUT}/${name}.png` });
   names.push(name);
 };
-for (const [n, t, s, c] of pages) await shot(n, card(t, s, c, n === "home" ? "לימוד תורה בעברית" : "ספר הקודש"));
+for (const [n, t, s, c] of only ? [] : pages) await shot(n, card(t, s, c, n === "home" ? "לימוד תורה בעברית" : "ספר הקודש"));
 for (const d of disputes) {
   const who = d.positions.map((p) => p.holders.map((h) => h.nameHe).join(" ו")).join(" / ");
   await shot(`d-${d.ref}.${d.segment}`.replace(/[^\w.-]/g, "_"), card(d.topic, who, "#c9a45c", `${d.heRef} · ספר הקודש`));
@@ -44,6 +46,7 @@ for (const d of disputes) {
 // תמונה לכל ספר ולכל פרשה: הכריכה עצמה ליד השם
 const index = JSON.parse(fs.readFileSync("content/library/index.json", "utf8"));
 for (const s of index.sections) for (const b of s.books) {
+  if (only && !only.has(b.code)) continue;
   const items = [[`cov-${b.code}`, `book-${b.code}`, b.he, `${s.he} · ספר עיון על כל הספר`], ...(b.parashot ?? []).map((p) => [`cov-${b.code}-${p.id}`, `${b.code}-${p.id}`, p.he, `פרשת השבוע · ספר ${b.he}`])];
   for (const [name, file, he, sub] of items) {
     await page.setContent(`<style>${css}body{width:1200px;height:630px;display:flex;align-items:center;gap:70px;padding:0 80px;background:linear-gradient(115deg,#0b1229,#1c2c57)}img{height:560px;border-radius:5px;box-shadow:-3px 2px 0 #e9dcbb,-7px 5px 0 #7d6a44,-24px 26px 50px #000a}h1{font-size:${he.length > 9 ? 92 : 124}px;line-height:1.05}p{font-family:P;font-size:34px;margin-top:22px;color:#cfd6ea}footer{margin-top:60px;font-size:32px;color:#f2c97c}</style><img src="data:image/webp;base64,${b64(`public/covers/${file}.webp`)}"><div><h1>${esc(he)}</h1><p>${esc(sub)}</p><footer>ספר הקודש</footer></div>`);
@@ -51,6 +54,11 @@ for (const s of index.sections) for (const b of s.books) {
     await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 80 });
     names.push(name);
   }
+}
+if (only) {
+  await browser.close();
+  console.log(`${names.length} תמונות`);
+  process.exit(0);
 }
 fs.writeFileSync("src/data/og.json", JSON.stringify([...new Set(names)]) + "\n");
 const src = fs.readFileSync("src/lib/og.ts", "utf8").match(/SPLASH_SIZES = (\[\[.*?\]\])/)[1];

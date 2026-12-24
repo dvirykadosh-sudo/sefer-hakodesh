@@ -7,7 +7,7 @@
 const SHELL = "sefer-shell-v1";
 const RUNTIME = "sefer-runtime-v1";
 const PAGES = "sefer-pages";
-const COVERS = "sefer-covers-v1";
+const COVERS = "sefer-covers-v2";
 const MAX_COVERS = 160;
 const MAX_RUNTIME = 60;
 const OFFLINE_URL = "/offline";
@@ -55,7 +55,8 @@ async function cacheFirst(req) {
 async function cover(req) {
   const c = await caches.open(COVERS);
   const hit = await c.match(req);
-  const fresh = fetch(req).then((res) => {
+  // no-cache: בדיקה מול השרת, כדי שכריכה שהוחלפה באותו שם תתעדכן מיד ולא אחרי שבוע
+  const fresh = fetch(req.url, { cache: "no-cache" }).then((res) => {
     if (res.ok) c.put(req, res.clone()).then(() => trim(COVERS, MAX_COVERS));
     return res;
   });

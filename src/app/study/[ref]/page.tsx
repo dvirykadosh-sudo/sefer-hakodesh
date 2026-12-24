@@ -15,6 +15,8 @@ export const dynamic = "force-dynamic";
 
 /** אחרי הזמן הזה מוצגים הפירושים שכבר הגיעו, והשאר מצטרפים כשיגיעו */
 const FIRST_WAVE_MS = 1500;
+/** רשימת המפרשים שמתעכבת יותר מזה אינה מעכבת את הטקסט */
+const LINKS_WAIT_MS = 400;
 
 type Params = { params: Promise<{ ref: string }>; searchParams: Promise<{ view?: string }> };
 
@@ -53,7 +55,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
   let commentary: CommentaryStream;
   try {
     // הזרמה: הטקסט מוצג מיד, טקסטי הפירושים מגיעים כ-Promise ומוזרמים ללקוח כשהם מוכנים
-    const res = await getStudyBase(parsed.base, { alsoLoad: cited });
+    const res = await getStudyBase(parsed.base, { alsoLoad: cited, linksWaitMs: LINKS_WAIT_MS });
     text = res.base;
     commentary = res.streamCommentary(FIRST_WAVE_MS);
     commentary.first.catch(() => undefined);

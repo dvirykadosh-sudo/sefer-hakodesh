@@ -72,6 +72,8 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
   const groups = text.commentary[segment] ?? [];
   const pending = text.pending[segment] ?? [];
   const commentCount = groups.reduce((s, g) => s + g.comments.length, 0) + pending.reduce((s, g) => s + g.refs.length, 0);
+  // רשימת המפרשים עוד בדרך: לא מציגים 0
+  const listPending = !!commentaryLoading && !text.commentators.length;
   const otherDisputes = disputes.filter((d) => d.segment !== segment);
 
   return (
@@ -102,7 +104,7 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
               className={`press relative z-10 flex items-center justify-center gap-1 rounded-xl py-2 text-[13px] transition-colors ${tab === id ? "font-semibold text-accent" : "text-muted hover:text-ink"}`}
             >
               <Icon name={icon} /> {label}
-              <span className={`rounded-lg px-1.5 text-xs ${tab === id ? "bg-accent text-bg" : "bg-surface"}`}>{n}</span>
+              <span className={`rounded-lg px-1.5 text-xs ${tab === id ? "bg-accent text-bg" : "bg-surface"}`}>{listPending && id !== "map" ? "…" : n}</span>
             </button>
           ))}
         </div>
@@ -121,7 +123,7 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
                     הצעת מחלוקת לקטע
                   </Link>
                   <button onClick={() => setTab("all")} className="font-semibold text-accent hover:underline">
-                    לכל המפרשים ({commentCount}) ←
+                    לכל המפרשים{commentCount ? ` (${commentCount})` : ""} ←
                   </button>
                 </div>
                 {otherDisputes.length > 0 && (

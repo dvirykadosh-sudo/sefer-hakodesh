@@ -391,7 +391,7 @@ export function withTevah(html: string): string {
 }
 
 function SideColumn({ text, commentator, selected, onSelect, loading, hovered, onHover, className = "" }: { className?: string; text: StudyText; commentator: string | null; selected: number; onSelect: (n: number) => void; loading?: boolean; hovered: number | null; onHover: (n: number | null) => void }) {
-  if (!commentator) return <div className={`daf-col ${className}`} />;
+  if (!commentator) return <div className={`daf-col ${className}`}>{loading && <div className="shimmer mx-3 h-40 rounded-lg" />}</div>;
   const he = text.commentators.find((c) => c.en === commentator)?.he ?? commentator;
   return (
     <section aria-label={he} className={`daf-col min-w-0 px-3 sm:px-4 ${className}`}>

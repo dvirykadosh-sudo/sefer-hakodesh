@@ -403,6 +403,9 @@ export interface StudyBase {
   eagerCount: number;
 }
 
+/** מה שנגזר מרשימת הקישורים, שלפעמים איטית בהרבה מהטקסט */
+export type StudyLinks = Pick<StudyBase, "pending" | "commentators" | "connectionCounts" | "eagerCount">;
+
 /** החלק האיטי: טקסטי המפרשים המרכזיים */
 export interface CommentaryData {
   commentary: Record<number, CommentatorGroup[]>;
@@ -412,6 +415,8 @@ export interface CommentaryData {
   failedRefs?: string[];
   /** חלק מהפירושים עוד בדרך */
   partial?: boolean;
+  /** רשימת המפרשים, כשהטקסט הוצג לפניה */
+  links?: StudyLinks;
 }
 
 /** הפירושים בשני גלים: מה שהגיע עד המועד, ואחר כך רק מה שהתעכב (null כשהכול הגיע בגל הראשון) */
@@ -804,6 +809,8 @@ export interface StudyOptions {
   loadAll?: boolean;
   /** מפרשים נוספים לטעינה מראש (למשל המצוטטים במפת המחלוקות) */
   alsoLoad?: string[];
+  /** כמה לחכות לרשימת המפרשים אחרי שהטקסט הגיע. בלי ערך: מחכים עד הסוף */
+  linksWaitMs?: number;
 }
 
 /**
@@ -813,49 +820,56 @@ export interface StudyOptions {
 export async function getStudyBase(urlRef: string, options: StudyOptions = {}): Promise<{ base: StudyBase; loadCommentary: () => Promise<CommentaryData>; streamCommentary: (ms: number) => CommentaryStream }> {
   const also = new Set(options.alsoLoad ?? []);
   const eager = (a: Assignment) => options.loadAll || a.info.primary || also.has(a.info.en);
-  const [raw, linksResult] = await Promise.all([
-    getRawText(urlRef),
-    getLinks(urlRef).then(
-      (v) => ({ ok: true as const, v }),
-      (e: unknown) => ({ ok: false as const, e }),
-    ),
-  ]);
+  const linksDone = getLinks(urlRef).then(
+    (v) => ({ ok: true, v }),
+    () => ({ ok: false, v: [] as LinkMeta[] }),
+  );
+  const raw = await getRawText(urlRef);
   const { ref, parsed, corpus, isTalmud, segments } = buildSegments(raw, urlRef);
-  const links = linksResult.ok ? linksResult.v : [];
   const resolve = anchorResolver(ref, segments);
-  const assignments = assignLinks(links, resolve);
-  // המפרשים הראשיים קודם, כדי שיגיעו ראשונים
-  const eagerList = assignments.filter(eager).sort((a, b) => a.info.order - b.info.order);
 
-  const pending: Record<number, PendingGroup[]> = {};
-  for (const a of assignments) {
-    if (eager(a)) continue;
-    const groups = (pending[a.n] ??= []);
-    let g = groups.find((x) => x.en === a.info.en);
-    if (!g) groups.push((g = { en: a.info.en, he: a.info.he, era: a.info.era, order: a.info.order, refs: [] }));
-    g.refs.push({ sourceRef: a.link.sourceRef, sourceHeRef: a.link.sourceHeRef });
-  }
-  for (const groups of Object.values(pending)) {
-    sortGroups(groups);
-    for (const g of groups) g.refs.sort((x, y) => refCompare(x.sourceRef, y.sourceRef));
-  }
+  const build = ({ ok, v: links }: { ok: boolean; v: LinkMeta[] }) => {
+    const assignments = assignLinks(links, resolve);
+    // המפרשים הראשיים קודם, כדי שיגיעו ראשונים
+    const eagerList = assignments.filter(eager).sort((a, b) => a.info.order - b.info.order);
 
-  const summary = new Map<string, CommentatorSummary>();
-  for (const a of assignments) {
-    const s = summary.get(a.info.en);
-    if (s) s.count++;
-    else summary.set(a.info.en, { en: a.info.en, he: a.info.he, era: a.info.era, order: a.info.order, count: 1, primary: a.info.primary, index: a.link.index, year: a.link.year });
-  }
+    const pending: Record<number, PendingGroup[]> = {};
+    for (const a of assignments) {
+      if (eager(a)) continue;
+      const groups = (pending[a.n] ??= []);
+      let g = groups.find((x) => x.en === a.info.en);
+      if (!g) groups.push((g = { en: a.info.en, he: a.info.he, era: a.info.era, order: a.info.order, refs: [] }));
+      g.refs.push({ sourceRef: a.link.sourceRef, sourceHeRef: a.link.sourceHeRef });
+    }
+    for (const groups of Object.values(pending)) {
+      sortGroups(groups);
+      for (const g of groups) g.refs.sort((x, y) => refCompare(x.sourceRef, y.sourceRef));
+    }
 
-  const connectionCounts: Record<number, number> = {};
-  const seenConn = new Set<string>();
-  for (const l of links) {
-    if (COMMENTARY_CATEGORIES.has(l.category)) continue;
-    const n = resolve(l.anchorRef);
-    if (!n || seenConn.has(`${n}|${l.sourceRef}`)) continue;
-    seenConn.add(`${n}|${l.sourceRef}`);
-    connectionCounts[n] = (connectionCounts[n] ?? 0) + 1;
-  }
+    const summary = new Map<string, CommentatorSummary>();
+    for (const a of assignments) {
+      const s = summary.get(a.info.en);
+      if (s) s.count++;
+      else summary.set(a.info.en, { en: a.info.en, he: a.info.he, era: a.info.era, order: a.info.order, count: 1, primary: a.info.primary, index: a.link.index, year: a.link.year });
+    }
+
+    const connectionCounts: Record<number, number> = {};
+    const seenConn = new Set<string>();
+    for (const l of links) {
+      if (COMMENTARY_CATEGORIES.has(l.category)) continue;
+      const n = resolve(l.anchorRef);
+      if (!n || seenConn.has(`${n}|${l.sourceRef}`)) continue;
+      seenConn.add(`${n}|${l.sourceRef}`);
+      connectionCounts[n] = (connectionCounts[n] ?? 0) + 1;
+    }
+
+    return { ok, eagerList, info: { pending, commentators: sortGroups([...summary.values()]), connectionCounts, eagerCount: eagerList.length } satisfies StudyLinks };
+  };
+
+  const wait = options.linksWaitMs;
+  const linksNow = wait === undefined ? await linksDone : await Promise.race([linksDone, sleep(wait).then(() => null)]);
+  const built = linksNow && build(linksNow);
+  const ready = built ? Promise.resolve(built) : linksDone.then(build);
 
   const base: StudyBase = {
     ref,
@@ -866,41 +880,45 @@ export async function getStudyBase(urlRef: string, options: StudyOptions = {}): 
     corpus,
     isTalmud,
     segments,
-    pending,
-    commentators: sortGroups([...summary.values()]),
-    connectionCounts,
+    ...(built?.info ?? { pending: {}, commentators: [], connectionCounts: {}, eagerCount: 0 }),
     next: raw.next ? sefariaRefToUrl(raw.next) : null,
     prev: raw.prev ? sefariaRefToUrl(raw.prev) : null,
     hasEnglish: segments.some((s) => s.en),
-    eagerCount: eagerList.length,
   };
 
-  const refs = eagerList.map((a) => a.link.sourceRef);
-  const notes = (failed: string[]): Pick<CommentaryData, "warning" | "failedRefs"> => {
+  const refsOf = (list: Assignment[]) => list.map((a) => a.link.sourceRef);
+  const notes = (ok: boolean, failed: string[]): Pick<CommentaryData, "warning" | "failedRefs"> => {
     let warning: string | undefined;
-    if (!linksResult.ok) warning = "רשימת המפרשים לא נטענה כרגע מ-Sefaria. הטקסט מוצג במלואו; נסו לרענן כדי לטעון את המפרשים.";
+    if (!ok) warning = "רשימת המפרשים לא נטענה כרגע מ-Sefaria. הטקסט מוצג במלואו; נסו לרענן כדי לטעון את המפרשים.";
     if (failed.length) warning = `${failed.length === 1 ? "פירוש אחד לא נטען" : `${failed.length} פירושים לא נטענו`} כרגע מ-Sefaria (עומס זמני). נסו לרענן את הדף בעוד רגע.`;
     return { warning, failedRefs: failed };
   };
   const loadCommentary = async (): Promise<CommentaryData> => {
-    const { texts, failed } = await fetchTexts(refs);
-    return { commentary: buildGroups(eagerList, texts, segments), ...notes(failed) };
+    const { ok, eagerList } = await ready;
+    const { texts, failed } = await fetchTexts(refsOf(eagerList));
+    return { commentary: buildGroups(eagerList, texts, segments), ...notes(ok, failed) };
   };
   const streamCommentary = (ms: number): CommentaryStream => {
-    const texts: Record<string, string> = {};
-    const all = fetchTexts(refs, texts);
+    const started = ready.then(({ ok, eagerList, info }) => {
+      const refs = refsOf(eagerList);
+      const texts: Record<string, string> = {};
+      const all = fetchTexts(refs, texts);
+      // כשרוב הפירושים שמורים אצלנו אין טעם לחכות לשאר: מציגים מיד, והיתר מצטרף בגל השני
+      const quick = sleep(QUICK_WAVE_MS).then(() => (Object.keys(texts).length >= new Set(refs).size * QUICK_WAVE_SHARE ? undefined : sleep(ms - QUICK_WAVE_MS)));
+      return { ok, eagerList, texts, all, quick, links: built ? {} : { links: info } };
+    });
     let shown: Record<string, string> = {};
-    // כשרוב הפירושים שמורים אצלנו אין טעם לחכות לשאר: מציגים מיד, והיתר מצטרף בגל השני
-    const wait = sleep(QUICK_WAVE_MS).then(() => (Object.keys(texts).length >= new Set(refs).size * QUICK_WAVE_SHARE ? undefined : sleep(ms - QUICK_WAVE_MS)));
-    const first = Promise.race([all.then((r) => r.failed), wait.then(() => null)]).then((failed): CommentaryData => {
+    const first = started.then(async ({ ok, eagerList, texts, all, quick, links }): Promise<CommentaryData> => {
+      const failed = await Promise.race([all.then((r) => r.failed), quick.then(() => null)]);
       shown = { ...texts };
       const commentary = buildGroups(eagerList, shown, segments);
-      return failed ? { commentary, ...notes(failed) } : { commentary, partial: true };
+      return failed ? { commentary, ...links, ...notes(ok, failed) } : { commentary, ...links, partial: true };
     });
     const late = first.then(async (f): Promise<CommentaryData | null> => {
       if (!f.partial) return null;
+      const { ok, eagerList, texts, all } = await started;
       const { failed } = await all;
-      return { commentary: buildGroups(eagerList.filter((a) => shown[a.link.sourceRef] === undefined), texts, segments), ...notes(failed) };
+      return { commentary: buildGroups(eagerList.filter((x) => shown[x.link.sourceRef] === undefined), texts, segments), ...notes(ok, failed) };
     });
     return { first, late };
   };

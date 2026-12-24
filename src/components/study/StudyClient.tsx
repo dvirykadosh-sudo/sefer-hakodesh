@@ -99,7 +99,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       (e: unknown) => alive && (setLoaded(EMPTY), setLoadError(e instanceof Error && e.message ? e.message : "טעינת הפירושים נכשלה")),
     );
     late.then(
-      (d) => alive && d && setLoaded((cur) => ({ commentary: mergeCommentary(cur?.commentary ?? {}, d.commentary), warning: d.warning, failedRefs: d.failedRefs })),
+      (d) => alive && d && setLoaded((cur) => ({ links: cur?.links, commentary: mergeCommentary(cur?.commentary ?? {}, d.commentary), warning: d.warning, failedRefs: d.failedRefs })),
       () => alive && setLoaded((cur) => (cur?.partial ? { ...cur, partial: false, warning: "חלק מהפירושים לא נטענו כרגע. נסו לרענן את הדף בעוד רגע." } : cur)),
     );
     return () => {
@@ -108,7 +108,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   }, [commentaryPromise, late]);
   const commentaryLoading = loaded === null;
   const moreComing = commentaryLoading || !!loaded?.partial;
-  const text: StudyText = useMemo(() => ({ ...base, ...(loaded ?? EMPTY) }), [base, loaded]);
+  const text: StudyText = useMemo(() => ({ ...base, ...loaded?.links, ...(loaded ?? EMPTY) }), [base, loaded]);
   const warning = loadError ? `הפירושים לא נטענו (${loadError}). הטקסט זמין במלואו — נסו לרענן.` : text.warning;
   // טעינה חוזרת של הפירושים בלבד, בלי לרענן את הדף. פירושים שכבר נטענו שמורים במטמון השרת,
   // כך שבפועל רק החסרים נשלפים שוב מ-Sefaria
@@ -119,7 +119,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       const res = await fetch(`/api/text/${encodeURIComponent(base.urlRef)}?retry=${Date.now()}`, { cache: "no-store" });
       const j = (await res.json().catch(() => null)) as (CommentaryData & { error?: string }) | null;
       if (!res.ok || !j?.commentary) throw new Error(j?.error || `שגיאה ${res.status}`);
-      setLoaded({ commentary: j.commentary, warning: j.warning, failedRefs: j.failedRefs });
+      setLoaded((cur) => ({ links: cur?.links, commentary: j.commentary, warning: j.warning, failedRefs: j.failedRefs }));
       setLoadError(null);
       toast(j.failedRefs?.length ? `${j.failedRefs.length === 1 ? "פירוש אחד עדיין חסר" : `${j.failedRefs.length} פירושים עדיין חסרים`} — אפשר לנסות שוב בעוד רגע` : "כל הפירושים נטענו", j.failedRefs?.length ? "⏳" : "✅");
     } catch (e) {

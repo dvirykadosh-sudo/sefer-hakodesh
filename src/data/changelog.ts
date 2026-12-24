@@ -15,6 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       { text: "מחזור ראש השנה נפתח מיד, עם האדרת והאמונה, פרשת האזינו ומשניות ראש השנה", href: "/machzor/rosh-hashana" },
       { text: "חנוכה, פורים, ראש חודש, ט״ו בשבט וחודש ניסן במקום אחד", href: "/machzor/moadim" },
       { text: "בדיקת חמץ, ביעור חמץ וההגדה המלאה בתוך סדר הפסח", href: "/machzor/shalosh-regalim/pesach-erev" },
+      { text: "במסך הלימוד הטקסט מופיע מיד, גם כשרשימת המפרשים עוד נטענת", href: "/study/Jerusalem_Talmud_Berakhot.1" },
       { text: "פרקי הלימוד נפתחים מהר יותר, כי רוב הפירושים המרכזיים שמורים באתר", href: "/study/Genesis.1" },
     ],
   },

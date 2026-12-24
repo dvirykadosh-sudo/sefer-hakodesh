@@ -16,7 +16,7 @@ const OWN: Record<string, [href: string, group: string]> = {
   MACHZOR: ["/machzor", "מוסר, מחשבה ותפילה"],
   SELICHOT: ["/machzor/selichot", "מוסר, מחשבה ותפילה"],
   KINOT: ["/machzor/tisha-beav", "מוסר, מחשבה ותפילה"],
-  REGALIM: ["/siddur/prayers-for-three-festivals", "מוסר, מחשבה ותפילה"],
+  REGALIM: ["/machzor/shalosh-regalim", "מוסר, מחשבה ותפילה"],
   CHAFETZCHAIM: ["/texts/chafetz-chaim", "מדרש והלכה"],
   BENISHHAI: ["/texts/ben-ish-hai", "מדרש והלכה"],
 };

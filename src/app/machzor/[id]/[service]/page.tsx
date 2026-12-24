@@ -40,7 +40,7 @@ export default async function MachzorServicePage({ params }: Props) {
       ) : (
         <>
           {missing.length > 0 && <div className="mx-auto mt-6 max-w-xl rounded-lg border border-line bg-surface p-5 text-center" role="alert"><p className="mb-3">חלק מהתפילה לא נטען: {missing.map((p) => p.he).join(", ")}.</p><RetryButton /></div>}
-          <SiddurReader id={`machzor/${book.id}/${s.id}`} he={`${s.he}, ${book.he}`} bookHe={book.he} daily={false} parts={parts.map((p) => ({ id: p.id, he: p.he, b: p.start }))} prev={prev} next={next}>
+          <SiddurReader id={`machzor/${book.id}/${s.id}`} he={`${s.he}, ${book.he}`} bookHe={book.he} daily={false} kavanot={parts.some((p) => p.segs.some((g) => g.html.includes("sd-kav")))} parts={parts.map((p) => ({ id: p.id, he: p.he, b: p.start }))} prev={prev} next={next}>
             {parts.map((p) => <PrayerPart key={p.id} {...p} />)}
           </SiddurReader>
         </>
@@ -49,7 +49,7 @@ export default async function MachzorServicePage({ params }: Props) {
         {prev ? <Link href={prev.href} className="py-2 hover:text-accent">→ {prev.he}</Link> : <span />}
         {next ? <Link href={next.href} className="py-2 hover:text-accent">{next.he} ←</Link> : <span />}
       </nav>
-      <p className="sd-outside mt-8 text-center text-sm text-muted">הנוסח מתוך <a href={sefariaSiteUrl(book.en)} target="_blank" rel="noopener noreferrer" className="underline">Sefaria</a>, מהדורת <bdi>{book.version}</bdi>. בכל ספק שואלים רב. יש בדף שמות קדושים: דף מודפס טעון גניזה.</p>
+      <p className="sd-outside mt-8 text-center text-sm text-muted">הנוסח מתוך {book.url && !(book.id === "selichot" && at === 0) ? <><a href={book.url} target="_blank" rel="noopener noreferrer" className="underline">{book.version}</a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" target="_blank" rel="noopener noreferrer" className="underline">CC BY-SA 4.0</a>, עם חלוקה לפסקאות שלנו</> : <><a href={sefariaSiteUrl(book.en)} target="_blank" rel="noopener noreferrer" className="underline">Sefaria</a>, מהדורת <bdi>{book.version}</bdi></>}. בכל ספק שואלים רב. יש בדף שמות קדושים: דף מודפס טעון גניזה.</p>
     </main>
   );
 }

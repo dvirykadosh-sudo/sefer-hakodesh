@@ -15,7 +15,7 @@ const localDay = (s: string) => { const [y, m, d] = s.split("-").map(Number); re
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** התפילה עצמה: סימון תוספות לפי היום, גלילה אוטומטית, מסך דולק, מצב ספר ושמירת מקום */
-export default function SiddurReader({ id, he, parts, children, daily = true, bookHe = "סידור עדות המזרח", prev, next }: { id: string; he: string; parts: { id: string; he: string; b: number }[]; children: React.ReactNode; /** האם לסמן תוספות לפי היום (במחזור לא) */ daily?: boolean; bookHe?: string; prev?: { href: string; he: string }; next?: { href: string; he: string } }) {
+export default function SiddurReader({ id, he, parts, children, daily = true, kavanot = false, bookHe = "סידור עדות המזרח", prev, next }: { id: string; he: string; parts: { id: string; he: string; b: number }[]; children: React.ReactNode; /** האם לסמן תוספות לפי היום (במחזור לא) */ daily?: boolean; kavanot?: boolean; bookHe?: string; prev?: { href: string; he: string }; next?: { href: string; he: string } }) {
   const p = siddurPrefs.use();
   const city = useCity();
   const root = useRef<HTMLDivElement>(null);
@@ -125,7 +125,7 @@ export default function SiddurReader({ id, he, parts, children, daily = true, bo
   const omerJump = day?.omer && id === "counting-of-the-omer";
 
   return (
-    <div ref={root} data-siddur data-show={p.show} data-ins={p.ins ? "on" : "off"} data-bold={p.bold ? "" : undefined} style={{ "--sd-scale": p.scale, "--sd-lead": p.lead } as React.CSSProperties}>
+    <div ref={root} data-siddur data-show={p.show} data-ins={p.ins ? "on" : "off"} data-kav={p.kav ? "" : undefined} data-bold={p.bold ? "" : undefined} style={{ "--sd-scale": p.scale, "--sd-lead": p.lead } as React.CSSProperties}>
       {day && daily && (
         <div className="sd-day" data-day>
           <p><b>{at?.night ? `ליל ${day.text}` : day.text}</b> {day.notices.join(" ")}</p>
@@ -146,6 +146,7 @@ export default function SiddurReader({ id, he, parts, children, daily = true, bo
           <summary className="press ur-btn">עוד</summary>
           <div>
             {daily && <label><input type="checkbox" checked={p.show === "today"} onChange={(e) => siddurPrefs.set((s) => ({ ...s, show: e.target.checked ? "today" : "all" }))} /> להציג רק מה שנאמר היום</label>}
+            {kavanot && <label><input type="checkbox" checked={p.kav} onChange={(e) => siddurPrefs.set((s) => ({ ...s, kav: e.target.checked }))} /> להציג את כוונת השם</label>}
             <label><input type="checkbox" checked={p.ins} onChange={(e) => siddurPrefs.set((s) => ({ ...s, ins: e.target.checked }))} /> להציג הוראות</label>
             {canWake && <label><input type="checkbox" checked={awake} onChange={(e) => setAwake(e.target.checked)} /> להשאיר את המסך דולק</label>}
             <button type="button" aria-pressed={fav} onClick={toggleFav}>{fav ? `הסרת ״${curHe}״ מהמועדפים` : `הוספת ״${curHe}״ למועדפים`}</button>
@@ -160,7 +161,7 @@ export default function SiddurReader({ id, he, parts, children, daily = true, bo
         <aside className="ur-side no-print"><nav aria-label="חלקי התפילה"><ul className="ur-toc">{parts.map((x) => <li key={x.id}><a href={`#${x.id}`} aria-current={x.id === cur ? "location" : undefined}>{x.he}</a></li>)}</ul></nav></aside>
         <div className="sd-text" data-unit-article>{children}</div>
       </div>
-      <PrayerDock parts={parts} cur={cur} curHe={curHe} daily={daily} auto={auto} setAuto={setAuto} pray={pray} setPray={setPray} awake={awake} setAwake={canWake ? setAwake : null} openBook={() => setBook(true)} fav={fav} toggleFav={toggleFav} prev={prev} next={next} />
+      <PrayerDock parts={parts} cur={cur} curHe={curHe} daily={daily} kavanot={kavanot} auto={auto} setAuto={setAuto} pray={pray} setPray={setPray} awake={awake} setAwake={canWake ? setAwake : null} openBook={() => setBook(true)} fav={fav} toggleFav={toggleFav} prev={prev} next={next} />
       {back && <p className="sd-back no-print" role="status">חזרנו למקום שבו עצרתם <button type="button" onClick={() => { scrollTo({ top: 0 }); setBack(false); }}>להתחלה</button></p>}
       {book && <BookMode track={false} code={id} unit={id} bookHe={bookHe} title={he} cover={null} toc={parts.map((x) => ({ i: x.b, t: x.he }))} startAt={parts.find((x) => x.id === cur)?.b ?? 0} onClose={close} />}
     </div>

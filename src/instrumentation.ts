@@ -16,6 +16,16 @@ export function envWarnings(env: Record<string, string | undefined>): string[] {
 export function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   for (const w of envWarnings(process.env)) console.warn(`[ספר הקודש] ⚠️ ${w}`);
+  if (process.env.NODE_ENV === "production" && !process.env.CI && process.env.SEFARIA_MOCK !== "1") setTimeout(() => void warmMachzor(), 45_000).unref();
+}
+
+/** מחזור ראש השנה הוא היחיד שנטען מ-Sefaria: מביאים אותו מראש, תפילה אחר תפילה, ורק כשאין קורא שממתין ל-Sefaria */
+async function warmMachzor() {
+  const base = `http://127.0.0.1:${process.env.PORT || 3000}/machzor/rosh-hashana`;
+  for (const id of ["shacharit", "musaf", "torah", "arvit", "leil", "mincha", "tashlich", "erev", "mincha-erev", "kiddush", "motzei"]) {
+    while (Date.now() - ((globalThis as { sefariaAt?: number }).sefariaAt ?? 0) < 12_000) await new Promise((r) => setTimeout(r, 3000));
+    await fetch(`${base}/${id}`, { signal: AbortSignal.timeout(60_000) }).then((r) => r.text()).catch(() => undefined);
+  }
 }
 
 export function onRequestError(err: unknown, request: { path: string; method: string }) {

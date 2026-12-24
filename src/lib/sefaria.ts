@@ -175,6 +175,7 @@ async function fetchWithRetry<T>(url: string, slim: ((raw: unknown) => T) | unde
         await sleep(cool);
         timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
       }
+      (globalThis as { sefariaAt?: number }).sefariaAt = Date.now(); // ההכנה מראש ב-instrumentation ממתינה לשקט
       const res = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" }, cache: "no-store" });
       if (res.status === 429) {
         const after = Number(res.headers.get("retry-after"));

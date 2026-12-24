@@ -22,19 +22,22 @@ function standaloneDir() {
 function ensureDatabase() {
   const dbPath = path.join(app.getPath("userData"), "dev.db");
   if (!fs.existsSync(dbPath)) {
-    const seed = app.isPackaged ? path.join(process.resourcesPath, "seed", "dev.db") : path.join(__dirname, "..", "prisma", "dev.db");
+    const seed = app.isPackaged ? path.join(process.resourcesPath, "seed", "dev.db") : path.join(__dirname, "..", ".next", "seed", "dev.db");
     if (fs.existsSync(seed)) fs.copyFileSync(seed, dbPath);
   }
   return dbPath;
 }
 
-/** מוצא פורט פנוי */
-function freePort() {
+/** הנתונים האישיים (הערות, התקדמות, הגדרות) נשמרים בדפדפן לפי הכתובת, ולכן הפורט חייב להיות קבוע בין הפעלות */
+const HOME_PORT = 47613;
+
+/** הפורט הקבוע, ואם הוא תפוס בידי תוכנה אחרת: פורט פנוי כלשהו */
+function freePort(want = HOME_PORT) {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
     srv.unref();
-    srv.on("error", reject);
-    srv.listen(0, HOST, () => {
+    srv.on("error", (err) => (want ? freePort(0).then(resolve, reject) : reject(err)));
+    srv.listen(want, HOST, () => {
       const { port } = srv.address();
       srv.close(() => resolve(port));
     });
@@ -103,7 +106,7 @@ function createWindow() {
     height: 840,
     minWidth: 720,
     minHeight: 560,
-    backgroundColor: "#14100B",
+    backgroundColor: "#0f1b35",
     title: "ספר הקודש",
     icon: path.join(__dirname, "..", "build", "icon.png"),
     autoHideMenuBar: true,

@@ -4,15 +4,19 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BookCover from "@/components/ui/BookCover";
 import { MACHZORIM } from "@/lib/machzor-books";
 
-export const metadata: Metadata = { title: "מחזור, סליחות וקינות", description: "מחזור לראש השנה וליום הכיפורים, סדר סליחות וסדר תשעה באב בנוסח עדות המזרח, מותאם לטלפון." };
+export const metadata: Metadata = { title: "מחזור, סליחות וקינות", description: "מחזור לראש השנה, ליום הכיפורים ולשלוש רגלים, סדר סליחות וסדר תשעה באב בנוסח עדות המזרח, מותאם לטלפון." };
 
 export default function MachzorimPage() {
-  const all = [...MACHZORIM.map((b) => ({ href: `/machzor/${b.id}`, he: b.he, about: b.about, cover: b.cover })), { href: "/siddur/prayers-for-three-festivals", he: "תפילות שלוש רגלים", about: "עמידה ומוסף לפסח, לשבועות ולסוכות, מתוך הסידור.", cover: "REGALIM" }, { href: "/texts/haggadah", he: "הגדה של פסח", about: "מקדש ועד נרצה, עם ההוראות לכל שלב.", cover: "HAGGADAH" }];
+  const all = [...MACHZORIM.map((b) => ({ href: `/machzor/${b.id}`, he: b.he, about: b.about, cover: b.cover })), { href: "/texts/haggadah", he: "הגדה של פסח", about: "מקדש ועד נרצה, עם ההוראות לכל שלב.", cover: "HAGGADAH" }];
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/siddur", label: "סידור" }, { label: "מחזור" }]} />
       <h1 className="font-serif text-5xl font-bold sm:text-7xl">מחזור, סליחות וקינות</h1>
       <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">נוסח עדות המזרח, לפי סדר התפילות.</p>
+      <form action="/siddur/search" role="search" className="mt-8 flex max-w-xl gap-2">
+        <input name="q" type="search" required minLength={2} placeholder="חיפוש בסידור ובמחזור" aria-label="חיפוש בסידור ובמחזור" className="min-h-12 min-w-0 flex-1 rounded-lg border px-4 text-lg" />
+        <button className="press rounded-lg bg-accent px-6 font-semibold text-bg">חיפוש</button>
+      </form>
       <ul className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
         {all.map((b) => (
           <li key={b.href}>

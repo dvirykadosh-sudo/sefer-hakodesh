@@ -10,6 +10,7 @@ interface Props {
   cur: string;
   curHe: string;
   daily: boolean;
+  kavanot: boolean;
   auto: boolean;
   setAuto: (v: boolean) => void;
   pray: boolean;
@@ -24,7 +25,7 @@ interface Props {
 }
 
 /** סרגל התפילה בטלפון (וגם במצב תפילה במחשב): תוכן, גלילה, גודל האות ומצב תפילה, הכול בהישג האגודל */
-export default function PrayerDock({ parts, cur, curHe, daily, auto, setAuto, pray, setPray, awake, setAwake, openBook, fav, toggleFav, prev, next }: Props) {
+export default function PrayerDock({ parts, cur, curHe, daily, kavanot, auto, setAuto, pray, setPray, awake, setAwake, openBook, fav, toggleFav, prev, next }: Props) {
   const p = siddurPrefs.use();
   const toc = useRef<HTMLDialogElement>(null);
   const opts = useRef<HTMLDialogElement>(null);
@@ -96,6 +97,7 @@ export default function PrayerDock({ parts, cur, curHe, daily, auto, setAuto, pr
           <label>אות עבה <input type="checkbox" checked={p.bold} onChange={(e) => set({ bold: e.target.checked })} /></label>
           {daily && <label>להציג רק מה שנאמר היום <input type="checkbox" checked={p.show === "today"} onChange={(e) => set({ show: e.target.checked ? "today" : "all" })} /></label>}
           <label>להציג הוראות <input type="checkbox" checked={p.ins} onChange={(e) => set({ ins: e.target.checked })} /></label>
+          {kavanot && <label>להציג את כוונת השם <input type="checkbox" checked={p.kav} onChange={(e) => set({ kav: e.target.checked })} /></label>}
           {setAwake && <label>להשאיר את המסך דולק <input type="checkbox" checked={awake} onChange={(e) => setAwake(e.target.checked)} /></label>}
           <label>מהירות הגלילה <input type="range" min={1} max={10} value={p.speed} onChange={(e) => set({ speed: Number(e.target.value) })} /></label>
           <button type="button" aria-pressed={fav} onClick={toggleFav}>{fav ? `הסרת ״${curHe}״ מהמועדפים` : `הוספת ״${curHe}״ למועדפים`}</button>

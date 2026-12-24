@@ -289,22 +289,23 @@
  },
  {
   "id": "yom-kippur",
-  "en": "Machzor Yom Kippur Edot HaMizrach",
+  "en": "",
   "he": "מחזור יום הכיפורים",
   "cover": "MACHZOR",
   "about": "כפרות, כל נדרי, חמש התפילות עם הסליחות והפיוטים, ונעילה.",
-  "version": "Wikisource",
+  "version": "סידור עדות המזרח, מהדורת מרדכי שליח ציבור, ויקיטקסט",
+  "url": "https://he.wikisource.org/w/index.php?oldid=2971772",
   "services": [
    {
     "id": "erev",
     "he": "ערב יום הכיפורים",
     "parts": [
      [
-      "Kapparot",
+      "yk0",
       "כפרות"
      ],
      [
-      "Lashes",
+      "yk1",
       "מלקות"
      ]
     ]
@@ -314,16 +315,20 @@
     "he": "מנחה לערב יום הכיפורים",
     "parts": [
      [
-      "Mincha for Yom Kippur Eve, Korbanot",
+      "yk4",
       "קרבנות"
      ],
      [
-      "Mincha for Yom Kippur Eve, Ashrei",
+      "yk5",
       "אשרי"
      ],
      [
-      "Mincha for Yom Kippur Eve, Amidah",
+      "yk6",
       "עמידה"
+     ],
+     [
+      "yk7",
+      "סיום התפילה"
      ]
     ]
    },
@@ -332,19 +337,19 @@
     "he": "סעודה מפסקת וברכת הבנים",
     "parts": [
      [
-      "Seudah HaMafseket, Prayer Before the Meal",
+      "yk2",
       "בקשה קודם הסעודה"
      ],
      [
-      "Seudah HaMafseket, Prayer After the Meal",
+      "yk10",
       "בקשה לאחר הסעודה"
      ],
      [
-      "Candle Lighting",
+      "yk8",
       "הדלקת נרות"
      ],
      [
-      "Blessing the Children",
+      "yk9",
       "ברכת הבנים"
      ]
     ]
@@ -354,43 +359,43 @@
     "he": "כל נדרי וערבית",
     "parts": [
      [
-      "Arvit, Prayer Before the Service",
+      "yk11",
       "בקשה קודם התפילה"
      ],
      [
-      "Arvit, Lecha Eli Teshukati",
+      "yk12",
       "לך אלי תשוקתי"
      ],
      [
-      "Arvit, Kol Nidrei",
+      "yk13",
       "כל נדרי"
      ],
      [
-      "Arvit, Kabbalat Shabbat",
+      "yk14",
       "קבלת שבת"
      ],
      [
-      "Arvit, Prayer Before Yom Kippur Services",
+      "yk15",
       "בקשה קודם התפילות"
      ],
      [
-      "Arvit, Barechu",
+      "yk17",
       "ברכו"
      ],
      [
-      "Arvit, Shema and its Blessings",
+      "yk18",
       "קריאת שמע וברכותיה"
      ],
      [
-      "Arvit, Amidah",
+      "yk19",
       "עמידה"
      ],
      [
-      "Arvit, Slichot",
+      "yk20",
       "סליחות"
      ],
      [
-      "Arvit, Arvit Finale",
+      "yk21",
       "סיום התפילה"
      ]
     ]
@@ -400,80 +405,90 @@
     "he": "שחרית",
     "parts": [
      [
-      "Shacharit, Modeh Ani",
+      "yk23",
       "מודה אני"
      ],
      [
-      "Shacharit, Blessings Upon Arising",
+      "yk24",
       "ברכות השחר"
      ],
      [
-      "Shacharit, Blessings of the Torah",
+      "yk25",
       "ברכות התורה"
      ],
      [
-      "Shacharit, Patach Eliyahu",
-      "פתיחת אליהו"
+      "yk26",
+      "פתיחת אליהו הנביא"
      ],
      [
-      "Shacharit, Putting On the Tallit",
+      "yk28",
       "סדר עטיפת ציצית"
      ],
      [
-      "Shacharit, Chana's Prayer",
+      "yk29",
       "תפילת חנה"
      ],
      [
-      "Shacharit, Akeidah",
-      "עקידה"
+      "yk30",
+      "פרשת העקידה"
      ],
      [
-      "Shacharit, Korbanot",
+      "yk31",
       "קרבנות"
      ],
      [
-      "Shacharit, Hodu",
+      "yk32",
       "הודו"
      ],
      [
-      "Shacharit, Piyutim",
+      "yk33",
       "פיוטים"
      ],
      [
-      "Shacharit, Pesukei Dezimrah",
+      "yk34",
       "פסוקי דזמרה"
      ],
      [
-      "Shacharit, Shema and its Blessings",
+      "yk35",
       "קריאת שמע וברכותיה"
      ],
      [
-      "Shacharit, Amidah",
+      "yk36",
       "עמידה"
      ],
      [
-      "Shacharit, Reader's Repetition",
+      "yk37",
       "חזרה"
      ],
      [
-      "Shacharit, Slichot",
+      "yk38",
       "סליחות"
-     ],
+     ]
+    ]
+   },
+   {
+    "id": "torah",
+    "he": "קריאת התורה",
+    "parts": [
      [
-      "Shacharit, Opening of the Ark",
+      "yk40",
       "פתיחת ההיכל"
      ],
      [
-      "Shacharit, Reading of the Torah",
+      "yk41",
       "קריאת התורה"
      ],
      [
-      "Shacharit, Haftarah",
+      "yk42",
       "הפטרה"
      ],
      [
-      "Shacharit, Mi Sheberach",
+      "yk43",
       "מי שברך"
+     ],
+     [
+      "yk44",
+      "אשרי"
      ]
     ]
    },
@@ -482,27 +497,27 @@
     "he": "מוסף",
     "parts": [
      [
-      "Mussaf, Ashrei",
-      "אשרי"
-     ],
-     [
-      "Mussaf, Story of Rabbi Amnon of Mainz",
+      "yk45",
       "מעשה דרבי אמנון"
      ],
      [
-      "Mussaf, Amidah",
+      "yk46",
+      "קודם המוסף"
+     ],
+     [
+      "yk47",
       "עמידה"
      ],
      [
-      "Mussaf, Reader's Repetition",
+      "yk48",
       "חזרה"
      ],
      [
-      "Mussaf, Slichot",
+      "yk49",
       "סליחות"
      ],
      [
-      "Mussaf, Mussaf Finale",
+      "yk50",
       "סיום התפילה"
      ]
     ]
@@ -512,27 +527,31 @@
     "he": "מנחה",
     "parts": [
      [
-      "Mincha, Prayer of Rabbi Chaim Yosef David Azulai",
+      "yk51",
       "תפילת החיד״א"
      ],
      [
-      "Mincha, Ashrei",
-      "אשרי"
+      "yk52",
+      "קודם המנחה"
      ],
      [
-      "Mincha, Reading of the Torah",
+      "yk53",
+      "אשרי, ובא לציון"
+     ],
+     [
+      "yk54",
       "קריאת התורה"
      ],
      [
-      "Mincha, Amidah",
+      "yk55",
       "עמידה"
      ],
      [
-      "Mincha, Reader's Repetition",
+      "yk56",
       "חזרה"
      ],
      [
-      "Mincha, Slichot",
+      "yk57",
       "סליחות"
      ]
     ]
@@ -542,23 +561,23 @@
     "he": "נעילה",
     "parts": [
      [
-      "Neilah, El Nora Alilah",
+      "yk59",
       "אל נורא עלילה"
      ],
      [
-      "Neilah, Ashrei",
+      "yk60",
       "אשרי"
      ],
      [
-      "Neilah, Amidah",
+      "yk61",
       "עמידה"
      ],
      [
-      "Neilah, Reader's Repetition",
+      "yk62",
       "חזרה"
      ],
      [
-      "Neilah, Slichot",
+      "yk63",
       "סליחות"
      ]
     ]
@@ -568,8 +587,261 @@
     "he": "מוצאי יום הכיפורים",
     "parts": [
      [
-      "Motzei Yom Kippur",
-      "מוצאי החג"
+      "yk64",
+      "ערבית והבדלה"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shalosh-regalim",
+  "en": "",
+  "he": "מחזור לשלוש רגלים",
+  "cover": "REGALIM",
+  "about": "פסח, שבועות וסוכות: קידוש, הלל, לולב והושענות, טל וגשם, הושענא רבה והקפות.",
+  "version": "סידור עדות המזרח, מהדורת מרדכי שליח ציבור, ויקיטקסט",
+  "url": "https://he.wikisource.org/w/index.php?oldid=2991274",
+  "services": [
+   {
+    "id": "leil",
+    "he": "ליל יום טוב: קידוש ואושפיזין",
+    "parts": [
+     [
+      "mo23",
+      "קידוש לליל יום טוב"
+     ],
+     [
+      "mo22",
+      "שבעה אושפיזין"
+     ],
+     [
+      "mo24",
+      "זוהר לסעודת סוכה"
+     ],
+     [
+      "mo25",
+      "זוהר לסעודת שמיני עצרת"
+     ],
+     [
+      "mo26",
+      "זוהר לסעודת שבועות"
+     ]
+    ]
+   },
+   {
+    "id": "amida",
+    "he": "עמידה לערבית, שחרית ומנחה",
+    "parts": [
+     [
+      "mo10",
+      "קודם התפילה"
+     ],
+     [
+      "mo11",
+      "מזמורי החג"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ]
+    ]
+   },
+   {
+    "id": "hallel",
+    "he": "הלל",
+    "parts": [
+     [
+      "mo1",
+      "הלל"
+     ]
+    ]
+   },
+   {
+    "id": "lulav",
+    "he": "נטילת לולב",
+    "parts": [
+     [
+      "mo29",
+      "סדר נטילת לולב"
+     ],
+     [
+      "mo30",
+      "בשבת"
+     ]
+    ]
+   },
+   {
+    "id": "torah",
+    "he": "קריאת התורה",
+    "parts": [
+     [
+      "mo14",
+      "תפילה להוצאת ספר תורה"
+     ],
+     [
+      "mo15",
+      "קריאה לפסח"
+     ],
+     [
+      "mo16",
+      "קריאה לשבועות"
+     ],
+     [
+      "mo17",
+      "קריאה לסוכות"
+     ]
+    ]
+   },
+   {
+    "id": "tal-geshem",
+    "he": "תיקון הטל והגשם",
+    "parts": [
+     [
+      "mo18",
+      "תיקון הטל"
+     ],
+     [
+      "mo19",
+      "תיקון הגשם"
+     ]
+    ]
+   },
+   {
+    "id": "musaf",
+    "he": "מוסף",
+    "parts": [
+     [
+      "mo20",
+      "עמידה למוסף"
+     ]
+    ]
+   },
+   {
+    "id": "kiddush",
+    "he": "קידוש היום",
+    "parts": [
+     [
+      "mo27",
+      "קידוש היום"
+     ],
+     [
+      "mo28",
+      "שירי סוכות"
+     ]
+    ]
+   },
+   {
+    "id": "hoshanot",
+    "he": "הושענות לחול המועד סוכות",
+    "parts": [
+     [
+      "mo32",
+      "הושענות ליום ראשון"
+     ],
+     [
+      "mo33",
+      "הושענות ליום השני"
+     ],
+     [
+      "mo34",
+      "הושענות ליום השלישי"
+     ],
+     [
+      "mo35",
+      "הושענות ליום הרביעי"
+     ],
+     [
+      "mo36",
+      "הושענות ליום החמישי"
+     ],
+     [
+      "mo37",
+      "הושענות ליום השישי"
+     ]
+    ]
+   },
+   {
+    "id": "leil-hoshana-raba",
+    "he": "ליל הושענא רבה",
+    "parts": [
+     [
+      "mo39",
+      "סדר ליל הושענא רבה"
+     ]
+    ]
+   },
+   {
+    "id": "hoshana-raba",
+    "he": "הושענא רבה",
+    "parts": [
+     [
+      "mo40",
+      "הושענות ליום הושענא רבה"
+     ],
+     [
+      "mo41",
+      "סדר חבטת ערבה"
+     ],
+     [
+      "mo42",
+      "נשמת"
+     ],
+     [
+      "mo43",
+      "תפילה כשיוצאים מהסוכה"
+     ]
+    ]
+   },
+   {
+    "id": "simchat-torah",
+    "he": "הקפות לשמחת תורה",
+    "parts": [
+     [
+      "mo45",
+      "הוצאת ספר תורה"
+     ],
+     [
+      "mo46",
+      "הקפה ראשונה"
+     ],
+     [
+      "mo47",
+      "הקפה שניה"
+     ],
+     [
+      "mo48",
+      "הקפה שלישית"
+     ],
+     [
+      "mo49",
+      "הקפה רביעית"
+     ],
+     [
+      "mo50",
+      "הקפה חמישית"
+     ],
+     [
+      "mo51",
+      "הקפה ששית"
+     ],
+     [
+      "mo52",
+      "הקפה שביעית"
+     ],
+     [
+      "mo53",
+      "תפילה אחרי ההקפות"
+     ]
+    ]
+   },
+   {
+    "id": "ketuba",
+    "he": "כתובה לחג השבועות",
+    "parts": [
+     [
+      "mo87",
+      "כתובה לחג השבועות"
      ]
     ]
    }
@@ -580,8 +852,9 @@
   "en": "Selichot Edot HaMizrach",
   "he": "סדר סליחות",
   "cover": "SELICHOT",
-  "about": "סליחות לחודש אלול ולעשרת ימי תשובה.",
+  "about": "סליחות לחודש אלול ולעשרת ימי תשובה, ולארבעת הצומות.",
   "version": "Selichot Edot HaMizrach - Torat Emet",
+  "url": "https://he.wikisource.org/w/index.php?oldid=2971793",
   "services": [
    {
     "id": "seder",
@@ -752,254 +1025,325 @@
       "קדיש יהא שלמא"
      ]
     ]
+   },
+   {
+    "id": "gedalya",
+    "he": "סליחות לצום גדליה",
+    "parts": [
+     [
+      "ta1",
+      "סליחות"
+     ],
+     [
+      "ta5",
+      "קריאת התורה"
+     ]
+    ]
+   },
+   {
+    "id": "tevet",
+    "he": "סליחות לעשרה בטבת",
+    "parts": [
+     [
+      "ta2",
+      "סליחות"
+     ],
+     [
+      "ta5",
+      "קריאת התורה"
+     ]
+    ]
+   },
+   {
+    "id": "esther",
+    "he": "סליחות לתענית אסתר",
+    "parts": [
+     [
+      "ta3",
+      "סליחות"
+     ],
+     [
+      "ta5",
+      "קריאת התורה"
+     ]
+    ]
+   },
+   {
+    "id": "tammuz",
+    "he": "סליחות לשבעה עשר בתמוז",
+    "parts": [
+     [
+      "ta4",
+      "סליחות"
+     ],
+     [
+      "ta5",
+      "קריאת התורה"
+     ]
+    ]
    }
   ]
  },
  {
   "id": "tisha-beav",
-  "en": "Seder Tisha B'Av (Edot HaMizrach)",
+  "en": "",
   "he": "סדר תשעה באב",
   "cover": "KINOT",
   "about": "מגילת איכה והקינות, לליל תשעה באב וליומו.",
-  "version": "Seder Tisha B'Av - Kollel Ohr Haemet",
+  "version": "סידור עדות המזרח, מהדורת מרדכי שליח ציבור, ויקיטקסט",
+  "url": "https://he.wikisource.org/w/index.php?oldid=2971793",
   "services": [
    {
     "id": "leil",
     "he": "ליל תשעה באב",
     "parts": [
      [
-      "Tisha B'Av Night, Al Naharot Bavel",
+      "ta6.0",
       "על נהרות בבל"
      ],
      [
-      "Tisha B'Av Night, Oy Ki Yarad Esh",
+      "ta6.3",
       "אוי כי ירד אש"
      ],
      [
-      "Tisha B'Av Night, Ha'azinu HaShamayim",
+      "ta6.4",
       "האזינו השמים"
      ],
      [
-      "Tisha B'Av Night, Arvit",
+      "ta7",
       "ערבית"
      ],
      [
-      "Tisha B'Av Night, L'mi Evkeh",
+      "ta8.0",
       "למי אבכה"
      ],
      [
-      "Tisha B'Av Night, Megillat Eichah",
+      "ta8.1",
       "מגילת איכה"
      ],
      [
-      "Tisha B'Av Night 1",
+      "ta8.6",
       "אז בחטאינו חרב מקדש"
      ],
      [
-      "Tisha B'Av Night 2",
+      "ta8.7",
       "טלה ראשון צועק במר נפש"
      ],
      [
-      "Tisha B'Av Night 3",
+      "ta8.8",
       "שמעו נא אחינו בית ישראל"
      ],
      [
-      "Tisha B'Av Night 4",
-      "ואתה קדוש יושב תהלות ישראל"
+      "ta8.9",
+      "ואתה קדוש"
      ],
      [
-      "Tisha B'Av Night 5",
+      "ta8.11",
       "קדיש"
      ],
      [
-      "Tisha B'Av Night 6",
-      "זכור ה׳ מה היה לנו"
+      "ta8.12",
+      "זכור ה׳ מה היה"
      ],
      [
-      "Tisha B'Av Night 7",
+      "ta8.13",
       "בליל זה יבכיון וילילו בני"
      ],
      [
-      "Tisha B'Av Night 8",
+      "ta8.14",
       "מדי שנה קינה"
      ],
      [
-      "Tisha B'Av Night 9",
+      "ta8.15",
       "על זה היה דוה לבנו"
      ],
      [
-      "Tisha B'Av Night 10",
+      "ta8.16",
       "על יום חרבן"
      ],
      [
-      "Tisha B'Av Night 11",
+      "ta8.17",
       "אוי כי ירד אש מן"
      ],
      [
-      "Tisha B'Av Night 12",
+      "ta8.18",
       "זכור ה׳ ליהודה ואפרים"
      ],
      [
-      "Tisha B'Av Night 13",
+      "ta8.19",
       "אליכם עדה קדושה"
      ],
      [
-      "Tisha B'Av Night 14",
+      "ta8.20",
       "אוי כי קינה רבת"
      ],
      [
-      "Tisha B'Av Night 15",
+      "ta8.21",
       "אני הגבר אקונן"
      ],
      [
-      "Tisha B'Av Night 16",
+      "ta8.22",
       "עד אנה בכיה בציון"
      ],
      [
-      "Tisha B'Av Night 17",
-      "קדיש"
+      "ta8.23",
+      "קדיש וברכו"
      ],
      [
-      "Tisha B'Av Night, Aleinu",
-      "עלינו"
+      "ta8.25",
+      "עלינו לשבח לאדון הכל"
      ],
      [
-      "Tisha B'Av Night, Al Heichali",
-      "על היכלי"
+      "ta8.27",
+      "על היכלי חבלי כנחש נושך"
      ]
     ]
    },
    {
     "id": "yom",
-    "he": "יום תשעה באב",
+    "he": "שחרית וקינות",
     "parts": [
      [
-      "Tisha B'Av Day 1",
-      "שחרית של תשעה באב"
+      "ta10",
+      "דיני שחרית"
      ],
      [
-      "Tisha B'Av Day 2",
+      "ta11.0",
+      "בחדש החמישי"
+     ],
+     [
+      "ta11.5",
       "שכינה צועקת בהרע"
      ],
      [
-      "Tisha B'Av Day 3",
+      "ta11.6",
       "בת ציון שמעתי ממררת אמריה"
      ],
      [
-      "Tisha B'Av Day 4",
+      "ta11.7",
       "דממו שרפים מזמר"
      ],
      [
-      "Tisha B'Av Day 5",
+      "ta11.8",
       "בחדש החמישי יעצו התרים להוציא"
      ],
      [
-      "Tisha B'Av Day 6",
+      "ta11.10",
       "אך זה היום יום פקודת"
      ],
      [
-      "Tisha B'Av Day 7",
+      "ta11.11",
       "מזמור לאסף אלהים באו גוים"
      ],
      [
-      "Tisha B'Av Day 8",
+      "ta11.12",
       "עד מתי ה׳"
      ],
      [
-      "Tisha B'Av Day 9",
+      "ta11.13",
       "איכה צאן ההרגה"
      ],
      [
-      "Tisha B'Av Day 10",
+      "ta11.14",
       "שאי קינה"
      ],
      [
-      "Tisha B'Av Day 11",
+      "ta11.15",
       "גרושים מבית תענוגיהם"
      ],
      [
-      "Tisha B'Av Day 12",
+      "ta11.16",
       "איך נוי שדד"
      ],
      [
-      "Tisha B'Av Day 13",
+      "ta11.18",
       "אליכם עדה נאמנה"
      ],
      [
-      "Tisha B'Av Day 14",
+      "ta11.19",
       "אש תוקד בקרבי"
      ],
      [
-      "Tisha B'Av Day 15",
+      "ta11.20",
       "אלי עדתי והילילי"
      ],
      [
-      "Tisha B'Av Day 16",
+      "ta11.21",
       "בת עמי תייליל ביגוניה"
      ],
      [
-      "Tisha B'Av Day 17",
+      "ta11.22",
       "איך נוי חטאתי השמימה"
      ],
      [
-      "Tisha B'Av Day 18",
+      "ta11.23",
       "יהודה וישראל"
      ],
      [
-      "Tisha B'Av Day 19",
+      "ta11.24",
       "עיני עיני יורדה מים"
      ],
      [
-      "Tisha B'Av Day 20",
+      "ta11.25",
       "הרגת ביום אפך"
      ],
      [
-      "Tisha B'Av Day 21",
+      "ta11.26",
       "שומרון קול תתן מצאוני עוני"
      ],
      [
-      "Tisha B'Av Day 22",
-      "אלה אזכרה ונפשי עלי אשפכה"
+      "ta11.27",
+      "אלה אזכרה"
      ],
      [
-      "Tisha B'Av Day 23",
+      "ta11.28",
       "אמרה ציון מצאוני עוני"
      ],
      [
-      "Tisha B'Av Day 24",
+      "ta11.29",
       "לשכינה עלתה"
      ],
      [
-      "Tisha B'Av Day 25",
+      "ta11.30",
       "אללי לי אללי"
      ],
      [
-      "Tisha B'Av Day 26",
+      "ta11.31",
       "הנותן בים דרך"
      ],
      [
-      "Tisha B'Av Day 27",
+      "ta11.32",
       "עד אנה בכיה בציון ומספד"
      ],
      [
-      "Tisha B'Av Day 28",
+      "ta11.34",
       "קדיש"
      ],
      [
-      "Tisha B'Av Day 29",
-      "הוצאת ספר התורה"
+      "ta12",
+      "קריאת התורה"
      ],
      [
-      "Tisha B'Av Day 30",
-      "ספדי והילילי תורת יקותיאל"
+      "ta13",
+      "הפטרה"
      ],
      [
-      "Tisha B'Av Day 31",
-      "קומי וספדי תורה"
+      "ta14",
+      "אשרי"
+     ]
+    ]
+   },
+   {
+    "id": "mincha",
+    "he": "מנחה",
+    "parts": [
+     [
+      "ta16",
+      "דיני מנחה"
      ],
      [
-      "Tisha B'Av Day 32",
-      "קריאת התורה וסיום התפילה"
+      "ta17",
+      "סיום התפילה"
      ]
     ]
    }

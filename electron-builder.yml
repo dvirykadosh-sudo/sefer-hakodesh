@@ -12,15 +12,17 @@ files:
   - build/icon.png
   - build/icon.ico
   - "!**/*.map"
+  # קוד ה-Electron משתמש רק ב-Node; הספריות של האתר נמצאות בשרת העצמאי
+  - "!node_modules/**"
 
 asar: true
 
 # שרת ה-Next העצמאי מועתק ב-afterPack (electron-builder מסנן node_modules מ-extraResources)
 afterPack: scripts/after-pack.cjs
 
-# מסד הזרע — מחוץ ל-asar; מועתק בהפעלה הראשונה לתיקיית המשתמש
+# מסד הזרע (נקי, נבנה ב-prep-standalone) — מחוץ ל-asar; מועתק בהפעלה הראשונה לתיקיית המשתמש
 extraResources:
-  - from: prisma/dev.db
+  - from: .next/seed/dev.db
     to: seed/dev.db
 
 win:

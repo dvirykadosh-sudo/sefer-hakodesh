@@ -310,7 +310,7 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12יח");
+eq("changelog newest first", CHANGELOG[0].version, "12יט");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
@@ -870,8 +870,8 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("יד3 ספירה", [countOf(1, "מחלוקות"), countOf(3, "מחלוקות"), countOf(0, "תוצאות")], ["מחלוקת אחת", "3 מחלוקות", "0 תוצאות"]);
   const longPrayer = ("<b>ברוך</b> אתה ה׳ אלהינו מלך העולם. ".repeat(4) + "והכל יודוך: ").repeat(9) + "<small>הוראה</small> סוף (א: ב)";
   eq("יד4 פסקאות של תפילה ארוכה", [splitLong(longPrayer).length > 4, splitLong(longPrayer).join(" ") === longPrayer, splitLong(longPrayer).every((x) => (x.match(/<b>/g) ?? []).length === (x.match(/<\/b>/g) ?? []).length), splitLong("קצר: מאוד")], [true, true, true, ["קצר: מאוד"]]);
-  eq("יד6 מחזור לפי התאריך", ([["Elul", 1], ["Elul", 2], ["Elul", 29], ["Tishri", 1], ["Tishri", 5], ["Tishri", 10], ["Tishri", 11], ["Av", 9]] as [string, number][]).map(([m, d]) => machzorNow(m, d)?.id ?? null), [null, "selichot", "rosh-hashana", "rosh-hashana", "selichot", "yom-kippur", null, "tisha-beav"]);
-  eq("יד5 מחזורים", MACHZORIM.map((b) => [b.id, b.services.length, b.services.every((s) => s.parts.length > 0 && s.parts.every((p) => p[0] && p[1]))]), [["rosh-hashana", 11, true], ["yom-kippur", 9, true], ["selichot", 1, true], ["tisha-beav", 2, true]]);
+  eq("יד6 מחזור לפי התאריך", ([["Elul", 1], ["Elul", 2], ["Elul", 29], ["Tishri", 1], ["Tishri", 5], ["Tishri", 10], ["Tishri", 11], ["Tishri", 15], ["Nisan", 15], ["Tevet", 10], ["Av", 9]] as [string, number][]).map(([m, d]) => machzorNow(m, d)?.id ?? null), [null, "selichot", "rosh-hashana", "rosh-hashana", "selichot", "yom-kippur", null, "shalosh-regalim", "shalosh-regalim", "selichot", "tisha-beav"]);
+  eq("יד5 מחזורים", MACHZORIM.map((b) => [b.id, b.services.length, b.services.every((s) => s.parts.length > 0 && s.parts.every((p) => p[0] && p[1]))]), [["rosh-hashana", 11, true], ["yom-kippur", 10, true], ["shalosh-regalim", 13, true], ["selichot", 5, true], ["tisha-beav", 3, true]]);
   eq("יד2 ניקוי טקסט", [sanitizeHtml("א < ב"), sanitizeHtml("<b class=x>שלום</b><br/>")], ["א &lt; ב", "<b>שלום</b><br>"]);
   eq("יז-ע1 שבע עליות לכל 54 הפרשות, ברצף בלי פסוק חסר בגבולות", PARASHOT.map((p, n) => {
     const [key, l] = Object.entries(aliyotData as unknown as Record<string, number[][]>)[n];

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MachzorPage({ params }: Props) {
   const b = getMachzor((await params).id);
   if (!b) notFound();
-  const yomTov = b.id === "rosh-hashana" || b.id === "yom-kippur";
+  const yomTov = ["rosh-hashana", "yom-kippur", "shalosh-regalim"].includes(b.id);
   const one = b.services.length === 1;
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
@@ -35,6 +35,7 @@ export default async function MachzorPage({ params }: Props) {
           <li key={href} className="border-b border-line"><Link href={href} className="flex min-h-16 items-center justify-between gap-4 hover:text-accent"><span className="font-serif text-2xl font-bold">{he}</span>{n > 1 && <span className="shrink-0 text-sm text-muted">{n} חלקים</span>}</Link></li>
         ))}
       </ol>
+      {b.id === "shalosh-regalim" && <p className="mt-8 text-lg leading-relaxed text-muted">פסוקי דזמרה, קריאת שמע וברכותיה נמצאים <Link href="/siddur/shabbat-shacharit" className="text-accent underline underline-offset-4">בשחרית של שבת</Link>, וההגדה <Link href="/texts/haggadah" className="text-accent underline underline-offset-4">בדף משלה</Link>.</p>}
       <p className="mt-10"><OfflineBookButton bookHe={b.he} pages={[[`/machzor/${b.id}`, b.he], ...b.services.map((s): [string, string] => [`/machzor/${b.id}/${s.id}`, `${b.he}: ${s.he}`])]} /></p>
     </main>
   );

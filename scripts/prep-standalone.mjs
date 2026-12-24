@@ -1,7 +1,8 @@
 // מעתיק את הקבצים הסטטיים ואת public אל תיקיית ה-standalone, כדי שהשרת הנייד יגיש הכול.
 // רץ אחרי `next build` ולפני אריזת Electron.
-import { cpSync, existsSync, rmSync, readdirSync, realpathSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, rmSync, readdirSync, realpathSync } from "node:fs";
 import path from "node:path";
+import { createClient } from "@libsql/client";
 import { fileURLToPath } from "node:url";
 
 /**
@@ -46,11 +47,24 @@ const pubDst = path.join(standalone, "public");
 rmSync(pubDst, { recursive: true, force: true });
 cpSync(pubSrc, pubDst, { recursive: true });
 
-// ספריית ספרי הקודש (נקראת מהדיסק בזמן ריצה)
-const libSrc = path.join(root, "content", "library");
-if (existsSync(libSrc)) cpSync(libSrc, path.join(standalone, "content", "library"), { recursive: true });
+// הטקסטים שנקראים מהדיסק בזמן ריצה: ספרי הקודש, הסידור והמחזור, הספרים השמורים והמילון
+for (const dir of ["library", "siddur", "texts", "lashon"]) {
+  const from = path.join(root, "content", dir);
+  if (existsSync(from)) cpSync(from, path.join(standalone, "content", dir), { recursive: true });
+}
 
 // מחליפים symlinks בעותקים אמיתיים כדי שהאריזה תעבוד
 dereferenceSymlinks(standalone);
+
+// מסד הזרע לתוכנה: עותק של המסד המקומי עם המחלוקות בלבד, בלי חדרים, הצעות, יומנים ומטמון
+const seed = path.join(root, ".next", "seed", "dev.db");
+mkdirSync(path.dirname(seed), { recursive: true });
+copyFileSync(path.join(root, "prisma", "dev.db"), seed);
+const db = createClient({ url: `file:${seed.replace(/\\/g, "/")}` });
+for (const t of ["ChavrutaMessage", "ChavrutaRoom", "AuditLog", "Report", "Suggestion", "SefariaCache"]) await db.execute(`DELETE FROM "${t}"`);
+await db.execute("VACUUM");
+const { rows } = await db.execute('SELECT count(*) AS n FROM "Dispute"');
+db.close();
+if (!Number(rows[0].n)) { console.error("[prep-standalone] אין מחלוקות במסד: הריצו npm run db:seed"); process.exit(1); }
 
 console.log("[prep-standalone] הועתקו .next/static ו-public, וה-symlinks הוחלפו בעותקים ב-", path.relative(root, standalone));

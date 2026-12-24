@@ -20,6 +20,10 @@ export default async function CreditsPage() {
             </a>{" "}
             — הטקסטים, המפרשים, המילונים (ג׳סטרו, קליין, BDB), הנושאים ולוח הלימוד היומי, ברישיונות פתוחים.
           </li>
+          <li>
+            <a href="https://he.wikisource.org" className="underline" target="_blank" rel="noreferrer">ויקיטקסט</a>, סידור עדות המזרח במהדורת מרדכי שליח ציבור: מחזור יום הכיפורים, שלוש רגלים, הצומות ותשעה באב, ברישיון{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. חילקנו את הנוסח לפסקאות ולא שינינו בו מילה.
+          </li>
           <li>המהדורות הדיגיטליות שעליהן Sefaria נשענת — לכל טקסט מצוינת המהדורה שלו ב-Sefaria.</li>
         </ul>
       </InfoSection>

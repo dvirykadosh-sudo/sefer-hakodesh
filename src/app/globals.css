@@ -1118,6 +1118,7 @@ body:has([data-focus-bar]) main { padding-bottom: 5.5rem; }
 .sd-h { margin: 2.6em 0 .7em; text-align: center; font-size: 1.5em; font-weight: 700; line-height: 1.3; } section:first-child > .sd-h { margin-top: .4em; }
 .sd-h3 { margin: 1.6em 0 .5em; text-align: center; font-size: 1.15em; font-weight: 700; color: var(--accent); }
 .sd-ins { font-family: var(--font-sans); font-size: .58em; line-height: 1.6; color: var(--muted); } p[data-k="ins"] { line-height: 1.5; }
+.sd-kav { display: none; font-size: .55em; color: var(--muted); } [data-kav] .sd-kav { display: inline; }
 [data-ins="off"] .sd-ins { display: none; } [data-ins="off"] p[data-k="ins"] { display: none; }
 .sd-sm, p[data-sm] { font-size: .9em; } p[data-sm] .sd-sm { font-size: 1em; }
 .sd-amen { font-family: var(--font-sans); font-size: .62em; font-weight: 600; color: var(--accent); }

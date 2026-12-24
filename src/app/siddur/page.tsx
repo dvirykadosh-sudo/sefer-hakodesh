@@ -30,7 +30,7 @@ export default function SiddurPage() {
           <h1 className="font-serif text-5xl font-bold sm:text-7xl">סידור עדות המזרח</h1>
         </div>
         <form action="/siddur/search" role="search" className="flex w-full gap-2 sm:w-auto">
-          <input name="q" type="search" required minLength={2} placeholder="חיפוש בסידור" aria-label="חיפוש בסידור" className="min-h-12 min-w-0 flex-1 rounded-lg border px-4 text-lg" />
+          <input name="q" type="search" required minLength={2} placeholder="חיפוש בסידור ובמחזור" aria-label="חיפוש בסידור ובמחזור" className="min-h-12 min-w-0 flex-1 rounded-lg border px-4 text-lg" />
           <button className="press rounded-lg bg-accent px-6 font-semibold text-bg">חיפוש</button>
         </form>
       </div>
@@ -38,7 +38,7 @@ export default function SiddurPage() {
       <section className="mt-14">
         <h2 className="font-serif text-4xl font-bold">מחזור ומועדים</h2>
         <ul className="sd-shelf mt-5">
-          {[...MACHZORIM.map((b) => [`/machzor/${b.id}`, b.he, b.cover]), ["/siddur/prayers-for-three-festivals", "שלוש רגלים", "REGALIM"], ["/texts/haggadah", "הגדה של פסח", "HAGGADAH"]].map(([href, he, en]) => (
+          {[...MACHZORIM.map((b) => [`/machzor/${b.id}`, b.he, b.cover]), ["/texts/haggadah", "הגדה של פסח", "HAGGADAH"]].map(([href, he, en]) => (
             <li key={href}><Link href={href} className="group block text-center"><BookCover en={en} he={he} corpus="MACHSHAVA" group="נוסח עדות המזרח" className="!w-28 sm:!w-32" /><span className="mt-3 block text-balance font-serif text-lg font-bold group-hover:text-accent">{he}</span></Link></li>
           ))}
         </ul>

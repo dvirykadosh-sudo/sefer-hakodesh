@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:;" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;" />
 <title>ספר הקודש</title>
 <style>
   :root { color-scheme: dark; }
@@ -10,8 +10,8 @@
   html, body { height: 100%; }
   body {
     display: grid; place-items: center;
-    background: radial-gradient(120% 120% at 50% 35%, #241a10 0%, #14100B 55%, #0d0a06 100%);
-    color: #E2B65C; font-family: "Segoe UI", "Heebo", system-ui, sans-serif;
+    background: #0f1b35;
+    color: #f4efe3; font-family: "Segoe UI", system-ui, sans-serif;
     -webkit-user-select: none; user-select: none; overflow: hidden;
   }
   .wrap { text-align: center; }
@@ -23,10 +23,10 @@
     animation: float 3.2s ease-in-out infinite;
   }
   .book svg { width: 92px; height: 92px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.5)); }
-  h1 { font-size: 30px; font-weight: 800; letter-spacing: .5px; color: #F6D98A; }
-  p { margin-top: 10px; font-size: 15px; color: #c9a24a; opacity: .85; }
+  h1 { font-size: 30px; font-weight: 800; color: #f4efe3; }
+  p { margin-top: 10px; font-size: 15px; color: #b9c4dc; }
   .dots { margin-top: 22px; display: flex; gap: 9px; justify-content: center; }
-  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #E2B65C; opacity: .35; animation: pulse 1.2s ease-in-out infinite; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #a9cbff; opacity: .35; animation: pulse 1.2s ease-in-out infinite; }
   .dots i:nth-child(2) { animation-delay: .2s; }
   .dots i:nth-child(3) { animation-delay: .4s; }
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }

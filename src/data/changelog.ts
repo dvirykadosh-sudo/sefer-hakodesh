@@ -8,6 +8,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "12יט",
+    title: "מחזור לשלוש רגלים, וחיפוש במחזור",
+    items: [
+      { text: "מחזור לשלוש רגלים: קידוש, הלל, נטילת לולב, קריאת התורה, תיקון הטל והגשם, הושענות, הושענא רבה והקפות", href: "/machzor/shalosh-regalim" },
+      { text: "סליחות לארבעת הצומות: צום גדליה, עשרה בטבת, תענית אסתר ושבעה עשר בתמוז", href: "/machzor/selichot" },
+      { text: "החיפוש בסידור מוצא גם במחזורים, בסליחות ובקינות", href: "/siddur/search" },
+      { text: "יום הכיפורים, תשעה באב, חפץ חיים ובן איש חי נפתחים מיד", href: "/machzor" },
+      { text: "אפשרות להציג במחזור את כוונת השם, מתוך כפתור התצוגה", href: "/machzor/yom-kippur/neila" },
+    ],
+  },
+  {
     version: "12יח",
     title: "מחזור, סליחות ותפילה בטלפון",
     items: [

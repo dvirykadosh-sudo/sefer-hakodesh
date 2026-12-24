@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RetryButton from "@/components/RetryButton";
 import { LIVE_BOOKS } from "@/data/live-texts";
+import { localText } from "@/lib/local-texts";
 import { getLiveText } from "@/lib/sefaria";
 import { sefariaSiteUrl } from "@/lib/text-utils";
 
@@ -27,7 +28,8 @@ export default async function LivePartPage({ params }: Props) {
   const { book, part, i } = f;
   const refs = part[0].split("|").map((r) => `${book.en}, ${r}`);
   const ref = refs[refs.length - 1];
-  const got = await Promise.all(refs.map((r) => getLiveText(r))).catch(() => null);
+  const saved = localText(book.id, i);
+  const got = saved ? [saved] : await Promise.all(refs.map((r) => getLiveText(r))).catch(() => null);
   const data = got && { paragraphs: got.flatMap((g) => g.paragraphs), version: got[got.length - 1].version };
   const nav = (
     <nav aria-label="מעבר בין החלקים" className="no-print flex justify-between gap-3">
@@ -46,7 +48,7 @@ export default async function LivePartPage({ params }: Props) {
             {data.paragraphs.map((h, k) => <p key={k} dangerouslySetInnerHTML={{ __html: h }} />)}
           </div>
           <p className="mt-8 text-sm text-muted">
-            הטקסט נטען מ-<a href={sefariaSiteUrl(ref)} target="_blank" rel="noopener noreferrer" className="underline">Sefaria</a>. מהדורה: <bdi>{data.version}</bdi>.
+            {saved ? "הטקסט מתוך " : "הטקסט נטען מ-"}<a href={sefariaSiteUrl(ref)} target="_blank" rel="noopener noreferrer" className="underline">Sefaria</a>. מהדורה: <bdi>{data.version}</bdi>{saved && <>, רישיון <bdi>{saved.license}</bdi></>}.
           </p>
         </>
       ) : (

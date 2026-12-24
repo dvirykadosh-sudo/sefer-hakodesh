@@ -98,6 +98,11 @@ await check("סידור בטלפון: תוכן, גודל האות, מצב תפי
   if ((await p.evaluate(() => scrollY)) < 2000) throw new Error("לא חזר למקום");
   if (!/1\.1/.test(await p.locator("[data-siddur]").getAttribute("style"))) throw new Error("גודל האות לא נשמר");
 });
+await check("חיפוש בסידור ובמחזור", async (p) => {
+  await p.goto(`${BASE}/siddur/search?q=${encodeURIComponent("אל נורא עלילה")}`);
+  await p.locator('a[href*="/machzor/yom-kippur/neila#p1"]').click();
+  await p.getByRole("heading", { level: 1, name: "נעילה" }).waitFor();
+});
 await check("מצפן: חיישן מדומה", async (p) => {
   await p.goto(`${BASE}/compass`);
   await p.getByRole("button", { name: "הפעלת המצפן" }).click();

@@ -7,6 +7,7 @@ import FloatingLetters from "@/components/fun/FloatingLetters";
 import { getDailyLearning } from "@/lib/sefaria";
 import { PARASHOT } from "@/data/parashot";
 import { disputesInParasha } from "@/lib/dispute-extras";
+import { within } from "@/lib/within";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "מפת מחלוקות", description: "מחלוקות המפרשים על התנ״ך, המשנה והתלמוד — מי אומר מה, מה ההבדל המעשי, וכיצד נפסקה ההלכה." };
@@ -15,7 +16,7 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const [disputes, featuredId] = await Promise.all([getAllDisputes(), getFeaturedDisputeId()]);
   // פרשת השבוע (מלוח Sefaria) — והמחלוקות הממופות בה. בלי רשת: פשוט לא מוצג
-  const parashaHe = await getDailyLearning()
+  const parashaHe = await within(getDailyLearning(), 3000)
     .then((d) => d.items.find((i) => i.titleEn === "Parashat Hashavua")?.displayHe ?? null)
     .catch(() => null);
   // פרשות מחוברות ("ויקהל-פקודי") — שתיהן

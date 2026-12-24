@@ -3,6 +3,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getDailyLearning } from "@/lib/sefaria";
 import { addDays, gregDate, inRange, monthDays, parseIso, todayIso } from "@/lib/halacha-days";
+import { within } from "@/lib/within";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "הלכה יומית — לוח החודש" };
@@ -17,7 +18,7 @@ export default async function HalachaMonthPage({ searchParams }: Props) {
   const rows = await Promise.all(
     days.map(async (iso) => {
       try {
-        const d = await getDailyLearning(parseIso(iso)!);
+        const d = await within(getDailyLearning(parseIso(iso)!), 15_000);
         return { iso, text: d.items.find((i) => i.titleEn === "Halakhah Yomit")?.displayHe ?? "—" };
       } catch {
         return { iso, text: "לא נטען" };

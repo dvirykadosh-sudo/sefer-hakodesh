@@ -6,6 +6,7 @@ import ConfettiLink from "@/components/fun/ConfettiLink";
 import { disputesOnDaf } from "@/lib/dispute-extras";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
+import { within } from "@/lib/within";
 
 const DAILY_LABELS: Record<string, string> = {
   "Parashat Hashavua": "פרשת השבוע",
@@ -33,7 +34,7 @@ export default async function DafYomiCard() {
   let parasha: string | null = null;
   let dafDisputes = 0;
   try {
-    const d = await getDailyLearning();
+    const d = await within(getDailyLearning(), 12_000);
     daf = d.dafYomi;
     parasha = d.items.find((i) => i.titleEn === "Parashat Hashavua")?.displayHe ?? null;
     const base = daf?.studyRef ? parseUrlRef(daf.studyRef)?.base : null;

@@ -91,6 +91,12 @@ async function main() {
       !(res.headers.get("content-type") ?? "").includes("text/html")
     )
       continue;
+    // דף לימוד עונה מיד ומזרים את המפרשים מ-Sefaria; במטמון ריק הגוף עלול להימשך יותר מ-30 שניות.
+    // הסטטוס כבר נבדק, ולכן לא מחכים לגוף (הקישורים בו הם לדפי לימוד נוספים, שנבדקים ממילא רק במדגם)
+    if (/^\/(study|compare)\//.test(path)) {
+      await res.body?.cancel().catch(() => undefined);
+      continue;
+    }
     for (const link of extractLinks(await res.text())) {
       const p = link.split("?")[0];
       if (SKIP.test(p) || seen.has(link)) continue;

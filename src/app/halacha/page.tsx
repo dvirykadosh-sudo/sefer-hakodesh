@@ -5,6 +5,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getDailyLearning, getRawText, buildSegments } from "@/lib/sefaria";
 import { studyHref } from "@/lib/refs";
 import { addDays, gregDate, hebrewDate, inRange, parseIso, todayIso } from "@/lib/halacha-days";
+import { within } from "@/lib/within";
 
 type Props = { searchParams: Promise<{ date?: string }> };
 export const dynamic = "force-dynamic";
@@ -35,11 +36,11 @@ export default async function HalachaPage({ searchParams }: Props) {
   let failed = false;
   let heRef = "";
   try {
-    const d = await getDailyLearning(date);
+    const d = await within(getDailyLearning(date), 12_000);
     item = d.items.find((i) => i.titleEn === "Halakhah Yomit") ?? null;
     others = d.items.filter((i) => i.titleEn !== "Halakhah Yomit" && OTHER_LABELS[i.titleEn]);
     if (item?.url) {
-      const raw = await getRawText(item.url);
+      const raw = await within(getRawText(item.url), 12_000);
       heRef = raw.heRef ?? "";
       segments = buildSegments(raw, item.url).segments.map((s) => ({ n: s.n, label: s.label, html: s.html }));
     }

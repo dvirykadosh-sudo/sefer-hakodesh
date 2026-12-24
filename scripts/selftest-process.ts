@@ -1,3 +1,4 @@
+import { within } from "../src/lib/within";
 /**
  * בדיקת צנרת Sefaria מול הקלטות אמיתיות (fixtures/http, הוקלטו מ-Sefaria עם SEFARIA_RECORD=1) — ללא רשת.
  *   npx tsx scripts/selftest-process.ts
@@ -80,6 +81,10 @@ function check(name: string, fn: () => void) {
     assert.ok(d.dafYomi?.studyRef);
     for (const i of d.items) assert.ok(i.studyRef, i.titleEn);
   });
+
+  const quick = await within(Promise.resolve(7), 1000);
+  const slow = await within(new Promise((r) => setTimeout(r, 300)), 20).then(() => "הגיע", () => "נדחה");
+  check("תקרת המתנה לנתון חיצוני", () => assert.deepEqual([quick, slow], [7, "נדחה"]));
 
   console.log(`\n✓ ${passed} בדיקות עברו`);
 })().catch((e) => {

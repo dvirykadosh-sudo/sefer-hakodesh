@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { getDailyLearning } from "@/lib/sefaria";
+import { within } from "@/lib/within";
 
 /** כרטיס "הלכה יומית" בדף הבית — ההלכה של היום + קישור לעמוד המלא (לוח, ימים אחרים) */
 export default async function HalachaYomitCard() {
   let ref: string | null = null;
   try {
-    ref = (await getDailyLearning()).items.find((i) => i.titleEn === "Halakhah Yomit")?.displayHe ?? null;
+    ref = (await within(getDailyLearning(), 12_000)).items.find((i) => i.titleEn === "Halakhah Yomit")?.displayHe ?? null;
   } catch {
     ref = null;
   }

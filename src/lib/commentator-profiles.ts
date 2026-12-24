@@ -1,6 +1,7 @@
 import "server-only";
 // פרופיל מפרש = נתוני המסד (מחלוקות) + נתוני Sefaria (ביוגרפיה, שנים, מקומות).
 
+import { within } from "./within";
 import { getAuthor, type AuthorProfile } from "./sefaria";
 import { APPROX_YEARS, classifyCommentator, topicForCommentator, type Era } from "./commentators";
 import { getAllDisputes, getCommentatorList } from "./disputes-server";
@@ -41,9 +42,11 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R
 
 export async function getCommentatorProfiles(): Promise<CommentatorProfile[]> {
   const list = await getCommentatorList();
+  // תקרה לכל הרשימה יחד: מי שלא הגיע בזמן מוצג בלי פרופיל, ויופיע בטעינה הבאה
+  const deadline = Date.now() + 10_000;
   return mapLimit(list, 4, async (c) => {
     const topic = topicForCommentator(c.slug);
-    const profile = topic ? await getAuthor(topic).catch(() => null) : null;
+    const profile = topic ? await within(getAuthor(topic), Math.max(50, deadline - Date.now())).catch(() => null) : null;
     return { ...c, profile, years: yearsOf(c.slug, profile) };
   });
 }
@@ -64,7 +67,7 @@ export async function getCommentatorPage(slug: string): Promise<CommentatorPage 
   const list = await getCommentatorList();
   const c = list.find((x) => x.slug === slug);
   const topic = topicForCommentator(slug);
-  const profile = topic ? await getAuthor(topic).catch(() => null) : null;
+  const profile = topic ? await within(getAuthor(topic), 5000).catch(() => null) : null;
   if (!c && !profile) return null;
   const all = await getAllDisputes();
   const entries: CommentatorPage["entries"] = [];

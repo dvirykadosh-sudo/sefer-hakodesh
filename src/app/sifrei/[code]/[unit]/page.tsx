@@ -6,6 +6,8 @@ import { ogImage } from "@/lib/og";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Aliyot from "@/components/sifrei/Aliyot";
+import { aliyotOf } from "@/lib/aliyot";
 import RichText from "@/components/sifrei/RichText";
 import UnitReader, { type TocItem } from "@/components/sifrei/UnitReader";
 import Dedication from "@/components/sifrei/Dedication";
@@ -117,6 +119,12 @@ export default async function SifrUnitPage({ params }: Props) {
                 <li key={e.i}><p>{e.m}</p><a href={`#b${e.i}`}>{e.t}</a></li>
               ))}
             </ol>
+          </section>
+        )}
+        {parasha && (
+          <section aria-labelledby="u-al">
+            <h2 id="u-al" className="mb-4 font-serif text-2xl font-bold">שבע העליות</h2>
+            <Aliyot id={`${b.code}/${parasha.id}`} he={parasha.he} en={b.en} list={aliyotOf(b.code, parasha.id)} />
           </section>
         )}
         {questions.length > 1 && (

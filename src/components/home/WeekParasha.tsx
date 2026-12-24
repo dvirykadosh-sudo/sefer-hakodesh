@@ -14,7 +14,7 @@ export default async function WeekParasha() {
   return (
     <section aria-labelledby="home-week" className="border-t border-line" data-home-parasha>
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:grid-cols-[auto_1fr] sm:gap-16 sm:py-24">
-        <Link href={base} className="cov cov-p mx-auto block w-56 sm:w-72" aria-label={`פרשת ${w.p.he}`}>
+        <Link href="/week" className="cov cov-p mx-auto block w-56 sm:w-72" aria-label={`פרשת ${w.p.he}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={w.p.cover} srcSet={`${smallCover(w.p.cover)} 320w, ${w.p.cover} 720w`} sizes="288px" alt="" width={720} height={1080} loading="lazy" />
         </Link>
@@ -27,7 +27,8 @@ export default async function WeekParasha() {
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={base} className="press rounded-lg bg-accent px-6 py-3 font-semibold text-bg">לכל המאמרים על הפרשה</Link>
+            <Link href="/week" className="press rounded-lg bg-accent px-6 py-3 font-semibold text-bg">עליות, הפטרה ושיחה לשולחן</Link>
+            <Link href={base} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">לכל המאמרים</Link>
             {en && <Link href={studyHref(`${en}.${w.p.from[0]}.${w.p.from[1]}`)} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">הפסוקים והמפרשים</Link>}
           </div>
         </div>

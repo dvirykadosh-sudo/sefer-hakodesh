@@ -200,6 +200,34 @@ await check("מאמרים על פסוק: בחירה בטופס", async (p) => {
   await p.getByRole("heading", { level: 1, name: /דברים ו/ }).waitFor();
 });
 
+await check("דף השבוע: עליות, סימון, הדפסה, כרטיס ופיד", async (p) => {
+  await p.goto(`${BASE}/week`);
+  const week = await p.locator("[data-week]").count();
+  if (!week) await p.getByRole("link", { name: "בחירת פרשה לפי ספר" }).waitFor(); // שבת של חג
+  else {
+    const box = p.getByRole("checkbox", { name: "ראשון, תרגום" }).first();
+    await box.check();
+    await p.getByText("סימנתם 1 מתוך 21 קריאות").first().waitFor();
+    await p.reload();
+    await p.getByText("סימנתם 1 מתוך 21 קריאות").first().waitFor();
+    const [dl] = await Promise.all([p.waitForEvent("download"), p.locator("[data-week-card]").first().click()]);
+    if (!/^shabbat-shalom-/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
+    await p.emulateMedia({ media: "print" });
+    if (!(await p.locator(".wk-print").isVisible()) || (await p.locator("[data-week]").first().isVisible())) throw new Error("ההדפסה");
+  }
+  const feed = await p.request.get(`${BASE}/week/feed.xml`);
+  if (!feed.ok() || !(await feed.text()).includes("<rss")) throw new Error("הפיד");
+});
+await check("טלפון: סרגל תחתון בדפי בחירה בלבד", async (p) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto(`${BASE}/`);
+  await p.getByRole("button", { name: "דלג", exact: true }).click();
+  await p.locator("[data-tabbar]").getByRole("link", { name: "סידור" }).click();
+  await p.waitForURL(/\/siddur$/);
+  if ((await p.locator("[data-tabbar] a[aria-current]").innerText()).trim() !== "סידור") throw new Error("סימון הלשונית");
+  await p.goto(`${BASE}/study/Genesis.1`);
+  if (await p.locator("[data-tabbar]").count()) throw new Error("הסרגל מופיע במסך הלימוד");
+});
 await check("כריכות אמיתיות: ספרייה, תצוגה מלאה, קיר וטפט", async (p) => {
   await p.goto(`${BASE}/book/Genesis`);
   await p.waitForFunction(() => document.querySelector("[data-cover-zoom] img")?.naturalWidth >= 200);

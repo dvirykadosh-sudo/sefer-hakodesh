@@ -265,6 +265,22 @@ export async function getDailyLearning(date?: Date): Promise<DailyLearning> {
   };
 }
 
+export interface WeekReading {
+  parasha: string;
+  haftarah: { he: string; studyRef: string | null; sephardi: boolean } | null;
+}
+
+/** פרשת השבוע וההפטרה לפי הקריאה בארץ ישראל ומנהג הספרדים */
+export async function getWeekReading(): Promise<WeekReading> {
+  const raw = await getJson<{ calendar_items?: RawCalendarItem[] }>(`${SEFARIA_BASE}/api/calendars?timezone=Asia/Jerusalem&diaspora=0&custom=sephardi`);
+  const find = (en: string) => raw.calendar_items?.find((i) => i.title?.en === en || i.title?.en?.startsWith(`${en} (`));
+  const h = find("Haftarah");
+  return {
+    parasha: find("Parashat Hashavua")?.displayValue?.he ?? "",
+    haftarah: h?.displayValue?.he && h.url ? { he: h.displayValue.he, studyRef: sefariaUrlToStudyRef(h.url), sephardi: /\(ס\)/.test(h.title?.he ?? "") } : null,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // טיפוסים
 // ---------------------------------------------------------------------------

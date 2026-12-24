@@ -20,6 +20,7 @@ import GlobalPrefs from "@/components/ui/GlobalPrefs";
 import WeeklyDisputeNudge from "@/components/disputes/WeeklyDispute";
 import FocusTrap from "@/components/ui/FocusTrap";
 import BackToTop from "@/components/ui/BackToTop";
+import TabBar from "@/components/ui/TabBar";
 import OnlineStatus from "@/components/ui/OnlineStatus";
 import InstallPrompt from "@/components/ui/InstallPrompt";
 import { siteUrl } from "@/lib/site";
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <div id="content">{children}</div>
         <SiteFooter />
+        <TabBar />
         <ReminderWatcher />
         <SuggestionWatcher />
         <KeyboardHelp />

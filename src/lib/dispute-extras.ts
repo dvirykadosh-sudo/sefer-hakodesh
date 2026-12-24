@@ -54,6 +54,7 @@ export function disputesToCsv(list: DisputeDTO[]): string {
   return "﻿" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\n");
 }
 
+export const xmlEscape = (s: string) => xml(s);
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** RSS 2.0 של המחלוקות (החדשות קודם, אם יש createdAt) */

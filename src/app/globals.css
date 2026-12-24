@@ -1241,3 +1241,30 @@ a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body, button:hover > .lb .lb-b
 @keyframes card-turn { from { transform: perspective(1200px) rotateY(-70deg); opacity: .3; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .card-turn { animation: none; } }
 .reduce-motion .card-turn { animation: none; }
+
+/* ═══ סרגל תחתון בטלפון ═══ */
+.tabbar { display: none; }
+@media (max-width: 767px) {
+  .tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 35; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar a { display: grid; justify-items: center; align-content: center; gap: .15rem; min-height: 3.6rem; color: var(--muted); font-size: .8rem; }
+  .tabbar a svg { font-size: 1.35rem; }
+  .tabbar a[aria-current] { color: var(--accent); font-weight: 700; }
+  body:has(.tabbar) { padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+}
+@media print { body:has(.tabbar) { padding-bottom: 0; } }
+
+/* דף לשולחן שבת, להדפסה בעמוד אחד */
+.wk-print { display: none; }
+@media print {
+  .wk-print { display: block; font-family: var(--font-serif); font-size: 12.5pt; line-height: 1.5; color: #000; }
+  .wk-top { display: flex; align-items: center; gap: 1.6rem; padding-bottom: 1rem; border-bottom: 1.5px solid #8a6a26; } .wk-top img { width: 4.2cm; border-radius: 3px; }
+  .wk-top h2 { font-size: 32pt; font-weight: 700; line-height: 1.1; } .wk-top p { margin-top: .5rem; font-size: 13pt; }
+  .wk-print h3 { margin: 1.1rem 0 .4rem; font-size: 16pt; font-weight: 700; break-after: avoid; } .wk-print li { margin-bottom: .4rem; break-inside: avoid; }
+  .wk-print ol { list-style: decimal; padding-inline-start: 1.4rem; } .wk-foot { margin-top: 1.2rem; text-align: center; color: #555; }
+}
+
+/* בטלפון: הירח והשמש קטנים ומעל השורה הראשונה, כדי שלא יכסו את הטקסט */
+@media (max-width: 767px) {
+  .sky-moon { width: 2.6rem; top: .5rem; left: 5%; }
+  .sky-sun { width: 2.4rem; top: .8rem; left: 6%; box-shadow: 0 0 0 .5rem rgb(255 243 201 / .3), 0 0 40px 14px rgb(255 240 180 / .5); }
+}

@@ -1,3 +1,5 @@
+import aliyotData from "../src/data/aliyot.json";
+import { shnayimCount, toggleShnayim } from "../src/lib/aliyot";
 import { condOf, serviceNow, siddurDay } from "../src/lib/siddur-day";
 import { bearingTo, distanceKm, turn, windOf } from "../src/lib/compass";
 import { CITIES as SD_CITIES } from "../src/lib/zmanim";
@@ -864,6 +866,13 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("יד1 כתובת להגבלת קצב", [clientIp(new Headers({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" }), false), clientIp(new Headers({ "cf-connecting-ip": "3.3.3.3", "x-forwarded-for": "1.1.1.1" }), true), clientIp(new Headers(), false)], ["2.2.2.2", "3.3.3.3", "local"]);
   eq("יד3 ספירה", [countOf(1, "מחלוקות"), countOf(3, "מחלוקות"), countOf(0, "תוצאות")], ["מחלוקת אחת", "3 מחלוקות", "0 תוצאות"]);
   eq("יד2 ניקוי טקסט", [sanitizeHtml("א < ב"), sanitizeHtml("<b class=x>שלום</b><br/>")], ["א &lt; ב", "<b>שלום</b><br>"]);
+  eq("יז-ע1 שבע עליות לכל 54 הפרשות, ברצף בלי פסוק חסר בגבולות", PARASHOT.map((p, n) => {
+    const [key, l] = Object.entries(aliyotData as unknown as Record<string, number[][]>)[n];
+    const ok = l.length === 7 && l[0].slice(0, 2).join() === p.start.join() && l[6].slice(2).join() === p.end.join() && l.every(([c, v], i) => !i || (c === l[i - 1][2] ? v === l[i - 1][3] + 1 : c === l[i - 1][2] + 1 && v === 1));
+    return ok ? "" : key;
+  }).filter(Boolean), []);
+  const marked = toggleShnayim(toggleShnayim({}, "gn/noach", 2, 4), "gn/noach", 2, 1);
+  eq("יז-ע2 סימון שניים מקרא ואחד תרגום", [marked["gn/noach"], shnayimCount(marked["gn/noach"]), shnayimCount(toggleShnayim(marked, "gn/noach", 2, 4)["gn/noach"]), shnayimCount(undefined)], [[0, 0, 5, 0, 0, 0, 0], 2, 1, 0]);
   const seeds = [...SEED_ALL];
   eq("יג13 לכל מחלוקת יש מדריך עם תשובה לכל שיטה", seeds.filter((d) => { const g = guideFor(d.topic); return !g || g.answers.length !== d.positions.length; }).map((d) => d.topic), []);
 }

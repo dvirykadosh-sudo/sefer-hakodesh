@@ -16,6 +16,8 @@ export function sanitizeHtml(html: string): string {
       const closing = tag.startsWith("</");
       return name.toLowerCase() === "br" ? "<br>" : `<${closing ? "/" : ""}${name.toLowerCase()}>`;
     })
+    // מה שנשאר ואינו תגית מותרת (תגית לא סגורה, או כזו שנוצרה מהסרת תגית שבתוכה) הופך לטקסט
+    .replace(/<(?!\/?(?:b|strong|i|em|br|big|small|u)>)/g, "&lt;")
     .replace(/&(?:nbsp|thinsp|ensp|emsp);/g, " ")
     .replace(/\s+/g, " ")
     .trim();

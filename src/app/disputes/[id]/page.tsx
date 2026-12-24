@@ -1,4 +1,5 @@
 import Icon from "@/components/ui/Icon";
+import JsonLd from "@/components/ui/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -49,10 +50,7 @@ export default async function DisputePage({ params }: Props) {
   const history = await disputeHistory(d.id);
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+      <JsonLd data={{
             "@context": "https://schema.org",
             "@type": "Article",
             headline: d.topic,
@@ -62,9 +60,7 @@ export default async function DisputePage({ params }: Props) {
             about: d.heRef,
             mentions: d.positions.flatMap((p) => p.holders.map((h) => ({ "@type": "Person", name: h.nameHe }))),
             ...(d.createdAt ? { datePublished: d.createdAt } : {}),
-          }),
-        }}
-      />
+          }} />
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { href: studyHref(d.ref), label: d.heRef }, { label: d.topic }]} />
       <h1 className="orn-h mt-3 font-serif text-3xl font-bold">
         מחלוקת ב{d.heRef}

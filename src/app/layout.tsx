@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import JsonLd from "@/components/ui/JsonLd";
 import { ogImage, SPLASH } from "@/lib/og";
 import "./fonts.css";
 import "./globals.css";
@@ -51,19 +52,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://www.sefaria.org" />
       </head>
       <body className="min-h-screen">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+        <JsonLd data={{
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "ספר הקודש",
               url: siteUrl(),
               inLanguage: "he",
               potentialAction: { "@type": "SearchAction", target: `${siteUrl()}/ask?q={search_term_string}`, "query-input": "required name=search_term_string" },
-            }),
-          }}
-        />
+            }} />
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:font-bold focus:text-bg">
           דילוג לתוכן
         </a>

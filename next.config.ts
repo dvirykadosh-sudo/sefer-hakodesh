@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
     "/": ["./content/library/**/*", "./content/siddur/*"],
     "/sitemaps/**": ["./content/library/**/*", "./content/siddur/*"],
     "/api/lashon": ["./content/lashon/*"],
+    "/chok": ["./content/chok/*"],
     "/siddur/**": ["./content/siddur/*"],
     "/machzor/**": ["./content/siddur/*"],
     "/texts/**": ["./content/texts/*"],

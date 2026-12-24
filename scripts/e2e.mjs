@@ -450,6 +450,25 @@ await check("עלון אישי, מילון, הכנה למבחן וחבילות �
   await p.getByText("סידור ליום חול: הכול שמור במכשיר.").waitFor({ timeout: 30000 });
 });
 
+await check("חק לישראל, בוחן בשער, מעקב מצוות ובינגו", async (p) => {
+  await p.goto(`${BASE}/chok?p=vayetze&d=1`);
+  if ((await p.locator("[data-part]").count()) !== 4) throw new Error("חסרים חלקים בחק");
+  await p.locator('[data-part="torah"]').getByRole("checkbox").check();
+  await p.locator("[data-chok-state]").getByText("למדתם 1 מתוך 4").waitFor();
+  await p.reload();
+  await p.locator("[data-chok-state]").getByText("למדתם 1 מתוך 4").waitFor();
+  await p.goto(`${BASE}/gates/kings`);
+  const z = p.locator("[data-pick-quiz]");
+  await z.getByRole("button", { name: "התחלה" }).click();
+  await z.locator("li button").first().click();
+  await z.getByRole("button", { name: "לשאלה הבאה" }).waitFor();
+  await p.goto(`${BASE}/mitzvot`);
+  await p.locator("[data-mitzvot]").getByRole("checkbox").first().check();
+  await p.locator("[data-known]").getByText("למדתם 1").waitFor();
+  await p.goto(`${BASE}/teach/bingo`);
+  if ((await p.locator("[data-bingo] ul.grid").count()) !== 6) throw new Error("חסרים לוחות");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

@@ -51,6 +51,7 @@ import { omerDay as omerToday, prayerNotes } from "../src/lib/hebrew-year";
 import SA from "../src/data/sa-topics.json";
 import { shareOut } from "../src/lib/siyum-share";
 import { reviewPlan } from "../src/lib/review-plan";
+import { bingo, choices } from "../src/lib/quiz-build";
 import OMER from "../src/data/omer.json";
 import PS119 from "../src/data/ps119.json";
 import { nextFast, nextHoliday as holidayDate } from "../src/lib/holidays";
@@ -360,6 +361,14 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("shulchan arukh topics end", SA.map((b) => b.t[b.t.length - 1][2]), [697, 402, 178, 427]);
   eq("siyum shares are even", shareOut([["א", 5], ["ב", 3]], 3).map((p) => p.map((x) => `${x.he}${x.from}-${x.to}`).join()), ["א1-2", "א3-5", "ב1-3"]);
   eq("review plan", [reviewPlan([1, 2, 3, 4], "2027-01-01", "2027-01-04").map((d) => d.units.length), reviewPlan([1, 2], "2027-01-01", "2027-01-08").length, reviewPlan([1], "2027-01-02", "2027-01-02").length], [[2, 2, 0], 3, 0]);
+  {
+    const days = ["gn-bereshit", "gn-vayetze", "nu-balak", "dt-vezot-haberacha"].map((f) => JSON.parse(fs.readFileSync(`content/chok/${f}.json`, "utf8")).days);
+    eq("chok: verses per day", days.map((d) => d.slice(0, 5).map((x: { torah: { v: unknown[] } }) => x.torah.v.length)), days.map((_, i) => (i === 3 ? days[3].slice(0, 5).map((x: { torah: { v: unknown[] } }) => x.torah.v.length) : [6, 4, 5, 6, 5])));
+    eq("chok: documented places", [days[1][0].ketu.v[0].slice(0, 2), days[2][3].ketu.v[0].slice(0, 2), days[2][0].mish.t, days[2][0].mish.c], [[6, 17], [91, 8], "Sheviit", 7]);
+    const c = choices(Array.from({ length: 9 }, (_, i) => ({ q: "q" + i, a: "a" + i })), 5, "x");
+    eq("choices", [c.length, c.every((x) => new Set(x.o).size === 4 && x.o.includes(x.a))], [5, true]);
+    eq("bingo", [bingo(["a", "b"], 2, "x").length, bingo(Array.from({ length: 20 }, (_, i) => String(i)), 3, "x").map((b) => new Set(b).size)], [0, [16, 16, 16]]);
+  }
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }

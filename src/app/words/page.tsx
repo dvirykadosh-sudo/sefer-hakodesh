@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import PupilWords from "@/components/school/PupilWords";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import WORDS from "@/data/pupil-words.json";
-import { heRefFromUrl } from "@/lib/refs";
+import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 import { softName } from "@/lib/puzzles";
 
 const description = "מילים קשות מהתורה, הסבר פשוט ופסוק לדוגמה. חיפוש, כרטיסיות ורשימה להדפסה.";
 export const metadata: Metadata = { title: "מילון לתלמיד", description, openGraph: { title: "מילון לתלמיד", description } };
 
 export default function WordsPage() {
-  const list = (WORDS as [string, string, string, string, number, number][]).map(([w, x, v, b, c, n]) => ({ w, x, v: softName(v), u: `/study/${b}.${c}.${n}`, r: heRefFromUrl(`${b}.${c}.${n}`) }));
+  const list = (WORDS as [string, string, string, string, number, number][]).map(([w, x, v, b, c, n]) => ({ w, x, v: softName(v), u: `/study/${b}.${c}.${n}`, r: `${heRefFromUrl(`${b}.${c}`)}, ${toHebrewNumeral(n)}` }));
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <div className="no-print"><Breadcrumbs items={[{ href: "/learn", label: "לתלמידים" }, { label: "מילון לתלמיד" }]} /></div>

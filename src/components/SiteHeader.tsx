@@ -74,6 +74,7 @@ const MORE_PAGES = [
   { href: "/shulchan-arukh", label: "ארון ההלכה", icon: "books" },
   { href: "/topics", label: "אנציקלופדיית נושאים", icon: "tag" },
   { href: "/siyum-together", label: "סיום משותף", icon: "people" },
+  { href: "/chok", label: "חק לישראל", icon: "book" },
   { href: "/cycles", label: "מחזורי הלימוד", icon: "repeat" },
   { href: "/daily", label: "לימוד לכל זמן ביום", icon: "clock" },
   { href: "/dvar", label: "דבר תורה מוכן", icon: "book" },

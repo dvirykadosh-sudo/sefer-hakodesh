@@ -1392,3 +1392,5 @@ a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body, button:hover > .lb .lb-b
   html, body, body > div { min-height: 0 !important; } body { padding-bottom: 0 !important; }
   [data-board] { max-width: none; margin: 0; } [data-board] section p { font-size: 13pt; line-height: 1.4; } [data-board] .grid { grid-template-columns: repeat(3, 1fr); gap: 4mm; } [data-board] section { padding: 4mm; break-inside: avoid; } [data-board] dl, [data-board] ul { font-size: 11pt; line-height: 1.5; } [data-board] .lg\:row-span-2 { grid-row: span 2; }
 }
+.chok .text-source { font-size: var(--chok, 1.5rem); line-height: 1.9; }
+@media print { .chok .text-source { font-size: 13pt; line-height: 1.6; } }

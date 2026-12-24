@@ -25,7 +25,7 @@ export default async function CyclesPage({ searchParams }: { searchParams: Promi
       <nav aria-label="מעבר בין ימים" className="mt-5 flex flex-wrap gap-3"><Link className={A} href={`/cycles?date=${addDays(iso, -1)}`}>היום הקודם</Link>{iso !== today && <Link className={A} href="/cycles">היום</Link>}<Link className={A} href={`/cycles?date=${addDays(iso, 1)}`}>היום הבא</Link></nav>
       {items.length ? <ul className="mt-6" data-cycles>{items.map((i) => <li key={i.titleEn + i.url} className="border-b border-line py-6"><h2 className="font-serif text-2xl font-bold">{HE[i.titleEn][0]}</h2><p className="text-muted">{HE[i.titleEn][1]}</p><Link href={studyHref(i.studyRef!)} className="inline-flex min-h-11 items-center text-xl text-accent underline underline-offset-4">{i.displayHe}</Link></li>)}</ul>
         : <p role="alert" className="mt-8 rounded-2xl border border-line bg-surface p-6 text-lg">לוח הלימוד לא נטען כרגע. אפשר לנסות שוב בעוד כמה דקות.</p>}
-      <p className="mt-8 flex flex-wrap gap-x-8 text-lg">{[["/plans", "תוכנית לימוד אישית"], ["/siyum-together", "סיום משותף"], ["/teach/year", "לוח שנת הלימודים"]].map(([u, t]) => <Link key={u} href={u} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{t}</Link>)}</p>
+      <p className="mt-8 flex flex-wrap gap-x-8 text-lg">{[["/chok", "חק לישראל"], ["/plans", "תוכנית לימוד אישית"], ["/siyum-together", "סיום משותף"], ["/teach/year", "לוח שנת הלימודים"]].map(([u, t]) => <Link key={u} href={u} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{t}</Link>)}</p>
     </main>
   );
 }

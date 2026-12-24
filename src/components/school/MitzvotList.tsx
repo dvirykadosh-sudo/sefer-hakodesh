@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { createLocalStore } from "@/lib/local-store";
 import { kindHe, type Mitzva } from "@/lib/mitzvot";
 import { hebNumeral } from "@/lib/story-labels";
 
 const BOOKS: [string, string][] = [["Genesis", "בראשית"], ["Exodus", "שמות"], ["Leviticus", "ויקרא"], ["Numbers", "במדבר"], ["Deuteronomy", "דברים"]];
 const he = (b: string) => BOOKS.find((x) => x[0] === b)?.[1] ?? b;
 const STEP = 40;
+const learned = createLocalStore<string[]>("sefer:mitzvot", [], (r) => (Array.isArray(r) ? r.filter((x): x is string => typeof x === "string") : []));
 
 export default function MitzvotList({ list }: { list: Mitzva[] }) {
+  const known = learned.use();
   const [q, setQ] = useState(""), [kind, setKind] = useState(""), [book, setBook] = useState(""), [max, setMax] = useState(STEP);
   const hits = useMemo(() => {
     const words = q.trim().split(/\s+/).filter(Boolean);
@@ -25,12 +28,14 @@ export default function MitzvotList({ list }: { list: Mitzva[] }) {
         <label>חומש<select className={box} value={book} onChange={(e) => { setBook(e.target.value); setMax(STEP); }}><option value="">הכול</option>{BOOKS.map(([b, h]) => <option key={b} value={b}>{h}</option>)}</select></label>
       </div>
       <p className="mt-4 text-muted" role="status">{hits.length === 1 ? "מצווה אחת" : `${hits.length} מצוות`}</p>
+      <p className="no-print mt-1 text-lg" data-known>למדתם {known.length} מתוך {list.length} מצוות.</p>
       <ul className="mt-2" data-mitzvot>
         {hits.slice(0, max).map((m) => (
           <li key={m.k + m.n} className="break-inside-avoid border-b border-line py-5">
             <p className="text-accent">{kindHe(m)} {hebNumeral(m.n)}</p>
             <p className="mt-1 font-serif text-xl leading-relaxed">{m.t}</p>
             {m.b && <Link href={`/study/${m.b}.${m.c}.${m.v}`} prefetch={false} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{he(m.b)} {hebNumeral(m.c!)}, {hebNumeral(m.v!)}</Link>}
+            <label className="no-print flex min-h-11 w-fit cursor-pointer items-center gap-3"><input type="checkbox" className="h-5 w-5" checked={known.includes(m.k + m.n)} onChange={() => learned.set((l) => (l.includes(m.k + m.n) ? l.filter((x) => x !== m.k + m.n) : [...l, m.k + m.n]))} /> למדתי {kindHe(m)} {hebNumeral(m.n)}</label>
           </li>
         ))}
       </ul>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Listen from "@/components/school/Listen";
+import PickQuiz from "@/components/school/PickQuiz";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
@@ -44,6 +45,7 @@ export default async function GatePage({ params }: Props) {
           </ul>
         </section>
       ))}
+      {g.parts.flatMap((p) => p.items).length > 5 && <PickQuiz title="בוחן הבנה" ask="מה הכותרת שמתאימה להסבר?" pairs={g.parts.flatMap((p) => p.items.map((it) => ({ q: it.x, a: it.t })))} />}
       <div className="no-print mt-12"><PrintButton label="הדפסת השער" /></div>
     </main>
   );

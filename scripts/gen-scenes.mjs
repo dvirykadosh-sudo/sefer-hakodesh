@@ -69,7 +69,7 @@ const SCENES = {
   // ששה סדרי משנה, אבות ותלמוד בבלי: ציור לסדר, ושם המסכת נכתב באתר
   ...Object.fromEntries([["zr", "zeraim"], ["mo", "moed", 0.77], ["ns", "nashim", 0.78], ["nz", "nezikin"], ["kd", "kodashim", 0.78], ["th", "tahorot"], ["av", "avot"], ["bv", "bavli"],
     ["yr", "yerushalmi"], ["ts", "tosefta"], ["rt", "raba-torah"], ["rm", "raba-megilot"], ["mh", "mekhilta"], ["ag", "agada"], ["tn", "tanhuma"], ["rb", "rambam"], ["sa", "shulchan"],
-    ["tu", "tur"], ["mr", "brura"], ["ch", "chinuch"], ["mu", "musar"], ["sl", "lashon"], ["cl", "chovot"], ["ms", "machshava"], ["zh", "zohar"], ["mn", "moreh"], ["kt", "kitzur"], ["hd", "haggadah"], ["tv", "teshuva"], ["rs", "rashi"], ["nb", "ramban"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
+    ["tu", "tur"], ["mr", "brura"], ["ch", "chinuch"], ["mu", "musar"], ["sl", "lashon"], ["cl", "chovot"], ["ms", "machshava"], ["zh", "zohar"], ["mn", "moreh"], ["kt", "kitzur"], ["hd", "haggadah"], ["tv", "teshuva"], ["rs", "rashi"], ["nb", "ramban"], ["py", "pele"], ["td", "tomer"], ["my", "mesilat"], ["oh", "orhachaim"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
   // הסידור: קרוב לבימה ולארון, בלי הקצוות
   "seder-sd": { ...twelve([M("siddur"), 0.5, 0.765, 0.53]), top: 645 },
   ma: { base: B("melachim-a"), prop: "crown", ink: ["וּשְׁלֹמֹה", "יָשַׁב עַל", "כִּסֵּא דָּוִד"] },

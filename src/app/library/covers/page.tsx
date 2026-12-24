@@ -15,9 +15,10 @@ export default function CoversPage() {
   const sections = getIndex()?.sections ?? [];
   const oral = Object.entries(seders).map(([key, [code, , he, sub]]): WallItem => {
     const c = code.slice(6);
-    const corpus = /^[A-Z]+$/.test(key) ? key : ["rt", "rm", "mh", "ag", "tn"].includes(c) ? "MIDRASH" : ["rb", "sa", "tu", "mr", "ch", "kt"].includes(c) ? "HALAKHA" : ["mu", "sl", "cl", "ms", "zh", "mn"].includes(c) ? "MACHSHAVA" : "MISHNAH";
-    const group = corpus === "MIDRASH" || corpus === "HALAKHA" ? "מדרש והלכה" : corpus === "MACHSHAVA" || ["SIDDUR", "HAGGADAH"].includes(corpus) ? "מוסר, מחשבה ותפילה" : "משנה ותלמוד";
-    return { src: `/covers/${code}.webp`, he, sub, href: corpus === "SIDDUR" ? "/siddur" : corpus === "HAGGADAH" ? "/texts/haggadah" : key === "Pirkei Avot" ? "/book/Pirkei_Avot" : `/library?corpus=${corpus}`, group, w: 720, h: 1016 };
+    const corpus = /^[A-Z]+$/.test(key) ? key : ["rt", "rm", "mh", "ag", "tn"].includes(c) ? "MIDRASH" : ["rb", "sa", "tu", "mr", "ch", "kt"].includes(c) ? "HALAKHA" : ["mu", "sl", "cl", "ms", "zh", "mn", "tv"].includes(c) ? "MACHSHAVA" : "MISHNAH";
+    const commentator = { RASHI: "Rashi", RAMBAN: "Ramban" }[corpus];
+    const group = commentator ? "מפרשי התורה" : corpus === "MIDRASH" || corpus === "HALAKHA" ? "מדרש והלכה" : corpus === "MACHSHAVA" || ["SIDDUR", "HAGGADAH"].includes(corpus) ? "מוסר, מחשבה ותפילה" : "משנה ותלמוד";
+    return { src: `/covers/${code}.webp`, he, sub, href: commentator ? `/commentators/${commentator}` : corpus === "SIDDUR" ? "/siddur" : corpus === "HAGGADAH" ? "/texts/haggadah" : key === "Pirkei Avot" ? "/book/Pirkei_Avot" : `/library?corpus=${corpus}`, group, w: 720, h: 1016 };
   });
   const items: WallItem[] = [
     ...sections.flatMap((s) => s.books.map((b): WallItem => ({ src: `/covers/book-${b.code}.webp`, he: b.he, sub: s.he, href: `/sifrei/${b.code}`, group: s.he, w: 720, h: 1016 }))),
@@ -29,7 +30,7 @@ export default function CoversPage() {
       <Breadcrumbs items={[{ href: "/library", label: "כל הספרים" }, { label: "קיר הכריכות" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-6xl">קיר הכריכות</h1>
       <p className="mb-8 mt-3 max-w-2xl text-lg leading-relaxed text-muted">הכריכות שציירנו לכל ספרי התנ״ך, למשנה, לתלמוד, למדרש, להלכה, למוסר, לסידור ולפרשות השבוע. לחיצה פותחת כריכה בגודל מלא, ומשם אפשר להוריד אותה או להפוך אותה לטפט לטלפון.</p>
-      <CoverWall items={items} groups={[...sections.map((s) => s.he), "משנה ותלמוד", "מדרש והלכה", "מוסר, מחשבה ותפילה", "פרשות השבוע"]} />
+      <CoverWall items={items} groups={[...sections.map((s) => s.he), "משנה ותלמוד", "מדרש והלכה", "מוסר, מחשבה ותפילה", "מפרשי התורה", "פרשות השבוע"]} />
     </main>
   );
 }

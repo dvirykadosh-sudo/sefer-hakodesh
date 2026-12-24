@@ -6,6 +6,7 @@ import { getAuthorWorks, getCommentatorPage } from "@/lib/commentator-profiles";
 import { commentatorForTopic, ERA_LABELS } from "@/lib/commentators";
 import { positionColor } from "@/lib/disputes";
 import { studyHref } from "@/lib/refs";
+import BookCover from "@/components/ui/BookCover";
 import Avatar from "@/components/fun/Avatar";
 import CommentatorEntries, { StartWith, type EntryItem } from "@/components/commentators/CommentatorEntries";
 import { BOOKS } from "@/lib/catalog";
@@ -22,6 +23,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const slug = decodeURIComponent((await params).slug);
   return { title: `${slug} — מפרש`, description: `השיטות של ${slug} במפת המחלוקות, עם ביוגרפיה מ-Sefaria.` };
 }
+
+/** למפרשים שציירנו להם כריכה (SEDER ב-gen-covers.mjs) */
+const COVER: Record<string, string> = { Rashi: "RASHI", Ramban: "RAMBAN" };
 
 const yr = (y: number) => (y < 0 ? `${-y} לפנה״ס` : String(y));
 
@@ -89,6 +93,7 @@ export default async function CommentatorPage({ params }: Params) {
             )}
           </div>
         </div>
+        {COVER[c.slug] && <BookCover en={COVER[c.slug]} he={c.nameHe} corpus="TANAKH" group="מפרשי התורה" size="large" className="!w-36 shrink-0 self-center sm:ms-auto sm:!w-44" />}
       </header>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">

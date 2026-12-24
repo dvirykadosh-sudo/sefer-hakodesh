@@ -38,6 +38,8 @@ const FIX = {
   // חלונות גותיים: מטושטשים לאור רך ([x, y, רוחב, גובה])
   shulchan: [[0, 1040, 84, 410], [440, 1130, 114, 320]],
   obadiah: [[1308, 1290, 48, 30, 1252, 1290, 56, 30, 3]], micah: [[1445, 1264, 22, 28, 1414, 1264, 31, 28, 2]], nahum: [[1203, 1436, 26, 96, 1227, 1436, 30, 96, 2]],
+  ramban: [[1067, 1194, 52, 124, 974, 1194, 52, 124, 3], [1075, 1276, 28, 30, 938, 1276, 28, 30, 2]],
+  rashi: [[420, 1314, 50, 120, 224, 1314, 50, 120, 3], [424, 1382, 56, 50, 274, 1382, 62, 50, 3]],
   siddur: [[765, 1490, 140, 50]],
   machshava: [[1340, 1333, 126, 75, 950, 1333, 160, 75, 3], [1535, 1336, 44, 92, 1579, 1336, 47, 92, 3]],
   bavli: [[148, 600, 40, 120], [656, 600, 46, 120]],
@@ -67,7 +69,7 @@ const SCENES = {
   // ששה סדרי משנה, אבות ותלמוד בבלי: ציור לסדר, ושם המסכת נכתב באתר
   ...Object.fromEntries([["zr", "zeraim"], ["mo", "moed", 0.77], ["ns", "nashim", 0.78], ["nz", "nezikin"], ["kd", "kodashim", 0.78], ["th", "tahorot"], ["av", "avot"], ["bv", "bavli"],
     ["yr", "yerushalmi"], ["ts", "tosefta"], ["rt", "raba-torah"], ["rm", "raba-megilot"], ["mh", "mekhilta"], ["ag", "agada"], ["tn", "tanhuma"], ["rb", "rambam"], ["sa", "shulchan"],
-    ["tu", "tur"], ["mr", "brura"], ["ch", "chinuch"], ["mu", "musar"], ["sl", "lashon"], ["cl", "chovot"], ["ms", "machshava"], ["zh", "zohar"], ["mn", "moreh"], ["kt", "kitzur"], ["hd", "haggadah"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
+    ["tu", "tur"], ["mr", "brura"], ["ch", "chinuch"], ["mu", "musar"], ["sl", "lashon"], ["cl", "chovot"], ["ms", "machshava"], ["zh", "zohar"], ["mn", "moreh"], ["kt", "kitzur"], ["hd", "haggadah"], ["tv", "teshuva"], ["rs", "rashi"], ["nb", "ramban"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
   // הסידור: קרוב לבימה ולארון, בלי הקצוות
   "seder-sd": { ...twelve([M("siddur"), 0.5, 0.765, 0.53]), top: 645 },
   ma: { base: B("melachim-a"), prop: "crown", ink: ["וּשְׁלֹמֹה", "יָשַׁב עַל", "כִּסֵּא דָּוִד"] },

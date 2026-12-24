@@ -133,14 +133,17 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
         window.dispatchEvent(new CustomEvent(ROOM_ONLINE_EVENT, { detail: Math.max(1, nextOnline.length) }));
         if (data.messages?.length) {
           afterRef.current = data.messages[data.messages.length - 1].at;
-          setMessages((m) => [...m, ...data.messages].slice(-400));
+          setMessages((m) => {
+            const seen = new Set(m.map((x) => x.id));
+            return [...m, ...(data.messages as RoomMessage[]).filter((x) => !seen.has(x.id))].slice(-400);
+          });
         }
         const leader = first ? roomSignals(data.messages ?? [], "").leader : null;
         apply(data.room, first, !!leader && leader !== chavrutaStore.get().name && nextOnline.some((o) => o.name === leader));
       } catch (e) {
         if (!stopped) setError(`החיבור לחדר נקטע (${(e as Error).message}) — מנסים שוב…`);
       }
-      if (!stopped) timer = setTimeout(tick, document.visibilityState !== "visible" ? HIDDEN_POLL_MS : live ? LIVE_POLL_MS : POLL_MS);
+      if (!stopped) timer = setTimeout(() => void now(), document.visibilityState !== "visible" ? HIDDEN_POLL_MS : live ? LIVE_POLL_MS : POLL_MS);
     };
     // ערוץ עדכונים: שינוי בחדר מגיע מיד. אם הערוץ נופל, חוזרים לסקירה הרגילה
     let live = false;

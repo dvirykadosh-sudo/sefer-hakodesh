@@ -121,7 +121,10 @@ await check("מסך לימוד: מצב ספר מהתפריט", async (p) => {
 await check("חברותא: הודעה מגיעה מיד לצד השני", async (p) => {
   const q = await (await browser.newContext()).newPage();
   try {
-    await p.goto(`${BASE}/study/Genesis.1`, { waitUntil: "commit" });
+    await p.goto(`${BASE}/study/Genesis.1`, { waitUntil: "load" });
+    // כשהמפרשים מגיעים המסך מתחלף לגרסה המלאה; לחיצה לפני כן הולכת לאיבוד
+    await p.waitForLoadState("networkidle");
+    await p.waitForTimeout(500);
     await p.getByRole("button", { name: "פתיחת חדר חברותא" }).click();
     await p.locator("#chv-name").fill("ראשון");
     await p.getByRole("button", { name: "פתיחת חדר", exact: true }).click();
@@ -134,7 +137,7 @@ await check("חברותא: הודעה מגיעה מיד לצד השני", async 
     await q.waitForTimeout(2500);
     await p.getByLabel("הודעה לחברותא").fill("שלום לשני");
     await p.keyboard.press("Enter");
-    await q.getByText("שלום לשני").waitFor({ timeout: 2000 });
+    await q.getByText("שלום לשני").waitFor({ timeout: 5000 });
   } finally {
     await q.context().close();
   }

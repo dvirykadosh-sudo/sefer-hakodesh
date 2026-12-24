@@ -37,7 +37,7 @@ export default function SiteFooter() {
         <a href="https://www.sefaria.org" className="underline" target="_blank" rel="noreferrer">
           Sefaria
         </a>{" "}
-        · בלי בינה מלאכותית · הנתונים האישיים נשמרים רק בדפדפן ·{" "}
+        · הנתונים האישיים נשמרים רק בדפדפן ·{" "}
         <a href="/disputes/feed.xml" className="underline">
           RSS
         </a>

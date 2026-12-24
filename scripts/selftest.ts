@@ -22,7 +22,7 @@ import { quoteFragments, nextSibling } from "../src/lib/dispute-validate";
 import { parseQuestion, findRef, contentTokens, scoreDispute, specialIntent, segmentNoun } from "../src/lib/ask";
 import { readingMinutes, countWords, itemOfDay, randomUnit, greeting, localDayNumber } from "../src/lib/extras";
 import type { DisputeDTO } from "../src/lib/disputes";
-import { addDays, inRange, monthDays, parseIso, toIso, todayIso } from "../src/lib/halacha-days";
+import { hebrewDate as halachaDate, addDays, inRange, monthDays, parseIso, toIso, todayIso } from "../src/lib/halacha-days";
 import { gematria, atbash, albam, transliterate, omerDay, omerText, omerSefira, hebrewDateParts, suggestBooks, editDistance, bookFact, textCounts } from "../src/lib/lashon";
 import { searchGlossary, glossaryExact } from "../src/data/glossary";
 import { similarDisputes, discussionQuestions, disputesToCsv, disputesToRss } from "../src/lib/dispute-extras";
@@ -100,6 +100,10 @@ import { guideFor } from "../src/data/dispute-guides";
 import { SEED_DISPUTES as SEED_ALL } from "../src/data/disputes-seed";
 
 import { isName } from "../src/components/study/WordPaint";
+
+import { clientIp } from "../src/lib/client-ip";
+import { sanitizeHtml } from "../src/lib/text-utils";
+import { countOf } from "../src/lib/count";
 
 let fail = 0;
 function eq(name: string, got: unknown, want: unknown) {
@@ -212,6 +216,7 @@ eq("albam roundtrip", albam(albam("שלום")), "שלומ");
 eq("transliterate bereshit", transliterate("בְּרֵאשִׁית בָּרָא אֱלֹהִים"), "bereshit bara elohim");
 eq("transliterate shalom", transliterate("שָׁלוֹם"), "shalom");
 eq("text counts", textCounts("בְּרֵאשִׁית בָּרָא"), { words: 2, letters: 9, chars: 9 });
+eq("halacha hebrew date", halachaDate(new Date(2026, 11, 24)), "יום חמישי, י״ד בטבת תשפ״ז");
 eq("hebrew date", hebrewDateParts(new Date(2026, 11, 6))?.text, "כ״ו בכסלו תשפ״ז");
 eq("omer day 1 (16 Nisan 5786)", omerDay(new Date(2026, 3, 3)), 1);
 eq("omer day 49", omerDay(new Date(2026, 4, 21)), 49);
@@ -295,7 +300,7 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12יג");
+eq("changelog newest first", CHANGELOG[0].version, "12טו");
 eq("changelog links internal", CHANGELOG.every((e) => e.items.every((i) => !i.href || i.href.startsWith("/"))), true);
 
 // --- 12ג ---
@@ -815,6 +820,9 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   publishRoom("room0001", { type: "change" });
   eq("יג12 עדכוני חדר מגיעים רק לנמען", got, ["change", "signal"]);
   eq("יג14 שם מול מילה רגילה", ["עֵשָׂ֔ו", "עָשׂ֣וּ", "נָתָן", "נָתַן", "לְעֵשָׂו", "מֹשֶׁה", "קֹ֥רַח"].map((w) => isName(w)), [true, false, true, false, true, true, true]);
+  eq("יד1 כתובת להגבלת קצב", [clientIp(new Headers({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" }), false), clientIp(new Headers({ "cf-connecting-ip": "3.3.3.3", "x-forwarded-for": "1.1.1.1" }), true), clientIp(new Headers(), false)], ["2.2.2.2", "3.3.3.3", "local"]);
+  eq("יד3 ספירה", [countOf(1, "מחלוקות"), countOf(3, "מחלוקות"), countOf(0, "תוצאות")], ["מחלוקת אחת", "3 מחלוקות", "0 תוצאות"]);
+  eq("יד2 ניקוי טקסט", [sanitizeHtml("א < ב"), sanitizeHtml("<b class=x>שלום</b><br/>")], ["א &lt; ב", "<b>שלום</b><br>"]);
   const seeds = [...SEED_ALL];
   eq("יג13 לכל מחלוקת יש מדריך עם תשובה לכל שיטה", seeds.filter((d) => { const g = guideFor(d.topic); return !g || g.answers.length !== d.positions.length; }).map((d) => d.topic), []);
 }

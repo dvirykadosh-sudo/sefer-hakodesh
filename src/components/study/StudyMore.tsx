@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -172,7 +173,7 @@ export default function StudyMore({ onBook, onVoice, text, segments, urlRef, heR
             <Icon name="candle" /> {dedication ? "עריכת ההקדשה" : "הקדשת הלימוד"}
           </button>
           <p className="border-t border-line px-3 pt-1.5 text-xs text-muted" data-chapter-counts>
-            בפרק: {counts.words.toLocaleString("he-IL")} מילים · {counts.letters.toLocaleString("he-IL")} אותיות · {segments.length} קטעים
+            בפרק: {counts.words.toLocaleString("he-IL")} מילים · {counts.letters.toLocaleString("he-IL")} אותיות · {countOf(segments.length, "קטעים")}
           </p>
         </div>
       </details>

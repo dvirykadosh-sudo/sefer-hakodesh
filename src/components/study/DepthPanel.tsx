@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import { loadQuote } from "@/lib/quote-cache";
 import { guideFor } from "@/data/dispute-guides";
 import { disputeHalakhaLinks } from "@/lib/dispute-extras";
@@ -250,7 +251,7 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
       <header className="px-4 pb-3 pt-5">
         <div className="mb-1 flex items-center justify-between gap-2">
           <p className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">
-            <Icon name="scales" /> {dispute.positions.length} שיטות
+            <Icon name="scales" /> {countOf(dispute.positions.length, "שיטות")}
             {dispute.origin === "COMMUNITY" && <span className="ms-1 font-normal text-muted">· {dispute.credit ?? "הצעת קהילה"}</span>}
           </p>
           <div role="radiogroup" aria-label="תצוגת המחלוקת" className="flex rounded-full bg-surface-2 p-0.5 text-[11px]">
@@ -597,7 +598,7 @@ export function CommentaryList({
     <div>
       <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-4 space-y-2 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur">
         <div className="flex flex-wrap gap-1.5">
-          {chip("הכל", filter.kind === "all", () => setFilter({ kind: "all" }))}
+          {chip("הכול", filter.kind === "all", () => setFilter({ kind: "all" }))}
           {ERA_FILTERS.map((era) => {
             const n = realGroups.filter((g) => g.era === era).length + pending.filter((p) => p.era === era).length;
             return n > 0 ? chip(ERA_LABELS[era], filter.kind === "era" && filter.era === era, () => setFilter({ kind: "era", era }), n) : null;
@@ -721,14 +722,14 @@ export function CommentaryList({
       )}
       {visibleComments.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-muted" data-commentary-bulk>
-          {q.trim().length >= 2 && <span data-comment-hits>{visibleComments.length} פירושים מכילים את החיפוש</span>}
+          {q.trim().length >= 2 && <span data-comment-hits>{visibleComments.length === 1 ? "פירוש אחד מכיל" : `${visibleComments.length} פירושים מכילים`} את החיפוש</span>}
           {ttsSupported() && (
             <button type="button" onClick={readAll} aria-pressed={!!readingAll} className="hover:text-ink" data-read-all>
               {readingAll ? "עצירת ההקראה" : `הקראת כל הפירושים (${visibleComments.length})`}
             </button>
           )}
           <button type="button" onClick={allToSheet} className="hover:text-ink" data-all-to-sheet>
-            הכל לדף מקורות
+            הכול לדף מקורות
           </button>
           <button type="button" onClick={exportAll} className="hover:text-ink" data-export-commentary>
             ייצוא לקובץ

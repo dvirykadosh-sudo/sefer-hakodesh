@@ -86,7 +86,7 @@ export default async function ComparePage({ params, searchParams }: Params) {
   return (
     <>
       <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
-        <Breadcrumbs items={[{ label: "ספרייה", href: "/library" }, { label: heRef, href: studyHref(urlRef) }, { label: "השוואת נוסחים" }]} />
+        <Breadcrumbs items={[{ label: "כל הספרים", href: "/library" }, { label: heRef, href: studyHref(urlRef) }, { label: "השוואת נוסחים" }]} />
       </div>
       <CompareClient urlRef={urlRef} heRef={heRef} versions={versions} a={a} b={b} c={c} segA={segA} segB={segB} segC={segC} />
     </>

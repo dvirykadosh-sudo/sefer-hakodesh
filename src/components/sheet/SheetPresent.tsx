@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
 import Icon from "@/components/ui/Icon";
 import { safeSheetImage } from "@/lib/sheet-extras";
@@ -53,7 +54,7 @@ export default function SheetPresent({ sheet, onClose }: { sheet: SourceSheet; o
             <p className="font-serif text-6xl font-black sm:text-7xl">
               <span className="gilt">{sheet.title || "דף מקורות"}</span>
             </p>
-            <p className="mt-4 text-xl text-muted">{sheet.items.filter((x) => x.kind !== "text").length} מקורות</p>
+            <p className="mt-4 text-xl text-muted">{countOf(sheet.items.filter((x) => x.kind !== "text").length, "מקורות")}</p>
           </div>
         ) : (
           <article key={it.id} className="animate-fade-up w-full max-w-4xl">

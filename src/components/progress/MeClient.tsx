@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
@@ -100,7 +101,7 @@ export default function MeClient() {
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <header className="animate-fade-up">
         <h1 className="orn-h font-serif text-4xl font-bold">הלימוד שלי</h1>
-        <p className="mt-1 text-muted">הכל נשמר בדפדפן שלך בלבד — בלי הרשמה ובלי מעקב. אפשר לגבות ולשחזר בתחתית הדף.</p>
+        <p className="mt-1 text-muted">הכול נשמר בדפדפן שלך בלבד — בלי הרשמה ובלי מעקב. אפשר לגבות ולשחזר בתחתית הדף.</p>
         <button
           type="button"
           className="press mt-2 rounded-lg border border-line px-3 py-1 text-sm hover:border-accent"
@@ -408,7 +409,7 @@ export default function MeClient() {
               <label className="inline-flex items-center gap-1">
                 תקופה:
                 <select value={notePeriod} onChange={(e) => setNotePeriod(Number(e.target.value))} className="rounded-lg border border-line bg-bg px-1 py-0.5" data-note-period>
-                  <option value={0}>הכל</option>
+                  <option value={0}>הכול</option>
                   <option value={7}>שבוע אחרון</option>
                   <option value={30}>חודש אחרון</option>
                   <option value={365}>שנה אחרונה</option>
@@ -417,7 +418,7 @@ export default function MeClient() {
               <label className="inline-flex items-center gap-1">
                 <input type="checkbox" checked={noteWritten} onChange={(e) => setNoteWritten(e.target.checked)} data-note-written /> רק עם הערה כתובה
               </label>
-              <span aria-live="polite">{noteList.length} תוצאות</span>
+              <span aria-live="polite">{countOf(noteList.length, "תוצאות")}</span>
             </div>
             <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs" data-note-filters>
               {allTags.map(([t, n]) => (

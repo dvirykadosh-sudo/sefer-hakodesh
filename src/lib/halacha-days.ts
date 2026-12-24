@@ -1,3 +1,5 @@
+import { hebrewDateParts } from "./lashon";
+
 /** עזרי תאריך להלכה היומית (טהורים — נבדקים ביחידה) */
 export const HALACHA_RANGE_DAYS = 400;
 
@@ -26,12 +28,10 @@ export function inRange(iso: string, now = new Date()): boolean {
   return !!d && Math.abs(d.getTime() - now.getTime()) <= HALACHA_RANGE_DAYS * 86_400_000;
 }
 
+/** "יום חמישי, י״ד בטבת תשפ״ז" */
 export function hebrewDate(d: Date): string {
-  try {
-    return new Intl.DateTimeFormat("he-IL-u-ca-hebrew", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
-  } catch {
-    return "";
-  }
+  const text = hebrewDateParts(d)?.text;
+  return text ? `${new Intl.DateTimeFormat("he-IL", { weekday: "long" }).format(d)}, ${text}` : "";
 }
 export const gregDate = (d: Date) => new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" }).format(d);
 

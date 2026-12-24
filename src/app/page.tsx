@@ -70,7 +70,7 @@ export default async function HomePage() {
     <main>
       <div className="relative">
       <SkyScene />
-      <section className="relative z-[1] mx-auto max-w-3xl px-4 pb-64 pt-12 text-center sm:pb-80 sm:pt-16">
+      <section className="relative z-[1] has-[[data-ask-menu]]:z-[3] mx-auto max-w-3xl px-4 pb-64 pt-12 text-center sm:pb-80 sm:pt-16">
         <HomeGreeting />
         <h1 className="mt-3 font-serif text-[clamp(3.25rem,11vw,6.5rem)] font-bold leading-none">ספר הקודש</h1>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">

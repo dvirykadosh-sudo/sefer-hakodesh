@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import Link from "next/link";
 import { useState } from "react";
 import { MARK_COLORS, sifreiMarks } from "@/lib/sifrei-prefs";
@@ -23,7 +24,7 @@ export default function MarksList() {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש בסימונים" aria-label="חיפוש בסימונים" className="min-h-11 rounded-lg border px-3" />
         <select value={c} onChange={(e) => setC(e.target.value)} aria-label="סינון" className="min-h-11 rounded-lg border px-3"><option value="">הכול</option><option value="note">עם הערה</option>{MARK_COLORS.map(([id, he]) => <option key={id} value={id}>{he}</option>)}</select>
         <button type="button" onClick={copy} className="press min-h-11 rounded-lg border border-line bg-surface px-4 font-semibold hover:border-accent">העתקת הרשימה</button>
-        <span role="status" className="text-muted">{msg || list.length === 1 ? "סימון אחד" : `${list.length} סימונים`}</span>
+        <span role="status" className="text-muted">{msg || countOf(list.length, "סימונים")}</span>
       </div>
       <ul className="mt-6 border-t border-line">
         {list.map(([k, m]) => (

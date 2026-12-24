@@ -75,7 +75,7 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
         <h2 id="bk-toc" className="font-serif text-2xl font-bold">
           תוכן עניינים
         </h2>
-        <p className="text-xs text-muted">מסגרת מוזהבת = הושלם · פס תחתון = התקדמות · = מחלוקות ממופות (כהה יותר = יותר)</p>
+        <p className="text-xs text-muted">מסגרת צבועה: הושלם · פס תחתון: התקדמות · רקע כהה יותר: יותר מחלוקות ממופות</p>
         <ol className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
           {items.map((it) => {
             const p = progress.per[it.urlRef] ?? 0;

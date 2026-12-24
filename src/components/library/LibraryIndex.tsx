@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -112,7 +113,7 @@ function BookChip({ b, fav }: { b: Book; fav: boolean }) {
           <span className="block text-[11px] text-muted">
             {bookFact(b)}
             {nDisputes > 0 && (
-              <span title={`${nDisputes} מחלוקות ממופות`}>
+              <span title={countOf(nDisputes, "מחלוקות ממופות")}>
                 {" "}
                 · {nDisputes}
               </span>

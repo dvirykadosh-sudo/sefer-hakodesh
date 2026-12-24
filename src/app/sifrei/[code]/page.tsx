@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/count";
 import OfflineBookButton from "@/components/pwa/OfflineBookButton";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,7 +42,7 @@ export default async function SifrBookPage({ params }: Props) {
           <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>
           {verse && <p className="mt-6 max-w-xl font-serif text-2xl leading-loose">{verse}</p>}
           <p className="mt-4 text-muted">
-            {torah ? `${b.parashot.length} פרשות` : b.chapters.length === 1 ? "פרק אחד" : `${b.chapters.length} פרקים`}, {essays.length} מאמרים, כ-{Math.max(1, Math.round((meta?.words ?? 0) / 200 / 60))} שעות קריאה
+            {torah ? `${b.parashot.length} פרשות` : b.chapters.length === 1 ? "פרק אחד" : `${b.chapters.length} פרקים`}, {countOf(essays.length, "מאמרים")}, כ-{Math.max(1, Math.round((meta?.words ?? 0) / 200 / 60))} שעות קריאה
           </p>
           <BookProgress code={b.code} units={units} />
           <div className="mt-6 flex flex-wrap gap-3">
@@ -71,7 +72,7 @@ export default async function SifrBookPage({ params }: Props) {
                   <img src={p.cover} alt="" width={520} height={735} loading="lazy" />
                 )}
                 <span className="mt-3 block font-serif text-2xl font-bold group-hover:text-accent">{p.he} <VisitedMark code={b.code} unit={p.id} /></span>
-                <span className="text-sm text-muted">מפרק {hebNum(p.from[0])}, {essays.filter((e) => e.u === p.id).length} מאמרים</span>
+                <span className="text-sm text-muted">מפרק {hebNum(p.from[0])}, {countOf(essays.filter((e) => e.u === p.id).length, "מאמרים")}</span>
               </Link>
             </li>
           ))}
@@ -88,7 +89,7 @@ export default async function SifrBookPage({ params }: Props) {
                     <span className="block font-serif text-xl font-bold group-hover:text-accent">{c.opening || `פרק ${hebNum(c.ch)}`}</span>
                     <span className="mt-1 line-clamp-2 block leading-relaxed text-muted">{es.slice(0, 4).map((e) => e.t.replace(/\s*[–—-]\s.*$/, "")).join(" · ")}</span>
                   </span>
-                  <span className="text-sm text-muted"><VisitedMark code={b.code} unit={String(c.ch)} /> {es.length} מאמרים</span>
+                  <span className="text-sm text-muted"><VisitedMark code={b.code} unit={String(c.ch)} /> {countOf(es.length, "מאמרים")}</span>
                 </Link>
               </li>
             );

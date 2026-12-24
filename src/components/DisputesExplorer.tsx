@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import Icon from "@/components/ui/Icon";
 import { createLocalStore } from "@/lib/local-store";
 
@@ -422,12 +423,12 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
               </div>
             )}
             <p className="mb-4 text-sm text-muted" aria-live="polite">
-              {filtered.length} מחלוקות{a && !b ? ` · בחרו מפרש שני להשוואה עם ${nameOf(a)}` : ""}
+              {countOf(filtered.length, "מחלוקות")}{a && !b ? ` · בחרו מפרש שני להשוואה עם ${nameOf(a)}` : ""}
             </p>
             {filtered.length === 0 && (
               <div className="animate-pop rounded-3xl border border-line p-10 text-center text-muted">
                 <p className="mb-2 text-4xl"><Icon name="search" /></p>
-                {disputes.length === 0 ? "מסד הנתונים ריק. הריצו npm run db:setup כדי לטעון את המחלוקות המוכנות מראש." : "אין מחלוקות התואמות לסינון."}
+                {disputes.length === 0 ? "המחלוקות לא נטענו כרגע. נסו שוב בעוד רגע." : "אין מחלוקות התואמות לסינון."}
               </div>
             )}
             <div className="space-y-8">

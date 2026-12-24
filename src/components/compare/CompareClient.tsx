@@ -365,11 +365,12 @@ function VersionPicker({
       {info && (
         <p className="mt-1 truncate text-xs text-muted">
           {info.heTitle && (
-            <span dir="ltr" className="me-1">
-              {info.title} ·
-            </span>
+            <>
+              <bdi dir="ltr">{info.title}</bdi>
+              {info.license && " · "}
+            </>
           )}
-          {info.license && <span>רישיון: {info.license}</span>}
+          {info.license && <span>רישיון: <bdi>{info.license}</bdi></span>}
           {info.source && /^https?:\/\//.test(info.source) && (
             <>
               {" · "}

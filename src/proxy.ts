@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { clientIp } from "@/lib/client-ip";
 
 /**
  * שכבה דקה לפני כל בקשה:
@@ -16,8 +17,8 @@ export function overGlobalLimit(ip: string, now: number, max: number): boolean {
   return list.length > max;
 }
 const MAINTENANCE_HTML = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>בתחזוקה — ספר הקודש</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14100b;color:#efe3c8;font-family:"Frank Ruhl Libre",serif;text-align:center;padding:2rem}h1{color:#d9b25f;font-size:2.2rem;margin:.3rem 0}p{opacity:.85;line-height:1.7}</style></head>
-<body><main><div style="font-size:3rem">📜</div><h1>האתר בתחזוקה קצרה</h1><p>״אין בית המדרש בלא חידוש״ — אנחנו משדרגים ונחזור בעוד כמה דקות.<br>נסו לרענן בעוד רגע.</p></main></body></html>`;
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1a34;color:#f3eddf;font-family:"Frank Ruhl Libre",serif;text-align:center;padding:2rem}h1{color:#a9cbf7;font-size:2.2rem;margin:.3rem 0}p{opacity:.85;line-height:1.7}</style></head>
+<body><main><h1>האתר בתחזוקה קצרה</h1><p>״אין בית המדרש בלא חידוש״ — אנחנו משדרגים ונחזור בעוד כמה דקות.<br>נסו לרענן בעוד רגע.</p></main></body></html>`;
 
 export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
@@ -31,7 +32,7 @@ export function proxy(req: NextRequest) {
     return new NextResponse(MAINTENANCE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "300", "Cache-Control": "no-store" } });
   }
   if (path.startsWith("/api/") && path !== "/api/health") {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
+    const ip = clientIp(req.headers);
     const max = Number(process.env.API_RATE_LIMIT) || 240;
     if (overGlobalLimit(ip, Date.now(), max)) {
       return NextResponse.json({ error: "יותר מדי בקשות. נסו שוב בעוד דקה." }, { status: 429, headers: { "Retry-After": "60" } });

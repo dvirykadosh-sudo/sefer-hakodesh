@@ -50,7 +50,7 @@ export default function VoiceControl({ onCommand, onClose }: { onCommand: (c: Vo
     return () => { on = false; clearTimeout(timer); rec.stop(); };
   }, []);
   return (
-    <div role="region" aria-label="פקודות קוליות" className="no-print fixed inset-x-3 bottom-20 z-50 mx-auto flex max-w-xl items-center gap-3 rounded-lg border border-accent bg-surface p-3 shadow-lg" data-voice-control>
+    <div role="region" aria-label="פקודות קוליות" className="no-print fixed inset-x-3 bottom-32 lg:bottom-20 z-50 mx-auto flex max-w-xl items-center gap-3 rounded-lg border border-accent bg-surface p-3 shadow-lg" data-voice-control>
       <Icon name="mic" className="text-xl text-accent" />
       <p role="status" className="min-w-0 flex-1 text-sm">{msg}</p>
       <button type="button" onClick={onClose} className="press min-h-9 rounded-md border border-line px-3 text-sm">סגירה</button>

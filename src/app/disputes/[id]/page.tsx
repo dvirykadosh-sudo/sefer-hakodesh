@@ -70,7 +70,7 @@ export default async function DisputePage({ params }: Props) {
       </h1>
       <p className="mt-2 text-sm" data-verified>
         {d.origin === "SEED" ? (
-          <span className="rounded-lg border border-[var(--c-mishnah)] px-2.5 py-0.5 text-[var(--c-mishnah)]" title="כל ציטוט במחלוקת נבדק אות באות מול מראה המקום ב-Sefaria (npm run verify:seed)">
+          <span className="rounded-lg border border-[var(--c-mishnah)] px-2.5 py-0.5 text-[var(--c-mishnah)]" title="כל ציטוט במחלוקת נבדק אות באות מול מראה המקום ב-Sefaria">
             ✓ מאומת — הציטוטים נבדקו מול המקור
           </span>
         ) : (

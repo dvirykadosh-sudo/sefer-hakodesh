@@ -3,6 +3,7 @@
 // דף מקורות: אוסף מקורות ופירושים שנאספו במסך הלימוד (כפתור "📄 לדף מקורות"), עם כותרות, הערות וטקסט חופשי.
 // סידור בגרירה או בחיצים, הדפסה נקייה, ושיתוף בקישור (התוכן דחוס בתוך הכתובת עצמה).
 
+import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
 import NoteTools from "@/components/ui/NoteTools";
 import Icon from "@/components/ui/Icon";
@@ -557,7 +558,7 @@ function PrintDate({ count }: { count: number }) {
   return (
     <p className="hidden text-sm print:block" data-print-date>
       {txt}
-      {count ? ` · ${count} מקורות` : ""} · ספר הקודש
+      {count ? ` · ${countOf(count, "מקורות")}` : ""} · ספר הקודש
     </p>
   );
 }

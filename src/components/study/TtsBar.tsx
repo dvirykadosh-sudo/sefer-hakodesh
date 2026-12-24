@@ -49,7 +49,7 @@ export default function TtsBar({
   }, []);
   const btn = "press flex h-9 min-w-9 items-center justify-center rounded-lg border border-line px-2 hover:border-accent";
   return (
-    <div role="region" aria-label="בקרת הקראה" className="no-print animate-pop fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-lg border border-gold/60 bg-surface px-3 py-1.5 text-sm shadow-2xl lg:bottom-6" data-tts-bar>
+    <div role="region" aria-label="בקרת הקראה" className="no-print animate-pop fixed bottom-32 left-1/2 lg:bottom-20 z-40 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-lg border border-gold/60 bg-surface px-3 py-1.5 text-sm shadow-2xl lg:bottom-6" data-tts-bar>
       <span className="px-1 font-semibold" aria-live="polite">
         <Icon name="sound" /> {label}
       </span>

@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/count";
 import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { perakimOf } from "@/lib/perakim";
@@ -62,7 +63,7 @@ export default async function BookPage({ params }: Props) {
           <h1 className="orn-h font-serif text-5xl font-bold">{book.he}</h1>
           <p className="mt-1 text-muted">
             {bookFact(book)}
-            {disputes.length > 0 && ` · ${disputes.length} מחלוקות ממופות`}
+            {disputes.length > 0 && ` · ${countOf(disputes.length, "מחלוקות ממופות")}`}
           </p>
           <Suspense fallback={null}>
             <BookDescription title={book.en} />

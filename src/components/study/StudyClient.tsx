@@ -1,5 +1,6 @@
 "use client";
 
+import { countOf } from "@/lib/count";
 import Icon from "@/components/ui/Icon";
 import { parashaOf } from "@/data/parashot";
 import Link from "next/link";
@@ -112,7 +113,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       if (!res.ok || !j?.commentary) throw new Error(j?.error || `שגיאה ${res.status}`);
       setLoaded({ commentary: j.commentary, warning: j.warning, failedRefs: j.failedRefs });
       setLoadError(null);
-      toast(j.failedRefs?.length ? `${j.failedRefs.length} פירושים עדיין חסרים — אפשר לנסות שוב בעוד רגע` : "כל הפירושים נטענו", j.failedRefs?.length ? "⏳" : "✅");
+      toast(j.failedRefs?.length ? `${j.failedRefs.length === 1 ? "פירוש אחד עדיין חסר" : `${j.failedRefs.length} פירושים עדיין חסרים`} — אפשר לנסות שוב בעוד רגע` : "כל הפירושים נטענו", j.failedRefs?.length ? "⏳" : "✅");
     } catch (e) {
       toast(`הטעינה החוזרת נכשלה: ${e instanceof Error ? e.message : "שגיאת רשת"}`, "⚠️");
     } finally {
@@ -881,7 +882,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       <p className="text-3xl"><Icon name="award" /></p>
       <p className="mt-1 font-serif text-lg font-bold">כל הכבוד! הגעת לסוף {heRef}</p>
       <p className="text-xs text-muted" data-finish-stats>
-        {text.segments.length} קטעים · {countWords(text.segments.map((x) => x.html)).toLocaleString("he-IL")} מילים
+        {countOf(text.segments.length, "קטעים")} · {countWords(text.segments.map((x) => x.html)).toLocaleString("he-IL")} מילים
         {timesLearned > 1 ? ` · פעם ${timesLearned} שאתם לומדים את הפרק` : ""}
       </p>
       {text.next && (
@@ -1087,7 +1088,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
                 }}
                 aria-haspopup="dialog"
                 aria-expanded={sheetOpen}
-                className={`no-print press animate-pop fixed inset-x-3 bottom-3 z-30 ${focusMode ? "!hidden" : ""} flex items-center justify-between rounded-3xl bg-accent px-4 py-3 text-bg shadow-xl`}
+                className={`no-print press animate-pop fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 ${focusMode ? "!hidden" : ""} flex items-center justify-between rounded-3xl bg-accent px-4 py-3 text-bg shadow-xl`}
               >
                 <span className="text-sm">קטע {text.segments.find((s) => s.n === segment)?.label ?? segment}</span>
                 <span className="flex items-center gap-3 text-sm font-semibold">

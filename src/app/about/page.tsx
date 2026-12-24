@@ -3,11 +3,11 @@ import Link from "next/link";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 import { BOOKS, CORPORA, CORPUS_LABELS, booksByCorpus } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "אודות ומקורות הנתונים", description: "מה זה ספר הקודש, מאיפה מגיעים הטקסטים, ואיך נבנית מפת המחלוקות — בלי בינה מלאכותית." };
+export const metadata: Metadata = { title: "אודות ומקורות הנתונים", description: "מה זה ספר הקודש, מאיפה מגיעים הטקסטים, ואיך נבנית מפת המחלוקות." };
 
 export default function AboutPage() {
   return (
-    <InfoPage title="אודות" icon="📜" lead="ספריית קודש בעברית מלאה, עם המפרשים הקלאסיים ומפת מחלוקות לפי מפרש — בלי בינה מלאכותית ובלי עלות.">
+    <InfoPage title="אודות" icon="📜" lead="ספריית קודש בעברית מלאה, עם המפרשים הקלאסיים ומפת מחלוקות לפי מפרש. בלי הרשמה ובלי עלות.">
       <InfoSection title="מה יש בספרייה">
         <ul className="list-disc space-y-1 ps-6">
           {CORPORA.map((c) => (
@@ -23,11 +23,11 @@ export default function AboutPage() {
       </InfoSection>
       <InfoSection title="מאיפה הטקסטים?">
         <p>
-          כל הטקסטים, המפרשים, המילונים ולוח הלימוד היומי נטענים בזמן אמת מ-
+          טקסטי הספרייה, המפרשים, המילונים ולוח הלימוד היומי נטענים בזמן אמת מ-
           <a href="https://www.sefaria.org" className="underline" target="_blank" rel="noreferrer">
             Sefaria
           </a>
-          , ספרייה פתוחה של טקסטים יהודיים. האתר לא משנה את הטקסטים — רק מסדר ומציג אותם.
+          , ספרייה פתוחה של טקסטים יהודיים. האתר לא משנה את הטקסטים, רק מסדר ומציג אותם. הסידור הוא מהדורה פתוחה מ-Sefaria ששמורה באתר, וספרי העיון על התנ״ך נכתבו עבור האתר.
         </p>
       </InfoSection>
       <InfoSection title="מפת המחלוקות">
@@ -45,7 +45,7 @@ export default function AboutPage() {
         </p>
       </InfoSection>
       <InfoSection title="פרטיות">
-        <p>ההתקדמות, ההערות, הסימניות, דף המקורות וההגדרות נשמרים רק בדפדפן שלכם. אין חשבונות ואין מעקב. אפשר לגבות ולשחזר ב"הלימוד שלי".</p>
+        <p>ההתקדמות, ההערות, הסימניות, דף המקורות וההגדרות נשמרים רק בדפדפן שלכם. אין חשבונות ואין מעקב. לשרת נשלח רק מה שאתם שולחים בעצמכם: הודעות בחדר חברותא, הצעות ודיווחים. אפשר לגבות ולשחזר ב"הלימוד שלי".</p>
       </InfoSection>
     </InfoPage>
   );

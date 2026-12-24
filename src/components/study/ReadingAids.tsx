@@ -44,14 +44,14 @@ export function MultiSelectBar({ text, heRef, picked, onClear }: { text: StudyTe
   const segs = text.segments.filter((s) => picked.has(s.n));
   const range = segs.length ? (segs.length === 1 ? segs[0].label : `${segs[0].label}–${segs[segs.length - 1].label}`) : "";
   return (
-    <div role="region" aria-label="בחירה מרובה" className="no-print animate-pop fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-accent bg-surface px-4 py-2 text-sm shadow-2xl lg:bottom-6" data-multi-bar>
+    <div role="region" aria-label="בחירה מרובה" className="no-print animate-pop fixed bottom-32 left-1/2 lg:bottom-20 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-accent bg-surface px-4 py-2 text-sm shadow-2xl lg:bottom-6" data-multi-bar>
       <span className="font-semibold" aria-live="polite">
-        <Icon name="checkCircle" /> {segs.length} קטעים נבחרו{range ? ` (${range})` : ""}
+        <Icon name="checkCircle" /> {segs.length === 1 ? "קטע אחד נבחר" : `${segs.length} קטעים נבחרו`}{range ? ` (${range})` : ""}
       </span>
       <button
         type="button"
         disabled={!segs.length}
-        onClick={() => copyText(`${segs.map((s) => stripHtml(s.html)).join("\n")}\n(${heRef}, ${range})`, `הועתקו ${segs.length} קטעים`)}
+        onClick={() => copyText(`${segs.map((s) => stripHtml(s.html)).join("\n")}\n(${heRef}, ${range})`, segs.length === 1 ? "הקטע הועתק" : `הועתקו ${segs.length} קטעים`)}
         className="press rounded-lg border border-line px-3 py-1 hover:border-accent disabled:opacity-40"
         data-multi-copy
       >
@@ -62,7 +62,7 @@ export function MultiSelectBar({ text, heRef, picked, onClear }: { text: StudyTe
         disabled={!segs.length}
         onClick={() => {
           for (const s of segs) addToSheet({ kind: "source", ref: s.ref, heRef: `${heRef}, ${s.label}`, html: s.html });
-          toast(`${segs.length} קטעים נוספו לדף המקורות`, "📄");
+          toast(segs.length === 1 ? "הקטע נוסף לדף המקורות" : `${segs.length} קטעים נוספו לדף המקורות`, "📄");
         }}
         className="press rounded-lg border border-line px-3 py-1 hover:border-accent disabled:opacity-40"
         data-multi-sheet

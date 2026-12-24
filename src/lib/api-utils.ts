@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp } from "./client-ip";
 import { SefariaError } from "./sefaria";
 
 /** תשובת שגיאה אחידה וידידותית לכל נתיבי ה-API */
@@ -17,7 +18,7 @@ export const LONG_CACHE = { "Cache-Control": "public, max-age=3600, s-maxage=864
 /** הגבלת קצב פשוטה בזיכרון (לכל מופע שרת) — מספיקה לטפסים ציבוריים קטנים */
 const hits = new Map<string, number[]>();
 export function rateLimited(req: Request, bucket: string, max: number, windowMs: number): boolean {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
+  const ip = clientIp(req.headers);
   const key = `${bucket}:${ip}`;
   const now = Date.now();
   const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);

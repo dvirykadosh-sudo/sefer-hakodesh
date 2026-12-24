@@ -64,7 +64,7 @@ export function SearchAlertsList() {
     if (!searchAlertsStore.get().length) return;
     setChecking(true);
     checkSearchAlerts()
-      .then((n) => n > 0 && toast(`נמצאו ${n} תוצאות חדשות בחיפושים השמורים`, "🔔"))
+      .then((n) => n > 0 && toast(n === 1 ? "נמצאה תוצאה חדשה אחת בחיפושים השמורים" : `נמצאו ${n} תוצאות חדשות בחיפושים השמורים`, "🔔"))
       .finally(() => setChecking(false));
   }, []);
   if (!alerts.length) return null;

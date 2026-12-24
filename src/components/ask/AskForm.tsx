@@ -182,9 +182,11 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
         ref={inputRef}
         value={q}
         onChange={(e) => (setQ(e.target.value), setMenu(true), setActive(-1))}
-        onFocus={() => setMenu(true)}
+        onFocus={() => setMenu(!autoFocus || !!q.trim())}
+        onClick={() => setMenu(true)}
         onBlur={() => setTimeout(() => setMenu(false), 150)}
         onKeyDown={(e) => {
+          if (!menu && options.length && e.key === "ArrowDown") return e.preventDefault(), setMenu(true);
           if (!menu || !options.length) return;
           if (e.key === "ArrowDown") (e.preventDefault(), setActive((a) => (a + 1) % options.length));
           else if (e.key === "ArrowUp") (e.preventDefault(), setActive((a) => (a <= 0 ? options.length - 1 : a - 1)));

@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -67,7 +68,7 @@ export default async function SifrUnitPage({ params }: Props) {
         <div className="atz-sheet">
           <p>{b.he}{!torah && items[0].opening ? <> · {items[0].opening}</> : null}</p>
           <h1>{list[i].title}</h1>
-          <p>{essays.length} מאמרים, כ-{readingMinutes(words, 200)} דקות קריאה</p>
+          <p>{countOf(essays.length, "מאמרים")}, כ-{readingMinutes(words, 200)} דקות קריאה</p>
         </div>
         <div className="atz atz-end" aria-hidden><i /><i /></div>
       </header>

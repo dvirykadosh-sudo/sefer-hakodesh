@@ -817,7 +817,7 @@ export async function getStudyBase(urlRef: string, options: StudyOptions = {}): 
     const { texts, failed } = await fetchTexts(eagerList.map((a) => a.link.sourceRef));
     let warning: string | undefined;
     if (!linksResult.ok) warning = "רשימת המפרשים לא נטענה כרגע מ-Sefaria. הטקסט מוצג במלואו; נסו לרענן כדי לטעון את המפרשים.";
-    if (failed.length) warning = `${failed.length} פירושים לא נטענו כרגע מ-Sefaria (עומס זמני). נסו לרענן את הדף בעוד רגע.`;
+    if (failed.length) warning = `${failed.length === 1 ? "פירוש אחד לא נטען" : `${failed.length} פירושים לא נטענו`} כרגע מ-Sefaria (עומס זמני). נסו לרענן את הדף בעוד רגע.`;
     return { commentary: buildGroups(eagerList, texts, segments), warning, failedRefs: failed };
   };
   return { base, loadCommentary };

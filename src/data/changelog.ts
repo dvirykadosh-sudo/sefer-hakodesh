@@ -8,6 +8,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "12טו",
+    title: "תיקוני תצוגה וניסוח",
+    items: [
+      { text: "רשימת ההצעות בחיפוש מוצגת במלואה בדף הבית וב״שאל״", href: "/ask" },
+      { text: "לימוד בטלפון: סרגל הקריאה כבר לא מכסה את כפתור המפרשים", href: "/study/Genesis.1" },
+      { text: "ההלכה היומית מציגה את התאריך העברי באותיות", href: "/halacha" },
+    ],
+  },
+  {
     version: "12יג",
     title: "מסך לימוד עשיר יותר, 28 מחלוקות, ספרא והגדה, ושיחה קולית בחברותא",
     items: [

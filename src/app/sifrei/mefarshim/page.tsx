@@ -20,7 +20,7 @@ export default async function MefarshimPage({ searchParams }: Props) {
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: "מפתח המפרשים" }]} />
       <h1 className="font-serif text-5xl font-bold">מפתח המפרשים</h1>
-      <p className="mt-2 text-muted">באילו פרקים מובא כל מפרש, ומן הפרקים שבהם הוא מובא הכי הרבה.</p>
+      <p className="mt-2 text-muted">בחרו מפרש כדי לראות באילו פרקים ופרשות הוא מובא.</p>
       <div className="mt-8 grid gap-10 md:grid-cols-[14rem_1fr]">
         <nav aria-label="מפרשים">
           <ul className="flex flex-wrap gap-x-5 md:block">

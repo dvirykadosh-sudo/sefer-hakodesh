@@ -2,6 +2,7 @@
 // ומרכיבים תשובה מובנית ממקורות בלבד (Sefaria + מפת המחלוקות). אין כאן ניסוח של מכונה —
 // כל משפט בתשובה הוא ציטוט, סיכום עריכתי שמור במסד, או נתון מ-Sefaria, עם קישור למקור.
 
+import { countOf } from "@/lib/count";
 import { knownCommentators, topicForCommentator, ERA_LABELS, type Era } from "./commentators";
 import { bareDaf, fromHebrewNumeral, heRefFromUrl, parseHebrewRef, parseUrlRef, studyHref, toHebrewNumeral } from "./refs";
 import { parseDateExpr, randomUnit } from "./extras";
@@ -994,13 +995,13 @@ export function briefOf(ans: Pick<AskAnswer, "sections">): string | null {
     if (s.kind === "fact") parts.push(s.rows.length === 1 ? `${s.title}: ${s.rows[0].value}` : s.title);
     else if (s.kind === "daily") parts.push(`${s.label}: ${s.display}`);
     else if (s.kind === "ref") parts.push(`הטקסט של ${s.heRef}`);
-    else if (s.kind === "comments") parts.push(`${s.comments.length} פירושים (${s.commentators.join(", ")})`);
+    else if (s.kind === "comments") parts.push(`${countOf(s.comments.length, "פירושים")} (${s.commentators.join(", ")})`);
     else if (s.kind === "disputes") parts.push(s.items.length === 1 ? "מחלוקת ממופה אחת" : `${s.items.length} מחלוקות ממופות`);
     else if (s.kind === "commentator") parts.push(`${s.he}${s.years ? ` (${s.years})` : ""} — ${s.era}`);
     else if (s.kind === "topic") parts.push(`הנושא "${s.topic.titleHe}"`);
     else if (s.kind === "word") parts.push(`${s.entries.length} ערכים במילון`);
     else if (s.kind === "search") parts.push(`${s.total.toLocaleString("he")} תוצאות חיפוש${s.exact ? " לביטוי המדויק" : ""}`);
-    else if (s.kind === "sources") parts.push(`${s.items.length} מקורות מרכזיים`);
+    else if (s.kind === "sources") parts.push(countOf(s.items.length, "מקורות מרכזיים"));
   }
   return parts.length ? parts.slice(0, 4).join(" · ") : null;
 }

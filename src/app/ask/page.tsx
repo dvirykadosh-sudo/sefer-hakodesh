@@ -59,7 +59,7 @@ export default async function AskPage({ searchParams }: Props) {
           המחלוקות ו-Sefaria, עם קישור לכל דבר. בלי בינה מלאכותית ובלי ניסוח של מכונה.
         </p>
       </header>
-      <div className="no-print animate-fade-up mt-6" style={{ ["--i" as string]: 1 }}>
+      <div className="no-print animate-fade-up relative z-30 mt-6" style={{ ["--i" as string]: 1 }}>
         <AskForm initial={q} autoFocus={!q} slashFocus />
       </div>
       {q ? (

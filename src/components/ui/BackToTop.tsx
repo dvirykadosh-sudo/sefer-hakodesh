@@ -18,7 +18,7 @@ export default function BackToTop() {
       onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
       aria-label="חזרה לראש הדף"
       title="חזרה לראש הדף"
-      className="no-print seal press animate-pop fixed bottom-24 end-4 z-40 flex h-11 w-11 items-center justify-center rounded-full text-lg font-black lg:bottom-6"
+      className="no-print seal press animate-pop fixed bottom-32 end-4 z-40 flex h-11 w-11 items-center justify-center rounded-full text-lg font-black lg:bottom-6"
     >
       ↑
     </button>

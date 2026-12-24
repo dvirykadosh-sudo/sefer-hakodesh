@@ -5,6 +5,7 @@ import { studyHref } from "@/lib/refs";
 import { disputesOnDaf } from "@/lib/dispute-extras";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
+import { hebrewDate, parseIso, todayIso } from "@/lib/halacha-days";
 import { within } from "@/lib/within";
 
 const DAILY_LABELS: Record<string, string> = {
@@ -19,11 +20,7 @@ const DAILY_LABELS: Record<string, string> = {
 };
 
 function formatHebDate(): string {
-  try {
-    return new Intl.DateTimeFormat("he-IL-u-ca-hebrew", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jerusalem" }).format(new Date());
-  } catch {
-    return "";
-  }
+  return hebrewDate(parseIso(todayIso())!);
 }
 
 export default async function DafYomiCard() {

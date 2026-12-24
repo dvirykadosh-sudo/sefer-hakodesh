@@ -157,6 +157,32 @@ await check("שאל באנגלית", async (p) => {
   await p.getByText("רש״י על בראשית").first().waitFor({ timeout: 20000 });
 });
 
+await check("רשימת ההצעות אינה מוסתרת", async (p) => {
+  for (const u of ["/", "/ask"]) {
+    await p.goto(BASE + u);
+    const skip = p.getByRole("button", { name: "דלג", exact: true });
+    await skip.click({ timeout: 2000 }).catch(() => {});
+    await p.locator("main [role=combobox]").first().click();
+    await p.locator("[data-ask-menu]").waitFor();
+    await p.waitForTimeout(400);
+    const covered = await p.evaluate(() => {
+      const box = document.querySelector("[data-ask-menu]").getBoundingClientRect();
+      return [...document.querySelectorAll("[data-ask-menu] [role=option]")].filter((e) => {
+        const r = e.getBoundingClientRect(), y = r.top + r.height / 2;
+        return y < Math.min(box.bottom, innerHeight) && [0.2, 0.5, 0.8].some((f) => !e.contains(document.elementFromPoint(r.left + r.width * f, y)));
+      }).length;
+    });
+    if (covered) throw new Error(`${u}: ${covered} הצעות מוסתרות`);
+  }
+});
+await check("טלפון: סרגל הקריאה אינו מכסה את כפתור המפרשים", async (p) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto(`${BASE}/study/Genesis.1`);
+  const bar = await p.getByRole("toolbar", { name: "כלי קריאה" }).boundingBox();
+  const btn = await p.locator("button.fixed[aria-haspopup=dialog]").boundingBox();
+  if (!bar || !btn || btn.y + btn.height > bar.y) throw new Error("חפיפה");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

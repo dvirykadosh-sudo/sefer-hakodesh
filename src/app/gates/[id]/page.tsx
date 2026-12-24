@@ -36,6 +36,7 @@ export default async function GatePage({ params }: Props) {
                 {it.v && <blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote>}
                 <p className="mt-2 text-lg leading-relaxed">{it.x}</p>
                 {it.b && <Link href={itemHref(it)} className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4">{itemRef(it)}</Link>}
+                {it.r && <Link href={studyHref(it.r)} className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4">{heRefFromUrl(it.r)}</Link>}
               </li>
             ))}
           </ul>

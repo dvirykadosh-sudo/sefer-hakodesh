@@ -3,7 +3,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { GATES } from "@/lib/gates";
 
-const description = "שערי לימוד בתנ״ך: פסוק לכל מצב, מלכים ונביאים, נשות התנ״ך, מידה בשבוע, שיחות גדולות, מקומות, ל״ט מלאכות ושאלות עם רש״י.";
+const description = "שערי לימוד בתנ״ך: פסוק לכל מצב, מלכים ונביאים, נשות התנ״ך, מידה בשבוע, שיחות גדולות, מקומות, ל״ט מלאכות, ברכות, ליל הסדר ושאלות עם רש״י.";
 export const metadata: Metadata = { title: "שערי לימוד", description, openGraph: { title: "שערי לימוד", description } };
 
 export default function GatesPage() {

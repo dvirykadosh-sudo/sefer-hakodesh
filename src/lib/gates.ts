@@ -2,7 +2,7 @@ import DATA from "@/data/gates.json";
 import { bookHe, hebNumeral } from "./story-labels";
 
 /** שערי לימוד: לקט פסוקים לפי נושא. הפסוקים נחתכו מנוסח המסורה, וההסבר נכתב לאתר */
-export interface GateItem { t: string; b: string; c: number; n: number; v: string; x: string; /** מי מפרש, כשהציטוט אינו הפסוק */ by?: string }
+export interface GateItem { t: string; b: string; c: number; n: number; v: string; x: string; /** מי מפרש, כשהציטוט אינו הפסוק */ by?: string; /** מקור שאינו פסוק, במבנה הכתובת של Sefaria */ r?: string }
 export interface Gate { id: string; t: string; sub: string; intro: string; /** מקור אחד לכל השער */ src?: string; parts: { h: string; items: GateItem[] }[] }
 export const GATES = DATA as Gate[];
 export const getGate = (id: string) => GATES.find((g) => g.id === id) ?? null;

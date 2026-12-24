@@ -54,6 +54,8 @@ export default async function StoryPage({ params }: Props) {
       </section>
       <div className="no-print mt-12 flex flex-wrap gap-3">
         <Link href={`/stories/random?not=${s.id}`} prefetch={false} className="press inline-flex min-h-12 items-center rounded-lg bg-accent px-6 font-semibold text-bg">הגרלת סיפור אחר</Link>
+        <Link href={`/stories/${s.id}/slides`} className="press inline-flex min-h-12 items-center rounded-lg border border-line px-6 font-semibold hover:border-accent">מצגת לכיתה</Link>
+        <Link href={`/stories/${s.id}/lesson`} className="press inline-flex min-h-12 items-center rounded-lg border border-line px-6 font-semibold hover:border-accent">מערך שיעור</Link>
         <PrintButton label="הדפסה לכיתה או לשולחן" />
       </div>
       <nav aria-label="סיפורים סמוכים" className="no-print mt-14 flex justify-between gap-6 border-t border-line pt-6 font-serif text-lg font-bold">

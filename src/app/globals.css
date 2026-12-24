@@ -1369,3 +1369,12 @@ a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body, button:hover > .lb .lb-b
 /* סיפורי התורה לילדים */
 .kid-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1rem; }
 .kid-grid a { display: grid; justify-items: center; gap: .6rem; padding: 1.1rem .75rem .8rem; border-radius: .9rem; background: #f4ead2; color: #2a1d10; font-family: var(--font-serif); font-size: 1.25rem; text-align: center; } .kid-grid svg { width: 5.5rem; height: 5.5rem; }
+/* אילנות יוחסין */
+.fam, .fam ul { list-style: none; } .fam ul { margin-inline-start: .5rem; padding-inline-start: 1.4rem; border-inline-start: 2px solid var(--color-accent); } .fam-p { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .9rem; padding-block: .35rem; break-inside: avoid; } .fam-p a { min-height: 2rem; }
+@media (max-width: 640px) { .fam ul { margin-inline-start: .1rem; padding-inline-start: .8rem; } }
+/* מצגת לכיתה */
+.slides { position: fixed; inset: 0; z-index: 90; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--color-bg); } .slide { overflow-y: auto; display: grid; align-content: safe center; justify-items: center; gap: 1.5rem; padding: clamp(1.25rem, 5vw, 5rem); text-align: center; font-family: var(--font-serif); line-height: 1.5; } .slide > * { max-width: 60rem; } .slide h1 { font-size: clamp(2.4rem, 6vw, 5.5rem); font-weight: 800; line-height: 1.15; } .slide > p:first-child { font-size: 1.6rem; color: var(--color-muted); } .slide .sl-h { font-size: clamp(1.3rem, 2.2vw, 2rem); color: var(--color-accent); } .slide .sl-l { font-size: clamp(1.8rem, 4.2vw, 3.8rem); } .slide .sl-m { font-size: clamp(1.5rem, 3vw, 2.7rem); } .slide .sl-s { font-size: clamp(1.25rem, 2.2vw, 2rem); }
+.sl-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; padding: .9rem; border-top: 1px solid var(--color-line); }
+.ws-verse { font-size: 1.15em; border-inline-start: 3px solid #c99b4b; padding-inline-start: .8rem; margin-block: .4rem; } .ws .ws-plain { list-style: disc; padding-inline-start: 1.6rem; }
+.fam-son { padding-inline-start: 1.4rem; }
+@media print { .ws[data-lesson] { font-size: 10.5pt; line-height: 1.42; } .ws[data-lesson] h3 { margin-top: .55rem; } .ws[data-lesson] li { margin-bottom: .15rem; } }

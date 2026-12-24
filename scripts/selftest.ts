@@ -45,6 +45,8 @@ import { envWarnings } from "../src/instrumentation";
 import { extractLinks, sitemapPaths } from "./check-links";
 import KID_HOLIDAYS from "../src/data/holidays.json";
 import { ART } from "../src/data/kid-art";
+import { FAMILIES, tree } from "../src/lib/families";
+import { hdate, mitzvah, parashaOf as shabbatParasha, plus, roshHashana, utc } from "../src/lib/hebrew-year";
 import KIDS from "../src/data/kids.json";
 import { GATES } from "../src/lib/gates";
 import { bareWord, cloze, rng, softName, wordSearch } from "../src/lib/puzzles";
@@ -334,7 +336,11 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("who said", whoSaid("וַיֹּאמֶר שָׁאוּל אֶל־דָּוִד לֵךְ וַיהוָה יִהְיֶה עִמָּךְ")?.to, "דוד");
   eq("who said: stops at reply", bareWord(whoSaid("וַיֹּאמֶר יִשְׂרָאֵל אֶל־יוֹסֵף לְכָה וְאֶשְׁלָחֲךָ אֲלֵיהֶם וַיֹּאמֶר לוֹ הִנֵּנִי")?.quote ?? ""), "לכהואשלחךאליהם");
   eq("kids: 54 parashot", Object.values(KIDS).every((k) => k.q.length === 4 && k.w.length === 6 && k.mo.length === 3) && Object.keys(KIDS).length, 54);
-  eq("gates: verses present", GATES.every((g) => g.parts.every((p) => p.items.every((x) => (x.v || g.src) && x.x))), true);
+  eq("gates: verses present", GATES.every((g) => g.parts.every((p) => p.items.every((x) => (x.v || g.src || g.id === "seder") && x.x))), true);
+  eq("parasha: double, holiday, tishri", [shabbatParasha(utc("2025-05-03")), shabbatParasha(utc("2024-04-27")), shabbatParasha(utc("2024-10-05"))], [[27, 28], [], [53]]);
+  eq("hebrew birthday: adar in leap year", [hdate(mitzvah("2014-03-10", false, false).day).m, hdate(mitzvah("2014-02-10", false, false).day).m], ["Adar II", "Adar I"]);
+  eq("every parasha once a year", Array.from({ length: 20 }, (_, k) => { const s: number[] = []; let d = plus(roshHashana(5780 + k), 22); while (d.getUTCDay() !== 6) d = plus(d, 1); for (const e = plus(roshHashana(5781 + k), 22); d < e; d = plus(d, 7)) s.push(...shabbatParasha(d)); return s.join() === Array.from({ length: 53 }, (_, i) => i + 1).join(); }).every(Boolean), true);
+  eq("families: tree complete", FAMILIES.every((f) => { const n = (xs: ReturnType<typeof tree>): number => xs.reduce((a, x) => a + 1 + n(x.kids), 0); return n(tree(f.people)) === f.people.length; }), true);
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }

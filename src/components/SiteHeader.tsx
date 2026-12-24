@@ -69,6 +69,8 @@ const MORE_PAGES = [
   { href: "/stories", label: "סיפור והלכה", icon: "book" },
   { href: "/kids", label: "סיפורי התורה לילדים", icon: "book" },
   { href: "/gates", label: "שערי לימוד", icon: "book" },
+  { href: "/families", label: "אילנות יוחסין", icon: "tree" },
+  { href: "/bar-mitzvah", label: "בר ובת מצווה", icon: "award" },
   { href: "/teach", label: "למורים", icon: "clipboard" },
   { href: "/learn", label: "לתלמידים", icon: "pencil" },
   { href: "/library", label: "כל הספרים", icon: "🗂️" },

@@ -344,6 +344,22 @@ await check("ילדים: סיפור מצויר, חג ומשחק קבוצות", a
   await p.getByText("ניצחה קבוצה א").waitFor();
 });
 
+await check("מערך שיעור, מצגת, יוחסין ובר מצווה", async (p) => {
+  await p.goto(`${BASE}/stories/avner/lesson`);
+  await p.locator("[data-len='90']").click();
+  const mins = await p.locator("[data-min]").evaluateAll((l) => l.reduce((a, x) => a + Number(x.dataset.min), 0));
+  if (mins !== 90) throw new Error(`הדקות מסתכמות ב-${mins}`);
+  await p.goto(`${BASE}/stories/avner/slides`);
+  for (let i = 0; i < 40 && !(await p.locator("[data-reveal]").count()); i++) await p.keyboard.press("ArrowLeft");
+  await p.keyboard.press("ArrowLeft");
+  if (await p.locator("[data-reveal]").count()) throw new Error("התשובה לא נחשפה");
+  await p.goto(`${BASE}/families`);
+  if ((await p.locator(".fam-p").count()) < 100) throw new Error("חסרים שמות באילנות");
+  await p.goto(`${BASE}/bar-mitzvah`);
+  await p.locator("[data-bm-date]").fill("2014-03-10");
+  await p.locator("[data-bm-parasha]", { hasText: "ויקרא" }).waitFor();
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

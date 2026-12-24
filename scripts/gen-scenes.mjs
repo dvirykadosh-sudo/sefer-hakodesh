@@ -36,6 +36,7 @@ const FIX = {
   tehilim: [[184, 657, 33, 32, 150, 657, 36, 32, 2], [417, 683, 15, 24, 403, 683, 14, 24, 1]],
   "divrei-b": [[90, 498, 194, 80, 318, 498, 194, 80, 8]],
   // חלונות גותיים: מטושטשים לאור רך ([x, y, רוחב, גובה])
+  shulchan: [[0, 1040, 84, 410], [440, 1130, 114, 320]],
   bavli: [[148, 600, 40, 120], [656, 600, 46, 120]],
   ruth: [[1490, 1303, 55, 26, 1488, 1330, 62, 23, 2], [1470, 1315, 20, 18, 1470, 1334, 20, 19, 1]],
 };
@@ -49,7 +50,7 @@ const SCENES = {
   jr: { base: B("yirmiyahu"), scene: [N("jeremiah"), 0.5, 0.792, 1.27], top: 625, clean: 640, skip: [400, 640, 738], prop: "almond" },
   // שנים עשר הנביאים: לכל אחד סצנה מתאימה לספרו. זכריה נשאר עם המנורה ושני הזיתים (זכריה ד)
   ho: twelve([S("ekev"), 0.5, 0.79, 1]), jl: twelve([S("bechukotai"), 0.5, 0.79, 1]), am: twelve([S("toldot"), 0.5, 0.79, 1]), ob: twelve([S("vayishlach"), 0.5, 0.79, 1]),
-  mi: twelve([S("reeh"), 0.5, 0.79, 1]), na: twelve([S("lech-lecha"), 0.5, 0.775, 1]), hb: { ...twelve([S("vaetchanan"), 0.5, 0.79, 1.12]), top: 630 }, zp: twelve([N("jeremiah"), 0.71, 0.66, 0.57]),
+  jn: { ...twelve([M("jonah"), 0.5, 0.79, 1.08]), top: 640 }, mi: twelve([S("reeh"), 0.5, 0.79, 1]), na: twelve([S("lech-lecha"), 0.5, 0.775, 1]), hb: { ...twelve([S("vaetchanan"), 0.5, 0.79, 1.12]), top: 630 }, zp: twelve([N("jeremiah"), 0.71, 0.66, 0.57]),
   hg: twelve([B("yeshayahu"), 0.5, 0.783, 0.945]), ml: twelve([N("trei-asar"), 0.5, 0.792, 1.1]),
   ps: { base: B("tehillim"), scene: [K("tehilim"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "crown", ink: ["כֹּל הַנְּשָׁמָה", "תְּהַלֵּל", "יָהּ"] },
   pr: { base: B("trei-asar"), scene: [K("mishlei"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "olive" },
@@ -61,7 +62,8 @@ const SCENES = {
   ru: { base: B("rut"), scene: [K("ruth"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "sheaf" },
   jb: { base: B("iyov"), scene: [K("iyov"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "lamp" },
   // ששה סדרי משנה, אבות ותלמוד בבלי: ציור לסדר, ושם המסכת נכתב באתר
-  ...Object.fromEntries([["zr", "zeraim"], ["mo", "moed", 0.77], ["ns", "nashim", 0.78], ["nz", "nezikin"], ["kd", "kodashim", 0.78], ["th", "tahorot"], ["av", "avot"], ["bv", "bavli"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
+  ...Object.fromEntries([["zr", "zeraim"], ["mo", "moed", 0.77], ["ns", "nashim", 0.78], ["nz", "nezikin"], ["kd", "kodashim", 0.78], ["th", "tahorot"], ["av", "avot"], ["bv", "bavli"],
+    ["yr", "yerushalmi"], ["ts", "tosefta"], ["rt", "raba-torah"], ["rm", "raba-megilot"], ["mh", "mekhilta"], ["ag", "agada"], ["tn", "tanhuma"], ["rb", "rambam"], ["sa", "shulchan"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
   ma: { base: B("melachim-a"), prop: "crown", ink: ["וּשְׁלֹמֹה", "יָשַׁב עַל", "כִּסֵּא דָּוִד"] },
   mb: { base: B("iyov"), scene: [N("kings-2"), 0.5, 0.792, 1.18], top: 640, prop: "crown", ink: ["וַיַּעַל", "אֵלִיָּהוּ", "בַּסְעָרָה"] },
   sb: { base: B("previous/shmuel") },

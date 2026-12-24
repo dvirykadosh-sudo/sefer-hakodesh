@@ -7,15 +7,16 @@ import { getIndex } from "@/lib/sifrei";
 
 export const metadata: Metadata = {
   title: "קיר הכריכות",
-  description: "הכריכות המצוירות של כל ספרי התנ״ך, של סדרי המשנה והתלמוד ושל 54 פרשות התורה, לצפייה, להורדה וכטפט לטלפון.",
+  description: "הכריכות המצוירות של כל ספרי התנ״ך, של המשנה, התלמוד, המדרש וההלכה ושל 54 פרשות התורה, לצפייה, להורדה וכטפט לטלפון.",
   openGraph: { images: [ogImage("home")] },
 };
 
 export default function CoversPage() {
   const sections = getIndex()?.sections ?? [];
-  const oral = Object.entries(seders).map(([key, [code]]): WallItem => {
-    const bavli = key === "BAVLI", avot = key === "Pirkei Avot";
-    return { src: `/covers/${code}.webp`, he: bavli ? "תלמוד בבלי" : avot ? "פרקי אבות" : key, sub: bavli ? "תורה שבעל פה" : "משנה", href: avot ? "/book/Pirkei_Avot" : `/library?corpus=${bavli ? "BAVLI" : "MISHNAH"}`, group: "משנה ותלמוד", w: 720, h: 1016 };
+  const oral = Object.entries(seders).map(([key, [code, , he, sub]]): WallItem => {
+    const midrash = /^(רבות|מדרש)/.test(key), halakha = key === "משנה תורה" || key === "שולחן ערוך";
+    const corpus = /^[A-Z]+$/.test(key) ? key : midrash ? "MIDRASH" : halakha ? "HALAKHA" : "MISHNAH";
+    return { src: `/covers/${code}.webp`, he, sub, href: key === "Pirkei Avot" ? "/book/Pirkei_Avot" : `/library?corpus=${corpus}`, group: midrash || halakha ? "מדרש והלכה" : "משנה ותלמוד", w: 720, h: 1016 };
   });
   const items: WallItem[] = [
     ...sections.flatMap((s) => s.books.map((b): WallItem => ({ src: `/covers/book-${b.code}.webp`, he: b.he, sub: s.he, href: `/sifrei/${b.code}`, group: s.he, w: 720, h: 1016 }))),
@@ -26,8 +27,8 @@ export default function CoversPage() {
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/library", label: "כל הספרים" }, { label: "קיר הכריכות" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-6xl">קיר הכריכות</h1>
-      <p className="mb-8 mt-3 max-w-2xl text-lg leading-relaxed text-muted">הכריכות שציירנו לכל ספרי התנ״ך, לסדרי המשנה והתלמוד ולפרשות השבוע. לחיצה פותחת כריכה בגודל מלא, ומשם אפשר להוריד אותה או להפוך אותה לטפט לטלפון.</p>
-      <CoverWall items={items} groups={[...sections.map((s) => s.he), "משנה ותלמוד", "פרשות השבוע"]} />
+      <p className="mb-8 mt-3 max-w-2xl text-lg leading-relaxed text-muted">הכריכות שציירנו לכל ספרי התנ״ך, למשנה, לתלמוד, למדרש, להלכה ולפרשות השבוע. לחיצה פותחת כריכה בגודל מלא, ומשם אפשר להוריד אותה או להפוך אותה לטפט לטלפון.</p>
+      <CoverWall items={items} groups={[...sections.map((s) => s.he), "משנה ותלמוד", "מדרש והלכה", "פרשות השבוע"]} />
     </main>
   );
 }

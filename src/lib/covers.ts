@@ -9,12 +9,21 @@ export function coverOf(en: string): { code: string; color: string; large: strin
   return c ? { code: c[0], color: c[1], large: `/covers/book-${c[0]}.webp`, small: `/covers/book-${c[0]}-s.webp` } : null;
 }
 
-const SEDERS = seders as unknown as Record<string, [code: string, color: string]>;
+const SEDERS = seders as unknown as Record<string, [code: string, color: string, title: string, sub: string]>;
 
-/** ציור הסדר למסכתות המשנה והבבלי: כריכה בלי שם, והשם נכתב עליה באתר. לשאר התחומים אין */
-export function sederCover(en: string | undefined, corpus: string, group?: string): { color: string; large: string; small: string } | null {
-  const c = corpus === "BAVLI" ? SEDERS.BAVLI : corpus === "MISHNAH" ? SEDERS[en ?? ""] ?? SEDERS[group ?? ""] : undefined;
+/** ציור משותף למסכתות, למדרשים ולספרי ההלכה, לפי הסדר, הקבוצה או התחום: כריכה בלי שם, והשם נכתב עליה באתר. null אם אין */
+export function sederCover(en: string | undefined, corpus: string, group = ""): { color: string; large: string; small: string } | null {
+  // בתלמודים ובתוספתא הציור לפי התחום, כי גם אצלם הקבוצה היא "סדר זרעים"
+  const c = SEDERS[corpus] ?? SEDERS[en ?? ""] ?? SEDERS[group] ?? SEDERS[group.split(" — ")[0]];
   return c ? { color: c[1], large: `/covers/${c[0]}-b.webp`, small: `/covers/${c[0]}-b-s.webp` } : null;
+}
+
+/** מה כתוב על הכריכה: שם קצר בעיגול, ובפס התחתון התחום והשם המלא */
+export function coverText(he: string, corpus: string, group = ""): { ring: string; top: string; name: string } {
+  const short = he.replace(/^(תוספתא|תנחומא|רמב״ם הלכות|רמב״ם|שולחן ערוך|מכילתא מסכתא) /, "");
+  const top = { MISHNAH: "משנה", BAVLI: "תלמוד בבלי", YERUSHALMI: "תלמוד ירושלמי", TOSEFTA: "תוספתא" }[corpus] ?? group.split(" — ").at(-1)!;
+  const tractate = ["MISHNAH", "BAVLI", "YERUSHALMI", "TOSEFTA"].includes(corpus) && !he.startsWith("פרקי");
+  return { ring: short, top, name: tractate ? `מסכת ${short}` : he.replace(/^רמב״ם /, "") };
 }
 
 /** צבע השדרה לפי קוד הספר, מתוך הציור */

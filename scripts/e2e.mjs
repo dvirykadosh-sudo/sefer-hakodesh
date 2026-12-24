@@ -360,6 +360,17 @@ await check("מערך שיעור, מצגת, יוחסין ובר מצווה", asy
   await p.locator("[data-bm-parasha]", { hasText: "ויקרא" }).waitFor();
 });
 
+await check("שבת, חגים, מבחן ולוח שנה", async (p) => {
+  await p.goto(`${BASE}/shabbat`);
+  if (!/\d\d:\d\d/.test(await p.locator("[data-shabbat-times]").innerText())) throw new Error("אין זמנים");
+  await p.goto(`${BASE}/holidays`);
+  if ((await p.locator(".hol-list a").count()) !== 11) throw new Error("חסרים חגים");
+  await p.goto(`${BASE}/teach/exam?b=1`);
+  if ((await p.locator("[data-exam] .ex-o").count()) !== 10 || (await p.locator("[data-exam] .ex-o span").count()) !== 40) throw new Error("חסרות תשובות במבחן");
+  await p.goto(`${BASE}/teach/year`);
+  if ((await p.locator("[data-year] tbody tr").count()) < 58) throw new Error("הלוח חסר");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

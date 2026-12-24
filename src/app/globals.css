@@ -1378,3 +1378,8 @@ a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body, button:hover > .lb .lb-b
 .ws-verse { font-size: 1.15em; border-inline-start: 3px solid #c99b4b; padding-inline-start: .8rem; margin-block: .4rem; } .ws .ws-plain { list-style: disc; padding-inline-start: 1.6rem; }
 .fam-son { padding-inline-start: 1.4rem; }
 @media print { .ws[data-lesson] { font-size: 10.5pt; line-height: 1.42; } .ws[data-lesson] h3 { margin-top: .55rem; } .ws[data-lesson] li { margin-bottom: .15rem; } }
+.hol-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; } .hol-list a { display: grid; grid-template-columns: 5rem 1fr; align-items: center; gap: 1.1rem; padding: .9rem; border: 1px solid var(--color-line); border-radius: .9rem; background: var(--color-surface); } .hol-list svg { width: 5rem; height: 5rem; padding: .4rem; border-radius: .6rem; background: #f4ead2; } .hol-list b { display: block; font-family: var(--font-serif); font-size: 1.5rem; }
+.ex-o { display: flex; flex-wrap: wrap; gap: .1rem 1.8rem; } .ex-line { height: 1.9rem; border-bottom: 1px solid #a8916c; }
+@media print { .ws[data-exam] { font-size: 10.5pt; line-height: 1.4; } .ws[data-exam] h3 { margin-top: .6rem; } .ws[data-exam] li { margin-bottom: .25rem; } }
+@media screen { .ex-think .ex-line:nth-of-type(n+5) { display: none; } }
+@media print { .ex-think { break-before: page; } }

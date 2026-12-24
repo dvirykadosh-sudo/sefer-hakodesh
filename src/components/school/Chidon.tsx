@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { shuffle } from "@/lib/puzzles";
+import { distractors, isChoice, shuffle } from "@/lib/puzzles";
 import { createLocalStore } from "@/lib/local-store";
 
 export interface PoolVerse { x: string; book: string; ref: string; par?: string }
@@ -20,14 +20,8 @@ function make(pool: PoolVerse[], facts: [string, string, string][]): Q[] {
     if (v.par && out.length % 2) { out.push({ ask: "באיזו פרשה הפסוק?", verse: v.x, ok: v.par, opts: four(v.par, pars), ref: v.ref }); continue; }
     out.push({ ask: "באיזה ספר הפסוק?", verse: v.x, ok: v.book, opts: four(v.book, books), ref: v.ref });
   }
-  for (const [q, a, par] of shuffle(facts, r).slice(0, LEN - out.length)) {
-    // המסיחים באים מאותה פרשה ואחר כך מכל השאר, ובאורך דומה
-    // לשאלת "כמה" מציעים רק תשובות של "כמה", לשאלת "מי" רק של "מי", וכן הלאה
-    const kind = (x: string) => x.split(" ")[0].replace(/^(ל|ב|מ|את )?(?=איזה|איזו|מי$|כמה)/, "");
-    const other = facts.filter((f) => f[1] !== a);
-    const same = other.filter((f) => kind(f[0]) === kind(q));
-    const near = new Set(same.map((f) => f[1])).size >= 3 ? same : other.filter((f) => Math.abs(f[1].length - a.length) < 6);
-    out.push({ ask: q, verse: "", ok: a, opts: four(a, [...new Set(near.map((f) => f[1]))]), ref: `פרשת ${par}` });
+  for (const [q, a, par] of shuffle(facts.filter((f) => isChoice(f[0], f[1])), r).slice(0, LEN - out.length)) {
+    out.push({ ask: q, verse: "", ok: a, opts: four(a, distractors(q, a, facts)), ref: `פרשת ${par}` });
   }
   return shuffle(out, r);
 }

@@ -65,6 +65,8 @@ const NAV = [
 /** עמודים משניים — מופיעים בתפריט הטלפון רק בחיפוש בתוכו */
 const MORE_PAGES = [
   { href: "/week", label: "פרשת השבוע", icon: "scroll" },
+  { href: "/shabbat", label: "מרכז השבת", icon: "candle" },
+  { href: "/holidays", label: "חגים ומועדים", icon: "calendar" },
   { href: "/alon", label: "עלון שבועי לפי גיל", icon: "print" },
   { href: "/stories", label: "סיפור והלכה", icon: "book" },
   { href: "/kids", label: "סיפורי התורה לילדים", icon: "book" },

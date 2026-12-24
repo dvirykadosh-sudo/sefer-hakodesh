@@ -54,3 +54,12 @@ export function cloze(verse: string, n: number, r: () => number): { parts: (stri
   const set = new Set(can);
   return { parts: words.map((w, i) => (set.has(i) ? null : w)), missing: words.filter((_, i) => set.has(i)).map((w) => w.replace(/[׃:.,]/g, "")) };
 }
+
+/** רק שאלות "כמה" ו"מי" מתאימות לבחירה מרובה: לשאר אין מסיחים שנראים אפשריים */
+export const isChoice = (q: string, a: string) => /^(כמה|מי) /.test(q) && !/^(כפול|חמישית|ברכה וקללה)$/.test(a);
+/** מסיחים מאותו סוג שאלה, בלי תשובה שחולקת שם עם הנכונה ("יהושע" מול "יהושע וכלב") */
+export function distractors(q: string, a: string, facts: readonly (readonly [string, string, string])[]): string[] {
+  const words = (x: string) => x.split(" ").map((w) => w.replace(/^ו(?=...)/, "").slice(0, 5));
+  const mine = words(a), kind = q.split(" ")[0];
+  return [...new Set(facts.filter((f) => f[0].split(" ")[0] === kind && isChoice(f[0], f[1]) && !words(f[1]).some((w) => mine.includes(w))).map((f) => f[1]))];
+}

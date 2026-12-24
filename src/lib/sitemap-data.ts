@@ -12,7 +12,7 @@ import { getSiddur } from "./siddur";
 import { getBook, getIndex, unitList } from "./sifrei";
 
 export type Entry = [path: string, priority: number];
-const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/library/covers", "/week", "/alon", "/stories", "/gates", "/teach", "/teach/game", "/learn", "/kids", "/families", "/bar-mitzvah", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
+const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/library/covers", "/week", "/alon", "/stories", "/gates", "/teach", "/teach/game", "/learn", "/kids", "/families", "/bar-mitzvah", "/shabbat", "/holidays", "/teach/exam", "/teach/year", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
 
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   main: async () => {
@@ -23,6 +23,7 @@ export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
       ...getSiddur().groups.map((g): Entry => [`/siddur/${g.id}`, 0.6]),
       ...["/machzor", ...MACHZORIM.flatMap((b) => [`/machzor/${b.id}`, ...b.services.map((s) => `/machzor/${b.id}/${s.id}`)])].map((p): Entry => [p, 0.6]),
       ...[...parashot(), ...HOLIDAYS].map((p): Entry => [`/kids/${p.id}`, 0.6]),
+      ...HOLIDAYS.map((h): Entry => [`/holidays/${h.id}`, 0.7]),
       ...GATES.map((g): Entry => [`/gates/${g.id}`, 0.7]),
       ...STORIES.map((s): Entry => [`/stories/${s.id}`, 0.6]),
       ...disputes.map((d): Entry => [`/disputes/${encodeURIComponent(d.id)}`, 0.7]),

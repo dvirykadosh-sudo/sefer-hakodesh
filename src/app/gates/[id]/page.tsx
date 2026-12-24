@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Listen from "@/components/school/Listen";
+import MeasureTool from "@/components/school/MeasureTool";
 import PickQuiz from "@/components/school/PickQuiz";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -26,6 +27,7 @@ export default async function GatePage({ params }: Props) {
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{g.intro}</p>
       <Listen target={`[data-gate="${g.id}"]`} />
       {g.src && <p className="mt-4"><Link href={studyHref(g.src)} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">המקור: {heRefFromUrl(g.src)}</Link></p>}
+      {g.id === "measures" && <MeasureTool />}
       <nav aria-label="חלקי השער" className="no-print mt-8 flex flex-wrap gap-x-6">
         {g.parts.map((p, i) => <a key={p.h} href={`#g${i}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{p.h}</a>)}
       </nav>

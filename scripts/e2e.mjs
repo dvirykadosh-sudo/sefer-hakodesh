@@ -469,6 +469,19 @@ await check("חק לישראל, בוחן בשער, מעקב מצוות ובינ�
   if ((await p.locator("[data-bingo] ul.grid").count()) !== 6) throw new Error("חסרים לוחות");
 });
 
+await check("ממיר מידות, מבחן עם שעון ורשימת הכנות", async (p) => {
+  await p.goto(`${BASE}/gates/measures`);
+  await p.locator("[data-measure] input").fill("10");
+  await p.locator("[data-measure]").getByText("4.8 מטר").waitFor();
+  await p.goto(`${BASE}/teach/practice`);
+  await p.locator("[data-pick-quiz]").getByRole("button", { name: "התחלה" }).click();
+  await p.locator("[data-left]").getByText(/9:5\d/).waitFor();
+  await p.goto(`${BASE}/shabbat`);
+  await p.locator("[data-checklist]").getByRole("checkbox").first().check();
+  await p.reload();
+  await p.locator("[data-checklist]").getByText("סומנו 1 מתוך 10").waitFor();
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

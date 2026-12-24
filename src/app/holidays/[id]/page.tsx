@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PrintButton from "@/components/school/PrintButton";
+import Checklist from "@/components/school/Checklist";
+import { isoOf } from "@/lib/hebrew-year";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { scene } from "@/data/kid-art";
 import { AGES, HOLIDAYS } from "@/lib/alon";
@@ -35,7 +37,7 @@ export default async function HolidayPage({ params }: Props) {
       <section className="mt-12" aria-labelledby="h-s"><h2 id="h-s" className={H}>המקור</h2>
         <ul className="mt-2 flex flex-wrap gap-x-8">{info.src.map((r) => <li key={r}><Link href={studyHref(r)} className={A}>{heRefFromUrl(r)}</Link></li>)}</ul></section>
       <section className="mt-12" aria-labelledby="h-p"><h2 id="h-p" className={H}>מתכוננים</h2>
-        <ul className="mt-3">{info.prep.map((p) => <li key={p} className="border-b border-line py-3 text-lg">{p}</li>)}</ul>
+        <Checklist id={`${h.id}:${isoOf(day)}`} items={info.prep} />
         <p className="mt-4 text-muted">המנהגים שונים מקהילה לקהילה. במעשה שואלים רב.</p></section>
       {story && <section className="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-8" aria-labelledby="h-t"><h2 id="h-t" className={H}>{story.t}</h2><p className="mt-3 text-lg leading-relaxed">{story.tale}</p><p className="mt-3 font-serif text-xl font-semibold">{story.hal}</p><Link href={`/stories/${story.id}`} className={`${A} mt-2`}>הסיפור המלא וההלכה</Link></section>}
       <section className="no-print mt-12" aria-labelledby="h-l"><h2 id="h-l" className={H}>לתפילה וללימוד</h2>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Checklist from "@/components/school/Checklist";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { KID, parashot } from "@/lib/alon";
@@ -32,6 +33,7 @@ export default function ShabbatPage() {
         <table className="mt-4 w-full max-w-xl text-lg" data-shabbat-times><thead><tr className="border-b border-line text-start"><th className="py-2 text-start">עיר</th><th className="text-start">הדלקת נרות</th><th className="text-start">צאת השבת</th></tr></thead>
           <tbody>{CITIES.filter((c) => c.tz === "Asia/Jerusalem").map((c) => { const t = shabbatTimes(fri, c); return <tr key={c.id} className="border-b border-line"><th scope="row" className="py-2 text-start font-normal">{c.he}</th><td>{fmtTime(t.candles, c.tz)}</td><td>{fmtTime(t.havdalah, c.tz)}</td></tr>; })}</tbody></table>
         <p className="mt-3 text-muted">הזמנים מחושבים לפי מיקום העיר. מקדימים כמה דקות, ופועלים לפי לוח הקהילה.</p></section>
+      <section className="mt-12" aria-labelledby="s-c"><h2 id="s-c" className={H}>רשימת הכנות</h2><Checklist id={`shabbat:${sat}`} items={["שתי חלות לכל סעודה", "יין או מיץ ענבים לקידוש ולהבדלה", "נרות שבת וגפרורים", "האוכל מבושל והפלטה מוכנה", "שעון שבת מכוון", "האור במקרר כבוי", "מים חמים לשבת", "בגדי שבת מוכנים", "נר הבדלה ובשמים", "הפרשה: שניים מקרא ואחד תרגום"]} /></section>
       <section className="mt-12" aria-labelledby="s-s"><h2 id="s-s" className={H}>משישי עד מוצאי שבת</h2>
         <ol className="mt-3">{STEPS.map(([h, x, l]) => <li key={h} className="border-b border-line py-5"><h3 className="font-serif text-2xl font-bold">{h}</h3><p className="mt-1 text-lg leading-relaxed">{x}</p><p className="no-print flex flex-wrap gap-x-8">{l.map(([u, t]) => <Link key={u} href={u} className={A}>{t}</Link>)}</p></li>)}</ol></section>
       {pars.map((p) => (

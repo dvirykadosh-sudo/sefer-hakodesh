@@ -52,6 +52,7 @@ import SA from "../src/data/sa-topics.json";
 import { shareOut } from "../src/lib/siyum-share";
 import { reviewPlan } from "../src/lib/review-plan";
 import { bingo, choices } from "../src/lib/quiz-build";
+import { measure } from "../src/lib/measures";
 import OMER from "../src/data/omer.json";
 import PS119 from "../src/data/ps119.json";
 import { nextFast, nextHoliday as holidayDate } from "../src/lib/holidays";
@@ -369,6 +370,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
     eq("choices", [c.length, c.every((x) => new Set(x.o).size === 4 && x.o.includes(x.a))], [5, true]);
     eq("bingo", [bingo(["a", "b"], 2, "x").length, bingo(Array.from({ length: 20 }, (_, i) => String(i)), 3, "x").map((b) => new Set(b).size)], [0, [16, 16, 16]]);
   }
+  eq("measures", [measure("length", 1, 24, 0), measure("length", 1, 48_000, 0), measure("length", 1, 24, 1), measure("volume", 1, 1.5, 0), measure("volume", 40, 144, 0)], ["48 ס״מ", "960 מטר", "57.6 ס״מ", "86.4 סמ״ק", "332 ליטר"]);
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }

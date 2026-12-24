@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CheckOne } from "@/components/school/Checklist";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import OMER from "@/data/omer.json";
 import { todayIso } from "@/lib/halacha-days";
-import { omerDay, plus } from "@/lib/hebrew-year";
+import { isoOf, omerDay, plus } from "@/lib/hebrew-year";
 import { daysTo, inDays, nextHoliday } from "@/lib/holidays";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default function OmerPage() {
         <dl className="mt-3 text-lg leading-relaxed">{[["שכחתי לספור בלילה", "סופרים ביום בלי ברכה, ובלילה הבא ממשיכים לספור בברכה."], ["פספסתי יום שלם", "ממשיכים לספור בכל לילה בלי ברכה. אפשר לשמוע את הברכה מאחר."], ["מישהו שאל אותי איזה יום היום", "לפני שספרתם אומרים כמה היה אתמול, כדי לא לצאת ידי חובה בלי ברכה."], ["למה סופרים?", "כדי לחבר בין היציאה לחופש ובין מתן תורה. כל יום הוא צעד."]].map(([q, a]) => <div key={q} className="border-b border-line py-4"><dt className="font-bold">{q}</dt><dd>{a}</dd></div>)}</dl>
         <p className="mt-3 text-muted">הדברים מובאים ללימוד. במעשה שואלים רב.</p></section>
       <section className="mt-12" aria-labelledby="o-t"><h2 id="o-t" className="font-serif text-3xl font-bold">הלוח המלא</h2>
-        <ol className="omer mt-5" data-omer>{OMER.map((o, i) => <li key={o.d} aria-current={n === i + 1 ? "date" : undefined}><b>{i + 1}</b><span className="text-muted">{heb(o.d)}</span><span className="font-serif text-lg">{o.c}</span><small className="text-muted">{o.m}</small></li>)}</ol></section>
+        <ol className="omer mt-5" data-omer>{OMER.map((o, i) => <li key={o.d} aria-current={n === i + 1 ? "date" : undefined}><b>{i + 1}</b><span className="text-muted">{heb(o.d)}</span><span className="font-serif text-lg">{o.c}</span><small className="text-muted">{o.m}</small>{n !== null && i < n && <CheckOne id={`omer:${isoOf(pesach)}:${i + 1}`} label="ספרתי" />}</li>)}</ol></section>
       <div className="no-print mt-12"><PrintButton label="הדפסת הלוח" /></div>
     </main>
   );

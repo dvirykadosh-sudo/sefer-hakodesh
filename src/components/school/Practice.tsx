@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
 import { reviewPlan } from "@/lib/review-plan";
+import PickQuiz from "./PickQuiz";
 import PrintButton from "./PrintButton";
 
 interface Unit { id: string; he: string; book: string; s: string; q: [string, string][]; d: string }
@@ -19,6 +20,7 @@ export default function Practice({ list, today }: { list: Unit[]; today: string 
       <div className="no-print mt-6 flex flex-wrap items-end gap-3"><label>חומש<select className={box} value={book} onChange={(e) => setBook(e.target.value)}>{books.map((b) => <option key={b}>{b}</option>)}</select></label><label>יום המבחן<input type="date" min={today} className={box} value={exam} onChange={(e) => setExam(e.target.value)} data-exam-day /></label><PrintButton label="הדפסה" /></div>
       {exam && !plan.length && <p role="alert" className="mt-4 text-lg">בחרו תאריך ממחר ועד שנה קדימה.</p>}
       {plan.length > 0 && <section className="mt-10" aria-labelledby="pr-p"><h2 id="pr-p" className="font-serif text-3xl font-bold">לוח החזרה</h2><ol className="tl mt-3" data-plan>{plan.map((d) => <li key={d.iso}><b className="text-accent">{day(d.iso)}</b><span className="text-lg">{d.units.length ? d.units.map((u) => u.he).join(", ") : "חזרה כללית על כל השאלות"}</span></li>)}</ol></section>}
+      <PickQuiz key={book} title={`מבחן לדוגמה, חומש ${book}`} ask="עשר דקות לכל המבחן." minutes={10} count={12} pairs={units.flatMap((u) => u.q.map(([q, a]) => ({ q: `פרשת ${u.he}: ${q}`, a })))} />
       <section className="mt-12" aria-labelledby="pr-u"><h2 id="pr-u" className="font-serif text-3xl font-bold">חומש {book}</h2><p className="mt-1 text-muted" role="status">חזרתם על {units.filter((u) => known.includes(u.id)).length} מתוך {units.length} פרשות</p>
         <ul className="mt-2">{units.map((u) => <li key={u.id} className="break-inside-avoid border-b border-line py-7"><h3 className="font-serif text-2xl font-bold">פרשת {u.he}</h3><p className="mt-2 text-lg leading-loose">{u.s}</p>
           <ul className="mt-3">{u.q.map(([q, a]) => <li key={q}><details><summary className="min-h-11 cursor-pointer py-2 text-lg font-semibold">{q}</summary><p className="pb-3 ps-5 text-lg">{a}</p></details></li>)}</ul><p className="mt-2 text-lg"><b>שאלת עומק:</b> {u.d}</p>

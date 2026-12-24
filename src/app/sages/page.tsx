@@ -18,7 +18,7 @@ export default function SagesPage() {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ label: "חכמי ישראל" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">חכמי ישראל</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description} לתנאים ולאמוראים יש גם מקור.</p>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description} לתנאים ולאמוראים יש גם מקור. קשרי הרב והתלמיד הושוו לוויקיפדיה.</p>
       <SageList list={list} groups={GROUPS} />
       <PickQuiz title="מי אמר, מי כתב?" ask="על איזה חכם מדובר?" pairs={list.filter((s) => s.x.length > 24).map((s) => ({ q: s.x, a: s.n }))} />
       <p className="mt-8"><Link href="/commentators" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">המפרשים על ציר הזמן</Link></p>

@@ -594,9 +594,24 @@ async function bulkChunk(refs: string[]): Promise<BulkResult> {
   }
 }
 
+const QUICK_WAVE_MS = 250;
+const QUICK_WAVE_SHARE = 0.6;
+
+/** ממלא את הפירושים ששמורים אצלנו, ומחזיר את אלה שצריך להביא מ-Sefaria */
+async function fromStore(refs: string[], texts: Record<string, string>): Promise<string[]> {
+  if (isMock() || isRecord() || process.env.SEFARIA_LOCAL === "0" || typeof window !== "undefined") return refs;
+  const { localComment } = await import("./comment-store");
+  return refs.filter((r) => {
+    const he = joinHe(localComment(r));
+    if (!he.trim()) return true;
+    texts[r] = he;
+    return false;
+  });
+}
+
 /** טקסטים עבריים לפי refs מדויקים, במנות מקבילות */
 export async function bulkText(refs: string[], texts: Record<string, string> = {}): Promise<BulkResult> {
-  const unique = [...new Set(refs)];
+  const unique = await fromStore([...new Set(refs)], texts);
   const chunks: string[][] = [];
   let cur: string[] = [];
   let len = 0;
@@ -636,7 +651,7 @@ function slimV3(raw: unknown): unknown {
  * (פני משה על פרק בירושלמי = מאות פירושים), והשאר דרך bulktext.
  */
 export async function fetchTexts(refs: string[], texts: Record<string, string> = {}): Promise<BulkResult> {
-  const unique = [...new Set(refs)];
+  const unique = await fromStore([...new Set(refs)], texts);
   const byChapter = new Map<string, { ref: string; path: number[] }[]>();
   const rest: string[] = [];
   for (const r of unique) {
@@ -875,7 +890,9 @@ export async function getStudyBase(urlRef: string, options: StudyOptions = {}): 
     const texts: Record<string, string> = {};
     const all = fetchTexts(refs, texts);
     let shown: Record<string, string> = {};
-    const first = Promise.race([all.then((r) => r.failed), sleep(ms).then(() => null)]).then((failed): CommentaryData => {
+    // כשרוב הפירושים שמורים אצלנו אין טעם לחכות לשאר: מציגים מיד, והיתר מצטרף בגל השני
+    const wait = sleep(QUICK_WAVE_MS).then(() => (Object.keys(texts).length >= new Set(refs).size * QUICK_WAVE_SHARE ? undefined : sleep(ms - QUICK_WAVE_MS)));
+    const first = Promise.race([all.then((r) => r.failed), wait.then(() => null)]).then((failed): CommentaryData => {
       shown = { ...texts };
       const commentary = buildGroups(eagerList, shown, segments);
       return failed ? { commentary, ...notes(failed) } : { commentary, partial: true };

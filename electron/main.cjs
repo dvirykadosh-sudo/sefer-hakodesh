@@ -1,11 +1,13 @@
 // תהליך ראשי של Electron — עוטף את שרת ה-Next (פלט standalone) בחלון מחשב.
-const { app, BrowserWindow, Menu, shell, dialog } = require("electron");
+const { app, BrowserWindow, Menu, session, shell, dialog } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const net = require("node:net");
 const { spawn } = require("node:child_process");
 
 const HOST = "127.0.0.1";
+/** האתר החי, שממנו מורידים את קובצי ה-PDF (הם גדולים מדי לאריזה) */
+const SITE = "https://sefer-hakodesh.onrender.com";
 let serverProc = null;
 let mainWindow = null;
 let chosenPort = 0;
@@ -139,6 +141,22 @@ function createWindow() {
   mainWindow.on("closed", () => { mainWindow = null; });
 }
 
+/** קובץ PDF של ספר מגיע מהאתר החי, ונשמר במקום שהמשתמש בוחר */
+function setupPdfDownloads() {
+  const ses = session.defaultSession;
+  ses.webRequest.onBeforeRequest({ urls: [`http://${HOST}/pdf/*`] }, (details, done) => {
+    const { pathname, port } = new URL(details.url);
+    const book = Number(port) === chosenPort && /^\/pdf\/[a-z0-9-]+\.pdf$/.test(pathname);
+    done({ cancel: book });
+    if (book) ses.downloadURL(SITE + pathname);
+  });
+  ses.on("will-download", (_e, item) => {
+    item.once("done", (_x, state) => {
+      if (state === "interrupted" && item.getURL().startsWith(SITE)) dialog.showMessageBox({ type: "info", title: "ספר הקודש", message: "ההורדה לא הושלמה", detail: "קובצי ה-PDF מגיעים מהאתר, ולכן צריך חיבור לאינטרנט. אפשר לקרוא את כל הספרים כאן גם בלי חיבור." });
+    });
+  });
+}
+
 function buildMenu() {
   const isMac = process.platform === "darwin";
   const template = [
@@ -192,6 +210,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     buildMenu();
+    setupPdfDownloads();
     createWindow();
     try {
       const url = await startServer();

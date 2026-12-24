@@ -2,7 +2,8 @@ import { mergeCommentary } from "../src/lib/commentary-merge";
 import type { CommentatorGroup } from "../src/lib/sefaria";
 import aliyotData from "../src/data/aliyot.json";
 import { shnayimCount, toggleShnayim } from "../src/lib/aliyot";
-import { MACHZORIM, machzorNow } from "../src/lib/machzor-books";
+import { chapterIndex, localComment } from "../src/lib/comment-store";
+import { MACHZORIM, machzorLink, machzorNow } from "../src/lib/machzor-books";
 import { condOf, serviceNow, siddurDay } from "../src/lib/siddur-day";
 import { bearingTo, distanceKm, turn, windOf } from "../src/lib/compass";
 import { CITIES as SD_CITIES } from "../src/lib/zmanim";
@@ -310,7 +311,7 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12יט");
+eq("changelog newest first", CHANGELOG[0].version, "12כ");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
@@ -871,7 +872,12 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   const longPrayer = ("<b>ברוך</b> אתה ה׳ אלהינו מלך העולם. ".repeat(4) + "והכל יודוך: ").repeat(9) + "<small>הוראה</small> סוף (א: ב)";
   eq("יד4 פסקאות של תפילה ארוכה", [splitLong(longPrayer).length > 4, splitLong(longPrayer).join(" ") === longPrayer, splitLong(longPrayer).every((x) => (x.match(/<b>/g) ?? []).length === (x.match(/<\/b>/g) ?? []).length), splitLong("קצר: מאוד")], [true, true, true, ["קצר: מאוד"]]);
   eq("יד6 מחזור לפי התאריך", ([["Elul", 1], ["Elul", 2], ["Elul", 29], ["Tishri", 1], ["Tishri", 5], ["Tishri", 10], ["Tishri", 11], ["Tishri", 15], ["Nisan", 15], ["Tevet", 10], ["Av", 9]] as [string, number][]).map(([m, d]) => machzorNow(m, d)?.id ?? null), [null, "selichot", "rosh-hashana", "rosh-hashana", "selichot", "yom-kippur", null, "shalosh-regalim", "shalosh-regalim", "selichot", "tisha-beav"]);
-  eq("יד5 מחזורים", MACHZORIM.map((b) => [b.id, b.services.length, b.services.every((s) => s.parts.length > 0 && s.parts.every((p) => p[0] && p[1]))]), [["rosh-hashana", 11, true], ["yom-kippur", 10, true], ["shalosh-regalim", 13, true], ["selichot", 5, true], ["tisha-beav", 3, true]]);
+  eq("יד7 מחזור למועדים", ([["Kislev", 25], ["Tevet", 2], ["Shevat", 15], ["Adar", 14], ["Adar II", 15], ["Nisan", 3], ["Iyar", 1], ["Kislev", 30], ["Iyar", 10]] as [string, number][]).map(([m, d]) => machzorNow(m, d)?.id ?? null), ["moadim", "moadim", "moadim", "moadim", "moadim", "moadim", "moadim", "moadim", null]);
+  eq("יד11 קישור ליום", ([["Nisan", 15], ["Sivan", 6], ["Tishri", 16], ["Tishri", 22], ["Kislev", 26], ["Tevet", 1], ["Iyar", 1], ["Adar", 14], ["Tishri", 10], ["Iyar", 9]] as [string, number][]).map(([m, d]) => machzorLink(m, d)?.href ?? null), ["/machzor/shalosh-regalim#g1", "/machzor/shalosh-regalim#g2", "/machzor/shalosh-regalim#g3", "/machzor/shalosh-regalim#g4", "/machzor/moadim/chanukah", "/machzor/moadim/chanukah", "/machzor/moadim/rosh-chodesh", "/machzor/moadim/purim", "/machzor/yom-kippur", null]);
+  eq("יד8 מיקום פרק במאגר הפירושים", [chapterIndex("3", false), chapterIndex("2a", true), chapterIndex("2b", true), chapterIndex("2a", false), chapterIndex("3", true)], [2, 2, 3, null, null]);
+  eq("יד9 פירוש שאינו שמור", localComment("Nobody on Genesis 1:1:1"), undefined);
+  eq("יד10 פירוש שמור", String(localComment("Rashi on Genesis 1:1:1")).includes("בראשית"), true);
+  eq("יד5 מחזורים", MACHZORIM.map((b) => [b.id, b.services.length, b.services.every((s) => s.parts.length > 0 && s.parts.every((p) => p[0] && p[1]))]), [["rosh-hashana", 11, true], ["yom-kippur", 10, true], ["shalosh-regalim", 39, true], ["moadim", 5, true], ["selichot", 5, true], ["tisha-beav", 3, true]]);
   eq("יד2 ניקוי טקסט", [sanitizeHtml("א < ב"), sanitizeHtml("<b class=x>שלום</b><br/>")], ["א &lt; ב", "<b>שלום</b><br>"]);
   eq("יז-ע1 שבע עליות לכל 54 הפרשות, ברצף בלי פסוק חסר בגבולות", PARASHOT.map((p, n) => {
     const [key, l] = Object.entries(aliyotData as unknown as Record<string, number[][]>)[n];

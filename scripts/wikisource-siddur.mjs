@@ -61,3 +61,15 @@ export async function wikiPage(name) {
   });
   return { title: r.parse.title, revid: r.parse.revid, parts };
 }
+
+/** מסכת משנה מנוקדת מוויקיטקסט: פסקה לכל משנה */
+export async function mishnaPage(tractate, chapters) {
+  const out = [];
+  for (const ch of "אבגדהוזחטי".slice(0, chapters)) {
+    const r = await fetch(API + encodeURIComponent(`משנה ${tractate} ${ch} ניקוד`), { headers: { "User-Agent": "sefer-tools/1.0" } }).then((x) => x.json());
+    const cut = r.parse.text.split(/<div id="משנה(?:_|&#95;)[^"]*">/).slice(1);
+    if (!cut.length) throw new Error(`${tractate} ${ch}`);
+    cut.forEach((c, i) => out.push(`<small>פרק ${ch}, משנה ${"אבגדהוזחטיכל"[i]}</small> ${c.replace(/^[\s\S]*?<\/a>/, " ").replace(/<(?:table|div)[\s\S]*$/, " ").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim()}`));
+  }
+  return out;
+}

@@ -13,11 +13,12 @@ function localParts(): Record<string, string[]> {
   const read = (f: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), "content", "siddur", f), "utf8"));
   const seder = MACHZORIM.find((b) => b.id === "selichot")!.services[0].parts;
   const sel = read("selichot.json").parts as { x: string[] }[];
-  local = { ...(read("machzor.json").parts as Record<string, string[]>), ...Object.fromEntries(seder.map(([k], i) => [k, sel[i].x])) };
+  const sid = (read("edot-hamizrach.json").groups as { id: string; parts: { x: string[] }[] }[]).flatMap((g) => g.parts.map((p, i): [string, string[]] => [`sid:${g.id}:${i}`, p.x]));
+  local = { ...Object.fromEntries(sid), ...(read("machzor.json").parts as Record<string, string[]>), ...Object.fromEntries(seder.map(([k], i) => [k, sel[i].x])) };
   return local;
 }
 
-/** הפסקאות של כל חלק. חלק שלא נטען (רק בראש השנה, שנטען מ-Sefaria) חוזר ריק */
+/** הפסקאות של כל חלק. חלק שלא נטען (רק שלושה קטעים בראש השנה, שנטענים מ-Sefaria) חוזר ריק */
 export async function serviceTexts(b: MachzorBook, s: MachzorService): Promise<string[][]> {
   const mine = localParts();
   const live = s.parts.map(([r]) => r).filter((r) => !mine[r]).map((r) => `${b.en}, ${r}`);
@@ -37,13 +38,14 @@ export async function loadService(b: MachzorBook, s: MachzorService): Promise<{ 
 export interface PrayerHit { href: string; group: string; part: string; snippet: string }
 const index = new Map<string, string[]>();
 
-/** חיפוש בכל המחזורים והסליחות. pending: ראש השנה עוד לא הגיע מ-Sefaria */
+/** חיפוש בכל המחזורים והסליחות. pending: קטע בראש השנה עוד לא הגיע מ-Sefaria */
 export async function searchMachzor(q: string, max = 40): Promise<{ hits: PrayerHit[]; pending: boolean }> {
   const n = bare(q);
   if (n.length < 2) return { hits: [], pending: false };
   let pending = false;
   const late = new Promise<null>((r) => setTimeout(() => r(null), 1500));
   const hits: PrayerHit[] = [];
+  const seen = new Set(MACHZORIM.flatMap((b) => b.services.flatMap((s) => s.parts.map(([r]) => r).filter((r) => r.startsWith("sid:")))));
   for (const b of MACHZORIM) for (const s of b.services) {
     const key = `${b.id}/${s.id}`;
     let xs = index.get(key);
@@ -54,11 +56,13 @@ export async function searchMachzor(q: string, max = 40): Promise<{ hits: Prayer
       xs = t.map((x) => bare(x.join(" ").replace(/<small>\s*יאהדונהי\s*<\/small>|יאהדונהי/g, " ")));
       if (xs.every(Boolean)) index.set(key, xs);
     }
-    s.parts.forEach(([, he], i) => {
+    s.parts.forEach(([r, he], i) => {
+      if (seen.has(r)) return; // אותו חלק מופיע בכמה חגים, ובסידור מחפשים בנפרד
       const at = xs![i].indexOf(n);
       if (at < 0 && !bare(he).includes(n)) return;
       const from = Math.max(0, at - 50);
-      hits.push({ href: `/machzor/${key}#p${i + 1}`, group: b.services.length > 1 ? `${b.he}, ${s.he}` : b.he, part: he, snippet: (from ? "…" : "") + xs![i].slice(from, from + 150) });
+      seen.add(r);
+      hits.push({ href: `/machzor/${key}#p${i + 1}`, group: b.services.length > 1 ? `${b.he}, ${s.g ? `${s.g}, ` : ""}${s.he}` : b.he, part: he, snippet: (from ? "…" : "") + xs![i].slice(from, from + 150) });
     });
   }
   // שם החלק קודם לציטוט מתוכו

@@ -5,18 +5,23 @@
   "he": "מחזור ראש השנה",
   "cover": "MACHZOR",
   "about": "מהתרת נדרים ועד ההבדלה: ערבית, הסימנים, שחרית, סדר התקיעות, מוסף ותשליך.",
-  "version": "Machzor Edot HaMizrach for Rosh Hashanah",
+  "version": "סידור עדות המזרח, מהדורת מרדכי שליח ציבור, ויקיטקסט",
+  "url": "https://he.wikisource.org/w/index.php?oldid=3077452",
   "services": [
    {
     "id": "erev",
     "he": "ערב ראש השנה",
     "parts": [
      [
-      "Annulment of Vows and Curses",
-      "סדר התרת נדרים וקללות"
+      "rh1",
+      "סדר התרת קללות"
      ],
      [
-      "Eiruv Tavshilin",
+      "rh2",
+      "סדר התרת נדרים"
+     ],
+     [
+      "br1",
       "עירוב תבשילין"
      ],
      [
@@ -30,19 +35,15 @@
     "he": "מנחה לערב ראש השנה",
     "parts": [
      [
-      "Mincha for Erev Rosh Hashana, Korbanot",
+      "sid:weekday-mincha:0",
       "קרבנות"
      ],
      [
-      "Mincha for Erev Rosh Hashana, Ashrei",
-      "אשרי"
-     ],
-     [
-      "Mincha for Erev Rosh Hashana, Amidah",
+      "sid:weekday-mincha:1",
       "עמידה"
      ],
      [
-      "Mincha for Erev Rosh Hashana, Aleinu",
+      "sid:weekday-mincha:3",
       "עלינו"
      ]
     ]
@@ -52,54 +53,54 @@
     "he": "ערבית",
     "parts": [
      [
-      "Kabbalat Shabbat",
-      "קבלת שבת"
+      "sid:kabbalat-shabbat:0",
+      "קבלת שבת, כשחל בשבת"
      ],
      [
-      "Arvit, Achot Ketannah",
-      "אחות קטנה"
+      "rh3",
+      "פיוטים ומזמור"
      ],
      [
-      "Arvit, Barechu",
-      "ברכו"
+      "rh4",
+      "קריאת שמע וברכותיה"
      ],
      [
-      "Arvit, Amidah",
+      "rh5",
       "עמידה"
      ],
      [
-      "Arvit, Vayechulu",
-      "ויכולו"
-     ],
-     [
-      "Arvit, Aleinu",
-      "עלינו"
+      "rh6",
+      "סיום התפילה"
      ]
     ]
    },
    {
     "id": "leil",
-    "he": "ליל ראש השנה: קידוש וסימנים",
+    "he": "סדר ליל ראש השנה",
     "parts": [
      [
-      "Nighttime Kiddush",
+      "rh7",
       "קידוש ליל ראש השנה"
      ],
      [
-      "Seder Rosh Hashana",
+      "rh8",
       "סדר ליל ראש השנה"
      ],
      [
-      "Masekhet Rosh Hashana",
-      "מסכת ראש השנה"
+      "mrh",
+      "משנה, מסכת ראש השנה"
      ],
      [
-      "Zohar Study for Rosh Hashana Night",
-      "זהר לסעדת ראש השנה"
+      "rh10",
+      "זוהר לסעודת ראש השנה"
      ],
      [
-      "Birkat Hamazon",
+      "sid:post-meal-blessing:0",
       "ברכת המזון"
+     ],
+     [
+      "sid:al-hamihya:0",
+      "ברכת מעין שלוש"
      ]
     ]
    },
@@ -108,64 +109,76 @@
     "he": "שחרית",
     "parts": [
      [
-      "Shacharit, Upon Arising in the Morning",
-      "סדר השכמת הבוקר"
+      "sid:preparatory-prayers:0",
+      "מודה אני"
      ],
      [
-      "Shacharit, Putting On the Tallit",
-      "סדר עטיפת הטלית"
+      "sid:preparatory-prayers:1",
+      "ברכות השחר"
      ],
      [
-      "Shacharit, Morning Prayers",
-      "תפילת שחרית"
+      "sid:preparatory-prayers:2",
+      "ברכות התורה"
      ],
      [
-      "Shacharit, Akeidah",
-      "עקידה"
+      "sid:weekday-shacharit:0",
+      "פתיחת אליהו"
      ],
      [
-      "Shacharit, Korbanot",
-      "קרבנות"
+      "sid:weekday-shacharit:1",
+      "סדר עטיפת ציצית"
      ],
      [
-      "Shacharit, Ketoret",
-      "קטורת"
+      "sid:weekday-shacharit:3",
+      "ותתפלל חנה"
      ],
      [
-      "Shacharit, Kaddish d'Rabanan",
-      "קדיש על ישראל"
+      "sid:weekday-shacharit:4",
+      "עקידה וקרבנות"
      ],
      [
-      "Shacharit, Hodu",
+      "sid:weekday-shacharit:5",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:weekday-shacharit:6",
       "הודו"
      ],
      [
-      "Shacharit, Baruch She'amar",
-      "ברוך שאמר"
+      "sid:shabbat-shacharit:0",
+      "מזמורי שבת ויום טוב"
      ],
      [
-      "Shacharit, Pesukei Dezimrah",
-      "פסוקי דזמרה"
+      "yk33.0",
+      "האדרת והאמונה"
      ],
      [
-      "Shacharit, Shirat Hayam",
-      "שירת הים"
+      "rh11",
+      "מזמור לראש השנה"
      ],
      [
-      "Shacharit, Nishmat",
-      "נשמת"
+      "sid:shabbat-shacharit:1",
+      "פסוקי דזמרה ונשמת"
      ],
      [
-      "Shacharit, Shema and Blessings",
+      "sid:shabbat-shacharit:2",
       "קריאת שמע וברכותיה"
      ],
      [
-      "Shacharit, Amidah",
+      "rh15",
       "עמידה"
      ],
      [
-      "Shacharit, Avinu Malkenu",
-      "אבינו מלכנו"
+      "rh12",
+      "הפיוטים"
+     ],
+     [
+      "rh13",
+      "פיוטים ליום ראשון"
+     ],
+     [
+      "rh14",
+      "פיוטים ליום שני"
      ]
     ]
    },
@@ -174,36 +187,24 @@
     "he": "קריאת התורה",
     "parts": [
      [
-      "Opening of the Ark",
-      "סדר פתיחת ההיכל"
+      "rh17",
+      "פתיחת ההיכל"
      ],
      [
-      "Blessing on the Torah",
-      "ברכת התורה"
+      "rh18",
+      "קריאת התורה"
      ],
      [
-      "Reading of the Torah for the First Day",
-      "קריאה ליום ראשון"
+      "rh19",
+      "הפטרה"
      ],
      [
-      "Reading of the Torah for the Second Day",
-      "קריאה ליום שני"
+      "rh20",
+      "מי שברך לקהל"
      ],
      [
-      "Maftir",
-      "מפטיר"
-     ],
-     [
-      "Haftarah for the First Day of Rosh Hashana",
-      "הפטרה ליום ראשון"
-     ],
-     [
-      "Haftarah for the Second Day of Rosh Hashana",
-      "הפטרה ליום שני"
-     ],
-     [
-      "Blessing after the Haftarah",
-      "ברכות לאחר ההפטרה"
+      "Shacharit, Opening of the Ark",
+      "נוסח נוסף לפתיחת ההיכל"
      ]
     ]
    },
@@ -212,16 +213,24 @@
     "he": "תקיעת שופר ומוסף",
     "parts": [
      [
-      "Sounding of the Shofar",
+      "rh21",
       "סדר תקיעת שופר"
      ],
      [
-      "Unetanneh Tokef",
-      "פיוט רבי אמנון"
+      "rh22",
+      "ונתנה תוקף, רבי אמנון"
      ],
      [
-      "Musaf",
-      "מוסף"
+      "rh23",
+      "קודם המוסף"
+     ],
+     [
+      "rh24",
+      "עמידה"
+     ],
+     [
+      "rh25",
+      "סיום התפילה"
      ]
     ]
    },
@@ -230,8 +239,8 @@
     "he": "קידוש היום",
     "parts": [
      [
-      "Daytime Kiddush",
-      "סדר קידוש היום"
+      "rh26",
+      "קידוש היום"
      ]
     ]
    },
@@ -240,24 +249,36 @@
     "he": "מנחה",
     "parts": [
      [
-      "Mincha, Korbanot",
+      "rh27",
+      "סדר המנחה"
+     ],
+     [
+      "sid:shabbat-mincha:0",
       "קרבנות"
      ],
      [
-      "Mincha, Reading of the Torah for Shabbat",
-      "קריאה למנחה בראש השנה שחל בשבת"
+      "sid:shabbat-mincha:1",
+      "ובא לציון גואל"
      ],
      [
-      "Mincha, Amidah",
+      "rh28",
       "עמידה"
      ],
      [
-      "Mincha, Avinu Malkenu",
-      "אבינו מלכנו"
+      "rh29",
+      "סיום התפילה"
      ],
      [
-      "Mincha, Aleinu",
-      "עלינו"
+      "ta6.4",
+      "פרשת האזינו, לקריאה בשבת"
+     ],
+     [
+      "Mincha, Avinu Malkenu",
+      "אבינו מלכנו, נוסח נוסף"
+     ],
+     [
+      "rh31",
+      "סעודה שלישית"
      ]
     ]
    },
@@ -266,7 +287,7 @@
     "he": "תשליך",
     "parts": [
      [
-      "Tashlich",
+      "rh30",
       "תשליך"
      ]
     ]
@@ -276,12 +297,12 @@
     "he": "מוצאי ראש השנה",
     "parts": [
      [
-      "Arvit for Motzei Rosh Hashana",
-      "ערבית למוצאי ראש השנה"
+      "rh32",
+      "ערבית והבדלה"
      ],
      [
-      "Havdalah",
-      "הבדלה"
+      "sid:havdalah:1",
+      "סדר הבדלה"
      ]
     ]
    }
@@ -599,141 +620,658 @@
   "en": "",
   "he": "מחזור לשלוש רגלים",
   "cover": "REGALIM",
-  "about": "פסח, שבועות וסוכות: קידוש, הלל, לולב והושענות, טל וגשם, הושענא רבה והקפות.",
+  "about": "כל חג לפי הסדר, מערב החג ועד ההבדלה: ערבית, קידוש, שחרית והלל, קריאת התורה, מוסף ומנחה. גם ההגדה, טל וגשם, לולב, הושענות והקפות.",
   "version": "סידור עדות המזרח, מהדורת מרדכי שליח ציבור, ויקיטקסט",
   "url": "https://he.wikisource.org/w/index.php?oldid=2991274",
   "services": [
    {
-    "id": "leil",
-    "he": "ליל יום טוב: קידוש ואושפיזין",
+    "id": "pesach-erev",
+    "he": "ערב פסח: בדיקת חמץ וביעורו",
     "parts": [
      [
-      "mo23",
-      "קידוש לליל יום טוב"
+      "mo70",
+      "בדיקת חמץ"
      ],
      [
-      "mo22",
-      "שבעה אושפיזין"
+      "mo71",
+      "ביעור חמץ"
      ],
      [
-      "mo24",
-      "זוהר לסעודת סוכה"
-     ],
-     [
-      "mo25",
-      "זוהר לסעודת שמיני עצרת"
-     ],
-     [
-      "mo26",
-      "זוהר לסעודת שבועות"
+      "br1",
+      "עירוב תבשילין"
      ]
-    ]
+    ],
+    "g": "פסח"
    },
    {
-    "id": "amida",
-    "he": "עמידה לערבית, שחרית ומנחה",
+    "id": "pesach-arvit",
+    "he": "ערבית",
     "parts": [
      [
       "mo10",
       "קודם התפילה"
      ],
      [
-      "mo11",
-      "מזמורי החג"
+      "mo11.0",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-arvit:0",
+      "ברכו"
+     ],
+     [
+      "sid:shabbat-arvit:1",
+      "קריאת שמע וברכותיה"
      ],
      [
       "mo12",
       "עמידה"
+     ],
+     [
+      "sid:shabbat-arvit:3",
+      "עלינו"
      ]
-    ]
+    ],
+    "g": "פסח"
    },
    {
-    "id": "hallel",
-    "he": "הלל",
+    "id": "pesach-seder",
+    "he": "ליל הסדר: ההגדה",
     "parts": [
+     [
+      "mo73",
+      "קדש"
+     ],
+     [
+      "mo74",
+      "ורחץ"
+     ],
+     [
+      "mo75",
+      "כרפס"
+     ],
+     [
+      "mo76",
+      "יחץ"
+     ],
+     [
+      "mo77",
+      "מגיד"
+     ],
+     [
+      "mo78",
+      "רחצה"
+     ],
+     [
+      "mo79",
+      "מוציא מצה"
+     ],
+     [
+      "mo80",
+      "מרור"
+     ],
+     [
+      "mo81",
+      "כורך"
+     ],
+     [
+      "mo82",
+      "שלחן עורך"
+     ],
+     [
+      "mo83",
+      "צפון"
+     ],
+     [
+      "mo84",
+      "ברך"
+     ],
+     [
+      "mo85",
+      "הלל"
+     ],
+     [
+      "mo86",
+      "נרצה"
+     ]
+    ],
+    "g": "פסח"
+   },
+   {
+    "id": "pesach-shacharit",
+    "he": "שחרית והלל",
+    "parts": [
+     [
+      "sid:preparatory-prayers:0",
+      "מודה אני"
+     ],
+     [
+      "sid:preparatory-prayers:1",
+      "ברכות השחר"
+     ],
+     [
+      "sid:preparatory-prayers:2",
+      "ברכות התורה"
+     ],
+     [
+      "sid:weekday-shacharit:0",
+      "פתיחת אליהו"
+     ],
+     [
+      "sid:weekday-shacharit:1",
+      "סדר עטיפת ציצית"
+     ],
+     [
+      "sid:weekday-shacharit:3",
+      "ותתפלל חנה"
+     ],
+     [
+      "sid:weekday-shacharit:4",
+      "עקידה וקרבנות"
+     ],
+     [
+      "sid:weekday-shacharit:5",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:weekday-shacharit:6",
+      "הודו"
+     ],
+     [
+      "sid:shabbat-shacharit:0",
+      "מזמורי שבת ויום טוב"
+     ],
+     [
+      "mo11.0",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-shacharit:1",
+      "פסוקי דזמרה ונשמת"
+     ],
+     [
+      "sid:shabbat-shacharit:2",
+      "קריאת שמע וברכותיה"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
      [
       "mo1",
       "הלל"
      ]
-    ]
+    ],
+    "g": "פסח"
    },
    {
-    "id": "lulav",
-    "he": "נטילת לולב",
-    "parts": [
-     [
-      "mo29",
-      "סדר נטילת לולב"
-     ],
-     [
-      "mo30",
-      "בשבת"
-     ]
-    ]
-   },
-   {
-    "id": "torah",
+    "id": "pesach-torah",
     "he": "קריאת התורה",
     "parts": [
+     [
+      "sid:shabbat-shacharit:3",
+      "עמידה"
+     ],
      [
       "mo14",
       "תפילה להוצאת ספר תורה"
      ],
      [
       "mo15",
-      "קריאה לפסח"
+      "סדר הקריאות לפסח"
      ],
      [
-      "mo16",
-      "קריאה לשבועות"
-     ],
-     [
-      "mo17",
-      "קריאה לסוכות"
+      "sid:shabbat-shacharit:7",
+      "לשבת חתן"
      ]
-    ]
+    ],
+    "g": "פסח"
    },
    {
-    "id": "tal-geshem",
-    "he": "תיקון הטל והגשם",
+    "id": "pesach-musaf",
+    "he": "תיקון הטל ומוסף",
     "parts": [
      [
       "mo18",
       "תיקון הטל"
      ],
      [
-      "mo19",
-      "תיקון הגשם"
-     ]
-    ]
-   },
-   {
-    "id": "musaf",
-    "he": "מוסף",
-    "parts": [
-     [
       "mo20",
-      "עמידה למוסף"
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mussaf:1",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:shabbat-mussaf:2",
+      "עלינו"
      ]
-    ]
+    ],
+    "g": "פסח"
    },
    {
-    "id": "kiddush",
+    "id": "pesach-kiddush",
     "he": "קידוש היום",
     "parts": [
      [
       "mo27",
       "קידוש היום"
-     ],
-     [
-      "mo28",
-      "שירי סוכות"
      ]
-    ]
+    ],
+    "g": "פסח"
    },
    {
-    "id": "hoshanot",
-    "he": "הושענות לחול המועד סוכות",
+    "id": "pesach-mincha",
+    "he": "מנחה",
+    "parts": [
+     [
+      "sid:shabbat-mincha:0",
+      "קרבנות"
+     ],
+     [
+      "sid:shabbat-mincha:1",
+      "ובא לציון גואל"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mincha:3",
+      "עלינו"
+     ]
+    ],
+    "g": "פסח"
+   },
+   {
+    "id": "pesach-motzei",
+    "he": "מוצאי החג: הבדלה",
+    "parts": [
+     [
+      "sid:havdalah:1",
+      "סדר הבדלה"
+     ]
+    ],
+    "g": "פסח"
+   },
+   {
+    "id": "shavuot-erev",
+    "he": "ערב שבועות",
+    "parts": [
+     [
+      "br1",
+      "עירוב תבשילין"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-arvit",
+    "he": "ערבית",
+    "parts": [
+     [
+      "mo10",
+      "קודם התפילה"
+     ],
+     [
+      "mo11.1",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-arvit:0",
+      "ברכו"
+     ],
+     [
+      "sid:shabbat-arvit:1",
+      "קריאת שמע וברכותיה"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-arvit:3",
+      "עלינו"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-leil",
+    "he": "ליל שבועות: קידוש",
+    "parts": [
+     [
+      "mo23",
+      "קידוש לליל יום טוב"
+     ],
+     [
+      "mo26",
+      "זוהר לסעודת שבועות"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-shacharit",
+    "he": "שחרית והלל",
+    "parts": [
+     [
+      "sid:preparatory-prayers:0",
+      "מודה אני"
+     ],
+     [
+      "sid:preparatory-prayers:1",
+      "ברכות השחר"
+     ],
+     [
+      "sid:preparatory-prayers:2",
+      "ברכות התורה"
+     ],
+     [
+      "sid:weekday-shacharit:0",
+      "פתיחת אליהו"
+     ],
+     [
+      "sid:weekday-shacharit:1",
+      "סדר עטיפת ציצית"
+     ],
+     [
+      "sid:weekday-shacharit:3",
+      "ותתפלל חנה"
+     ],
+     [
+      "sid:weekday-shacharit:4",
+      "עקידה וקרבנות"
+     ],
+     [
+      "sid:weekday-shacharit:5",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:weekday-shacharit:6",
+      "הודו"
+     ],
+     [
+      "sid:shabbat-shacharit:0",
+      "מזמורי שבת ויום טוב"
+     ],
+     [
+      "mo11.1",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-shacharit:1",
+      "פסוקי דזמרה ונשמת"
+     ],
+     [
+      "sid:shabbat-shacharit:2",
+      "קריאת שמע וברכותיה"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "mo1",
+      "הלל"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-torah",
+    "he": "קריאת התורה",
+    "parts": [
+     [
+      "sid:shabbat-shacharit:3",
+      "עמידה"
+     ],
+     [
+      "mo14",
+      "תפילה להוצאת ספר תורה"
+     ],
+     [
+      "mo16",
+      "סדר הקריאות לשבועות"
+     ],
+     [
+      "mo87",
+      "כתובה לחג השבועות"
+     ],
+     [
+      "sid:shabbat-shacharit:7",
+      "לשבת חתן"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-musaf",
+    "he": "מוסף",
+    "parts": [
+     [
+      "mo20",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mussaf:1",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:shabbat-mussaf:2",
+      "עלינו"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-kiddush",
+    "he": "קידוש היום",
+    "parts": [
+     [
+      "mo27",
+      "קידוש היום"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-mincha",
+    "he": "מנחה",
+    "parts": [
+     [
+      "sid:shabbat-mincha:0",
+      "קרבנות"
+     ],
+     [
+      "sid:shabbat-mincha:1",
+      "ובא לציון גואל"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mincha:3",
+      "עלינו"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "shavuot-motzei",
+    "he": "מוצאי החג: הבדלה",
+    "parts": [
+     [
+      "sid:havdalah:1",
+      "סדר הבדלה"
+     ]
+    ],
+    "g": "שבועות"
+   },
+   {
+    "id": "sukkot-erev",
+    "he": "ערב סוכות",
+    "parts": [
+     [
+      "br1",
+      "עירוב תבשילין"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-arvit",
+    "he": "ערבית",
+    "parts": [
+     [
+      "mo10",
+      "קודם התפילה"
+     ],
+     [
+      "mo11.2",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-arvit:0",
+      "ברכו"
+     ],
+     [
+      "sid:shabbat-arvit:1",
+      "קריאת שמע וברכותיה"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-arvit:3",
+      "עלינו"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-leil",
+    "he": "ליל סוכות: אושפיזין וקידוש",
+    "parts": [
+     [
+      "mo22",
+      "שבעה אושפיזין"
+     ],
+     [
+      "mo23",
+      "קידוש לליל יום טוב"
+     ],
+     [
+      "mo24",
+      "זוהר לסעודת סוכה"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-shacharit",
+    "he": "שחרית והלל",
+    "parts": [
+     [
+      "sid:preparatory-prayers:0",
+      "מודה אני"
+     ],
+     [
+      "sid:preparatory-prayers:1",
+      "ברכות השחר"
+     ],
+     [
+      "sid:preparatory-prayers:2",
+      "ברכות התורה"
+     ],
+     [
+      "sid:weekday-shacharit:0",
+      "פתיחת אליהו"
+     ],
+     [
+      "sid:weekday-shacharit:1",
+      "סדר עטיפת ציצית"
+     ],
+     [
+      "sid:weekday-shacharit:3",
+      "ותתפלל חנה"
+     ],
+     [
+      "sid:weekday-shacharit:4",
+      "עקידה וקרבנות"
+     ],
+     [
+      "sid:weekday-shacharit:5",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:weekday-shacharit:6",
+      "הודו"
+     ],
+     [
+      "sid:shabbat-shacharit:0",
+      "מזמורי שבת ויום טוב"
+     ],
+     [
+      "mo11.2",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-shacharit:1",
+      "פסוקי דזמרה ונשמת"
+     ],
+     [
+      "sid:shabbat-shacharit:2",
+      "קריאת שמע וברכותיה"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "mo29",
+      "סדר נטילת לולב"
+     ],
+     [
+      "mo30",
+      "נטילת לולב בשבת"
+     ],
+     [
+      "mo1",
+      "הלל"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-torah",
+    "he": "קריאת התורה",
+    "parts": [
+     [
+      "sid:shabbat-shacharit:3",
+      "עמידה"
+     ],
+     [
+      "mo14",
+      "תפילה להוצאת ספר תורה"
+     ],
+     [
+      "mo17",
+      "סדר הקריאות לסוכות"
+     ],
+     [
+      "sid:shabbat-shacharit:7",
+      "לשבת חתן"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-hoshanot",
+    "he": "הושענות",
     "parts": [
      [
       "mo32",
@@ -759,20 +1297,79 @@
       "mo37",
       "הושענות ליום השישי"
      ]
-    ]
+    ],
+    "g": "סוכות"
    },
    {
-    "id": "leil-hoshana-raba",
+    "id": "sukkot-musaf",
+    "he": "מוסף",
+    "parts": [
+     [
+      "mo20",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mussaf:1",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:shabbat-mussaf:2",
+      "עלינו"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-kiddush",
+    "he": "קידוש היום",
+    "parts": [
+     [
+      "mo27",
+      "קידוש היום"
+     ],
+     [
+      "mo28",
+      "שירי סוכות"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-mincha",
+    "he": "מנחה",
+    "parts": [
+     [
+      "sid:shabbat-mincha:0",
+      "קרבנות"
+     ],
+     [
+      "sid:shabbat-mincha:1",
+      "ובא לציון גואל"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mincha:3",
+      "עלינו"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "sukkot-leil-hoshana-raba",
     "he": "ליל הושענא רבה",
     "parts": [
      [
       "mo39",
       "סדר ליל הושענא רבה"
      ]
-    ]
+    ],
+    "g": "סוכות"
    },
    {
-    "id": "hoshana-raba",
+    "id": "sukkot-hoshana-raba",
     "he": "הושענא רבה",
     "parts": [
      [
@@ -791,11 +1388,69 @@
       "mo43",
       "תפילה כשיוצאים מהסוכה"
      ]
-    ]
+    ],
+    "g": "סוכות"
    },
    {
-    "id": "simchat-torah",
-    "he": "הקפות לשמחת תורה",
+    "id": "sukkot-motzei",
+    "he": "מוצאי החג: הבדלה",
+    "parts": [
+     [
+      "sid:havdalah:1",
+      "סדר הבדלה"
+     ]
+    ],
+    "g": "סוכות"
+   },
+   {
+    "id": "simchat-torah-arvit",
+    "he": "ערבית",
+    "parts": [
+     [
+      "mo10",
+      "קודם התפילה"
+     ],
+     [
+      "mo11.3",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-arvit:0",
+      "ברכו"
+     ],
+     [
+      "sid:shabbat-arvit:1",
+      "קריאת שמע וברכותיה"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-arvit:3",
+      "עלינו"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-leil",
+    "he": "ליל שמחת תורה: קידוש",
+    "parts": [
+     [
+      "mo23",
+      "קידוש לליל יום טוב"
+     ],
+     [
+      "mo25",
+      "זוהר לסעודת שמיני עצרת"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-hakafot",
+    "he": "הקפות",
     "parts": [
      [
       "mo45",
@@ -833,15 +1488,297 @@
       "mo53",
       "תפילה אחרי ההקפות"
      ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-shacharit",
+    "he": "שחרית והלל",
+    "parts": [
+     [
+      "sid:preparatory-prayers:0",
+      "מודה אני"
+     ],
+     [
+      "sid:preparatory-prayers:1",
+      "ברכות השחר"
+     ],
+     [
+      "sid:preparatory-prayers:2",
+      "ברכות התורה"
+     ],
+     [
+      "sid:weekday-shacharit:0",
+      "פתיחת אליהו"
+     ],
+     [
+      "sid:weekday-shacharit:1",
+      "סדר עטיפת ציצית"
+     ],
+     [
+      "sid:weekday-shacharit:3",
+      "ותתפלל חנה"
+     ],
+     [
+      "sid:weekday-shacharit:4",
+      "עקידה וקרבנות"
+     ],
+     [
+      "sid:weekday-shacharit:5",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:weekday-shacharit:6",
+      "הודו"
+     ],
+     [
+      "sid:shabbat-shacharit:0",
+      "מזמורי שבת ויום טוב"
+     ],
+     [
+      "mo11.3",
+      "מזמור החג"
+     ],
+     [
+      "sid:shabbat-shacharit:1",
+      "פסוקי דזמרה ונשמת"
+     ],
+     [
+      "sid:shabbat-shacharit:2",
+      "קריאת שמע וברכותיה"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "mo1",
+      "הלל"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-torah",
+    "he": "קריאת התורה",
+    "parts": [
+     [
+      "sid:shabbat-shacharit:3",
+      "עמידה"
+     ],
+     [
+      "mo14",
+      "תפילה להוצאת ספר תורה"
+     ],
+     [
+      "mo17",
+      "סדר הקריאות לסוכות ולשמיני עצרת"
+     ],
+     [
+      "sid:shabbat-shacharit:7",
+      "לשבת חתן"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-musaf",
+    "he": "תיקון הגשם ומוסף",
+    "parts": [
+     [
+      "mo19",
+      "תיקון הגשם"
+     ],
+     [
+      "mo20",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mussaf:1",
+      "פטום הקטורת"
+     ],
+     [
+      "sid:shabbat-mussaf:2",
+      "עלינו"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-kiddush",
+    "he": "קידוש היום",
+    "parts": [
+     [
+      "mo27",
+      "קידוש היום"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-mincha",
+    "he": "מנחה",
+    "parts": [
+     [
+      "sid:shabbat-mincha:0",
+      "קרבנות"
+     ],
+     [
+      "sid:shabbat-mincha:1",
+      "ובא לציון גואל"
+     ],
+     [
+      "mo12",
+      "עמידה"
+     ],
+     [
+      "sid:shabbat-mincha:3",
+      "עלינו"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   },
+   {
+    "id": "simchat-torah-motzei",
+    "he": "מוצאי החג: הבדלה",
+    "parts": [
+     [
+      "sid:havdalah:1",
+      "סדר הבדלה"
+     ]
+    ],
+    "g": "שמיני עצרת ושמחת תורה"
+   }
+  ]
+ },
+ {
+  "id": "moadim",
+  "en": "",
+  "he": "חנוכה, פורים ומועדי השנה",
+  "cover": "SIDDUR",
+  "about": "ראש חודש, חנוכה, ט״ו בשבט, פורים וחודש ניסן.",
+  "version": "סידור עדות המזרח, מהדורת מרדכי שליח ציבור, ויקיטקסט",
+  "url": "https://he.wikisource.org/w/index.php?oldid=2991274",
+  "services": [
+   {
+    "id": "rosh-chodesh",
+    "he": "ראש חודש",
+    "parts": [
+     [
+      "mo0",
+      "סדר ראש חודש"
+     ],
+     [
+      "mo1",
+      "הלל"
+     ],
+     [
+      "mo2",
+      "קריאת התורה"
+     ],
+     [
+      "mo3",
+      "אשרי ובא לציון"
+     ],
+     [
+      "mo4",
+      "שיר של יום"
+     ],
+     [
+      "mo5",
+      "עמידה למוסף"
+     ],
+     [
+      "mo6",
+      "ברכי נפשי"
+     ],
+     [
+      "mo7",
+      "קוה"
+     ],
+     [
+      "mo8",
+      "עלינו לשבח"
+     ],
+     [
+      "mo9",
+      "עמידה למוסף של שבת וראש חודש"
+     ]
     ]
    },
    {
-    "id": "ketuba",
-    "he": "כתובה לחג השבועות",
+    "id": "chanukah",
+    "he": "חנוכה",
     "parts": [
      [
-      "mo87",
-      "כתובה לחג השבועות"
+      "mo55",
+      "סדר הדלקת הנרות"
+     ],
+     [
+      "mo56",
+      "תפילת שחרית"
+     ]
+    ]
+   },
+   {
+    "id": "tu-bishvat",
+    "he": "ט״ו בשבט",
+    "parts": [
+     [
+      "mo57",
+      "ט״ו בשבט"
+     ]
+    ]
+   },
+   {
+    "id": "purim",
+    "he": "פורים",
+    "parts": [
+     [
+      "mo59",
+      "שבת זכור"
+     ],
+     [
+      "mo60",
+      "מחצית השקל"
+     ],
+     [
+      "mo61",
+      "קריאת המגילה"
+     ],
+     [
+      "mo62",
+      "סדר יום פורים"
+     ],
+     [
+      "mo63",
+      "משלוח מנות"
+     ],
+     [
+      "mo64",
+      "מתנות לאביונים"
+     ],
+     [
+      "mo65",
+      "סעודת פורים"
+     ]
+    ]
+   },
+   {
+    "id": "nisan",
+    "he": "חודש ניסן",
+    "parts": [
+     [
+      "mo67",
+      "סדר ברכת האילנות"
+     ],
+     [
+      "mo68",
+      "תפלה לעלוי הנשמות"
+     ],
+     [
+      "mo69",
+      "סדר למוד לחדש ניסן"
      ]
     ]
    }

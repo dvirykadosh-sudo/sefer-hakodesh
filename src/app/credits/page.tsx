@@ -1,4 +1,5 @@
 import Icon from "@/components/ui/Icon";
+import { creditedEditions } from "@/lib/comment-store";
 import type { Metadata } from "next";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 import { getAllDisputes } from "@/lib/disputes-server";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "תודות", description: "תודה 
 export default async function CreditsPage() {
   const disputes = await getAllDisputes();
   const credits = [...new Set(disputes.filter((d) => d.origin === "COMMUNITY" && d.credit).map((d) => d.credit!))];
+  const editions = creditedEditions();
   return (
     <InfoPage title="תודות" icon="🙏" lead="״איזהו חכם? הלומד מכל אדם״ — האתר עומד על כתפי אחרים.">
       <InfoSection title="מקורות">
@@ -21,8 +23,12 @@ export default async function CreditsPage() {
             — הטקסטים, המפרשים, המילונים (ג׳סטרו, קליין, BDB), הנושאים ולוח הלימוד היומי, ברישיונות פתוחים.
           </li>
           <li>
-            <a href="https://he.wikisource.org" className="underline" target="_blank" rel="noreferrer">ויקיטקסט</a>, סידור עדות המזרח במהדורת מרדכי שליח ציבור: מחזור יום הכיפורים, שלוש רגלים, הצומות ותשעה באב, ברישיון{" "}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. חילקנו את הנוסח לפסקאות ולא שינינו בו מילה.
+            <a href="https://he.wikisource.org" className="underline" target="_blank" rel="noreferrer">ויקיטקסט</a>, סידור עדות המזרח במהדורת מרדכי שליח ציבור: מחזור ראש השנה, יום הכיפורים, שלוש רגלים, חנוכה ופורים, הצומות ותשעה באב, ברישיון{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. חילקנו את הנוסח לפסקאות, ותיקנו בו שבע טעויות הקלדה.
+          </li>
+          <li>
+            רוב הפירושים המרכזיים שמורים באתר, במהדורות שהן נחלת הכלל או ברישיון פתוח, כפי שפורסמו ב-Sefaria ובלי שינוי בנוסח.{" "}
+            {editions.length > 0 && <>המהדורות שדורשות ייחוס: {editions.map((e, i) => <span key={e.version}>{i > 0 && ", "}<bdi>{e.version}</bdi> (<bdi>{e.license}</bdi>)</span>)}.</>}
           </li>
           <li>המהדורות הדיגיטליות שעליהן Sefaria נשענת — לכל טקסט מצוינת המהדורה שלו ב-Sefaria.</li>
         </ul>

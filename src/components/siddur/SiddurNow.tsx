@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { CITIES, dayTimes, fmtTime } from "@/lib/zmanim";
 import { cityPref, isIsrael, useCity } from "@/lib/city-pref";
 import { halachicDate, serviceNow, siddurDay } from "@/lib/siddur-day";
-import { machzorNow } from "@/lib/machzor-books";
+import { machzorLink } from "@/lib/machzor-books";
 import { hebrewDateParts, omerSefira, omerText } from "@/lib/lashon";
 import { prayerHref, siddurPrefs } from "@/lib/siddur-prefs";
 
@@ -25,7 +25,7 @@ export default function SiddurNow({ names }: { names: Record<string, string> }) 
   const d = siddurDay(date, isIsrael(city.tz));
   const s = serviceNow(now, city);
   const h = hebrewDateParts(date);
-  const season = h && machzorNow(h.monthEn, h.day);
+  const season = h && machzorLink(h.monthEn, h.day);
   const local = new Date(now.toLocaleString("en-US", { timeZone: city.tz }));
   const t = dayTimes(local, city);
   const mins = s.until ? Math.max(0, Math.round((s.until.getTime() - now.getTime()) / 60_000)) : 0;
@@ -47,7 +47,7 @@ export default function SiddurNow({ names }: { names: Record<string, string> }) 
             {last && (names[last.g] ?? last.he) && <Link href={`${prayerHref(last.g)}#${last.p}`} className="press rounded-lg border border-line bg-surface px-6 py-3.5 font-semibold hover:border-accent">חזרה ל{names[last.g] ?? last.he}</Link>}
           </div>
           <ul className="mt-8 space-y-1.5 border-s-2 border-gold ps-5 font-serif text-lg leading-relaxed" data-notices>
-            {season && <li><Link href={`/machzor/${season.id}`} className="text-accent underline underline-offset-4">{season.he}</Link></li>}
+            {season && <li><Link href={season.href} className="text-accent underline underline-offset-4">{season.he}</Link></li>}
             {d?.notices.map((n) => <li key={n}>{n}</li>)}
             {d?.omer && <li>ספירת העומר: {omerText(d.omer)} ({omerSefira(d.omer)}). <Link href="/siddur/counting-of-the-omer" className="text-accent underline underline-offset-4">לברכה</Link></li>}
           </ul>

@@ -19,6 +19,11 @@ export default async function MachzorPage({ params }: Props) {
   if (!b) notFound();
   const yomTov = ["rosh-hashana", "yom-kippur", "shalosh-regalim"].includes(b.id);
   const one = b.services.length === 1;
+  const row = ([href, he, n]: readonly [string, string, number]) => (
+    <li key={href} className="border-b border-line"><Link href={href} className="flex min-h-16 items-center justify-between gap-4 hover:text-accent"><span className="font-serif text-2xl font-bold">{he}</span>{n > 1 && <span className="shrink-0 text-sm text-muted">{n} חלקים</span>}</Link></li>
+  );
+  const groups = [...new Set(b.services.flatMap((s) => s.g ?? []))];
+  const link = (s: (typeof b.services)[number]) => [`/machzor/${b.id}/${s.id}`, s.he, s.parts.length] as const;
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/siddur", label: "סידור" }, { href: "/machzor", label: "מחזור" }, { label: b.he }]} />
@@ -30,13 +35,16 @@ export default async function MachzorPage({ params }: Props) {
         </div>
       </div>
       {yomTov && <p className="mt-8 border-s-2 border-gold ps-5 text-lg leading-relaxed">ביום טוב, ביום הכיפורים ובשבת אין משתמשים בטלפון. הדפים כאן נועדו ללימוד ולהכנה לפני החג, ואפשר להדפיס כל תפילה. דף מודפס יש בו שמות קדושים, וטעון גניזה.</p>}
-      <ol className="mt-8">
-        {(one ? b.services[0].parts.map(([, he], i) => [`/machzor/${b.id}/${b.services[0].id}#p${i + 1}`, he, 0] as const) : b.services.map((s) => [`/machzor/${b.id}/${s.id}`, s.he, s.parts.length] as const)).map(([href, he, n]) => (
-          <li key={href} className="border-b border-line"><Link href={href} className="flex min-h-16 items-center justify-between gap-4 hover:text-accent"><span className="font-serif text-2xl font-bold">{he}</span>{n > 1 && <span className="shrink-0 text-sm text-muted">{n} חלקים</span>}</Link></li>
-        ))}
-      </ol>
-      {b.id === "shalosh-regalim" && <p className="mt-8 text-lg leading-relaxed text-muted">פסוקי דזמרה, קריאת שמע וברכותיה נמצאים <Link href="/siddur/shabbat-shacharit" className="text-accent underline underline-offset-4">בשחרית של שבת</Link>, וההגדה <Link href="/texts/haggadah" className="text-accent underline underline-offset-4">בדף משלה</Link>.</p>}
-      <p className="mt-10"><OfflineBookButton bookHe={b.he} pages={[[`/machzor/${b.id}`, b.he], ...b.services.map((s): [string, string] => [`/machzor/${b.id}/${s.id}`, `${b.he}: ${s.he}`])]} /></p>
+      {groups.length > 0 ? (
+        <>
+          <nav aria-label="החגים" className="mt-8 flex flex-wrap gap-2">{groups.map((g, i) => <a key={g} href={`#g${i + 1}`} className="press flex min-h-11 items-center rounded-lg border border-line px-4 font-semibold hover:border-accent">{g}</a>)}</nav>
+          {groups.map((g, i) => <section key={g} id={`g${i + 1}`} className="scroll-mt-24 pt-12"><h2 className="font-serif text-4xl font-bold">{g}</h2><ol className="mt-3 border-t border-line">{b.services.filter((s) => s.g === g).map((s) => row(link(s)))}</ol></section>)}
+        </>
+      ) : (
+        <ol className="mt-8">{(one ? b.services[0].parts.map(([, he], i) => [`/machzor/${b.id}/${b.services[0].id}#p${i + 1}`, he, 0] as const) : b.services.map(link)).map(row)}</ol>
+      )}
+      {b.id === "shalosh-regalim" && <p className="mt-8 text-lg leading-relaxed text-muted">בחול המועד מתפללים <Link href="/siddur/weekday-shacharit" className="text-accent underline underline-offset-4">תפילת חול מהסידור</Link>, שמסמן את התוספות של אותו יום.</p>}
+      <p className="mt-10"><OfflineBookButton bookHe={b.he} pages={[[`/machzor/${b.id}`, b.he], ...b.services.map((s): [string, string] => [`/machzor/${b.id}/${s.id}`, `${b.he}: ${s.g ? `${s.g}, ` : ""}${s.he}`])]} /></p>
     </main>
   );
 }

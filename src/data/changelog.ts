@@ -8,6 +8,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "12כ",
+    title: "סדר תפילה שלם לכל חג, ולימוד מהיר יותר",
+    items: [
+      { text: "פסח, שבועות, סוכות ושמחת תורה: כל חג לפי הסדר, מערב החג ועד ההבדלה, בלי לדלג בין ספרים", href: "/machzor/shalosh-regalim" },
+      { text: "מחזור ראש השנה נפתח מיד, עם האדרת והאמונה, פרשת האזינו ומשניות ראש השנה", href: "/machzor/rosh-hashana" },
+      { text: "חנוכה, פורים, ראש חודש, ט״ו בשבט וחודש ניסן במקום אחד", href: "/machzor/moadim" },
+      { text: "בדיקת חמץ, ביעור חמץ וההגדה המלאה בתוך סדר הפסח", href: "/machzor/shalosh-regalim/pesach-erev" },
+      { text: "פרקי הלימוד נפתחים מהר יותר, כי רוב הפירושים המרכזיים שמורים באתר", href: "/study/Genesis.1" },
+    ],
+  },
+  {
     version: "12יט",
     title: "מחזור לשלוש רגלים, וחיפוש במחזור",
     items: [

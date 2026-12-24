@@ -433,6 +433,23 @@ await check("חוברת, לימוד קריאה, סיום משותף והטמעה
   if (r.status() !== 200) throw new Error("ההטמעה לא עובדת");
 });
 
+await check("עלון אישי, מילון, הכנה למבחן וחבילות בלי רשת", async (p) => {
+  await p.goto(`${BASE}/alon/mine`);
+  await p.locator("[data-my-name]").fill("קהילת הבדיקה");
+  await p.locator("[data-my-alon]").getByText("קהילת הבדיקה").waitFor();
+  await p.goto(`${BASE}/words`);
+  if ((await p.locator("[data-words] li").count()) !== 69) throw new Error("חסרות מילים במילון");
+  await p.getByRole("button", { name: "כרטיסיות" }).click();
+  await p.locator("[data-card]").waitFor();
+  await p.goto(`${BASE}/teach/practice`);
+  const d = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10);
+  await p.locator("[data-exam-day]").fill(d);
+  await p.locator("[data-plan] li").first().waitFor();
+  await p.goto(`${BASE}/offline`);
+  await p.locator("[data-packs] li").first().getByRole("button").click();
+  await p.getByText("סידור ליום חול: הכול שמור במכשיר.").waitFor({ timeout: 30000 });
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

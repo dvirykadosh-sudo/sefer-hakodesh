@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 import { NextSteps } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import OfflinePacks from "./OfflinePacks";
 import { checkSavedIntegrity, listCachedPages, offlineMetaStore, offlinePrefsStore, offlineSupported, PAGES_CACHE, removePageTracked, RUNTIME_CACHE, savePageTracked, searchSaved } from "@/lib/offline";
 import { heRefFromUrl } from "@/lib/refs";
 
@@ -14,13 +15,14 @@ const label = (path: string) => {
   return names[path] ?? (path.startsWith("/siddur") ? "סידור עדות המזרח" : path.startsWith("/sifrei") ? "ספרי הקודש" : path);
 };
 
-export default function OfflineClient() {
+export default function OfflineClient({ packs }: { packs: { he: string; x: string; pages: string[] }[] }) {
   const [online, setOnline] = useState(true);
   const [saved, setSaved] = useState<string[] | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
   const meta = offlineMetaStore.use();
   const prefs = offlinePrefsStore.use();
   const [q, setQ] = useState("");
+  const [offlineSupportedHere, setSupported] = useState(false);
   const [hits, setHits] = useState<{ path: string; snippet: string; count: number }[] | null>(null);
   const [integrity, setIntegrity] = useState<{ state: "idle" | "checking" | "done"; ok?: number; broken?: string[] }>({ state: "idle" });
   const [fixing, setFixing] = useState(false);
@@ -50,6 +52,7 @@ export default function OfflineClient() {
     upd();
     window.addEventListener("online", upd);
     window.addEventListener("offline", upd);
+    setSupported(offlineSupported());
     if (offlineSupported()) {
       listCachedPages(PAGES_CACHE).then(setSaved);
       listCachedPages(RUNTIME_CACHE).then((r) => setRecent(r.filter((p) => p !== "/offline").reverse()));
@@ -71,6 +74,7 @@ export default function OfflineClient() {
         </p>
       </div>
 
+      {online && offlineSupportedHere && <OfflinePacks packs={packs} onDone={() => listCachedPages(PAGES_CACHE).then(setSaved)} />}
       <section className="rounded-3xl border border-line bg-surface p-5">
         <h2 className="mb-3 font-serif text-xl font-bold">שמורים לקריאה בלי רשת</h2>
         {saved === null ? (

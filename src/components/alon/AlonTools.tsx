@@ -32,6 +32,7 @@ export default function AlonTools({ ages, age, list, id, n }: { ages: { id: stri
         <label>בית הכנסת, הכיתה או המשפחה<input className={input} maxLength={40} value={s.place} onChange={(e) => store.set((v) => ({ ...v, place: e.target.value }))} placeholder="יופיע בראש העלון" /></label>
         <label>הקדשה<input className={input} maxLength={70} value={s.ded} onChange={(e) => store.set((v) => ({ ...v, ded: e.target.value }))} placeholder="לעילוי נשמת, לרפואת" /></label>
       </div>
+      <p className="mt-4"><Link href="/alon/mine" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">לבנות עלון משלכם</Link></p>
       <div className="mt-5 flex flex-wrap gap-3">
         <PrintButton label="הדפסת העלון" primary />
         <Link href={to(age, id, n + 1)} scroll={false} className="press inline-flex min-h-12 items-center rounded-lg border border-line px-6 font-semibold hover:border-accent" data-al-next>החלפת הסיפור והחידות</Link>

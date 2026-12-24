@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Listen from "@/components/school/Listen";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
@@ -28,6 +29,7 @@ export default async function StoryPage({ params }: Props) {
         <p className="text-muted">{storyRef(s)}</p>
         <h1 className="mt-2 font-serif text-4xl font-bold leading-tight sm:text-6xl">{s.t}</h1>
       </div>
+      <Listen target="[data-story]" />
       <p className="mt-6 text-xl leading-relaxed">{s.tale}</p>
       <section className="mt-12" aria-labelledby="s-v">
         <h2 id="s-v" className={H}>הפסוקים</h2>

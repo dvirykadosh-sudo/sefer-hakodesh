@@ -65,3 +65,13 @@ export function talks(code: string, id: string): { t: string; m: string; href: s
     return { t: e.t, m: e.m, href: `/sifrei/${code}/${id}#b${e.i}`, min: Math.max(1, Math.round(words / 120)) };
   }).sort((a, b) => a.min - b.min);
 }
+
+/** כל המאמרים של הפרשה במלואם, לבחירה בעלון אישי */
+export function essaysOf(code: string, id: string): AlonEssay[] {
+  const blocks = getBook(code)?.parashot.find((p) => p.id === id)?.items.flatMap((i) => i.blocks) ?? [];
+  return unitEssays(code, id).map((e) => {
+    const b: Block[] = [];
+    for (let k = e.i + 1; k < blocks.length && blocks[k].t !== "h2"; k++) b.push(blocks[k]);
+    return { t: e.t, m: e.m, ps: b.filter((x) => x.t !== "msg").map((x) => ({ h: x.t === "h3", x: x.x })), href: `/sifrei/${code}/${id}#b${e.i}` };
+  }).filter((e) => e.ps.length);
+}

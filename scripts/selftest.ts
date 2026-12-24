@@ -50,6 +50,7 @@ import { MITZVOT } from "../src/lib/mitzvot";
 import { omerDay as omerToday, prayerNotes } from "../src/lib/hebrew-year";
 import SA from "../src/data/sa-topics.json";
 import { shareOut } from "../src/lib/siyum-share";
+import { reviewPlan } from "../src/lib/review-plan";
 import OMER from "../src/data/omer.json";
 import PS119 from "../src/data/ps119.json";
 import { nextFast, nextHoliday as holidayDate } from "../src/lib/holidays";
@@ -358,6 +359,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("omer day", [omerToday("2027-04-22"), omerToday("2027-04-23"), omerToday("2027-06-10"), omerToday("2027-06-11")], [0, 1, 49, null]);
   eq("shulchan arukh topics end", SA.map((b) => b.t[b.t.length - 1][2]), [697, 402, 178, 427]);
   eq("siyum shares are even", shareOut([["א", 5], ["ב", 3]], 3).map((p) => p.map((x) => `${x.he}${x.from}-${x.to}`).join()), ["א1-2", "א3-5", "ב1-3"]);
+  eq("review plan", [reviewPlan([1, 2, 3, 4], "2027-01-01", "2027-01-04").map((d) => d.units.length), reviewPlan([1, 2], "2027-01-01", "2027-01-08").length, reviewPlan([1], "2027-01-02", "2027-01-02").length], [[2, 2, 0], 3, 0]);
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }

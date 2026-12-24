@@ -7,7 +7,7 @@ import { copyText, toast } from "@/lib/toast";
 import { toggleBookmark, bookmarksStore, bookmarkKey } from "@/lib/bookmarks";
 import { countWords, readingMinutes } from "@/lib/extras";
 import { cycleTheme, themeLabel } from "@/components/ThemeSwitcher";
-import { fromHebrewNumeral } from "@/lib/refs";
+import { fromHebrewNumeral, toHebrewNumeral } from "@/lib/refs";
 import ChavrutaPanel, { ChavrutaLauncher } from "./ChavrutaPanel";
 import OfflineSaveButton from "@/components/pwa/OfflineSaveButton";
 import { chavrutaStore, ensureClientId } from "@/lib/chavruta";
@@ -41,6 +41,10 @@ import Marker from "./Marker";
 import SideBySide from "./SideBySide";
 import { AudioOnly, Captions, CardMode, ChapterMap, GoalRing, MultiSelectBar, UnitSlider, WordMagnifier } from "./ReadingAids";
 import { hotSegments, isLongSwipe, rangeBetween } from "@/lib/reading-tools";
+import { FloatingCommentWindow } from "./CommentTools";
+import { OpenBook, PairBar } from "./StudyMaps";
+import { perekAt } from "@/lib/perakim";
+import { resolveKey } from "@/lib/shortcuts";
 import { ttsRateByBookStore } from "@/lib/study-extras";
 
 type MobileTab = "nav" | "text" | "depth";
@@ -164,6 +168,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
   // בתורה: שם הפרשה של הפסוק הנוכחי
   const chapterNum = Number(text.urlRef.split(".")[1]);
   const parasha = book && chapterNum ? parashaOf(book.en, chapterNum, segment) : null;
+  const perek = book?.corpus === "BAVLI" ? perekAt(book.en, text.urlRef.split(".")[1] ?? "", text.segments.find((s) => s.n === segment)?.path[0] ?? 1) : null;
   const minutes = useMemo(() => readingMinutes(countWords(text.segments.map((s) => s.html))), [text.segments]);
   const segLabel = text.segments.find((s) => s.n === segment)?.label ?? String(segment);
   const bookmarks = bookmarksStore.use();
@@ -509,8 +514,9 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "ArrowDown" || e.key === "j") (e.preventDefault(), setSegment((s) => Math.min(text.segments.length, s + 1)));
-      else if (e.key === "ArrowUp" || e.key === "k") (e.preventDefault(), setSegment((s) => Math.max(1, s - 1)));
+      const key = resolveKey(e.key, settings.keys);
+      if (e.key === "ArrowDown" || key === "j") (e.preventDefault(), setSegment((s) => Math.min(text.segments.length, s + 1)));
+      else if (e.key === "ArrowUp" || key === "k") (e.preventDefault(), setSegment((s) => Math.max(1, s - 1)));
       else if (e.key === "Home") setSegment(1);
       else if (e.key === "End") setSegment(text.segments.length);
       else if (e.key === "1") setView("clean");
@@ -518,22 +524,22 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       else if (e.key === "3") setView("daf");
       else if (e.key === "+" || e.key === "=") settingsStore.set((s) => ({ ...s, scale: Math.min(1.8, +(s.scale + 0.05).toFixed(2)) }));
       else if (e.key === "-") settingsStore.set((s) => ({ ...s, scale: Math.max(0.8, +(s.scale - 0.05).toFixed(2)) }));
-      else if (e.key === "n" && text.next) router.push(navHref(text.next));
-      else if (e.key === "p" && text.prev) router.push(navHref(text.prev));
-      else if (e.key === "i") window.dispatchEvent(new Event("sefer:share-segment"));
-      else if (e.key === "s") starSegment();
-      else if (e.key === "r") toggleSpeakRef.current();
-      else if (e.key === "z") setFocusMode((f) => !f);
+      else if (key === "n" && text.next) router.push(navHref(text.next));
+      else if (key === "p" && text.prev) router.push(navHref(text.prev));
+      else if (key === "i") window.dispatchEvent(new Event("sefer:share-segment"));
+      else if (key === "s") starSegment();
+      else if (key === "r") toggleSpeakRef.current();
+      else if (key === "z") setFocusMode((f) => !f);
       else if (e.key === "Escape" && focusMode) setFocusMode(false);
-      else if (e.key === "f") toggleFullscreen();
-      else if (e.key === "c") copySegment();
-      else if (e.key === "l") copySegmentLink();
-      else if (e.key === "b") bookmarkSegment();
-      else if (e.key === "t") toast(`ערכת נושא: ${themeLabel(cycleTheme())}`, "🎨");
-      else if (e.key === "e" && text.hasEnglish) settingsStore.set((s) => ({ ...s, english: !s.english }));
-      else if (e.key === "[") setNavOpen((o) => !o);
-      else if (e.key === "g") goToSegment();
-      else if (e.key === "v") setCardMode((c) => !c);
+      else if (key === "f") toggleFullscreen();
+      else if (key === "c") copySegment();
+      else if (key === "l") copySegmentLink();
+      else if (key === "b") bookmarkSegment();
+      else if (key === "t") toast(`ערכת נושא: ${themeLabel(cycleTheme())}`, "🎨");
+      else if (key === "e" && text.hasEnglish) settingsStore.set((s) => ({ ...s, english: !s.english }));
+      else if (key === "[") setNavOpen((o) => !o);
+      else if (key === "g") goToSegment();
+      else if (key === "v") setCardMode((c) => !c);
       else if (e.key === "Escape" && multi) setMulti(null);
     };
     window.addEventListener("keydown", onKey);
@@ -556,7 +562,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
     (text.commentary[segment] ?? []).reduce((s, g) => s + g.comments.length, 0) + (text.pending[segment] ?? []).reduce((s, g) => s + g.refs.length, 0);
 
   const header = (
-    <div className={`no-print border-b border-line bg-bg/90 backdrop-blur-md ${isDesktop ? "sticky top-0 z-10" : ""}`}>
+    <div className={`no-print border-b border-line bg-bg/90 backdrop-blur-md ${isDesktop ? "sticky top-0 z-10" : "relative z-10"}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {text.prev ? (
@@ -575,6 +581,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-line opacity-30">←</span>
           )}
           <span className="hidden whitespace-nowrap text-xs text-muted md:inline" title={`זמן קריאה משוער: כ-${minutes} דקות`}>
+            {perek && <span data-perek>פרק {toHebrewNumeral(perek.n)}, {perek.he} · </span>}
             {parasha && <span data-parasha>פרשת {parasha.he} · </span>}
             {text.segments.length > 1 && <>קטע {segLabel} מתוך {text.segments.length} · </>}⏱ {minutes} ד׳
             {text.segments.length > 1 && segment > 1 && minutes > 1 && <span data-remaining> · נשארו כ-{Math.max(1, Math.round(minutes * (1 - (segment - 1) / text.segments.length)))} ד׳</span>}
@@ -631,7 +638,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             <span aria-hidden>🔀</span>
             <span className="hidden sm:inline">נוסחים</span>
           </Link>}
-          <StudyMore segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} />
+          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} />
           {commentaryLoading && (
             <span className="ms-1 inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted" role="status">
               <span className="h-2 w-2 animate-ping rounded-full bg-accent" /> טוען פירושים
@@ -842,7 +849,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
           רק קטעים עם תוצאה ({matchList.length})
         </label>
       )}
-      <SideBySide text={text}>{body}</SideBySide>
+      <PairBar urlRef={text.urlRef} segment={segment} />
+      <SideBySide text={text}>{settings.openBook && isDesktop && view !== "daf" ? <OpenBook next={text.next} settings={settings}>{body}</OpenBook> : body}</SideBySide>
       {footerNav}
     </div>
   );
@@ -858,6 +866,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       {celebrateToast}
       <SageCard />
       <Marker />
+      <FloatingCommentWindow />
       {cardMode && <CardMode text={text} segment={segment} settings={settings} onSelect={select} onClose={() => setCardMode(false)} />}
       {multi && <MultiSelectBar text={text} heRef={heRef} picked={multi} onClear={() => setMulti(null)} />}
       {speaking !== null && settings.captions && <Captions html={text.segments.find((x) => x.n === speaking)?.html ?? ""} />}
@@ -891,7 +900,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
         segmentLabel={segmentLabel}
         joining={joining}
         onRemoteSegment={select}
-        className={isDesktop ? "bottom-4 end-[456px]" : "bottom-20 start-3"}
+        className={isDesktop ? "bottom-20 end-[456px]" : "bottom-20 start-3"}
       />
       <WordPopover key={`${isDesktop}-${mobileTab}`} rootRef={rootRef} dictionaryMode={settings.dictionary} />
       {settings.magnify && isDesktop && <WordMagnifier rootRef={rootRef} />}
@@ -927,7 +936,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
           </aside>
           <main data-study-scroll className="scrollbar-thin overflow-y-auto print:overflow-visible" style={{ order: 2 }}>
             {header}
-            <div className={`mx-auto px-4 py-6 sm:px-6 ${view === "daf" ? "max-w-6xl" : ""}`} style={view === "daf" ? undefined : { maxWidth: settings.width === "narrow" ? "34rem" : settings.width === "wide" ? "60rem" : "48rem" }}>
+            <div className={`mx-auto px-4 py-6 sm:px-6 ${view === "daf" ? "max-w-6xl" : ""}`} style={view === "daf" ? undefined : { maxWidth: settings.openBook ? "100rem" : settings.width === "narrow" ? "34rem" : settings.width === "wide" ? "60rem" : "48rem" }}>
               {reader}
             </div>
           </main>

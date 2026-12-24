@@ -3,8 +3,11 @@
 
 import { prisma } from "./db";
 import { parseUrlRef } from "./refs";
+import { LEAD_OFF, LEAD_ON, TITLE } from "./room-signals";
 
 export const ROOM_TTL_DAYS = 14;
+/** חדר שקיבל שם נשמר חצי שנה מהשימוש האחרון */
+export const NAMED_ROOM_TTL_DAYS = 183;
 const ID_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 
 export function newRoomId(): string {
@@ -55,6 +58,19 @@ export function touchPresence(roomId: string, clientId: string, name: string): {
 }
 
 export async function pruneOldRooms(): Promise<void> {
-  const cutoff = new Date(Date.now() - ROOM_TTL_DAYS * 86_400_000);
-  await prisma.chavrutaRoom.deleteMany({ where: { updatedAt: { lt: cutoff } } }).catch(() => undefined);
+  const before = (days: number) => new Date(Date.now() - days * 86_400_000);
+  await prisma.chavrutaRoom
+    .deleteMany({ where: { OR: [{ updatedAt: { lt: before(NAMED_ROOM_TTL_DAYS) } }, { updatedAt: { lt: before(ROOM_TTL_DAYS) }, messages: { none: { text: { startsWith: TITLE } } } }] } })
+    .catch(() => undefined);
+}
+
+/** בכניסה לחדר: ההודעות האחרונות, ולפניהן השם והמוביל האחרונים גם אם נכתבו מזמן */
+export async function recentMessages(roomId: string, take = 200) {
+  const [last, title, lead] = await Promise.all([
+    prisma.chavrutaMessage.findMany({ where: { roomId }, orderBy: { createdAt: "desc" }, take }),
+    prisma.chavrutaMessage.findFirst({ where: { roomId, text: { startsWith: TITLE } }, orderBy: { createdAt: "desc" } }),
+    prisma.chavrutaMessage.findFirst({ where: { roomId, text: { in: [LEAD_ON, LEAD_OFF] } }, orderBy: { createdAt: "desc" } }),
+  ]);
+  const ids = new Set(last.map((m) => m.id));
+  return [...[title, lead].filter((m) => m !== null && !ids.has(m.id)).map((m) => m!), ...last.reverse()];
 }

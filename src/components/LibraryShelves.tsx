@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { perakimOf } from "@/lib/perakim";
 import { useMemo, useState } from "react";
-import { BOOKS, CORPUS_LABELS, CORPUS_STYLE, bookSize, groupBooks, listAmudim, sectionNoun, type Book, type Corpus } from "@/lib/catalog";
+import { BOOKS, CORPUS_LABELS, CORPUS_STYLE, bookSize, groupBooks, listAmudim, sectionNoun, sectionNounPlural, type Book, type Corpus, bookSections } from "@/lib/catalog";
 import { makeUrlRef, sectionLabelHe, studyHref, toHebrewNumeral } from "@/lib/refs";
 import { bookUnits } from "@/lib/catalog";
 import { statsStore } from "@/lib/stats";
@@ -13,15 +14,32 @@ const CORPORA: { id: Corpus; desc: string }[] = [
   { id: "BAVLI", desc: "37 מסכתות" },
   { id: "YERUSHALMI", desc: "39 מסכתות" },
   { id: "TOSEFTA", desc: "61 מסכתות" },
-  { id: "MIDRASH", desc: "עשרה מדרשי רבה" },
-  { id: "HALAKHA", desc: "משנה תורה ושולחן ערוך" },
+  { id: "MIDRASH", desc: "מדרש רבה, תנחומא, מכילתא, ספרי ועוד" },
+  { id: "HALAKHA", desc: "רמב״ם, טור, שולחן ערוך ומשנה ברורה" },
+  { id: "MACHSHAVA", desc: "מוסר, מחשבה וזוהר" },
 ];
 
 export function SectionGrid({ book, onPick, done }: { book: Book; onPick?: () => void; done?: Set<string> }) {
   if (book.corpus === "BAVLI") {
     const amudim = listAmudim(book);
     const dafs = [...new Set(amudim.map((a) => Number(a.slice(0, -1))))];
+    const perakim = perakimOf(book.en);
     return (
+      <>
+      {perakim.length > 1 && (
+        <details className="mb-3 rounded-2xl border border-line bg-surface px-3 py-2" data-perakim>
+          <summary className="cursor-pointer text-sm font-semibold">לפי פרקי המשנה ({perakim.length})</summary>
+          <ol className="mt-2 flex flex-wrap gap-1.5">
+            {perakim.map((p) => (
+              <li key={p.n}>
+                <Link onClick={onPick} href={studyHref(p.segment > 1 ? `${makeUrlRef(book, p.section)}.${p.segment}` : makeUrlRef(book, p.section))} className="press inline-block rounded-full border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent" title={sectionLabelHe(book, p.section)}>
+                  <span className="text-muted">{toHebrewNumeral(p.n)}</span> {p.he}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5">
         {dafs.map((d) => (
           <div key={d} className="flex overflow-hidden rounded-lg border border-line bg-surface text-sm transition hover:-translate-y-0.5 hover:shadow-md">
@@ -44,11 +62,12 @@ export function SectionGrid({ book, onPick, done }: { book: Book; onPick?: () =>
           </div>
         ))}
       </div>
+      </>
     );
   }
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
-      {Array.from({ length: book.chapters ?? 0 }, (_, i) => i + 1).map((ch) => (
+      {bookSections(book).map(Number).map((ch) => (
         <Link
           key={ch}
           onClick={onPick}
@@ -156,11 +175,11 @@ export default function LibraryShelves() {
                       onClick={() => setOpenBook(openBook === b.en ? null : b.en)}
                       aria-label={pct ? `${b.he} — למדתם ${pct}%` : b.he}
                       aria-expanded={openBook === b.en}
-                      title={`${b.he} · ${b.corpus === "BAVLI" ? `${toHebrewNumeral(Number(b.lastDaf!.slice(0, -1)), false)} דפים` : `${b.chapters} ${sectionNoun(b)=== "פרק" ? "פרקים" : sectionNoun(b) === "פרשה" ? "פרשות" : "סימנים"}`}`}
+                      title={`${b.he} · ${b.corpus === "BAVLI" ? `${toHebrewNumeral(Number(b.lastDaf!.slice(0, -1)), false)} דפים` : `${b.chapters} ${sectionNounPlural(b)}`}`}
                       className="book-spine relative animate-pop flex flex-col items-center justify-center font-serif text-[0.95rem] font-bold text-white [text-shadow:0_1px_2px_rgba(0,0,0,.35)]"
                       style={spineStyle(b, i)}
                     >
-                      {[...spineLabel(b)].map((ch, k) => (ch === " " ? <span key={k} className="h-1.5" /> : <span key={k}>{ch}</span>))}
+                      {[...spineLabel(b)].map((ch, k) => (ch === " " ? <span key={k} className="h-1.5" /> : <span key={k} aria-hidden>{ch}</span>))}
                       {pct > 0 && (
                         <span aria-hidden className="absolute inset-x-1 bottom-1 h-1.5 overflow-hidden rounded-full bg-black/30" data-spine-progress={pct}>
                           <span className="block h-full rounded-full bg-[var(--gold)]" style={{ width: `${Math.max(6, pct)}%` }} />

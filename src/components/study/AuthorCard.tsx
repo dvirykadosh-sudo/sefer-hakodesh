@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { AuthorProfile } from "@/lib/sefaria";
+import { lifeBar } from "@/lib/study-maps";
 
 type State = { status: "loading" } | { status: "error"; message: string } | { status: "done"; profile: AuthorProfile };
 const cache = new Map<string, AuthorProfile>();
@@ -13,6 +14,25 @@ export function lifeSpan(p: Pick<AuthorProfile, "birthYear" | "deathYear">): str
   if (p.deathYear) return `נפטר ${y(p.deathYear)}`;
   if (p.birthYear) return `נולד ${y(p.birthYear)}`;
   return null;
+}
+
+/** ציר חיים מוקטן: איפה המחבר עומד בין הגאונים לימינו */
+function LifeBar({ p }: { p: AuthorProfile }) {
+  const bar = lifeBar(p.birthYear, p.deathYear);
+  if (!bar) return null;
+  return (
+    <div className="mt-2" role="img" aria-label={`על ציר הזמן: ${lifeSpan(p)}`} data-life-bar>
+      <div className="relative h-2 rounded-full bg-surface-2">
+        <span className="absolute inset-y-0 rounded-full bg-gold" style={{ insetInlineStart: `${bar.start}%`, width: `${bar.width}%` }} />
+      </div>
+      <div className="mt-0.5 flex justify-between text-[10px] text-muted" aria-hidden>
+        <span>800</span>
+        <span>1200</span>
+        <span>1600</span>
+        <span>2000</span>
+      </div>
+    </div>
+  );
 }
 
 /** כרטיס מחבר: ביוגרפיה קצרה, שנים ומקומות — מתוך נושאי Sefaria */
@@ -59,6 +79,7 @@ export default function AuthorCard({ index, slug, onClose }: { index?: string; s
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            <LifeBar p={state.profile} />
             {state.profile.bioHe && <p className="mt-2 leading-relaxed">{state.profile.bioHe}</p>}
             <div className="mt-2 flex flex-wrap gap-3 text-xs">
               <Link href={`/commentators/${state.profile.slug}`} className="font-semibold text-accent hover:underline">

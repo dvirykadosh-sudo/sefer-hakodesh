@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BOOKS, CORPUS_LABELS, CORPUS_STYLE, groupBooks, type Book, type Corpus } from "@/lib/catalog";
+import { BOOKS, CORPORA, CORPUS_LABELS, CORPUS_STYLE, groupBooks, type Book, type Corpus } from "@/lib/catalog";
 import { SectionGrid } from "@/components/LibraryShelves";
 import RefJumpBar from "@/components/RefJumpBar";
 import { useRouter } from "next/navigation";
@@ -12,7 +12,6 @@ import { quickDafJump } from "@/lib/reading-tools";
 import { toast } from "@/lib/toast";
 import { statsStore } from "@/lib/stats";
 
-const CORPORA: Corpus[] = ["TANAKH", "MISHNAH", "BAVLI", "YERUSHALMI", "TOSEFTA", "MIDRASH", "HALAKHA"];
 
 export default function NavPanel({ currentBook, onNavigate }: { currentBook?: Book; onNavigate?: () => void }) {
   const [corpus, setCorpus] = useState<Corpus>(currentBook?.corpus ?? "TANAKH");
@@ -118,7 +117,7 @@ export default function NavPanel({ currentBook, onNavigate }: { currentBook?: Bo
                 style={corpus === c ? { background: `color-mix(in oklab, ${CORPUS_STYLE[c].color} 62%, black)` } : undefined}
               >
                 <span className="text-base leading-none">{CORPUS_STYLE[c].icon}</span>
-                <span>{CORPUS_LABELS[c].replace("תלמוד ", "").replace("מדרש רבה", "מדרש")}</span>
+                <span>{CORPUS_LABELS[c].replace("תלמוד ", "").replace("מוסר ומחשבה", "מוסר")}</span>
               </button>
             ))}
           </div>

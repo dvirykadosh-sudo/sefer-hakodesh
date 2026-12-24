@@ -10,6 +10,9 @@ import { commentatorOfRef, hasExactNikud, hasNikud, highlightTerms, parseSearchO
 const SEDARIM = ["Seder Zeraim", "Seder Moed", "Seder Nashim", "Seder Nezikin", "Seder Kodashim", "Seder Tahorot"];
 const MT_SEFARIM = ["Sefer Madda", "Sefer Ahavah", "Sefer Zemanim", "Sefer Nashim", "Sefer Kedushah", "Sefer Haflaah", "Sefer Zeraim", "Sefer Avodah", "Sefer Korbanot", "Sefer Taharah", "Sefer Nezikim", "Sefer Kinyan", "Sefer Mishpatim", "Sefer Shoftim"];
 
+/** הספרים הנוספים (catalog-more) נושאים את הנתיב שלהם; כמה חלקים של אותו ספר — נתיב אחד */
+const morePaths = (c: Corpus): string[] => [...new Set(BOOKS.filter((b) => b.corpus === c && b.path).map((b) => b.path!))];
+
 /** נתיבי קטגוריה (path) של גוף הטקסטים בכל קורפוס — מסנן OR ב-Sefaria */
 export const CORPUS_PATHS: Record<Corpus, string[]> = {
   TANAKH: ["Tanakh/Torah", "Tanakh/Prophets", "Tanakh/Writings"],
@@ -17,11 +20,13 @@ export const CORPUS_PATHS: Record<Corpus, string[]> = {
   BAVLI: SEDARIM.map((s) => `Talmud/Bavli/${s}`),
   YERUSHALMI: SEDARIM.map((s) => `Talmud/Yerushalmi/${s}`),
   TOSEFTA: ["Tosefta/Vilna Edition"],
-  MIDRASH: BOOKS.filter((b) => b.corpus === "MIDRASH").map((b) => `Midrash/Aggadah/Midrash Rabbah/${b.en}`),
+  MIDRASH: BOOKS.filter((b) => b.corpus === "MIDRASH" && !b.path).map((b) => `Midrash/Aggadah/Midrash Rabbah/${b.en}`).concat(morePaths("MIDRASH")),
   HALAKHA: [
     ...MT_SEFARIM.map((s) => `Halakhah/Mishneh Torah/${s}`),
     ...BOOKS.filter((b) => b.en.startsWith("Shulchan Arukh, ")).map((b) => `Halakhah/Shulchan Arukh/${b.en}`),
+    ...morePaths("HALAKHA"),
   ],
+  MACHSHAVA: morePaths("MACHSHAVA"),
 };
 
 /** כולל מפרשים: שורשי הקטגוריות של הקורפוס ושל מפרשיו */
@@ -31,8 +36,9 @@ const CORPUS_ROOTS_WITH_COMMENTARY: Record<Corpus, string[]> = {
   BAVLI: ["Talmud/Bavli"],
   YERUSHALMI: ["Talmud/Yerushalmi"],
   TOSEFTA: ["Tosefta"],
-  MIDRASH: ["Midrash/Aggadah/Midrash Rabbah"],
-  HALAKHA: ["Halakhah/Mishneh Torah", "Halakhah/Shulchan Arukh"],
+  MIDRASH: ["Midrash/Aggadah/Midrash Rabbah", ...morePaths("MIDRASH")],
+  HALAKHA: ["Halakhah/Mishneh Torah", "Halakhah/Shulchan Arukh", ...morePaths("HALAKHA")],
+  MACHSHAVA: morePaths("MACHSHAVA"),
 };
 
 export interface SearchHit {
@@ -96,6 +102,7 @@ interface RawHit {
 export function bookSearchPaths(en: string): string[] | null {
   const book = BOOKS.find((b) => b.en === en);
   if (!book) return null;
+  if (book.path) return [book.path];
   const roots = CORPUS_PATHS[book.corpus];
   const own = roots.filter((r) => r.endsWith(`/${book.en}`));
   if (own.length) return own;
@@ -124,10 +131,13 @@ export async function searchLibrary(query: string, opts: SearchOptions = {}): Pr
   const ops = parseSearchOps(query.replace(/[<>{}[\]\\]/g, " "));
   const nikudWanted = !!opts.nikud && hasNikud(query);
   const commentary = !!opts.commentary || !!ops.commentator || !!ops.era;
-  const filtering = !!(ops.commentator || ops.era || ops.wildcards.length || nikudWanted);
+  // ספר שמחולק לחלקים (טור, זוהר): הנתיב ב-Sefaria משותף לכולם, והחלק נבדק לפי מראה המקום
+  const part = opts.book ? BOOKS.find((b) => b.en === opts.book && b.path && !b.path.endsWith(`/${b.en}`)) : undefined;
+  const filtering = !!(part || ops.commentator || ops.era || ops.wildcards.length || nikudWanted);
   const queries = opts.spell ? spellingVariants(ops.text) : ops.root ? prefixVariants(ops.text) : [ops.text];
   const keep = (h: SearchHit): boolean => {
     if (opts.exclude?.has(h.ref)) return false;
+    if (part && !h.ref.startsWith(`${part.en} `)) return false;
     if (ops.commentator && h.commentator !== ops.commentator.en) return false;
     if (ops.era && (!h.commentator || classifyCommentator(h.commentator, undefined).era !== ops.era)) return false;
     if (!snippetHasWildcards(h.snippet, ops.wildcards)) return false;

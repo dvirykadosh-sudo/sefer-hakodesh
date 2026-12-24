@@ -4,13 +4,15 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { DisputeCard } from "@/components/study/DepthPanel";
 import DisputeTools from "@/components/disputes/DisputeTools";
-import { getAllDisputes, getDispute } from "@/lib/disputes-server";
+import { disputeHistory, getAllDisputes, getDispute } from "@/lib/disputes-server";
 import { discussionQuestions, disputeDomain, disputeTags, eraTimeline, halakhaSourceLinks, similarDisputes } from "@/lib/dispute-extras";
 import ReportError from "@/components/disputes/ReportError";
 import { ERA_LABELS, type Era } from "@/lib/commentators";
 import { positionColor } from "@/lib/disputes";
 import { studyHref } from "@/lib/refs";
 import { siteUrl } from "@/lib/site";
+
+const HISTORY_LABEL: Record<string, string> = { create: "נוספה למפה", edit: "נערכה", approve: "הצעה שאושרה", restore: "שוחזרה" };
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -40,6 +42,7 @@ export default async function DisputePage({ params }: Props) {
   const sources = halakhaSourceLinks(d.halakha);
   const domain = disputeDomain(d);
   const tags = disputeTags(d);
+  const history = await disputeHistory(d.id);
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <script
@@ -154,6 +157,18 @@ export default async function DisputePage({ params }: Props) {
           ))}
         </div>
       </section>
+      {history.length > 0 && (
+        <details className="mt-6 rounded-2xl border border-line bg-surface p-4 text-sm" data-dispute-history>
+          <summary className="cursor-pointer font-semibold">🕘 היסטוריית שינויים ({history.length})</summary>
+          <ul className="mt-2 space-y-1">
+            {history.map((h) => (
+              <li key={h.at.getTime()}>
+                <time dateTime={h.at.toISOString()}>{h.at.toLocaleDateString("he-IL", { dateStyle: "medium" })}</time> · {HISTORY_LABEL[h.action]}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <section aria-labelledby="dera" className="mt-6 rounded-3xl border-2 border-line bg-surface p-5">
         <h2 id="dera" className="font-serif text-2xl font-bold">
           ⏳ לפי הדורות

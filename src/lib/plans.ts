@@ -50,6 +50,8 @@ const tanakhRange = (from: string, to: string) => {
 export const PLAN_TEMPLATES: PlanTemplate[] = [
   { id: "avot", title: "פרקי אבות", emoji: "🌱", description: "פרק אחד בשבוע — כמנהג בין פסח לשבועות. 6 פרקים.", books: ["Pirkei Avot"], perDay: 1 },
   { id: "berakhot-mishnah", title: "משנה ברכות", emoji: "🌿", description: "תשעה פרקים בתשעה ימים — פתח לכל ששת סדרי משנה.", books: ["Mishnah Berakhot"], perDay: 1 },
+  { id: "mishnah-berurah", title: "משנה ברורה — סימן ביום", emoji: "🕯️", description: "כל 697 הסימנים, סימן אחד ביום. סימנים ארוכים אפשר לחלק ליומיים.", books: ["Mishnah Berurah"], perDay: 1 },
+  { id: "mesillat-yesharim", title: "מסילת ישרים", emoji: "🪜", description: "פרק ביום — ספר המוסר של הרמח״ל מתחילתו ועד סופו.", books: ["Mesillat Yesharim"], perDay: 1 },
   { id: "tehillim-month", title: "תהילים בחודש", emoji: "🎶", description: "150 פרקים ב-30 יום — חמישה פרקים ביום.", books: ["Psalms"], perDay: 5 },
   { id: "torah", title: "חמישה חומשי תורה", emoji: "📜", description: "187 פרקים, פרק ביום — חצי שנה של תורה עם רש״י ורמב״ן.", books: tanakhRange("Genesis", "Deuteronomy"), perDay: 1 },
   { id: "berakhot-bavli", title: "מסכת ברכות (בבלי)", emoji: "📚", description: "עמוד ביום — 125 עמודים, עם מפת המחלוקות.", books: ["Berakhot"], perDay: 1 },

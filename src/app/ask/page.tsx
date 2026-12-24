@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -50,6 +51,7 @@ export default async function AskPage({ searchParams }: Props) {
   const q = (sp.q || sp.title || "").trim().slice(0, 200);
   return (
     <main className="mx-auto max-w-4xl px-4 py-10">
+      <Breadcrumbs items={[{ label: "שאל" }]} />
       <header className="animate-fade-up text-center">
         <h1 className="orn-title font-serif text-4xl font-black sm:text-5xl">
           <span className="gilt">שאל</span>

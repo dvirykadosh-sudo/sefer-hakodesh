@@ -6,6 +6,7 @@ import { addToSheet, sheetStore } from "@/lib/reader";
 import { copyText, toast } from "@/lib/toast";
 import DisputePresent from "./DisputePresent";
 import DisputeBattle from "./DisputeBattle";
+import { QrButton } from "@/components/ui/QrCode";
 import { disputeParchmentStore } from "@/lib/dispute-prefs";
 
 /** הצבעה אישית ("איזו שיטה משכנעת אותי") והערות למחלוקות — בדפדפן בלבד */
@@ -38,6 +39,7 @@ export default function DisputeTools({ dispute: d, url }: { dispute: DisputeDTO;
         <button type="button" onClick={() => copyText(url, "הקישור למחלוקת הועתק")} className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent">
           🔗 העתקת קישור
         </button>
+        <QrButton value={url} title={`מחלוקת: ${d.topic}`} />
         <button type="button" onClick={toSheet} disabled={inSheet} className="press rounded-full border-2 border-line px-3 py-1.5 text-sm hover:border-accent disabled:opacity-60">
           {inSheet ? "✓ בדף המקורות" : "📄 לדף המקורות"}
         </button>

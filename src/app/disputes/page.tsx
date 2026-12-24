@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
 import { getAllDisputes, getFeaturedDisputeId } from "@/lib/disputes-server";
 import DisputesExplorer from "@/components/DisputesExplorer";
@@ -27,6 +28,7 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
       <section className="relative mb-8 overflow-hidden border-b border-line">
         <FloatingLetters count={8} />
         <div className="relative mx-auto max-w-6xl px-4 py-12">
+          <Breadcrumbs items={[{ label: "מפת המחלוקות" }]} />
         <p className="animate-pop inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-sm backdrop-blur">⚖️ {disputes.length} מחלוקות · מי אומר מה?</p>
         <h1 className="orn-h animate-fade-up mt-3 font-serif text-5xl font-bold">
           מפת <span className="text-gradient">מחלוקות</span> לפי מפרש

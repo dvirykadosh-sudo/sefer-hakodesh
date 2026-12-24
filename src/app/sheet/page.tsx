@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SheetClient from "@/components/sheet/SheetClient";
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function SheetPage() {
-  return <SheetClient />;
+  return <>
+      <div className="no-print mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs items={[{ label: "דף מקורות" }]} />
+      </div>
+      <SheetClient />
+    </>;
 }

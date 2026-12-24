@@ -1,8 +1,19 @@
+import { stripHtml } from "../src/lib/text-utils";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import QrCode from "../src/components/ui/QrCode";
+import Breadcrumbs from "../src/components/ui/Breadcrumbs";
+import { WebVitalsPanel } from "../src/components/pwa/WebVitals";
+import { qrMatrix, QR_MAX_BYTES } from "../src/lib/qr";
+import { isSignal, LEAD_OFF, LEAD_ON, markText, roomSignals, titleText } from "../src/lib/room-signals";
+import { bookHe, groupByBook } from "../src/lib/connection-groups";
+import { slimScans } from "../src/lib/sefaria";
+import { recordVital } from "../src/lib/web-vitals";
 import { markSages } from "../src/lib/reading-tools";
 import { addMark, eraseRange, isChazal, quotedWords, toBase, toRaw } from "../src/lib/study-layers";
 // בדיקות עצמיות למנתח מראי המקום ולעיבוד טקסטים (ללא רשת).
 import { parseHebrewRef, toHebrewNumeral, fromHebrewNumeral, parseUrlRef, heRefFromUrl } from "../src/lib/refs";
-import { listAmudim, findBook, BOOKS } from "../src/lib/catalog";
+import { listAmudim, findBook, BOOKS, bookUnits } from "../src/lib/catalog";
 import { diffWords, compareKey } from "../src/lib/versions";
 import { quoteFragments, nextSibling } from "../src/lib/dispute-validate";
 import { parseQuestion, findRef, contentTokens, scoreDispute, specialIntent, segmentNoun } from "../src/lib/ask";
@@ -65,6 +76,11 @@ import { overGlobalLimit } from "../src/proxy";
 import { segNumLabel } from "../src/lib/reader";
 import { reminderText, DEFAULT_REMINDER_TEXT, reminderIcs } from "../src/lib/reminders";
 import { isNoise } from "../src/lib/error-log";
+import { perakimOf, perekAt, perakimStartingIn } from "../src/lib/perakim";
+import { centuryOf, sugyaOutline, pairTurn, lifeBar, marginMark, chapterTimeline } from "../src/lib/study-maps";
+import { marginKind } from "../src/lib/sefaria";
+import { resolveKey, remapKey } from "../src/lib/shortcuts";
+import { YAHRZEITS, yahrzeitsOn } from "../src/data/yahrzeits";
 
 let fail = 0;
 function eq(name: string, got: unknown, want: unknown) {
@@ -105,9 +121,9 @@ eq("parseUrlRef range", parseUrlRef("Genesis.1.1-6.8"), { title: "Genesis", book
 eq("heRef", heRefFromUrl("Bava_Metzia.2a"), "בבא מציעא ב׳ ע״א");
 eq("amudim berakhot", listAmudim(findBook("Berakhot")!).length, 125);
 eq("amudim tamid first", listAmudim(findBook("Tamid")!)[0], "25b");
-eq("books count", BOOKS.length, 39 + 63 + 37 + 39 + 61 + 10 + 84 + 4);
+eq("books count", BOOKS.length, 39 + 63 + 37 + 39 + 61 + 10 + 84 + 4 + 154);
 eq("tosefta books", BOOKS.filter((b) => b.corpus === "TOSEFTA").length, 61);
-eq("midrash rabbah books", BOOKS.filter((b) => b.corpus === "MIDRASH").length, 10);
+eq("midrash rabbah books", BOOKS.filter((b) => b.corpus === "MIDRASH" && / Rabbah$/.test(b.en)).length, 10);
 eq("devarim rabbah no empty parashot", BOOKS.find((b) => b.en === "Devarim Rabbah")?.chapters, 11);
 eq("every book named", BOOKS.filter((b) => !b.en || !b.he || !(b.chapters ?? 1)).length, 0);
 
@@ -260,7 +276,7 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12ט");
+eq("changelog newest first", CHANGELOG[0].version, "12יא");
 eq("changelog links internal", CHANGELOG.every((e) => e.items.every((i) => !i.href || i.href.startsWith("/"))), true);
 
 // --- 12ג ---
@@ -679,6 +695,62 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq('הל6 טווח', inRange('2026-12-25', new Date(2026, 11, 20)), true);
   eq('הל7 מחוץ לטווח', inRange('2030-01-01', new Date(2026, 11, 20)), false);
   eq('הל8 todayIso פורמט', /^\d{4}-\d{2}-\d{2}$/.test(todayIso()), true);
+}
+
+{
+  // 12י
+  eq("י1 פרקי ברכות", perakimOf("Berakhot").length, 9);
+  eq("י2 פרק ראשון בברכות", perekAt("Berakhot", "2a")?.n, 1);
+  const p2 = perakimOf("Berakhot")[1];
+  eq("י3 גבול פרק באמצע עמוד", [perekAt("Berakhot", p2.section, p2.segment)?.n, p2.segment > 1 ? perekAt("Berakhot", p2.section, p2.segment - 1)?.n : 1], [2, 1]);
+  eq("י4 פרק שמתחיל בעמוד", perakimStartingIn("Berakhot", p2.section).map((p) => p.n), [2]);
+  eq("י5 כל פרק במקום קיים", BOOKS.filter((b) => b.corpus === "BAVLI").flatMap((b) => perakimOf(b.en).filter((p) => !listAmudim(b).includes(p.section)).map((p) => b.en + p.section)), []);
+  eq("י6 מאות", [centuryOf(1105), centuryOf(1200), centuryOf(1201), centuryOf(null)], [12, 12, 13, null]);
+  eq("י7 מבנה סוגיה", sugyaOutline([{ n: 1, label: "א", html: "<b>תָּא שְׁמַע</b> דתניא כך" }, { n: 2, label: "ב", html: "סתם דברים" }]).map((x) => [x.n, x.kind]), [[1, "proof"]]);
+  eq("י8 תורות בזוג", [1, 2, 3, 4].map((s) => pairTurn(["א", "ב"], 1, s, 2).name), ["א", "א", "ב", "ב"]);
+  eq("י9 ציר חיים", [lifeBar(null, null), lifeBar(1400, 1400)?.start], [null, 50]);
+  eq("י10 אותיות שוליים", [marginMark(0), marginMark(10)], ["א", "יא"]);
+  eq("י11 סוגי שוליים", [marginKind("ein mishpat / ner mitsvah", "Halakhah"), marginKind("mesorat hashas", "Talmud"), marginKind("quotation", "Tanakh"), marginKind("commentary", "Commentary")], ["ein", "mesorat", "torah", null]);
+  eq("י12 קיצור שהוחלף", [resolveKey("m", { b: "m" }), resolveKey("b", { b: "m" }), resolveKey("j", { b: "m" })], ["b", "", "j"]);
+  eq("י13 מקש תפוס", "error" in remapKey({}, "b", "j"), true);
+  eq("י14 מקש שמור", "error" in remapKey({}, "b", "/"), true);
+  eq("י15 חזרה למקש המקורי", remapKey({ b: "m" }, "b", "b"), { map: {} });
+  eq("י16 יארצייט רש״י", yahrzeitsOn({ monthEn: "Tamuz", day: 29 }).map((y) => y.he), ["רש״י"]);
+  eq("י17 אדר ב׳ בלבד", [yahrzeitsOn({ monthEn: "Adar I", day: 22 }).length, yahrzeitsOn({ monthEn: "Adar II", day: 22 }).length], [0, 1]);
+  const months = new Set<string>();
+  for (let i = 0; i < 800; i++) months.add(hebrewDateParts(new Date(2026, 8, 1 + i))!.monthEn);
+  eq("י18 כל יארצייט נמצא בלוח", YAHRZEITS.filter((y) => ![...months].some((m) => yahrzeitsOn({ monthEn: m, day: y.day }).includes(y))).map((y) => y.he), []);
+  eq("י19 ציר ריק", chapterTimeline({ segments: [], commentary: {}, pending: {}, commentators: [] } as never), []);
+  eq("י20 מראי מקום חדשים", ["משנה ברורה א", "ספרי במדבר ה", "פרקי דרבי אליעזר ג", "מסילת ישרים ב", "קיצור שולחן ערוך א"].map((q) => findRef(parseQuestion(q)) ?? null).filter((x) => !x), []);
+  eq("י21 פרק חסר במדרש תהילים", bookUnits(BOOKS.find((b) => b.en === "Midrash Tehillim")!).some((u) => u.endsWith(".43")), false);
+}
+
+{
+  // 12יא
+  const qr = qrMatrix("https://example.com/disputes/abc")!;
+  eq("יא1 QR גודל", [qr.length, qr[0][0], qr[7][7], qr[qr.length - 8][8]], [29, true, false, true]);
+  eq("יא2 QR ארוך מדי", [qrMatrix("a".repeat(QR_MAX_BYTES + 1)), qrMatrix("a".repeat(QR_MAX_BYTES))?.length], [null, 177]);
+  const msg = (name: string, text: string, segment: number | null = null, urlRef = "Genesis.1") => ({ name, text, segment, urlRef });
+  const sig = roomSignals([msg("א", LEAD_ON), msg("ב", titleText("חבורה")), msg("א", markText("mint"), 3), msg("א", markText("sky"), 4), msg("ב", markText(null), 4), msg("א", markText("sun"), 5, "Genesis.2")], "Genesis.1");
+  eq("יא3 אותות חדר", [sig.leader, sig.title, [...sig.marks]], ["א", "חבורה", [[3, "mint"]]]);
+  eq("יא4 סיום הובלה", roomSignals([msg("א", LEAD_ON), msg("א", LEAD_OFF)], "x").leader, null);
+  eq("יא5 הודעה רגילה אינה אות", [isSignal("שלום"), isSignal(LEAD_ON)], [false, true]);
+  const conn = [{ ref: "Rashi on Genesis 1:1:1", heRef: "רש״י על בראשית א׳:א׳:א׳" }, { ref: "Rashi on Genesis 1:2:1", heRef: "רש״י על בראשית א׳:ב׳:א׳" }, { ref: "Berakhot 2a:1", heRef: "ברכות ב׳ א:א׳" }];
+  eq("יא6 קשרים לפי ספר", groupByBook(conn).map(([k, v]) => [k, v.length]), [["Rashi on Genesis", 2], ["Berakhot", 1]]);
+  eq("יא7 שם הספר", bookHe(conn.slice(0, 2)), "רש״י על בראשית");
+  eq("יא8 סריקות מ-Sefaria בלבד", slimScans([{ page_id: "1", image_url: "https://evil.example/x.jpg" }, { page_id: "2", image_url: "https://manuscripts.sefaria.org/x.jpg", manuscript: { he_title: "דפוס", source: "javascript:x" } }]), [{ title: "דפוס", page: "2", image: "https://manuscripts.sefaria.org/x.jpg", source: null, credit: null }]);
+  let log = {};
+  for (let i = 0; i < 60; i++) log = recordVital(log, "/", "LCP", i);
+  eq("יא9 מדדי מהירות", (log as Record<string, unknown[]>).LCP.length, 50);
+  eq("יא14 רווחים מיוחדים", stripHtml("א&thinsp;׀&thinsp;ב&nbsp;ג"), "א ׀ ב ג");
+  // רכיבי React (רינדור לשרת)
+  const html = renderToStaticMarkup(createElement(QrCode, { value: "https://example.com", label: "קוד" }));
+  eq("יא10 רכיב QR", [html.startsWith("<svg"), html.includes('aria-label="קוד"'), html.includes('role="img"')], [true, true, true]);
+  eq("יא11 רכיב QR ארוך", renderToStaticMarkup(createElement(QrCode, { value: "a".repeat(3000), label: "קוד" })).includes("ארוך מדי"), true);
+  const crumbs = renderToStaticMarkup(createElement(Breadcrumbs, { items: [{ href: "/disputes", label: "מחלוקות" }, { label: "כאן" }] }));
+  eq("יא12 רכיב פירורי לחם", [crumbs.includes('href="/disputes"'), crumbs.includes('aria-current="page"')], [true, true]);
+  const chips = renderToStaticMarkup(createElement(WebVitalsPanel));
+  eq("יא13 רכיב מהירות", [chips.includes("אין עדיין מדידות"), (chips.match(/<li/g) ?? []).length], [true, 4]);
 }
 
 if (fail) {

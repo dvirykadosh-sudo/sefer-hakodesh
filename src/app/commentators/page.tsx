@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
 import { getCommentatorProfiles} from "@/lib/commentator-profiles";
 import { ERA_LABELS, type Era } from "@/lib/commentators";
@@ -24,6 +25,7 @@ export default async function CommentatorsPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      <Breadcrumbs items={[{ label: "המפרשים" }]} />
       <header className="animate-fade-up mb-8">
         <h1 className="orn-h font-serif text-4xl font-bold">🕰️ המפרשים לאורך הדורות</h1>
         <p className="mt-2 max-w-2xl text-muted">

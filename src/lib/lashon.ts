@@ -1,7 +1,7 @@
 // כלי לשון טהורים (ללא דפדפן וללא רשת) — גימטריה, אתב״ש/אלב״ם, ספירות, תעתיק, תאריך עברי, ספירת העומר,
 // ותיקון שגיאות כתיב בשמות ספרים. נבדקים ב-selftest.
 
-import { BOOKS, type Book } from "./catalog";
+import { BOOKS, sectionNounPlural, type Book } from "./catalog";
 import { toHebrewNumeral } from "./refs";
 
 const LETTERS = "אבגדהוזחטיכלמנסעפצקרשת";
@@ -221,6 +221,5 @@ export function bookFact(b: Book): string {
     const amudim = (last - first + 1) * 2 - (b.firstDaf.endsWith("b") ? 1 : 0) - (b.lastDaf.endsWith("a") ? 1 : 0);
     return `מדף ${toHebrewNumeral(first)} עד דף ${toHebrewNumeral(last)} — ${amudim} עמודים`;
   }
-  const noun = b.corpus === "MIDRASH" ? "פרשות" : b.en.startsWith("Shulchan Arukh") ? "סימנים" : "פרקים";
-  return `${b.chapters ?? 0} ${noun}`;
+  return `${(b.chapters ?? 0) - (b.skip?.length ?? 0)} ${sectionNounPlural(b)}`;
 }

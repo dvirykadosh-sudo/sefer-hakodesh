@@ -16,6 +16,8 @@ import { useClientValue } from "@/lib/local-store";
 import { burstConfetti } from "@/components/fun/confetti";
 import { hebrewDate } from "@/lib/browser-tools";
 import SheetLibrary from "./SheetLibrary";
+import QrCode from "@/components/ui/QrCode";
+import { QR_MAX_BYTES } from "@/lib/qr";
 import SheetPresent from "./SheetPresent";
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -43,6 +45,12 @@ export default function SheetClient() {
   const [sharedError, setSharedError] = useState(false);
   const [shareState, setShareState] = useState<"idle" | "busy" | "copied" | "long">("idle");
   const [shareUrl, setShareUrl] = useState("");
+  const [qrPrint, setQrPrint] = useState(false);
+  // הדף השתנה אחרי השיתוף — הקישור והקוד כבר לא מתאימים
+  useEffect(() => {
+    setShareUrl("");
+    setQrPrint(false);
+  }, [sheet]);
   const [textCopied, setTextCopied] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [presenting, setPresenting] = useState(false);
@@ -160,8 +168,21 @@ export default function SheetClient() {
         <div className="no-print animate-pop mb-6 rounded-2xl border border-line bg-surface p-3 text-xs">
           <p className="mb-1 font-semibold">{shareState === "long" ? "⚠️ הדף ארוך מאוד — הקישור עלול לא לעבור בחלק מהאפליקציות. אפשר גם להדפיס ל-PDF." : "קישור לשיתוף (התוכן נמצא בקישור עצמו, לא נשמר בשרת):"}</p>
           <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} className="w-full rounded-lg border border-line bg-bg px-2 py-1 font-mono" dir="ltr" aria-label="קישור לשיתוף" />
+          {shareUrl.length <= QR_MAX_BYTES ? (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <QrCode value={shareUrl} label="קוד QR לדף המקורות" className="w-40 rounded-lg" />
+              <label className="flex cursor-pointer items-center gap-1.5">
+                <input type="checkbox" checked={qrPrint} onChange={(e) => setQrPrint(e.target.checked)} className="accent-[var(--color-accent)]" data-qr-print />
+                להדפיס את הקוד בתחתית הדף
+              </label>
+              {shareUrl.length > 900 && <span className="text-muted">הקוד צפוף. הדפיסו בגדול כדי שייסרק בקלות.</span>}
+            </div>
+          ) : (
+            <p className="mt-2 text-muted">הדף ארוך מדי לקוד QR.</p>
+          )}
         </div>
       )}
+      <ImportSheet />
       <SheetLibrary sheet={sheet} />
       <SheetVersions sheet={sheet} />
       {sharedError && <p className="no-print mb-4 rounded-2xl bg-surface-2 p-3 text-sm">הקישור ששותף פגום או חלקי — לא הצלחנו לפתוח אותו.</p>}
@@ -183,6 +204,7 @@ export default function SheetClient() {
         />
         {sheet.author && <p className="hidden text-muted print:block">{sheet.author}</p>}
         <PrintDate count={sheet.items.filter((x) => x.kind !== "text").length} />
+        {qrPrint && shareUrl && <QrCode value={shareUrl} label="קוד QR לדף המקורות" className="mt-4 hidden w-[45mm] print:block" />}
       </div>
 
       {sheet.items.length === 0 ? (
@@ -500,5 +522,34 @@ function PrintDate({ count }: { count: number }) {
       {txt}
       {count ? ` · ${count} מקורות` : ""} · ספר הקודש
     </p>
+  );
+}
+
+/** פתיחת דף מקורות מקישור ששותף: מדביקים, והדף נפתח לצפייה לפני שמירה */
+function ImportSheet() {
+  const [v, setV] = useState("");
+  const [bad, setBad] = useState(false);
+  const go = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = /#s=([\w-]+)/.exec(v)?.[1];
+    if (!code || !(await decodeSheet(code))) return setBad(true);
+    setV("");
+    window.location.hash = `s=${code}`;
+  };
+  return (
+    <details className="no-print mb-4 text-sm" data-sheet-import>
+      <summary className="cursor-pointer text-muted hover:text-ink">📥 פתיחת דף מקישור ששותף</summary>
+      <form onSubmit={go} className="mt-2 flex flex-wrap gap-2">
+        <input value={v} onChange={(e) => (setV(e.target.value), setBad(false))} dir="ltr" aria-label="קישור של דף מקורות" placeholder="https://…/sheet#s=…" className="min-w-0 flex-1 rounded-full border-2 border-line bg-surface px-3 py-1.5 outline-none focus:border-accent" />
+        <button type="submit" disabled={!v.trim()} className="press rounded-full bg-accent px-4 font-bold text-bg disabled:opacity-40">
+          פתיחה
+        </button>
+      </form>
+      {bad && (
+        <p role="alert" className="mt-1">
+          זה לא קישור תקין של דף מקורות. העתיקו את הקישור המלא, כולל מה שאחרי #s=.
+        </p>
+      )}
+    </details>
   );
 }

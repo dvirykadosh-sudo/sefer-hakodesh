@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { perakimOf } from "@/lib/perakim";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BookClient from "@/components/library/BookClient";
 import { CORPUS_LABELS, CORPUS_STYLE, bookSections, bookUrlTitle, findBook, firstSection } from "@/lib/catalog";
 import { bookFact } from "@/lib/lashon";
-import { makeUrlRef, sectionLabelHe, studyHref } from "@/lib/refs";
+import { makeUrlRef, sectionLabelHe, studyHref, toHebrewNumeral } from "@/lib/refs";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { siteUrl } from "@/lib/site";
 import { PARASHOT } from "@/data/parashot";
@@ -105,6 +106,22 @@ export default async function BookPage({ params }: Props) {
               </li>
             ))}
           </ul>
+        </nav>
+      )}
+      {perakimOf(book.en).length > 1 && (
+        <nav aria-labelledby="perakim-h" className="mt-6 rounded-3xl border-2 border-line bg-surface p-4" data-perakim-nav>
+          <h2 id="perakim-h" className="font-serif text-xl font-bold">
+            📖 פרקי המסכת
+          </h2>
+          <ol className="mt-2 flex flex-wrap gap-2">
+            {perakimOf(book.en).map((p) => (
+              <li key={p.n}>
+                <Link href={studyHref(p.segment > 1 ? `${makeUrlRef(book, p.section)}.${p.segment}` : makeUrlRef(book, p.section))} className="press inline-block rounded-full border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent">
+                  <span className="text-muted">{toHebrewNumeral(p.n)}</span> {p.he} <span className="text-xs text-muted">({sectionLabelHe(book, p.section)})</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
         </nav>
       )}
       <BookClient bookEn={book.en} bookHe={book.he} items={items} />

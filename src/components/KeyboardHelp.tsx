@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import Link from "next/link";
+import { settingsStore } from "@/lib/reader";
+
 const GROUPS: { title: string; keys: [string[], string][] }[] = [
   {
     title: "📖 מסך הלימוד",
@@ -47,6 +50,12 @@ const GROUPS: { title: string; keys: [string[], string][] }[] = [
     keys: [
       [["Ctrl+K"], "שאל — חלון צף מכל דף (בעמוד שאל: מיקוד בשדה)"],
       [["?"], "החלון הזה"],
+      [["/"], "חיפוש (מחוץ למסך הלימוד)"],
+      [["g h"], "דף הבית (g ואז h, מחוץ למסך הלימוד)"],
+      [["g s"], "ספרי הקודש"],
+      [["g d"], "מחלוקות"],
+      [["g y"], "הלכה יומית"],
+      [["→", "←"], "בהלכה יומית: אתמול / מחר"],
       [["Alt+↓", "Alt+↑"], "הכותרת הבאה / הקודמת בדף"],
       [["Esc"], "סגירת חלונות וחלוניות"],
     ],
@@ -55,6 +64,7 @@ const GROUPS: { title: string; keys: [string[], string][] }[] = [
 
 /** חלון קיצורי מקלדת — נפתח ב-"?" מכל דף */
 export default function KeyboardHelp() {
+  const custom = settingsStore.use().keys;
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<Element | null>(null);
@@ -111,8 +121,11 @@ export default function KeyboardHelp() {
         aria-labelledby="kbd-title"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
-          // מלכודת מיקוד פשוטה: יש רק כפתור אחד
-          if (e.key === "Tab") (e.preventDefault(), closeRef.current?.focus());
+          // מלכודת מיקוד: כפתור הסגירה והקישור להגדרות
+          if (e.key !== "Tab") return;
+          e.preventDefault();
+          const link = e.currentTarget.querySelector("a");
+          (document.activeElement === closeRef.current ? link : closeRef.current)?.focus();
         }}
         className="animate-pop scrollbar-thin max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-surface p-6 shadow-2xl"
       >
@@ -124,6 +137,9 @@ export default function KeyboardHelp() {
             סגירה (Esc)
           </button>
         </div>
+        <p className="mb-3 text-sm text-muted">
+          אפשר להחליף מקשים ב<Link href="/settings#st-keys" onClick={() => setOpen(false)} className="text-accent underline">הגדרות</Link>.
+        </p>
         <div className="grid gap-5 sm:grid-cols-2">
           {GROUPS.map((g) => (
             <section key={g.title} className={g.keys.length > 6 ? "sm:row-span-2" : ""}>
@@ -132,7 +148,7 @@ export default function KeyboardHelp() {
                 {g.keys.map(([keys, what]) => (
                   <div key={what} className="flex items-center justify-between gap-3">
                     <dt className="flex flex-wrap gap-1">
-                      {keys.map((k) => (
+                      {keys.map((k0) => (g === GROUPS[0] && custom?.[k0]) || k0).map((k) => (
                         <kbd key={k} className={`rounded-md border border-b-2 border-line bg-bg px-1.5 py-0.5 text-xs ${/^[\x20-\x7E↑↓]+$/.test(k) ? "font-mono" : "font-sans"}`} dir={/^[\x20-\x7E↑↓]+$/.test(k) ? "ltr" : "rtl"}>
                           {k}
                         </kbd>

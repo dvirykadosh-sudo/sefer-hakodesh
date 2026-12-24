@@ -1,6 +1,7 @@
 "use client";
 
 import { recordError } from "@/lib/error-log";
+import SwitchScan from "./SwitchScan";
 import { useEffect, useState } from "react";
 import { settingsStore } from "@/lib/reader";
 import { applyTheme } from "@/components/ThemeSwitcher";
@@ -121,5 +122,10 @@ export default function GlobalPrefs() {
     return () => window.clearInterval(id);
   }, [s.autoNight]);
 
-  return s.ruler ? <ReadingRuler /> : null;
+  return (
+    <>
+      {s.ruler && <ReadingRuler />}
+      {!!s.switchScan && <SwitchScan seconds={s.switchScan} />}
+    </>
+  );
 }

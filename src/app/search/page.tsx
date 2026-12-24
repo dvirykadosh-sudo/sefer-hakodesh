@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SearchClient from "@/components/SearchClient";
 import { BOOKS, CORPORA, type Corpus } from "@/lib/catalog";
 
@@ -12,7 +13,11 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function SearchPage({ searchParams }: Props) {
   const sp = await searchParams;
   return (
-    <SearchClient
+    <>
+      <div className="no-print mx-auto max-w-6xl px-4 pt-6">
+        <Breadcrumbs items={[{ label: "חיפוש" }]} />
+      </div>
+      <SearchClient
       initial={{
         q: (sp.q ?? "").slice(0, 120),
         corpus: CORPORA.includes(sp.corpus as Corpus) ? (sp.corpus as Corpus) : null,
@@ -23,5 +28,6 @@ export default async function SearchPage({ searchParams }: Props) {
         book: BOOKS.some((b) => b.en === sp.book) ? sp.book : undefined,
       }}
     />
+    </>
   );
 }

@@ -136,3 +136,10 @@ export async function getCommentatorList(): Promise<{ slug: string; nameHe: stri
     return [];
   }
 }
+
+/** שינויים במחלוקת לפי יומן העורך: תאריך וסוג בלבד (בלי הטקסט הפנימי של היומן) */
+export async function disputeHistory(id: string): Promise<{ at: Date; action: string }[]> {
+  return prisma.auditLog
+    .findMany({ where: { targetId: id, action: { in: ["create", "edit", "approve", "restore"] } }, orderBy: { at: "desc" }, take: 30, select: { at: true, action: true } })
+    .catch(() => []);
+}

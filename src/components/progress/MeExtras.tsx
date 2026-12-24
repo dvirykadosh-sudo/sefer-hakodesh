@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { statsStore, dayKey } from "@/lib/stats";
 import { yearSummary, avgMinutesPerUnit, corpusMosaic, levelOf, LEVELS, minutesByBook, monthGrid, reviewDue, studyPoints } from "@/lib/progress-extras";
 import { CORPUS_LABELS, CORPUS_STYLE, bookUrlTitle, findBook, type Corpus } from "@/lib/catalog";
-import { notesStore, HIGHLIGHT_COLORS } from "@/lib/reader";
+import { notesStore, highlightLabel, settingsStore, type HighlightColor } from "@/lib/reader";
 import { createLocalStore } from "@/lib/local-store";
 import { downloadText } from "@/lib/browser-tools";
 import { studyHref } from "@/lib/refs";
@@ -281,7 +281,7 @@ function NotesExports() {
   const highlighted = notes.filter((n) => n.color);
   if (!notes.length) return null;
   const sorted = [...notes].sort((a, b) => a.ref.localeCompare(b.ref, "en", { numeric: true }));
-  const label = (c?: string) => HIGHLIGHT_COLORS.find((h) => h.id === c)?.label;
+  const label = (c?: string) => (c ? highlightLabel(c as HighlightColor, settingsStore.get()) : undefined);
   return (
     <section className={card} aria-labelledby="me-exports" data-notes-exports>
       <H id="me-exports">🖍️ ההדגשות וההערות שלי — לקובץ</H>

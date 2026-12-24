@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DEFAULT_SETTINGS, settingsStore, type ReaderSettings } from "@/lib/reader";
+import { DEFAULT_SETTINGS, HIGHLIGHT_COLORS, settingsStore, type ReaderSettings } from "@/lib/reader";
+import { remapKey, STUDY_KEYS } from "@/lib/shortcuts";
 import { copyText, toast } from "@/lib/toast";
 import { hebrewVoices } from "@/lib/browser-tools";
 import { errorLogStore, errorLogText } from "@/lib/error-log";
@@ -90,6 +91,7 @@ export default function SettingsClient() {
         <Toggle k="clickSound" label="צליל בלחיצה" hint="קליק שקט ועדין בלחיצה על כפתורים." />
         <Toggle k="dyslexia" label="קריאה נוחה לדיסלקציה" hint="ריווח אותיות ומילים, שורות מרווחות ובלי יישור לשני הצדדים." />
         <Toggle k="magnify" label="זכוכית מגדלת למילה" hint="במחשב: המילה שמתחת לעכבר מוצגת בגדול." />
+        <Choice k="switchScan" label="שליטה במתג אחד או במקש אחד" options={[[0, "כבוי"], [1.5, "מהיר"], [2.5, "רגיל"], [4, "איטי"]]} />
         <Choice k="depthSide" label="צד חלונית המפרשים (במחשב)" options={[["end", "שמאל"], ["start", "ימין"]]} />
         <Toggle k="haptics" label="רטט קל" hint="רטט קצר בטלפון בהודעות ובסיום פרק (אם המכשיר תומך)." />
         <Toggle k="autoFocus" label="מיקוד אוטומטי" hint="הסמן קופץ לתיבת החיפוש או השאלה בכניסה לדף. כבו אם זה מפריע לקורא מסך או פותח מקלדת בטלפון." />
@@ -105,6 +107,11 @@ export default function SettingsClient() {
         <Slider k="commentScale" label="גודל הפירושים" min={0.8} max={1.5} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Slider k="mobileCommentScale" label="גודל הפירושים בטלפון (בנוסף)" min={0.8} max={1.5} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Slider k="dafCenter" label="רוחב הגמרא במרכז צורת הדף" min={1.2} max={2.4} step={0.1} fmt={(v) => `×${v.toFixed(1)}`} />
+        <Toggle k="margins" label="שולי הדף בגמרא" hint="עין משפט, מסורת הש״ס ותורה אור מתחת לצורת הדף." />
+        <Toggle k="openBook" label="ספר פתוח" hint="במסך רחב: הפרק או העמוד הבא מוצג ליד הנוכחי. במסך בינוני עוזר לעבור גם למצב ריכוז (z)." />
+        <Toggle k="dafLines" label="מספרי שורות בצורת הדף" hint="מספר ליד כל שורה חמישית. לפי הפריסה במסך שלך, לא לפי דפוס וילנא." />
+        <Toggle k="englishSide" label="תרגום אנגלי בצד" hint="כשהתרגום האנגלי פתוח: ליד המקור במקום מתחתיו. במסך צר יותר הוא נשאר מתחת." />
+        <Toggle k="segHeadings" label="כותרת לכל קטע (לקורא מסך)" hint="מאפשר לעבור בין הקטעים בניווט לפי כותרות. אין שינוי במראה." />
         <Toggle k="teamimColor" label="טעמי המקרא בצבע" hint="הטעמים מוצגים בגוון עדין, כך שקל להבדיל בינם לבין הניקוד (בניקוד וטעמים מלא)." />
         <Choice k="nikud" label="ניקוד" options={[["full", "ניקוד וטעמים"], ["no-teamim", "ניקוד בלבד"], ["hard", "ניקוד חלקי (רק מילים קשות)"], ["none", "בלי ניקוד"]]} />
         <Choice k="godName" label="שם ה׳ (הוי״ה) בטקסט" options={[["plain", "כפי שבמקור"], ["hey", "ה׳"], ["dalet", "ד׳ (להדפסה)"]]} />
@@ -119,6 +126,8 @@ export default function SettingsClient() {
       </section>
 
       <TtsSection />
+      <HighlightNames />
+      <KeysSection />
 
       <section className={`${box} md:col-span-2`} aria-labelledby="st-reset">
         <h2 id="st-reset" className="font-serif text-xl font-bold">
@@ -140,6 +149,73 @@ export default function SettingsClient() {
       <ErrorLog />
       <StorageManager />
     </div>
+  );
+}
+
+/** שם אישי לכל צבע הדגשה, כדי לסמן לפי נושא */
+function HighlightNames() {
+  const s = settingsStore.use();
+  return (
+    <section className={box} aria-labelledby="st-hl">
+      <h2 id="st-hl" className="font-serif text-2xl font-bold">
+        🖍️ צבעים לפי נושא
+      </h2>
+      <p className="text-sm text-muted">תנו שם לכל צבע (״קושיות״, ״הלכה״, ״מוסר״). השם מופיע במסך הלימוד וב״הלימוד שלי״.</p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2" data-highlight-names>
+        {HIGHLIGHT_COLORS.map((c) => (
+          <li key={c.id} className="flex items-center gap-2">
+            <span aria-hidden className="h-6 w-6 shrink-0 rounded-full border border-line" style={{ background: c.css }} />
+            <input
+              aria-label={`שם לצבע ${c.label}`}
+              value={s.hlLabels?.[c.id] ?? ""}
+              placeholder={c.label}
+              maxLength={24}
+              onChange={(e) => settingsStore.set((x) => ({ ...x, hlLabels: { ...x.hlLabels, [c.id]: e.target.value || undefined } }))}
+              className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-2 py-1 text-sm outline-none focus:border-accent"
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** החלפת קיצורי המקלדת של מסך הלימוד */
+function KeysSection() {
+  const s = settingsStore.use();
+  const changed = Object.keys(s.keys ?? {}).length > 0;
+  return (
+    <section className={box} aria-labelledby="st-keys">
+      <h2 id="st-keys" className="font-serif text-2xl font-bold">
+        ⌨️ קיצורי מקלדת בלימוד
+      </h2>
+      <p className="text-sm text-muted">לחצו על תיבה והקישו את המקש הרצוי.</p>
+      <ul className="scrollbar-thin mt-3 max-h-80 space-y-1 overflow-y-auto" data-shortcut-editor>
+        {STUDY_KEYS.map(([action, label]) => (
+          <li key={action} className="flex items-center justify-between gap-3 text-sm">
+            <label htmlFor={`key-${action}`}>{label}</label>
+            <input
+              id={`key-${action}`}
+              readOnly
+              dir="ltr"
+              value={s.keys?.[action] ?? action}
+              onKeyDown={(e) => {
+                if (e.key === "Tab" || e.ctrlKey || e.metaKey || e.altKey || e.key === "Shift") return;
+                e.preventDefault();
+                e.stopPropagation();
+                const r = remapKey(settingsStore.get().keys, action, e.key);
+                if ("error" in r) toast(r.error, "⚠️");
+                else settingsStore.set((x) => ({ ...x, keys: r.map }));
+              }}
+              className={`w-12 rounded-lg border-2 bg-bg px-2 py-1 text-center font-bold outline-none focus:border-accent ${s.keys?.[action] ? "border-gold" : "border-line"}`}
+            />
+          </li>
+        ))}
+      </ul>
+      <button type="button" disabled={!changed} onClick={() => settingsStore.set((x) => ({ ...x, keys: {} }))} className="press mt-3 rounded-full border-2 border-line px-4 py-1 text-sm hover:border-accent disabled:opacity-60">
+        חזרה לקיצורים הרגילים
+      </button>
+    </section>
   );
 }
 

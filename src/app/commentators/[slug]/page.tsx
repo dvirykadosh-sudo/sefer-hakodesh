@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCommentatorPage } from "@/lib/commentator-profiles";
@@ -48,7 +49,7 @@ export default async function CommentatorPage({ params }: Params) {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      <Link href="/commentators" className="text-sm text-muted hover:text-ink">→ כל המפרשים</Link>
+      <Breadcrumbs items={[{ href: "/commentators", label: "המפרשים" }, { label: c.nameHe }]} />
       <header className="animate-pop mt-3 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:flex-row">
         {p?.image ? (
           // eslint-disable-next-line @next/next/no-img-element

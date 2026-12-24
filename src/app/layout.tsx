@@ -5,6 +5,8 @@ import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";
 import { themeInitScript } from "@/components/ThemeSwitcher";
 import PwaRegister from "@/components/pwa/PwaRegister";
+import { WebVitalsRecorder } from "@/components/pwa/WebVitals";
+import SuggestionFlusher from "@/components/pwa/SuggestionFlusher";
 import KeyboardHelp from "@/components/KeyboardHelp";
 import Toaster from "@/components/ui/Toaster";
 import SiteFooter from "@/components/ui/SiteFooter";
@@ -21,7 +23,7 @@ import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { default: "ספר הקודש — ספריית קודש ומפת מחלוקות", template: "%s · ספר הקודש" },
-  description: "תנ״ך, משנה, תלמוד בבלי וירושלמי, תוספתא, מדרש רבה, משנה תורה ושולחן ערוך — עם המפרשים הקלאסיים ומפת מחלוקות לפי מפרש.",
+  description: "תנ״ך, משנה, תלמוד בבלי וירושלמי, תוספתא, מדרש, משנה תורה, שולחן ערוך וספרי מוסר ומחשבה — עם המפרשים הקלאסיים ומפת מחלוקות לפי מפרש.",
   metadataBase: new URL(siteUrl()),
   applicationName: "ספר הקודש",
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
@@ -83,6 +85,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <OnlineStatus />
         <InstallPrompt />
         <PwaRegister />
+        <SuggestionFlusher />
+        <WebVitalsRecorder />
       </body>
     </html>
   );

@@ -1,5 +1,8 @@
 "use client";
 
+import { isSignal, LEAD_OFF, LEAD_ON, markText, roomSignals, titleText } from "@/lib/room-signals";
+import { HIGHLIGHT_COLORS } from "@/lib/reader";
+import { QrButton } from "@/components/ui/QrCode";
 import { grantText, HAND_DOWN, HAND_UP, handQueue } from "@/lib/reading-tools";
 
 // לימוד בחברותא: חדר משותף — מיקום משותף בטקסט (אפשר לעקוב אוטומטית), צ׳אט עם הפניה לקטע, ורשימת מחוברים.
@@ -112,7 +115,12 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
   const readyRef = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
   const latest = useRef({ urlRef, segment, follow: local.follow, onRemoteSegment, joining });
-  latest.current = { urlRef, segment, follow: local.follow, onRemoteSegment, joining };
+  const signals = roomSignals(messages, urlRef);
+  // מוביל שיצא בלי לסיים לא נועל את החדר
+  const ledByOther = !!signals.leader && signals.leader !== local.name && online.some((o) => o.name === signals.leader);
+  latest.current = { urlRef, segment, follow: local.follow || ledByOther, onRemoteSegment, joining };
+  const ledRef = useRef(false);
+  ledRef.current = ledByOther;
 
   const hasName = !!local.name;
 
@@ -129,12 +137,12 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
     setRoom(null);
     setError(null);
 
-    const apply = (r: RoomState, first: boolean) => {
+    const apply = (r: RoomState, first: boolean, led: boolean) => {
       const cur = latest.current;
       const fromMe = r.movedBy?.startsWith(`${clientId}:`);
       if (first) {
         appliedRef.current = r.updatedAt;
-        if (cur.joining) {
+        if (cur.joining || led) {
           // מצטרפים: הולכים למקום של החדר
           if (r.urlRef !== cur.urlRef) router.push(`${studyHref(r.segment > 1 ? `${r.urlRef}.${r.segment}` : r.urlRef)}?room=${r.id}`);
           else if (r.segment !== cur.segment) {
@@ -179,15 +187,16 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
             const sys = (text: string) => ({ id: `sys-${Date.now()}-${Math.random()}`, name: "⭐", text, segment: null, urlRef: null, at: Date.now() }) as RoomMessage;
             const joined = nextOnline.filter((o) => o.id !== clientId && !prev.some((p) => p.id === o.id)).map((o) => sys(`👋 ${o.name} הצטרף/ה לחדר`));
             const left = prev.filter((o) => o.id !== clientId && !nextOnline.some((p) => p.id === o.id)).map((o) => sys(`🚪 ${o.name} יצא/ה`));
-            if (joined.length || left.length) setMessages((m) => [...m, ...joined, ...left].slice(-200));
+            if (joined.length || left.length) setMessages((m) => [...m, ...joined, ...left].slice(-400));
           }
           return nextOnline;
         });
         if (data.messages?.length) {
           afterRef.current = data.messages[data.messages.length - 1].at;
-          setMessages((m) => [...m, ...data.messages].slice(-200));
+          setMessages((m) => [...m, ...data.messages].slice(-400));
         }
-        apply(data.room, first);
+        const leader = first ? roomSignals(data.messages ?? [], "").leader : null;
+        apply(data.room, first, !!leader && leader !== chavrutaStore.get().name && nextOnline.some((o) => o.name === leader));
       } catch (e) {
         if (!stopped) setError(`החיבור לחדר נקטע (${(e as Error).message}) — מנסים שוב…`);
       }
@@ -207,6 +216,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
       echoRef.current = null;
       return;
     }
+    if (ledRef.current) return; // יש מוביל: רק הוא מזיז את החדר
     const t = setTimeout(() => {
       roomAction(roomId, { action: "move", urlRef, segment }).catch(() => undefined);
     }, 400);
@@ -307,7 +317,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
     <section aria-label="חדר חברותא" className={`${shell} animate-pop flex max-h-[min(32rem,70vh)] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border-2 border-[var(--c-mishnah)] bg-surface shadow-2xl`}>
       <header className="flex items-center justify-between gap-2 bg-gradient-to-l from-mishnah to-tanakh px-4 py-2 text-white">
         <div>
-          <p className="font-bold">🤝 חברותא</p>
+          <p className="font-bold" data-room-title>🤝 {signals.title ?? "חברותא"}</p>
           <p className="text-[11px] opacity-90">
             {[local.name + " (את/ה)", ...partners.map((p) => p.name)].map((n, i) => (
               <span key={i}>
@@ -337,7 +347,40 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
           <input type="checkbox" checked={local.follow} onChange={(e) => chavrutaStore.set((s) => ({ ...s, follow: e.target.checked }))} className="accent-[var(--color-accent)]" />
           לעקוב אחרי החברותא
         </label>
+        <QrButton value={() => inviteUrl(roomId, urlRef)} title="קישור ההזמנה לחדר" className="press rounded-full border border-line px-2.5 py-1 font-semibold hover:border-accent" />
+        <button
+          type="button"
+          className="press rounded-full border border-line px-2.5 py-1 font-semibold hover:border-accent"
+          onClick={() => {
+            const t = window.prompt("שם לחדר (חדר עם שם נשמר חצי שנה מהשימוש האחרון):", signals.title ?? "")?.trim();
+            if (t) void say(titleText(t));
+          }}
+          data-room-name
+        >
+          🏷️ שם
+        </button>
+        {ledByOther ? (
+          <span role="status" className="font-semibold" data-led>
+            🎓 {signals.leader} מוביל/ה — המסך שלך עוקב
+          </span>
+        ) : (
+          <button type="button" className="press rounded-full border border-line px-2.5 py-1 font-semibold hover:border-accent aria-pressed:bg-accent aria-pressed:text-bg" aria-pressed={signals.leader === local.name} onClick={() => void say(signals.leader === local.name ? LEAD_OFF : LEAD_ON)} title="מצב מורה: כל מי שבחדר עוקב אחריך" data-lead>
+            🎓 {signals.leader === local.name ? "סיום ההובלה" : "להוביל"}
+          </button>
+        )}
+        <span className="flex items-center gap-1" role="group" aria-label={`הדגשה משותפת לקטע ${segmentLabel(segment)}`} data-shared-marks>
+          <span aria-hidden>🖍️</span>
+          {HIGHLIGHT_COLORS.slice(0, 5).map((c) => {
+            const on = signals.marks.get(segment) === c.id;
+            return <button key={c.id} type="button" aria-pressed={on} aria-label={`הדגשה משותפת ב${c.label}`} onClick={() => void say(markText(on ? null : c.id))} className={`h-5 w-5 rounded-full border-2 ${on ? "border-ink" : "border-line"}`} style={{ background: c.css }} />;
+          })}
+        </span>
       </div>
+      {signals.marks.size > 0 && (
+        <style data-shared-marks-css>
+          {[...signals.marks].map(([n, c]) => `[data-study-scroll] [data-seg="${n}"],main [data-seg="${n}"]{background:${HIGHLIGHT_COLORS.find((x) => x.id === c)!.css} !important}`).join("")}
+        </style>
+      )}
 
       {error && <p className="bg-[color-mix(in_oklab,var(--c-bavli)_12%,transparent)] px-3 py-1.5 text-xs text-[var(--c-bavli)]">{error}</p>}
       {partnerAway && room && (
@@ -351,7 +394,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
         {messages.map((m) => {
           const system = m.name === "⭐";
           const mine = m.name === local.name;
-          if (system || m.text === HAND_UP || m.text === HAND_DOWN || m.text.startsWith("🎤 רשות הדיבור ל: "))
+          if (system || m.text === HAND_UP || m.text === HAND_DOWN || m.text.startsWith("🎤 רשות הדיבור ל: ") || isSignal(m.text))
             return (
               <p key={m.id} className="text-center text-[11px] text-muted" data-hand-event={system ? undefined : true}>
                 {system ? m.text : `${m.name}: ${m.text}`}

@@ -39,7 +39,8 @@ const TANAKH_BOOK: Record<string, keyof typeof TANAKH> = {
   Ezra: "Ezra", Nehemiah: "Ezra", "I Chronicles": "Ezra", "II Chronicles": "Ezra",
 };
 
-export function bookAuthor(b: Pick<Book, "en" | "corpus">): BookAuthor {
+export function bookAuthor(b: Pick<Book, "en" | "corpus" | "author" | "era">): BookAuthor {
+  if (b.author) return { author: b.author, era: b.era ?? "" };
   switch (b.corpus) {
     case "TANAKH":
       return TANAKH[TANAKH_BOOK[b.en] ?? "Assembly"];
@@ -53,6 +54,8 @@ export function bookAuthor(b: Pick<Book, "en" | "corpus">): BookAuthor {
       return { author: "חכמי ארץ ישראל (מיוחס לרבי יוחנן)", era: "האמוראים בארץ ישראל — נחתם בסביבות שנת 400 לספירה" };
     case "MIDRASH":
       return { author: "חכמי ארץ ישראל (לא מחבר יחיד)", era: "האמוראים ואילך — זמן החתימה שונה בין מדרש למדרש" };
+    case "MACHSHAVA":
+      return { author: "ראו בשער הספר", era: "" };
     case "HALAKHA":
       return b.en.startsWith("Shulchan Arukh")
         ? { author: "רבי יוסף קארו, עם הגהות הרמ״א (רבי משה איסרליש)", era: "האחרונים — נדפס לראשונה בשנת 1565" }

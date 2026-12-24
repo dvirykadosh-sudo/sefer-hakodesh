@@ -116,7 +116,23 @@ export interface ReaderSettings {
   /** רוחב עמודת הטקסט במרכז צורת הדף (יחס, 1.2–2.4) */
   dafCenter?: number;
   /** בחירת מפרשי צורת הדף (שמות באנגלית) */
-  dafPick?: { inner?: string; outer?: string };
+  dafPick?: { inner?: string; outer?: string; third?: string };
+  /** עין משפט, מסורת הש״ס ותורה אור מתחת לצורת הדף */
+  margins?: boolean;
+  /** ספר פתוח: הפרק הבא ליד הנוכחי במסך רחב */
+  openBook?: boolean;
+  /** כותרת נסתרת לכל קטע — ניווט לפי כותרות בקורא מסך */
+  segHeadings?: boolean;
+  /** מספרי שורות בצורת הדף, כל חמש שורות */
+  dafLines?: boolean;
+  /** התרגום האנגלי ליד המקור במקום מתחתיו (במסך רחב) */
+  englishSide?: boolean;
+  /** שליטה במתג אחד: שניות לכל פקד; 0 = כבוי */
+  switchScan?: number;
+  /** שם אישי לכל צבע הדגשה ("קושיות", "הלכה") */
+  hlLabels?: Partial<Record<HighlightColor, string>>;
+  /** קיצורי מקלדת שהוחלפו: פעולה → מקש */
+  keys?: Record<string, string>;
   /** המפרשים שמוצגים בתצוגה הרציפה (ריק = כולם) */
   contPick?: string[];
   /** כפל נוסף לגודל הפירושים בטלפון בלבד (0.8–1.5) */
@@ -149,7 +165,7 @@ export interface ReaderSettings {
 /** תווית הקטע לפי הגדרת המספור */
 export const segNumLabel = (s: { n: number; label: string }, st: Pick<ReaderSettings, "numerals">) => (st.numerals === "digits" ? String(s.n) : s.label);
 
-export const DEFAULT_SETTINGS: ReaderSettings = { scale: 1, leading: 1.9, nikud: "full", english: false, font: "serif", rashi: false, width: "normal", justify: true, numbers: true, badges: true, contrast: false, motion: true, commentScale: 1, dictionary: false, ttsRate: 0.9, godName: "plain", letterSpacing: 0, ruler: false, warm: false, autoNight: false, gilt: "gold", uiScale: 1, celebrate: true, toastLong: false, uiFont: "heebo", colorblind: false, bigTargets: false, haptics: true, autoFocus: true, numerals: "hebrew", publicReading: false, compact: false, readDots: true, ttsVoice: "", ttsPause: 0, ttsAutoNext: false, ttsCommentRate: 1, talmudMarks: true, gloss: true, rashiPlain: true, sages: true, steinsaltz: false,targumLine: false, eraOnly: "all", depthSide: "end", depthWidth: 440, memorize: false, verseWords: false, ttsCommentator: "", captions: false, dyslexia: false, magnify: false, minimal: false, simple: false, parchment: false, frame: false, clickSound: false, hourTint: false, seasonal: false, teamimColor: false, dropCap: false, shabbatTheme: false, hcTheme: false, aaa: false, pocket: false, dafCenter: 1.7, mobileCommentScale: 1 };
+export const DEFAULT_SETTINGS: ReaderSettings = { scale: 1, leading: 1.9, nikud: "full", english: false, font: "serif", rashi: false, width: "normal", justify: true, numbers: true, badges: true, contrast: false, motion: true, commentScale: 1, dictionary: false, ttsRate: 0.9, godName: "plain", letterSpacing: 0, ruler: false, warm: false, autoNight: false, gilt: "gold", uiScale: 1, celebrate: true, toastLong: false, uiFont: "heebo", colorblind: false, bigTargets: false, haptics: true, autoFocus: true, numerals: "hebrew", publicReading: false, compact: false, readDots: true, ttsVoice: "", ttsPause: 0, ttsAutoNext: false, ttsCommentRate: 1, talmudMarks: true, gloss: true, rashiPlain: true, sages: true, steinsaltz: false,targumLine: false, eraOnly: "all", depthSide: "end", depthWidth: 440, memorize: false, verseWords: false, ttsCommentator: "", captions: false, dyslexia: false, magnify: false, minimal: false, simple: false, parchment: false, frame: false, clickSound: false, hourTint: false, seasonal: false, teamimColor: false, dropCap: false, shabbatTheme: false, hcTheme: false, aaa: false, pocket: false, dafCenter: 1.7, mobileCommentScale: 1, margins: true, openBook: false, segHeadings: false, dafLines: false, englishSide: false, switchScan: 0 };
 
 /** רטט קצר (אם הופעל בהגדרות ונתמך במכשיר) */
 export function haptic(pattern: number | number[] = 15): void {
@@ -194,6 +210,9 @@ export const HIGHLIGHT_COLORS: { id: HighlightColor; label: string; css: string 
   { id: "stone", label: "אפור", css: "var(--hl-stone)" },
   { id: "rose", label: "אדום", css: "var(--hl-rose)" },
 ];
+
+/** שם הצבע: השם האישי אם ניתן, אחרת שם הצבע */
+export const highlightLabel = (id: HighlightColor | undefined, st: Pick<ReaderSettings, "hlLabels">): string => (id && st.hlLabels?.[id]?.trim()) || HIGHLIGHT_COLORS.find((c) => c.id === id)?.label || "";
 
 export interface SegmentNote {
   /** מראה מקום מלא של הקטע ב-Sefaria, למשל "Berakhot 2a:3" */

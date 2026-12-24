@@ -403,6 +403,7 @@ function corpusFromCategories(categories: string[] | undefined): Corpus | null {
   if (c.includes("Mishnah")) return "MISHNAH";
   if (c.includes("Halakhah")) return "HALAKHA";
   if (c.includes("Midrash")) return "MIDRASH";
+  if (c.includes("Musar") || c.includes("Jewish Thought") || c.includes("Kabbalah")) return "MACHSHAVA";
   return null;
 }
 
@@ -709,6 +710,28 @@ export async function getRawText(urlRef: string): Promise<RawText> {
   return getJson<RawText>(`${SEFARIA_BASE}/api/texts/${encodeURIComponent(urlRef)}?context=0&pad=0`, slimRawText);
 }
 
+export interface Scan {
+  title: string;
+  page: string;
+  image: string;
+  source: string | null;
+  credit: string | null;
+}
+
+/** צילומי דפוסים וכתבי יד של פרק/עמוד (רק כתובות של Sefaria) */
+export async function getScans(urlRef: string): Promise<Scan[]> {
+  return getJson<Scan[]>(`${SEFARIA_BASE}/api/manuscripts/${encodeURIComponent(urlRef)}`, slimScans);
+}
+export function slimScans(raw: unknown): Scan[] {
+  if (!Array.isArray(raw)) return [];
+  const https = (u: unknown): string | null => (typeof u === "string" && /^https?:\/\//.test(u) ? u : null);
+  return raw.slice(0, 40).flatMap((x: { page_id?: string; image_url?: string; manuscript?: { title?: string; he_title?: string; source?: string; description?: string } }) => {
+    const image = https(x.image_url);
+    if (!image || !image.startsWith("https://manuscripts.sefaria.org/")) return [];
+    return [{ title: x.manuscript?.he_title || x.manuscript?.title || "סריקה", page: x.page_id ?? "", image, source: https(x.manuscript?.source), credit: x.manuscript?.description || null }];
+  });
+}
+
 /** שומרים רק את השדות שבשימוש (התשובה המלאה כוללת עשרות שדות מטא-דאטה) */
 function slimRawText(raw: unknown): RawText {
   const r = (raw ?? {}) as RawText & Record<string, unknown>;
@@ -800,6 +823,11 @@ export async function getStudyBase(urlRef: string, options: StudyOptions = {}): 
   return { base, loadCommentary };
 }
 
+/** הטקסט בלבד, בלי מפרשים וקישורים */
+export async function getPageSegments(urlRef: string): Promise<SourceSegment[]> {
+  return buildSegments(await getRawText(urlRef), urlRef).segments;
+}
+
 /** הכל ביחד (סקריפטים, בדיקות, API) */
 export async function getStudyText(urlRef: string, options: StudyOptions = {}): Promise<StudyText> {
   const { base, loadCommentary } = await getStudyBase(urlRef, options);
@@ -882,6 +910,88 @@ export async function getLinkedPreview(urlRef: string, targetRef: string): Promi
   if (failed.length) throw new SefariaError("Sefaria עמוסה כרגע. נסו שוב בעוד רגע.", 503);
   const he = texts[targetRef];
   return he ? { ref: targetRef, heRef: link.sourceHeRef, html: sanitizeHtml(he) } : null;
+}
+
+// ---------------------------------------------------------------------------
+// שולי הדף: עין משפט, מסורת הש״ס ותורה אור; וקישורי פירוש (מי מצטט אותו, ומי מפרש אותו)
+// ---------------------------------------------------------------------------
+
+interface TypedLink {
+  sourceRef: string;
+  sourceHeRef: string;
+  anchorRef: string;
+  category: string;
+  type: string;
+  en: string;
+  he: string;
+}
+
+function slimTyped(raw: unknown): TypedLink[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as Record<string, unknown>[]).flatMap((l) => {
+    const sourceRef = (l.sourceRef ?? l.ref) as string | undefined;
+    const anchorRef = l.anchorRef as string | undefined;
+    if (!sourceRef || !anchorRef) return [];
+    const ct = (l.collectiveTitle ?? {}) as { en?: string; he?: string };
+    return [{ sourceRef, sourceHeRef: (l.sourceHeRef as string) || sourceRef, anchorRef, category: (l.category as string) ?? "", type: String(l.type ?? "").toLowerCase(), en: ct.en ?? "", he: ct.he ?? "" }];
+  });
+}
+
+/** קישורים עם סוג הקישור. כתובת נפרדת מזו של getLinks, כי במטמון שלה הסוג לא נשמר */
+const getTypedLinks = (ref: string): Promise<TypedLink[]> => getJson(`${SEFARIA_BASE}/api/links/${encodeURIComponent(ref)}?with_text=0&with_sheet_links=0`, slimTyped);
+
+export type MarginKind = "ein" | "mesorat" | "torah";
+export interface MarginNote {
+  n: number;
+  kind: MarginKind;
+  ref: string;
+  heRef: string;
+  studyRef: string | null;
+}
+
+export function marginKind(type: string, category: string): MarginKind | null {
+  if (/ein mishpat/.test(type)) return "ein";
+  if (/mesorat hashas/.test(type)) return "mesorat";
+  if (/torah or/.test(type) || (category === "Tanakh" && /quotation|midrash/.test(type))) return "torah";
+  return null;
+}
+
+export async function getMargins(urlRef: string): Promise<MarginNote[]> {
+  const [raw, links] = await Promise.all([getRawText(urlRef), getTypedLinks(urlRef)]);
+  const { ref, segments } = buildSegments(raw, urlRef);
+  const resolve = anchorResolver(ref, segments);
+  const seen = new Set<string>();
+  const out: MarginNote[] = [];
+  for (const l of links) {
+    const kind = marginKind(l.type, l.category);
+    const n = kind && resolve(l.anchorRef);
+    if (!kind || !n || seen.has(`${n}|${l.sourceRef}`)) continue;
+    seen.add(`${n}|${l.sourceRef}`);
+    out.push({ n, kind, ref: l.sourceRef, heRef: l.sourceHeRef, studyRef: sefariaRefToStudyRef(l.sourceRef) });
+  }
+  return out.sort((a, b) => a.n - b.n || refCompare(a.ref, b.ref));
+}
+
+export interface CommentLink {
+  ref: string;
+  heRef: string;
+  he: string;
+  html: string | null;
+}
+
+/** קישורי פירוש: `on` — פירושים על הפירוש עצמו (שפתי חכמים על רש״י); `cites` — מקורות אחרים שמקושרים אליו */
+export async function getCommentLinks(commentRef: string): Promise<{ on: CommentLink[]; cites: CommentLink[] }> {
+  const links = await getTypedLinks(commentRef);
+  // הטקסט שעליו הפירוש נכתב אינו "מצטט" אותו
+  const base = commentRef.split(" on ").slice(1).join(" on ");
+  const baseRef = base.replace(/:\d+$/, "");
+  const seen = new Set<string>();
+  const uniq = links.filter((l) => l.sourceRef !== commentRef && !seen.has(l.sourceRef) && seen.add(l.sourceRef) && !(base && (l.sourceRef === base || l.sourceRef === baseRef || baseRef.startsWith(l.sourceRef + ":"))));
+  const on = uniq.filter((l) => COMMENTARY_CATEGORIES.has(l.category) && l.type === "commentary").slice(0, 12);
+  const cites = uniq.filter((l) => !on.includes(l)).slice(0, 25);
+  const { texts } = await bulkText(on.map((l) => l.sourceRef));
+  const map = (l: TypedLink): CommentLink => ({ ref: l.sourceRef, heRef: l.sourceHeRef, he: l.he || l.en, html: texts[l.sourceRef] ? sanitizeHtml(texts[l.sourceRef]) : null });
+  return { on: on.map(map).filter((x) => x.html), cites: cites.map((l) => ({ ...map(l), html: null })) };
 }
 
 // ---------------------------------------------------------------------------

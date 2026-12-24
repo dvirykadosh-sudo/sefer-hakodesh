@@ -217,7 +217,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="orn-h animate-fade-up font-serif text-4xl font-bold">🔎 חיפוש בספרייה</h1>
-      <p className="mt-1 text-muted">מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש רבה, רמב״ם ושולחן ערוך — מנוע החיפוש של Sefaria.</p>
+      <p className="mt-1 text-muted">מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש, רמב״ם, שולחן ערוך וספרי מוסר — מנוע החיפוש של Sefaria.</p>
 
       <form
         role="search"
@@ -232,7 +232,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           autoFocus={!initial.q && settingsStore.get().autoFocus !== false}
-          placeholder="למשל: הוו מתונים בדין  ( / )"
+          placeholder="למשל: הוו מתונים בדין, או באנגלית"
           aria-label="מילות חיפוש"
           list="search-suggest"
           className="min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 py-3 font-serif text-lg outline-none transition focus:border-accent"
@@ -524,7 +524,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
                     >
                       📄 לדף
                     </button>
-                    <button onClick={() => copyText(`${plain(h.snippet ?? "")}\n— ${h.heRef}`, "הקטע הועתק")} className="text-muted hover:text-ink" aria-label={`העתקת ${h.heRef}`}>
+                    <button onClick={() => copyText(`${plain(h.snippet ?? "")}\n— ${h.heRef}`, "הקטע הועתק")} className="text-muted hover:text-ink" aria-label={`⧉ העתקה: ${h.heRef}`}>
                       ⧉ העתקה
                     </button>
                     <a href={h.sefariaUrl} target="_blank" rel="noopener noreferrer" className="text-muted hover:text-ink">
@@ -532,7 +532,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
                     </a>
                   </span>
                 </div>
-                {h.snippet && <p className={`search-snippet font-serif leading-relaxed ${compact ? "mt-0.5 line-clamp-1 text-sm" : "mt-1.5 text-[1.05rem]"}`} dangerouslySetInnerHTML={{ __html: h.snippet }} />}
+                {h.snippet && <p dir="auto" className={`search-snippet font-serif leading-relaxed ${compact ? "mt-0.5 line-clamp-1 text-sm" : "mt-1.5 text-[1.05rem]"}`} dangerouslySetInnerHTML={{ __html: h.snippet }} />}
                 {h.studyRef && !compact && (
                   <div className="mt-1 flex flex-wrap text-xs">
                     <HitWideContext studyRef={h.studyRef} />

@@ -1,0 +1,2104 @@
+{
+ "generatedAt": "2026-12-24",
+ "source": "Sefaria /api/shape + /api/v2/raw/index",
+ "books": [
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Pischa",
+   "he": "מכילתא מסכתא דפסחא",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 18,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Vayehi Beshalach",
+   "he": "מכילתא מסכתא דויהי בשלח",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 7,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Shirah",
+   "he": "מכילתא מסכתא דשירה",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 10,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Vayassa",
+   "he": "מכילתא מסכתא דויסע",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 7,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Amalek",
+   "he": "מכילתא מסכתא דעמלק",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 4,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Bachodesh",
+   "he": "מכילתא מסכתא דבחדש",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 11,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Nezikin",
+   "he": "מכילתא מסכתא דנזיקין",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 18,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Kaspa",
+   "he": "מכילתא מסכתא דכספא",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 5,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Mekhilta DeRabbi Yishmael, Tractate Shabbata",
+   "he": "מכילתא מסכתא דשבתא",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 2,
+   "noun": "פרשה",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Mekhilta DeRabbi Yishmael"
+  },
+  {
+   "en": "Sifrei Bamidbar",
+   "he": "ספרי במדבר",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 161,
+   "aliases": [
+    "ספרי על במדבר"
+   ],
+   "noun": "פיסקא",
+   "author": "מבית מדרשו של רבי ישמעאל",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Sifrei Bamidbar"
+  },
+  {
+   "en": "Sifrei Devarim",
+   "he": "ספרי דברים",
+   "corpus": "MIDRASH",
+   "group": "מדרשי הלכה",
+   "chapters": 357,
+   "aliases": [
+    "ספרי על דברים"
+   ],
+   "noun": "פיסקא",
+   "author": "עיקרו מבית מדרשו של רבי עקיבא",
+   "era": "התנאים",
+   "path": "Midrash/Halakhah/Sifrei Devarim"
+  },
+  {
+   "en": "Pirkei DeRabbi Eliezer",
+   "he": "פרקי דרבי אליעזר",
+   "corpus": "MIDRASH",
+   "group": "מדרשי אגדה",
+   "chapters": 54,
+   "aliases": [
+    "פרקי דר״א",
+    "פדר״א"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי אליעזר בן הורקנוס",
+   "era": "מיוחס לתנאים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Pirkei DeRabbi Eliezer"
+  },
+  {
+   "en": "Avot DeRabbi Natan",
+   "he": "אבות דרבי נתן",
+   "corpus": "MIDRASH",
+   "group": "מדרשי אגדה",
+   "chapters": 41,
+   "noun": "פרק",
+   "author": "מיוחס לרבי נתן",
+   "era": "מיוחס לתנאים; העריכה מאוחרת",
+   "path": "Talmud/Bavli/Minor Tractates/Avot DeRabbi Natan"
+  },
+  {
+   "en": "Midrash Tehillim",
+   "he": "מדרש תהילים",
+   "corpus": "MIDRASH",
+   "group": "מדרשי אגדה",
+   "chapters": 150,
+   "skip": [
+    43,
+    96,
+    97,
+    98,
+    115,
+    123,
+    131
+   ],
+   "aliases": [
+    "שוחר טוב",
+    "מדרש שוחר טוב",
+    "מדרש תהלים"
+   ],
+   "noun": "מזמור",
+   "author": "חכמי ארץ ישראל (לא מחבר יחיד)",
+   "era": "נערך לאורך דורות",
+   "path": "Midrash/Aggadah/Midrash Tehillim"
+  },
+  {
+   "en": "Midrash Tanchuma, Bereshit",
+   "he": "תנחומא בראשית",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 13,
+   "aliases": [
+    "מדרש תנחומא בראשית"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Noach",
+   "he": "תנחומא נח",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 19,
+   "aliases": [
+    "מדרש תנחומא נח"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Lech Lecha",
+   "he": "תנחומא לך לך",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 20,
+   "aliases": [
+    "מדרש תנחומא לך לך"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayera",
+   "he": "תנחומא וירא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 23,
+   "aliases": [
+    "מדרש תנחומא וירא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Chayei Sara",
+   "he": "תנחומא חיי שרה",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 8,
+   "aliases": [
+    "מדרש תנחומא חיי שרה"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Toldot",
+   "he": "תנחומא תולדות",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 14,
+   "aliases": [
+    "מדרש תנחומא תולדות"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayetzei",
+   "he": "תנחומא ויצא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 13,
+   "aliases": [
+    "מדרש תנחומא ויצא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayishlach",
+   "he": "תנחומא וישלח",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 10,
+   "aliases": [
+    "מדרש תנחומא וישלח"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayeshev",
+   "he": "תנחומא וישב",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 9,
+   "aliases": [
+    "מדרש תנחומא וישב"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Miketz",
+   "he": "תנחומא מקץ",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 10,
+   "aliases": [
+    "מדרש תנחומא מקץ"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayigash",
+   "he": "תנחומא ויגש",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 11,
+   "aliases": [
+    "מדרש תנחומא ויגש"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayechi",
+   "he": "תנחומא ויחי",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 17,
+   "aliases": [
+    "מדרש תנחומא ויחי"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Shemot",
+   "he": "תנחומא שמות",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 29,
+   "aliases": [
+    "מדרש תנחומא שמות"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vaera",
+   "he": "תנחומא וארא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 17,
+   "aliases": [
+    "מדרש תנחומא וארא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Bo",
+   "he": "תנחומא בא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 14,
+   "aliases": [
+    "מדרש תנחומא בא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Beshalach",
+   "he": "תנחומא בשלח",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 28,
+   "aliases": [
+    "מדרש תנחומא בשלח"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Yitro",
+   "he": "תנחומא יתרו",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 17,
+   "aliases": [
+    "מדרש תנחומא יתרו"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Mishpatim",
+   "he": "תנחומא משפטים",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 19,
+   "aliases": [
+    "מדרש תנחומא משפטים"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Terumah",
+   "he": "תנחומא תרומה",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 11,
+   "aliases": [
+    "מדרש תנחומא תרומה"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Tetzaveh",
+   "he": "תנחומא תצוה",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 15,
+   "aliases": [
+    "מדרש תנחומא תצוה"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Ki Tisa",
+   "he": "תנחומא כי תשא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 37,
+   "aliases": [
+    "מדרש תנחומא כי תשא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayakhel",
+   "he": "תנחומא ויקהל",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 10,
+   "aliases": [
+    "מדרש תנחומא ויקהל"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Pekudei",
+   "he": "תנחומא פקודי",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 11,
+   "aliases": [
+    "מדרש תנחומא פקודי"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayikra",
+   "he": "תנחומא ויקרא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 8,
+   "aliases": [
+    "מדרש תנחומא ויקרא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Tzav",
+   "he": "תנחומא צו",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 14,
+   "aliases": [
+    "מדרש תנחומא צו"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Shmini",
+   "he": "תנחומא שמיני",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 12,
+   "aliases": [
+    "מדרש תנחומא שמיני"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Tazria",
+   "he": "תנחומא תזריע",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 11,
+   "aliases": [
+    "מדרש תנחומא תזריע"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Metzora",
+   "he": "תנחומא מצורע",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 9,
+   "aliases": [
+    "מדרש תנחומא מצורע"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Achrei Mot",
+   "he": "תנחומא אחרי מות",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 12,
+   "aliases": [
+    "מדרש תנחומא אחרי מות"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Kedoshim",
+   "he": "תנחומא קדושים",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 15,
+   "aliases": [
+    "מדרש תנחומא קדושים"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Emor",
+   "he": "תנחומא אמור",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 24,
+   "aliases": [
+    "מדרש תנחומא אמור"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Behar",
+   "he": "תנחומא בהר",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 4,
+   "aliases": [
+    "מדרש תנחומא בהר"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Bechukotai",
+   "he": "תנחומא בחוקתי",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 6,
+   "aliases": [
+    "מדרש תנחומא בחוקתי"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Bamidbar",
+   "he": "תנחומא במדבר",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 26,
+   "aliases": [
+    "מדרש תנחומא במדבר"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Nasso",
+   "he": "תנחומא נשא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 30,
+   "aliases": [
+    "מדרש תנחומא נשא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Beha'alotcha",
+   "he": "תנחומא בהעלותך",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 16,
+   "aliases": [
+    "מדרש תנחומא בהעלותך"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Sh'lach",
+   "he": "תנחומא שלח",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 15,
+   "aliases": [
+    "מדרש תנחומא שלח"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Korach",
+   "he": "תנחומא קרח",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 12,
+   "aliases": [
+    "מדרש תנחומא קרח"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Chukat",
+   "he": "תנחומא חקת",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 25,
+   "aliases": [
+    "מדרש תנחומא חקת"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Balak",
+   "he": "תנחומא בלק",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 21,
+   "aliases": [
+    "מדרש תנחומא בלק"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Pinchas",
+   "he": "תנחומא פנחס",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 17,
+   "aliases": [
+    "מדרש תנחומא פנחס"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Matot",
+   "he": "תנחומא מטות",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 7,
+   "aliases": [
+    "מדרש תנחומא מטות"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Masei",
+   "he": "תנחומא מסעי",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 13,
+   "aliases": [
+    "מדרש תנחומא מסעי"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Devarim",
+   "he": "תנחומא דברים",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 4,
+   "aliases": [
+    "מדרש תנחומא דברים"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vaetchanan",
+   "he": "תנחומא ואתחנן",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 6,
+   "aliases": [
+    "מדרש תנחומא ואתחנן"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Eikev",
+   "he": "תנחומא עקב",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 11,
+   "aliases": [
+    "מדרש תנחומא עקב"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Re'eh",
+   "he": "תנחומא ראה",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 18,
+   "aliases": [
+    "מדרש תנחומא ראה"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Shoftim",
+   "he": "תנחומא שופטים",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 19,
+   "aliases": [
+    "מדרש תנחומא שופטים"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Ki Teitzei",
+   "he": "תנחומא כי תצא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 11,
+   "aliases": [
+    "מדרש תנחומא כי תצא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Ki Tavo",
+   "he": "תנחומא כי תבוא",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 4,
+   "aliases": [
+    "מדרש תנחומא כי תבוא"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Nitzavim",
+   "he": "תנחומא נצבים",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 4,
+   "aliases": [
+    "מדרש תנחומא נצבים"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Vayeilech",
+   "he": "תנחומא וילך",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 3,
+   "aliases": [
+    "מדרש תנחומא וילך"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, Ha'Azinu",
+   "he": "תנחומא האזינו",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 8,
+   "aliases": [
+    "מדרש תנחומא האזינו"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Midrash Tanchuma, V'Zot HaBerachah",
+   "he": "תנחומא וזאת הברכה",
+   "corpus": "MIDRASH",
+   "group": "מדרש תנחומא",
+   "chapters": 7,
+   "aliases": [
+    "מדרש תנחומא וזאת הברכה"
+   ],
+   "noun": "סימן",
+   "author": "מיוחס לרבי תנחומא בר אבא",
+   "era": "האמוראים; העריכה מאוחרת",
+   "path": "Midrash/Aggadah/Midrash Tanchuma"
+  },
+  {
+   "en": "Tur, Orach Chayim",
+   "he": "טור אורח חיים",
+   "corpus": "HALAKHA",
+   "group": "טור",
+   "chapters": 697,
+   "noun": "סימן",
+   "author": "רבי יעקב בן אשר (בעל הטורים)",
+   "era": "הראשונים — המחצית הראשונה של המאה ה-14",
+   "path": "Halakhah/Tur/Tur"
+  },
+  {
+   "en": "Tur, Yoreh De'ah",
+   "he": "טור יורה דעה",
+   "corpus": "HALAKHA",
+   "group": "טור",
+   "chapters": 403,
+   "noun": "סימן",
+   "author": "רבי יעקב בן אשר (בעל הטורים)",
+   "era": "הראשונים — המחצית הראשונה של המאה ה-14",
+   "path": "Halakhah/Tur/Tur"
+  },
+  {
+   "en": "Tur, Even HaEzer",
+   "he": "טור אבן העזר",
+   "corpus": "HALAKHA",
+   "group": "טור",
+   "chapters": 178,
+   "noun": "סימן",
+   "author": "רבי יעקב בן אשר (בעל הטורים)",
+   "era": "הראשונים — המחצית הראשונה של המאה ה-14",
+   "path": "Halakhah/Tur/Tur"
+  },
+  {
+   "en": "Tur, Choshen Mishpat",
+   "he": "טור חושן משפט",
+   "corpus": "HALAKHA",
+   "group": "טור",
+   "chapters": 426,
+   "noun": "סימן",
+   "author": "רבי יעקב בן אשר (בעל הטורים)",
+   "era": "הראשונים — המחצית הראשונה של המאה ה-14",
+   "path": "Halakhah/Tur/Tur"
+  },
+  {
+   "en": "Mishnah Berurah",
+   "he": "משנה ברורה",
+   "corpus": "HALAKHA",
+   "group": "פוסקים אחרונים",
+   "chapters": 697,
+   "aliases": [
+    "משנ״ב"
+   ],
+   "noun": "סימן",
+   "author": "רבי ישראל מאיר הכהן מראדין (החפץ חיים)",
+   "era": "האחרונים — נדפס בשנים 1884–1907",
+   "path": "Halakhah/Shulchan Arukh/Commentary/Mishnah Berurah/Mishnah Berurah"
+  },
+  {
+   "en": "Kitzur Shulchan Arukh",
+   "he": "קיצור שולחן ערוך",
+   "corpus": "HALAKHA",
+   "group": "פוסקים אחרונים",
+   "chapters": 221,
+   "aliases": [
+    "קיצור שו״ע",
+    "קצשו״ע"
+   ],
+   "noun": "סימן",
+   "author": "רבי שלמה גאנצפריד",
+   "era": "האחרונים — נדפס לראשונה בשנת 1864",
+   "path": "Halakhah/Kitzur Shulchan Arukh"
+  },
+  {
+   "en": "Chayyei Adam",
+   "he": "חיי אדם",
+   "corpus": "HALAKHA",
+   "group": "פוסקים אחרונים",
+   "chapters": 69,
+   "noun": "כלל",
+   "author": "רבי אברהם דנציג",
+   "era": "האחרונים — ראשית המאה ה-19",
+   "path": "Halakhah/Chayyei Adam"
+  },
+  {
+   "en": "Sefer HaChinukh",
+   "he": "ספר החינוך",
+   "corpus": "HALAKHA",
+   "group": "מניין המצוות",
+   "chapters": 613,
+   "aliases": [
+    "החינוך"
+   ],
+   "noun": "מצווה",
+   "author": "מיוחס לרבי אהרן הלוי מברצלונה",
+   "era": "הראשונים — המאה ה-13",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer HaChinukh"
+  },
+  {
+   "en": "Mesillat Yesharim",
+   "he": "מסילת ישרים",
+   "corpus": "MACHSHAVA",
+   "group": "מוסר",
+   "chapters": 26,
+   "noun": "פרק",
+   "author": "רבי משה חיים לוצאטו (רמח״ל)",
+   "era": "האחרונים — נדפס בשנת 1740",
+   "path": "Musar/Acharonim/Mesillat Yesharim"
+  },
+  {
+   "en": "Tomer Devorah",
+   "he": "תומר דבורה",
+   "corpus": "MACHSHAVA",
+   "group": "מוסר",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי משה קורדובירו (רמ״ק)",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Musar/Rishonim/Tomer Devorah"
+  },
+  {
+   "en": "Sha'arei Teshuvah",
+   "he": "שערי תשובה",
+   "corpus": "MACHSHAVA",
+   "group": "מוסר",
+   "chapters": 4,
+   "aliases": [
+    "שערי תשובה לרבנו יונה"
+   ],
+   "noun": "שער",
+   "author": "רבנו יונה גירונדי",
+   "era": "הראשונים — המאה ה-13",
+   "path": "Musar/Rishonim/Sha'arei Teshuvah"
+  },
+  {
+   "en": "Orchot Tzadikim",
+   "he": "אורחות צדיקים",
+   "corpus": "MACHSHAVA",
+   "group": "מוסר",
+   "chapters": 28,
+   "noun": "שער",
+   "author": "מחבר לא ידוע",
+   "era": "הראשונים — אשכנז, המאה ה-15",
+   "path": "Musar/Rishonim/Orchot Tzadikim"
+  },
+  {
+   "en": "Pele Yoetz",
+   "he": "פלא יועץ",
+   "corpus": "MACHSHAVA",
+   "group": "מוסר",
+   "chapters": 391,
+   "noun": "ערך",
+   "author": "רבי אליעזר פאפו",
+   "era": "האחרונים — נדפס בשנת 1824",
+   "path": "Musar/Acharonim/Pele Yoetz"
+  },
+  {
+   "en": "Shemirat HaLashon, Book I, The Gate of Remembering",
+   "he": "שמירת הלשון שער הזכירה",
+   "corpus": "MACHSHAVA",
+   "group": "שמירת הלשון",
+   "chapters": 17,
+   "noun": "פרק",
+   "author": "רבי ישראל מאיר הכהן מראדין (החפץ חיים)",
+   "era": "האחרונים — המאה ה-19",
+   "path": "Musar/Acharonim/Shemirat HaLashon"
+  },
+  {
+   "en": "Shemirat HaLashon, Book I, The Gate of Discerning",
+   "he": "שמירת הלשון שער התבונה",
+   "corpus": "MACHSHAVA",
+   "group": "שמירת הלשון",
+   "chapters": 17,
+   "noun": "פרק",
+   "author": "רבי ישראל מאיר הכהן מראדין (החפץ חיים)",
+   "era": "האחרונים — המאה ה-19",
+   "path": "Musar/Acharonim/Shemirat HaLashon"
+  },
+  {
+   "en": "Shemirat HaLashon, Book I, The Gate of Torah",
+   "he": "שמירת הלשון שער התורה",
+   "corpus": "MACHSHAVA",
+   "group": "שמירת הלשון",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי ישראל מאיר הכהן מראדין (החפץ חיים)",
+   "era": "האחרונים — המאה ה-19",
+   "path": "Musar/Acharonim/Shemirat HaLashon"
+  },
+  {
+   "en": "Shemirat HaLashon, Book I, Epilogue",
+   "he": "שמירת הלשון חלק ראשון — חתימה",
+   "corpus": "MACHSHAVA",
+   "group": "שמירת הלשון",
+   "chapters": 7,
+   "noun": "פרק",
+   "author": "רבי ישראל מאיר הכהן מראדין (החפץ חיים)",
+   "era": "האחרונים — המאה ה-19",
+   "path": "Musar/Acharonim/Shemirat HaLashon"
+  },
+  {
+   "en": "Shemirat HaLashon, Book II",
+   "he": "שמירת הלשון חלק שני",
+   "corpus": "MACHSHAVA",
+   "group": "שמירת הלשון",
+   "chapters": 30,
+   "noun": "פרק",
+   "author": "רבי ישראל מאיר הכהן מראדין (החפץ חיים)",
+   "era": "האחרונים — המאה ה-19",
+   "path": "Musar/Acharonim/Shemirat HaLashon"
+  },
+  {
+   "en": "Shemirat HaLashon, Book II, Epilogue",
+   "he": "שמירת הלשון חלק שני — חתימה",
+   "corpus": "MACHSHAVA",
+   "group": "שמירת הלשון",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי ישראל מאיר הכהן מראדין (החפץ חיים)",
+   "era": "האחרונים — המאה ה-19",
+   "path": "Musar/Acharonim/Shemirat HaLashon"
+  },
+  {
+   "en": "Duties of the Heart, First Treatise on Unity",
+   "he": "חובות הלבבות שער ייחוד",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 10,
+   "aliases": [
+    "שער ייחוד"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Second Treatise on Examination",
+   "he": "חובות הלבבות שער הבחינה",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 6,
+   "aliases": [
+    "שער הבחינה"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Third Treatise on Service of God",
+   "he": "חובות הלבבות שער עבודת האלוהים",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 10,
+   "aliases": [
+    "שער עבודת האלוהים"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Fourth Treatise on Trust",
+   "he": "חובות הלבבות שער הביטחון",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 7,
+   "aliases": [
+    "שער הביטחון"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Fifth Treatise on Devotion",
+   "he": "חובות הלבבות שער ייחוד המעשה",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 6,
+   "aliases": [
+    "שער ייחוד המעשה"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Sixth Treatise on Submission",
+   "he": "חובות הלבבות שער הכניעה",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 10,
+   "aliases": [
+    "שער הכניעה"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Seventh Treatise on Repentance",
+   "he": "חובות הלבבות שער התשובה",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 10,
+   "aliases": [
+    "שער התשובה"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Eighth Treatise on Examining the Soul",
+   "he": "חובות הלבבות שער חשבון הנפש",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 6,
+   "aliases": [
+    "שער חשבון הנפש"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Ninth Treatise on Abstinence",
+   "he": "חובות הלבבות שער הפרישות",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 7,
+   "aliases": [
+    "שער הפרישות"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Duties of the Heart, Tenth Treatise on Devotion to God",
+   "he": "חובות הלבבות שער אהבת ה׳",
+   "corpus": "MACHSHAVA",
+   "group": "חובות הלבבות",
+   "chapters": 7,
+   "aliases": [
+    "שער אהבת ה׳"
+   ],
+   "noun": "פרק",
+   "author": "רבנו בחיי אבן פקודה",
+   "era": "הראשונים — המאה ה-11",
+   "path": "Jewish Thought/Rishonim/Duties of the Heart/Duties of the Heart"
+  },
+  {
+   "en": "Kuzari",
+   "he": "הכוזרי",
+   "corpus": "MACHSHAVA",
+   "group": "מחשבה",
+   "chapters": 5,
+   "aliases": [
+    "כוזרי",
+    "ספר הכוזרי"
+   ],
+   "noun": "מאמר",
+   "author": "רבי יהודה הלוי",
+   "era": "הראשונים — המאה ה-12",
+   "path": "Jewish Thought/Rishonim/Kuzari"
+  },
+  {
+   "en": "Guide for the Perplexed, Part 1",
+   "he": "מורה נבוכים חלק א׳",
+   "corpus": "MACHSHAVA",
+   "group": "מחשבה",
+   "chapters": 76,
+   "aliases": [
+    "מורה נבוכים חלק א",
+    "מורה נבוכים א׳"
+   ],
+   "noun": "פרק",
+   "author": "הרמב״ם (רבי משה בן מימון)",
+   "era": "הראשונים — סוף המאה ה-12",
+   "path": "Jewish Thought/Rishonim/Guide for the Perplexed"
+  },
+  {
+   "en": "Guide for the Perplexed, Part 2",
+   "he": "מורה נבוכים חלק ב׳",
+   "corpus": "MACHSHAVA",
+   "group": "מחשבה",
+   "chapters": 48,
+   "aliases": [
+    "מורה נבוכים חלק ב",
+    "מורה נבוכים ב׳"
+   ],
+   "noun": "פרק",
+   "author": "הרמב״ם (רבי משה בן מימון)",
+   "era": "הראשונים — סוף המאה ה-12",
+   "path": "Jewish Thought/Rishonim/Guide for the Perplexed"
+  },
+  {
+   "en": "Guide for the Perplexed, Part 3",
+   "he": "מורה נבוכים חלק ג׳",
+   "corpus": "MACHSHAVA",
+   "group": "מחשבה",
+   "chapters": 54,
+   "aliases": [
+    "מורה נבוכים חלק ג",
+    "מורה נבוכים ג׳"
+   ],
+   "noun": "פרק",
+   "author": "הרמב״ם (רבי משה בן מימון)",
+   "era": "הראשונים — סוף המאה ה-12",
+   "path": "Jewish Thought/Rishonim/Guide for the Perplexed"
+  },
+  {
+   "en": "Eight Chapters",
+   "he": "שמונה פרקים",
+   "corpus": "MACHSHAVA",
+   "group": "מחשבה",
+   "chapters": 8,
+   "aliases": [
+    "שמונה פרקים לרמב״ם"
+   ],
+   "noun": "פרק",
+   "author": "הרמב״ם (הקדמתו לפירוש מסכת אבות)",
+   "era": "הראשונים — המאה ה-12",
+   "path": "Jewish Thought/Rishonim/Eight Chapters"
+  },
+  {
+   "en": "Zohar, Introduction",
+   "he": "זוהר הקדמה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 34,
+   "aliases": [
+    "הזוהר הקדמה"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Bereshit",
+   "he": "זוהר בראשית",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 102,
+   "aliases": [
+    "הזוהר בראשית"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Noach",
+   "he": "זוהר נח",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 44,
+   "aliases": [
+    "הזוהר נח"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Lech Lecha",
+   "he": "זוהר לך לך",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 35,
+   "aliases": [
+    "הזוהר לך לך"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayera",
+   "he": "זוהר וירא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 36,
+   "aliases": [
+    "הזוהר וירא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Chayei Sara",
+   "he": "זוהר חיי שרה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 27,
+   "aliases": [
+    "הזוהר חיי שרה"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Toldot",
+   "he": "זוהר תולדות",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 19,
+   "aliases": [
+    "הזוהר תולדות"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayetzei",
+   "he": "זוהר ויצא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 43,
+   "aliases": [
+    "הזוהר ויצא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayishlach",
+   "he": "זוהר וישלח",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 30,
+   "aliases": [
+    "הזוהר וישלח"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayeshev",
+   "he": "זוהר וישב",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 25,
+   "aliases": [
+    "הזוהר וישב"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Miketz",
+   "he": "זוהר מקץ",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 15,
+   "aliases": [
+    "הזוהר מקץ"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayigash",
+   "he": "זוהר ויגש",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 12,
+   "aliases": [
+    "הזוהר ויגש"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayechi",
+   "he": "זוהר ויחי",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 86,
+   "aliases": [
+    "הזוהר ויחי"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Shemot",
+   "he": "זוהר שמות",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 52,
+   "aliases": [
+    "הזוהר שמות"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vaera",
+   "he": "זוהר וארא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 22,
+   "aliases": [
+    "הזוהר וארא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Bo",
+   "he": "זוהר בא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 17,
+   "aliases": [
+    "הזוהר בא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Beshalach",
+   "he": "זוהר בשלח",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 34,
+   "aliases": [
+    "הזוהר בשלח"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Yitro",
+   "he": "זוהר יתרו",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 35,
+   "aliases": [
+    "הזוהר יתרו"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Mishpatim",
+   "he": "זוהר משפטים",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 30,
+   "aliases": [
+    "הזוהר משפטים"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Terumah",
+   "he": "זוהר תרומה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 98,
+   "aliases": [
+    "הזוהר תרומה"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Sifra DiTzniuta",
+   "he": "זוהר ספרא דצניעותא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 6,
+   "aliases": [
+    "הזוהר ספרא דצניעותא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Tetzaveh",
+   "he": "זוהר תצוה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 18,
+   "aliases": [
+    "הזוהר תצוה"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Ki Tisa",
+   "he": "זוהר כי תשא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 12,
+   "aliases": [
+    "הזוהר כי תשא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayakhel",
+   "he": "זוהר ויקהל",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 43,
+   "aliases": [
+    "הזוהר ויקהל"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Pekudei",
+   "he": "זוהר פקודי",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 63,
+   "aliases": [
+    "הזוהר פקודי"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayikra",
+   "he": "זוהר ויקרא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 67,
+   "aliases": [
+    "הזוהר ויקרא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Tzav",
+   "he": "זוהר צו",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 30,
+   "aliases": [
+    "הזוהר צו"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Shmini",
+   "he": "זוהר שמיני",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 16,
+   "aliases": [
+    "הזוהר שמיני"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Tazria",
+   "he": "זוהר תזריע",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 35,
+   "aliases": [
+    "הזוהר תזריע"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Metzora",
+   "he": "זוהר מצורע",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 16,
+   "aliases": [
+    "הזוהר מצורע"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Achrei Mot",
+   "he": "זוהר אחרי מות",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 75,
+   "aliases": [
+    "הזוהר אחרי מות"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Kedoshim",
+   "he": "זוהר קדושים",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 21,
+   "aliases": [
+    "הזוהר קדושים"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Emor",
+   "he": "זוהר אמור",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 51,
+   "aliases": [
+    "הזוהר אמור"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Behar",
+   "he": "זוהר בהר",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 14,
+   "aliases": [
+    "הזוהר בהר"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Bechukotai",
+   "he": "זוהר בחקותי",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 16,
+   "aliases": [
+    "הזוהר בחקותי"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Bamidbar",
+   "he": "זוהר במדבר",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 8,
+   "aliases": [
+    "הזוהר במדבר"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Nasso",
+   "he": "זוהר נשא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 23,
+   "aliases": [
+    "הזוהר נשא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Idra Rabba",
+   "he": "זוהר האדרא רבא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 52,
+   "aliases": [
+    "הזוהר האדרא רבא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Beha'alotcha",
+   "he": "זוהר בהעלותך",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 27,
+   "aliases": [
+    "הזוהר בהעלותך"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Sh'lach",
+   "he": "זוהר שלח לך",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 46,
+   "aliases": [
+    "הזוהר שלח לך"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Korach",
+   "he": "זוהר קרח",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 14,
+   "aliases": [
+    "הזוהר קרח"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Chukat",
+   "he": "זוהר חקת",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 12,
+   "aliases": [
+    "הזוהר חקת"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Balak",
+   "he": "זוהר בלק",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 47,
+   "aliases": [
+    "הזוהר בלק"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Pinchas",
+   "he": "זוהר פנחס",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 129,
+   "aliases": [
+    "הזוהר פנחס"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Matot",
+   "he": "זוהר מטות",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 1,
+   "aliases": [
+    "הזוהר מטות"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vaetchanan",
+   "he": "זוהר ואתחנן",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 32,
+   "aliases": [
+    "הזוהר ואתחנן"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Eikev",
+   "he": "זוהר עקב",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 6,
+   "aliases": [
+    "הזוהר עקב"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Shoftim",
+   "he": "זוהר שופטים",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 5,
+   "aliases": [
+    "הזוהר שופטים"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Ki Teitzei",
+   "he": "זוהר כי תצא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 30,
+   "aliases": [
+    "הזוהר כי תצא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Vayeilech",
+   "he": "זוהר וילך",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 9,
+   "aliases": [
+    "הזוהר וילך"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Ha'Azinu",
+   "he": "זוהר האזינו",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 17,
+   "aliases": [
+    "הזוהר האזינו"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Zohar, Idra Zuta",
+   "he": "זוהר האדרא זוטא",
+   "corpus": "MACHSHAVA",
+   "group": "ספר הזוהר",
+   "chapters": 43,
+   "aliases": [
+    "הזוהר האדרא זוטא"
+   ],
+   "noun": "פרק",
+   "author": "מיוחס לרבי שמעון בר יוחאי",
+   "era": "נתפרסם בספרד בסוף המאה ה-13",
+   "path": "Kabbalah/Zohar/Zohar"
+  }
+ ]
+}

@@ -132,6 +132,8 @@ export function parseQuestion(q: string): ParsedQuestion {
       if ([...Array(words.length).keys()].some((k) => used.has(i + k))) continue;
       const ok = words.every((w, k) => (k === 0 ? wordMatches(norm[i], w) : norm[i + k] === w));
       if (!ok) continue;
+      // "משנה ברורה א" בסוף השאלה — הספר עצמו, לא המפרש
+      if (c.en === "Mishnah Berurah" && i + words.length === norm.length - 1 && looksLikeSection(tokens[norm.length - 1])) continue;
       words.forEach((_, k) => used.add(i + k));
       if (!commentators.some((x) => x.en === c.en)) commentators.push(c);
     }
@@ -198,7 +200,7 @@ export function segmentNoun(urlRef: string): string {
   if (b.corpus === "TANAKH") return "פסוק";
   if (b.corpus === "MISHNAH") return "משנה";
   if (b.corpus === "TOSEFTA" || b.corpus === "YERUSHALMI") return "הלכה";
-  if (b.corpus === "HALAKHA") return /Shulchan/.test(b.en) ? "סעיף" : "הלכה";
+  if (b.corpus === "HALAKHA") return /Shulchan|Tur, |Chayyei Adam/.test(b.en) ? "סעיף" : b.path ? "קטע" : "הלכה";
   return "קטע";
 }
 
@@ -907,6 +909,7 @@ const COUNT_CORPUS: [RegExp, Corpus, string][] = [
   [/^ב?משנה$/, "MISHNAH", "במשנה"],
   [/^ב?(?:ירושלמי|תלמוד ירושלמי)$/, "YERUSHALMI", "בירושלמי"],
   [/^ב?(?:מדרש|מדרשים)$/, "MIDRASH", "במדרש"],
+  [/^ב?(?:ספרי המוסר|ספרי מוסר|ספרי המחשבה)$/, "MACHSHAVA", "בספרי המוסר והמחשבה"],
 ];
 
 /** "כמה פעמים מופיעה המילה שלום בתנ״ך" → המילה והקורפוס (אם צוין) */

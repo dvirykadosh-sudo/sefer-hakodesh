@@ -4,7 +4,7 @@ import { createLocalStore } from "@/lib/local-store";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CORPUS_LABELS, type Corpus } from "@/lib/catalog";
+import { CORPORA, CORPUS_LABELS, type Corpus } from "@/lib/catalog";
 import { disputeCommentators, positionColor, type DisputeDTO, type PositionDTO } from "@/lib/disputes";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
 import { DisputeCard } from "@/components/study/DepthPanel";
@@ -18,7 +18,6 @@ import { copyText } from "@/lib/toast";
 import { DISPUTE_DOMAINS, disputeDomain, disputeOfWeek, disputeTags, tagCounts, type DisputeDomain } from "@/lib/dispute-extras";
 import { weeklyReminderStore } from "@/components/disputes/WeeklyDispute";
 
-const CORPORA: Corpus[] = ["TANAKH", "MISHNAH", "BAVLI", "YERUSHALMI", "TOSEFTA", "MIDRASH", "HALAKHA"];
 
 const PRESETS: [string, string][] = [
   ["Rashi", "Tosafot"],

@@ -26,7 +26,14 @@ export function itemOfDay<T>(items: T[], d = new Date()): T | null {
 
 /** יחידת לימוד אקראית (פרק/עמוד) מכל הספרייה. rand: פונקציה 0..1 (לבדיקות) */
 export function randomUnit(rand: () => number = Math.random, books: Book[] = BOOKS): string {
-  const book = books[Math.floor(rand() * books.length)];
+  // חיבור שמחולק לכמה "ספרים" (תנחומא, זוהר) נספר פעם אחת, כדי שלא ישתלט על ההגרלה
+  const works = new Map<string, Book[]>();
+  for (const b of books) {
+    const k = b.path ?? b.en;
+    works.set(k, [...(works.get(k) ?? []), b]);
+  }
+  const parts = [...works.values()][Math.floor(rand() * works.size)];
+  const book = parts[Math.floor(rand() * parts.length)];
   const units = bookUnits(book);
   return units[Math.floor(rand() * units.length)] ?? units[0];
 }

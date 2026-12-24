@@ -16,7 +16,7 @@ export function sanitizeHtml(html: string): string {
       const closing = tag.startsWith("</");
       return name.toLowerCase() === "br" ? "<br>" : `<${closing ? "/" : ""}${name.toLowerCase()}>`;
     })
-    .replace(/&nbsp;/g, " ")
+    .replace(/&(?:nbsp|thinsp|ensp|emsp);/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -25,7 +25,7 @@ export function stripHtml(html: string): string {
   return html
     .replace(/<(?:br|\/?p|\/?div)[^>]*>/gi, " ")
     .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
+    .replace(/&(?:nbsp|thinsp|ensp|emsp);/g, " ")
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")

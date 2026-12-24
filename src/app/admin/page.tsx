@@ -5,6 +5,7 @@ import { adminMode, isAdmin } from "@/lib/admin-auth";
 import { getAllDisputesAdmin } from "@/lib/disputes-server";
 import { studyHref } from "@/lib/refs";
 import type { ValidationResult } from "@/lib/dispute-validate";
+import { WebVitalsPanel } from "@/components/pwa/WebVitals";
 import AdminLogin from "@/components/admin/AdminLogin";
 import { CloseReportButton, DeleteDisputeButton, DisputeMeta, ImportDisputes, LogoutButton, RejectButton, RestoreDisputeButtons, VerifyReport } from "@/components/admin/AdminActions";
 
@@ -45,6 +46,8 @@ export default async function AdminPage() {
           {mode === "password" && <LogoutButton />}
         </div>
       </header>
+
+      <WebVitalsPanel />
 
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

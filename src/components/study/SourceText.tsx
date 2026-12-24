@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { Fragment, memo, useEffect, useRef, useState } from "react";
 import type { CommentatorGroup, StudyText } from "@/lib/sefaria";
 import { applyDivineName, applyNikud, HIGHLIGHT_COLORS, segNumLabel, settingsStore, type ReaderSettings, type SegmentNote } from "@/lib/reader";
 import SegmentActions from "./SegmentActions";
@@ -8,6 +8,10 @@ import SegmentLayers from "./SegmentLayers";
 import { isChazal } from "@/lib/study-layers";
 import { parseUrlRef, sectionLabelHe, toHebrewNumeral } from "@/lib/refs";
 import { parseAmud } from "@/lib/catalog";
+import { perakimStartingIn, type Perek } from "@/lib/perakim";
+import { MarginMarks, MarginNotes, useMargins } from "./StudyMaps";
+import { stripHtml } from "@/lib/text-utils";
+import DafLineNumbers from "./DafLineNumbers";
 import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
 import { colorTeamim, commentLang, glossify, markSages, markTalmudStructure, markTanakh, pickedGroups, resolveDafSides } from "@/lib/reading-tools";
 
@@ -43,6 +47,27 @@ export function displayHtml(text: StudyText, html: string, settings: ReaderSetti
   if (settings.gloss !== false) h = glossify(h, { aramaic: text.isTalmud });
   h = first ? withTevah(h) : h;
   return settings.teamimColor && settings.nikud === "full" ? colorTeamim(h) : h;
+}
+
+/** פרקי משנה שמתחילים בעמוד הזה, לפי הקטע שבו הם מתחילים */
+function perekStarts(text: StudyText): Map<number, Perek> {
+  const m = new Map<number, Perek>();
+  if (text.corpus !== "BAVLI") return m;
+  for (const p of perakimStartingIn(text.title, text.urlRef.split(".")[1] ?? "")) {
+    const s = text.segments.find((x) => x.path[0] === p.segment);
+    if (s) m.set(s.n, p);
+  }
+  return m;
+}
+
+function PerekHeading({ p }: { p?: Perek }) {
+  if (!p) return null;
+  return (
+    <span className="mb-3 mt-1 block text-center font-serif text-lg font-bold text-gold" data-perek-start={p.n}>
+      <span aria-hidden>❖ </span>פרק {toHebrewNumeral(p.n)} — {p.he}
+      <span aria-hidden> ❖</span>
+    </span>
+  );
 }
 
 /** סינון גלובלי לפי תקופה (תרגומים תמיד מוצגים) */
@@ -143,6 +168,7 @@ function Badges({ text, n, disputes, isSel, connections, hot }: { text: StudyTex
 /** תצוגת לימוד נקייה: קטעים מופרדים עם תגיות מחלוקות, הדגשות והערות */
 export const CleanView = memo(function CleanView({ text, selected, onSelect, disputeCounts, settings, notes, matches, speaking, onSpeak, seen, revealed, multi, hot }: SourceProps) {
   const refs = useScrollToSelected(selected);
+  const starts = perekStarts(text);
   return (
     <ol className="space-y-2">
       {text.segments.map((s) => {
@@ -158,6 +184,12 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
             data-revealed={settings.memorize && (revealed?.has(s.n) || isSel) ? "" : undefined}
             data-multi={multi?.has(s.n) ? "" : undefined}
           >
+            <PerekHeading p={starts.get(s.n)} />
+            {settings.segHeadings && (
+              <h2 className="sr-only" data-seg-heading>
+                קטע {segNumLabel(s, settings)}: {stripHtml(s.html).split(/\s+/).slice(0, 6).join(" ")}
+              </h2>
+            )}
             <div
               onClick={() => onSelect(s.n)}
               data-match={matches?.has(s.n) ? "" : undefined}
@@ -178,13 +210,13 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
               >
                 {segNumLabel(s, settings)}
               </button>
-              <span className="min-w-0 flex-1">
+              <span className={`min-w-0 flex-1 ${settings.english && settings.englishSide && s.en ? "en-side" : ""}`}>
                 <span
                   data-ref={s.ref}
                   data-seg={s.n}
                   className="text-source sefaria-html reader-source block rounded-lg transition-colors"
                   style={bg ? { background: bg, boxShadow: `0 0 0 4px ${bg}` } : undefined}
-                  dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1) }}
+                  dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }}
                 />
                 {settings.targumLine && <TargumLine text={text} n={s.n} />}
                 <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />
@@ -209,6 +241,7 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
 /** קריאה רציפה: המקור והפירושים המרכזיים זה תחת זה, כמו ספר */
 export const ContinuousView = memo(function ContinuousView({ text, selected, onSelect, settings, notes, speaking, commentaryLoading, onSpeak }: SourceProps) {
   const refs = useScrollToSelected(selected);
+  const starts = perekStarts(text);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const picked = settings.contPick ?? [];
   return (
@@ -227,10 +260,11 @@ export const ContinuousView = memo(function ContinuousView({ text, selected, onS
             onClick={() => onSelect(s.n)}
             className={`print-break rounded-3xl p-2 transition ${isSel ? "bg-surface shadow-[0_10px_30px_-16px_var(--glow)]" : ""} ${speaking === s.n ? "tts-active" : ""}`}
           >
+            <PerekHeading p={starts.get(s.n)} />
             <p className="text-source reader-source text-justify">
               <span className="seg-num me-2 rounded-full bg-surface-2 px-2 py-0.5 align-middle font-sans text-xs text-muted">{segNumLabel(s, settings)}</span>
               <span data-ref={s.ref}
-                  data-seg={s.n} className="sefaria-html" style={bg ? { background: bg } : undefined} dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1) }} />
+                  data-seg={s.n} className="sefaria-html" style={bg ? { background: bg } : undefined} dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }} />
             </p>
             {settings.targumLine && <TargumLine text={text} n={s.n} />}
             <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />
@@ -352,11 +386,11 @@ export function withTevah(html: string): string {
   return html.replace(/^((?:\s|<[^>]+>)*)([^\s<]+)/, '$1<span class="tevah">$2</span>');
 }
 
-function SideColumn({ text, commentator, selected, onSelect, loading, hovered, onHover }: { text: StudyText; commentator: string | null; selected: number; onSelect: (n: number) => void; loading?: boolean; hovered: number | null; onHover: (n: number | null) => void }) {
-  if (!commentator) return <div className="daf-col" />;
+function SideColumn({ text, commentator, selected, onSelect, loading, hovered, onHover, className = "" }: { className?: string; text: StudyText; commentator: string | null; selected: number; onSelect: (n: number) => void; loading?: boolean; hovered: number | null; onHover: (n: number | null) => void }) {
+  if (!commentator) return <div className={`daf-col ${className}`} />;
   const he = text.commentators.find((c) => c.en === commentator)?.he ?? commentator;
   return (
-    <section aria-label={he} className="daf-col min-w-0 px-3 sm:px-4">
+    <section aria-label={he} className={`daf-col min-w-0 px-3 sm:px-4 ${className}`}>
       <h2 className="daf-col-head mb-2 pb-1 text-center text-base sm:text-lg">{he}</h2>
       {loading ? (
         <div className="space-y-2">
@@ -396,6 +430,15 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
   const names = text.commentators.map((c) => c.en);
   const { inner, outer } = resolveDafSides(names, settings.dafPick, pickSides(text));
   const center = settings.dafCenter ?? 1.7;
+  const third = settings.dafPick?.third && names.includes(settings.dafPick.third) && settings.dafPick.third !== inner && settings.dafPick.third !== outer ? settings.dafPick.third : null;
+  const starts = perekStarts(text);
+  const margins = useMargins(text.urlRef, text.corpus === "BAVLI" && settings.margins !== false);
+  // בטלפון: עמודה אחת, ולשוניות לטקסט ולכל מפרש
+  const [phoneTab, setPhoneTab] = useState("main");
+  const heOf = (en: string) => text.commentators.find((c) => c.en === en)?.he ?? en;
+  const phoneTabs: [string, string][] = [["main", text.isTalmud ? "גמרא" : "הטקסט"], ...[inner, outer, third].filter((x): x is string => !!x).map((x): [string, string] => [x, heOf(x)])];
+  const activeTab = phoneTabs.some(([id]) => id === phoneTab) ? phoneTab : "main";
+  const onPhone = (id: string | null) => (id === activeTab ? "" : "max-md:hidden print:block");
   // הדגשה הדדית: מעבר עכבר על פירוש מדגיש את הקטע שלו, ועל קטע — את הפירושים עליו
   const [hovered, setHovered] = useState<number | null>(null);
   const head = runningHead(text.urlRef, text.heTitle);
@@ -422,6 +465,7 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
           [
             ["inner", "פירוש פנימי", inner],
             ["outer", "פירוש חיצוני", outer],
+            ["third", "עמודה שלישית", third],
           ] as const
         ).map(([k, label, cur]) => (
           <label key={k} className="flex items-center gap-1">
@@ -432,6 +476,7 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
               className="rounded-md border border-line bg-bg px-1 py-0.5 text-ink"
               data-daf-pick-select={k}
             >
+              {k === "third" && <option value="">ללא</option>}
               {names.map((n) => (
                 <option key={n} value={n}>
                   {text.commentators.find((c) => c.en === n)?.he ?? n}
@@ -441,17 +486,30 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
           </label>
         ))}
       </div>
-      <div className="grid py-4 sm:py-5" style={{ gridTemplateColumns: `1fr ${center}fr 1fr` }} data-daf-grid>
-        <SideColumn text={text} commentator={right} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />
-        <section aria-label={text.heRef} className="daf-col min-w-0 px-3 sm:px-5">
+      {phoneTabs.length > 1 && (
+        <div role="tablist" aria-label="הטקסט והמפרשים" className="no-print scrollbar-thin flex gap-1 overflow-x-auto px-3 pt-3 md:hidden" data-daf-tabs>
+          {phoneTabs.map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => setPhoneTab(id)} className={`press shrink-0 rounded-full border-2 px-3 py-1 text-sm ${activeTab === id ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="daf-grid grid py-4 sm:py-5" style={{ ["--daf-cols" as string]: `1fr ${center}fr 1fr${third ? " 1fr" : ""}` }} data-daf-grid>
+        <SideColumn className={onPhone(right)} text={text} commentator={right} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />
+        <section aria-label={text.heRef} className={`daf-col min-w-0 px-3 sm:px-5 ${onPhone("main")}`}>
           <h2 className="daf-col-head mb-2 pb-1 text-center text-base sm:text-lg">{text.isTalmud ? "גמרא" : text.heTitle}</h2>
-          <div className="text-source reader-source-daf daf-main">
+          <div className="text-source reader-source-daf daf-main relative">
+            {settings.dafLines && <DafLineNumbers dep={`${text.urlRef}|${settings.nikud}`} />}
             {text.segments.map((s, i) => {
               const bg = hlCss(notes[s.ref]);
               const html = displayHtml(text, s.html, settings, false);
+              const perek = starts.get(s.n);
               return (
+                <Fragment key={s.n}>
+                <PerekHeading p={perek} />
+                <MarginMarks notes={margins.notes} n={s.n} />
                 <span
-                  key={s.n}
                   data-ref={s.ref}
                   data-seg={s.n}
                   onClick={() => onSelect(s.n)}
@@ -459,14 +517,17 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
                   onMouseLeave={() => setHovered(null)}
                   className={`sefaria-html cursor-pointer transition-colors duration-300 ${s.n === selected ? "seg-selected" : s.n === hovered ? "seg-hover" : ""}`}
                   style={bg && s.n !== selected ? { background: bg } : undefined}
-                  dangerouslySetInnerHTML={{ __html: (i === 0 ? withTevah(html) : html) + " " }}
+                  dangerouslySetInnerHTML={{ __html: (i === 0 || perek ? withTevah(html) : html) + " " }}
                 />
+                </Fragment>
               );
             })}
           </div>
         </section>
-        <SideColumn text={text} commentator={left} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />
+        <SideColumn className={onPhone(left)} text={text} commentator={left} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />
+        {third && <SideColumn className={onPhone(third)} text={text} commentator={third} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />}
       </div>
+      <MarginNotes state={margins} selected={selected} onSelect={onSelect} />
       {!inner && !outer && <p className="pb-4 text-center text-sm text-muted">אין מפרשים זמינים לפריסה הקלאסית בפרק זה.</p>}
     </div>
   );

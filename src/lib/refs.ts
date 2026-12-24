@@ -171,7 +171,7 @@ function nameIndex(): NameEntry[] {
   return entries;
 }
 
-const CORPUS_PRIORITY: Corpus[] = ["TANAKH", "BAVLI", "MISHNAH", "YERUSHALMI", "HALAKHA", "MIDRASH", "TOSEFTA"];
+const CORPUS_PRIORITY: Corpus[] = ["TANAKH", "BAVLI", "MISHNAH", "YERUSHALMI", "HALAKHA", "MIDRASH", "TOSEFTA", "MACHSHAVA"];
 
 export interface ResolvedRef {
   urlRef: string;
@@ -202,7 +202,8 @@ export function parseHebrewRef(input: string): ResolvedRef | null {
 
   let corpus: Corpus | null = null;
   for (const [re, c] of CORPUS_PREFIXES) {
-    if (re.test(s)) {
+    // "משנה ברורה" הוא שם של ספר, לא מסכת במשנה
+    if (re.test(s) && !/^משנה ברורה(\s|$)/.test(s)) {
       corpus = c;
       s = s.replace(re, "");
       break;

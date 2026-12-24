@@ -20,6 +20,8 @@ import DisputeTree from "@/components/disputes/DisputeTree";
 import Link from "next/link";
 import { studyHref } from "@/lib/refs";
 import AuthorCard from "./AuthorCard";
+import { CommentLinks, CompareCommentators, floatComment, NextFromSame } from "./CommentTools";
+import { centuryLabel, centuryOf } from "@/lib/study-maps";
 
 export type DepthTab = "map" | "all" | "links";
 type Tab = DepthTab;
@@ -115,6 +117,23 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
                     לכל המפרשים ({commentCount}) ←
                   </button>
                 </div>
+                {otherDisputes.length > 0 && (
+                  <div className="mt-4 border-t border-line pt-3 text-start text-sm" data-nearby-disputes>
+                    <p className="font-semibold">מחלוקות קרובות בעמוד הזה:</p>
+                    <ul className="mt-1 space-y-1">
+                      {[...otherDisputes]
+                        .sort((a, b) => Math.abs(a.segment - segment) - Math.abs(b.segment - segment))
+                        .slice(0, 3)
+                        .map((d) => (
+                          <li key={d.id}>
+                            <button type="button" onClick={() => onSelectSegment(d.segment)} className="text-start text-accent hover:underline">
+                              {d.topic} <span className="text-muted">· קטע {text.segments.find((s) => s.n === d.segment)?.label ?? d.segment}</span>
+                            </button>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-5">
@@ -129,8 +148,11 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
                 <ul className="space-y-1">
                   {otherDisputes.map((d) => (
                     <li key={d.id}>
-                      <button onClick={() => onSelectSegment(d.segment)} className="press group flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-sm transition hover:bg-surface-2">
-                        <span className="truncate">{d.topic}</span>
+                      <button onClick={() => onSelectSegment(d.segment)} className="press group flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-sm transition hover:bg-surface-2" data-other-dispute>
+                        <span className="min-w-0">
+                          <span className="block truncate">{d.topic}</span>
+                          <span className="block truncate text-xs text-muted">{d.positions.map((p) => `${p.holders.map((h) => h.nameHe).join(" ו")}: ${p.label}`).join(" ⟷ ")}</span>
+                        </span>
                         <span className="shrink-0 rounded-full bg-accent-soft px-2 text-xs text-accent transition group-hover:-translate-x-1">קטע {text.segments.find((s) => s.n === d.segment)?.label ?? d.segment} ←</span>
                       </button>
                     </li>
@@ -389,7 +411,7 @@ export function DisputeCard({ dispute, text, index = 0 }: { dispute: DisputeDTO;
 // כל המפרשים
 // ---------------------------------------------------------------------------
 
-type Filter = { kind: "all" } | { kind: "era"; era: Era } | { kind: "one"; en: string };
+type Filter = { kind: "all" } | { kind: "era"; era: Era } | { kind: "one"; en: string } | { kind: "century"; c: number };
 
 const ERA_FILTERS: Era[] = ["RISHONIM", "ACHARONIM", "TARGUM"];
 
@@ -429,6 +451,9 @@ export function CommentaryList({
   const prefs = commentPrefsStore.use();
   const [q, setQ] = useState("");
   const [nameQ, setNameQ] = useState("");
+  const [comparing, setComparing] = useState<string[] | null>(null);
+  const [linksOpen, setLinksOpen] = useState<string | null>(null);
+  const [readingId, setReadingId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [readingAll, setReadingAll] = useState<null | (() => void)>(null);
   const settings = settingsStore.use();
@@ -488,7 +513,7 @@ export function CommentaryList({
 
   const visible = useMemo(() => {
     const real = groups.filter((g) => g.comments.length > 0);
-    let out = filter.kind === "all" ? real : filter.kind === "era" ? real.filter((g) => g.era === filter.era) : real.filter((g) => g.en === filter.en);
+    let out = filter.kind === "all" ? real : filter.kind === "era" ? real.filter((g) => g.era === filter.era) : filter.kind === "century" ? real.filter((g) => centuryOf(yearOf(g.en)) === filter.c) : real.filter((g) => g.en === filter.en);
     // מוסתר נשאר זמין כשבוחרים בו במפורש ("רק X")
     if (filter.kind !== "one") out = out.filter((g) => eraAllowed(g.era, settings));
     out = arrangeGroups(out, filter.kind === "one" ? { ...prefs, hidden: [] } : prefs, yearOf);
@@ -505,12 +530,12 @@ export function CommentaryList({
     if (readingAll) return readingAll();
     const st = settingsStore.get();
     const items = visibleComments.map(({ g, c }, i) => ({ id: i, text: `${g.he}. ${c.dibur ?? ""} ${c.plain}` }));
-    const stop = speakSequence(items, st.ttsRate * (st.ttsCommentRate ?? 1), () => {}, {
+    const stop = speakSequence(items, st.ttsRate * (st.ttsCommentRate ?? 1), (id) => setReadingId(id === null ? null : (visibleComments[id]?.c.id ?? null)), {
       voice: st.ttsVoice,
       pauseMs: (st.ttsPause ?? 0) * 1000,
-      onDone: () => setReadingAll(null),
+      onDone: () => (setReadingAll(null), setReadingId(null)),
     });
-    setReadingAll(() => () => (stop(), setReadingAll(null)));
+    setReadingAll(() => () => (stop(), setReadingAll(null), setReadingId(null)));
   };
   const allToSheet = () => {
     for (const { g, c } of visibleComments)
@@ -523,8 +548,9 @@ export function CommentaryList({
       `${urlRef ?? "commentary"}${segment ? `.${segment}` : ""}-commentary.txt`,
       "text/plain",
     );
-  const visiblePending = filter.kind === "all" ? pending : filter.kind === "era" ? pending.filter((p) => p.era === filter.era) : [];
+  const visiblePending = filter.kind === "all" ? pending : filter.kind === "era" ? pending.filter((p) => p.era === filter.era) : filter.kind === "century" ? pending.filter((p) => centuryOf(yearOf(p.en)) === filter.c) : [];
   const realGroups = groups.filter((g) => g.comments.length > 0);
+  const centuries = [...new Set([...realGroups, ...pending].map((g) => centuryOf(yearOf(g.en))).filter((c): c is number => c !== null))].sort((a, b) => a - b);
 
   if (realGroups.length === 0 && pending.length === 0 && load.status !== "loading") {
     return (
@@ -593,6 +619,36 @@ export function CommentaryList({
             <option value="RISHONIM">רק ראשונים</option>
             <option value="ACHARONIM">רק אחרונים</option>
           </select>
+          {centuries.length > 1 && (
+            <select
+              aria-label="מפרשים לפי מאה (בקטע הזה)"
+              value={filter.kind === "century" ? filter.c : ""}
+              onChange={(e) => setFilter(e.target.value ? { kind: "century", c: Number(e.target.value) } : { kind: "all" })}
+              className="rounded-full border border-line bg-surface px-2 py-1 text-xs text-muted"
+              title="לפי שנת החיבור ב-Sefaria, או תקופת חייו המשוערת של המפרש"
+              data-century
+            >
+              <option value="">כל המאות</option>
+              {centuries.map((c) => (
+                <option key={c} value={c}>
+                  {centuryLabel(c)}
+                </option>
+              ))}
+            </select>
+          )}
+          {realGroups.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                const first = filter.kind === "one" ? filter.en : realGroups[0].en;
+                setComparing([first, realGroups.find((g) => g.en !== first)!.en]);
+              }}
+              className="press rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
+              data-compare-open
+            >
+              ⇆ השוואה
+            </button>
+          )}
           <button
             type="button"
             onClick={() => settingsStore.set((x) => ({ ...x, verseWords: !x.verseWords }))}
@@ -742,7 +798,7 @@ export function CommentaryList({
                   id={anchorOf(c.id)}
                   commentId={c.id}
                   read={readSet.has(c.id)}
-                  className={`lift rounded-2xl border border-line bg-surface p-3.5 text-[0.95rem] leading-relaxed ${readSet.has(c.id) ? "comment-read" : ""}`}
+                  className={`lift rounded-2xl border border-line bg-surface p-3.5 text-[0.95rem] leading-relaxed ${readSet.has(c.id) ? "comment-read" : ""} ${readingId === c.id ? "tts-active" : ""}`}
                   style={{ borderInlineStartWidth: 4, borderInlineStartColor: avatarColor(g.en) }}
                 >
                   {readSet.has(c.id) && (
@@ -819,7 +875,7 @@ export function CommentaryList({
                       {ttsSupported() && (
                         <button onClick={() => {
                           const st = settingsStore.get();
-                          speakSequence([{ id: 1, text: `${c.dibur ?? ""} ${c.plain}` }], st.ttsRate * (st.ttsCommentRate ?? 1), () => {}, { voice: st.ttsVoice });
+                          speakSequence([{ id: 1, text: `${c.dibur ?? ""} ${c.plain}` }], st.ttsRate * (st.ttsCommentRate ?? 1), (id) => setReadingId(id === null ? null : c.id), { voice: st.ttsVoice, onDone: () => setReadingId(null) });
                         }} className="hover:text-ink">
                           🔊 הקראה
                         </button>
@@ -847,14 +903,33 @@ export function CommentaryList({
                       >
                         🖼️ תמונה
                       </button>
+                      <button type="button" onClick={() => floatComment({ title: g.he, sub: c.sourceHeRef || c.sourceRef, html: (c.dibur ? `<b>${c.dibur}.</b> ` : "") + c.bodyHtml })} className="hover:text-ink" title="נשאר פתוח גם כשעוברים קטע" data-float-comment>
+                        🗗 חלון צף
+                      </button>
+                      {g.era !== "TARGUM" && (
+                        <button type="button" onClick={() => setLinksOpen((x) => (x === c.id ? null : c.id))} aria-expanded={linksOpen === c.id} className="hover:text-ink" data-comment-links>
+                          🧵 מי מצטט ומי מפרש אותו
+                        </button>
+                      )}
                     </span>
                   )}
+                  {linksOpen === c.id && c.sourceRef && <CommentLinks refEn={c.sourceRef} />}
                 </ReadObserver>
               ))}
             </div>
+            {chapter && filter.kind === "one" && (
+              <NextFromSame
+                he={g.he}
+                nextSegment={chapter.segments.find((s) => s.n > (segment ?? 0) && [...(chapter.commentary[s.n] ?? []), ...(chapter.pending[s.n] ?? [])].some((x) => x.en === g.en))?.n ?? null}
+                segLabel={(n) => chapter.segments.find((s) => s.n === n)?.label ?? String(n)}
+                nextUrlRef={chapter.next}
+                onSelectSegment={onSelectSegment}
+              />
+            )}
           </section>
         ))}
       </div>
+      {comparing && <CompareCommentators groups={realGroups} initial={comparing} heRef={heRef} sourceHtml={sourceHtml} onClose={() => setComparing(null)} />}
       {run && chapter && <CommentatorRunDialog text={chapter} en={run} onClose={() => setRun(null)} onSelectSegment={onSelectSegment} />}
 
       {(visiblePending.length > 0 || load.status !== "idle") && (

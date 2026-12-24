@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { hourProfile, monthlyReport, resetStats, statsStore, statsToCsv, studiedOnDay, summarize } from "@/lib/stats";
 import { toast } from "@/lib/toast";
 import { completedBooks, planProgress, plansStore } from "@/lib/plans";
-import { notesStore, notesToMarkdown, HIGHLIGHT_COLORS } from "@/lib/reader";
+import { highlightLabel, notesStore, notesToMarkdown, HIGHLIGHT_COLORS, settingsStore } from "@/lib/reader";
 import { learningStreak } from "@/lib/progress";
 import { downloadText } from "@/lib/browser-tools";
 import { useClientValue } from "@/lib/local-store";
@@ -422,7 +422,7 @@ export default function MeClient() {
                 </button>
               ))}
               {HIGHLIGHT_COLORS.filter((c) => Object.values(notes).some((n) => n.color === c.id)).map((c) => (
-                <button key={c.id} type="button" aria-pressed={noteColor === c.id} aria-label={`רק הדגשות ב${c.label}`} title={c.label} onClick={() => setNoteColor(noteColor === c.id ? null : c.id)} className={`h-6 w-6 rounded-full border-2 ${noteColor === c.id ? "border-ink" : "border-transparent"}`} style={{ background: c.css }} />
+                <button key={c.id} type="button" aria-pressed={noteColor === c.id} aria-label={`רק הדגשות: ${highlightLabel(c.id, settingsStore.get())}`} title={highlightLabel(c.id, settingsStore.get())} onClick={() => setNoteColor(noteColor === c.id ? null : c.id)} className={`h-6 w-6 rounded-full border-2 ${noteColor === c.id ? "border-ink" : "border-transparent"}`} style={{ background: c.css }} />
               ))}
             </div>
             <ul className="space-y-2">

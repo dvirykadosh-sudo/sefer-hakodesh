@@ -1,13 +1,14 @@
-// קטלוג מלא של הספרים בספרייה: תנ״ך, משנה, תלמוד בבלי וירושלמי, תוספתא, מדרש רבה, משנה תורה ושולחן ערוך.
+// קטלוג מלא של הספרים בספרייה: תנ״ך, משנה, תלמוד בבלי וירושלמי, תוספתא, מדרשים, ספרי הלכה, מוסר, מחשבה וזוהר.
 // שמות הספרים באנגלית תואמים לכותרות של Sefaria.
-// ארבעת הקורפוסים הראשונים מוגדרים כאן ידנית; השאר נוצרים מ-Sefaria (scripts/gen-catalog-extra.ts).
+// ארבעת הקורפוסים הראשונים מוגדרים כאן ידנית; השאר נוצרים מ-Sefaria (scripts/gen-catalog-extra.ts, scripts/gen-catalog-more.ts).
 
 import extra from "../data/catalog-extra.json";
+import more from "../data/catalog-more.json";
 
-export type Corpus = "TANAKH" | "MISHNAH" | "BAVLI" | "YERUSHALMI" | "TOSEFTA" | "MIDRASH" | "HALAKHA";
+export type Corpus = "TANAKH" | "MISHNAH" | "BAVLI" | "YERUSHALMI" | "TOSEFTA" | "MIDRASH" | "HALAKHA" | "MACHSHAVA";
 
 /** סדר הקורפוסים בספרייה */
-export const CORPORA: Corpus[] = ["TANAKH", "MISHNAH", "BAVLI", "YERUSHALMI", "TOSEFTA", "MIDRASH", "HALAKHA"];
+export const CORPORA: Corpus[] = ["TANAKH", "MISHNAH", "BAVLI", "YERUSHALMI", "TOSEFTA", "MIDRASH", "HALAKHA", "MACHSHAVA"];
 
 export interface Book {
   /** כותרת Sefaria, לדוגמה "Bava Metzia" או "Mishnah Berakhot" */
@@ -24,6 +25,14 @@ export interface Book {
   lastDaf?: string;
   /** שמות נוספים לחיפוש */
   aliases?: string[];
+  /** שם היחידה כשהוא שונה מברירת המחדל של הקורפוס: פיסקא, סימן, שער, מצווה… */
+  noun?: string;
+  /** פרקים ריקים בנוסח של Sefaria — לא מוצגים */
+  skip?: number[];
+  author?: string;
+  era?: string;
+  /** נתיב הקטגוריה ב-Sefaria, לסינון בחיפוש */
+  path?: string;
 }
 
 export const CORPUS_LABELS: Record<Corpus, string> = {
@@ -32,16 +41,24 @@ export const CORPUS_LABELS: Record<Corpus, string> = {
   BAVLI: "תלמוד בבלי",
   YERUSHALMI: "תלמוד ירושלמי",
   TOSEFTA: "תוספתא",
-  MIDRASH: "מדרש רבה",
+  MIDRASH: "מדרש",
   HALAKHA: "הלכה",
+  MACHSHAVA: "מוסר ומחשבה",
 };
 
 /** שם היחידה בכל קורפוס: פרק / פרשה / סימן */
 export function sectionNoun(book: Book | undefined): string {
   if (!book) return "פרק";
+  if (book.noun) return book.noun;
   if (book.corpus === "MIDRASH") return "פרשה";
   if (book.en.startsWith("Shulchan Arukh")) return "סימן";
   return "פרק";
+}
+
+const NOUN_PLURALS: Record<string, string> = { פרק: "פרקים", פרשה: "פרשות", סימן: "סימנים", פיסקא: "פיסקאות", מזמור: "מזמורים", כלל: "כללים", מצווה: "מצוות", שער: "שערים", ערך: "ערכים", מאמר: "מאמרים" };
+/** שם היחידה ברבים: פרקים / סימנים / מצוות */
+export function sectionNounPlural(book: Book | undefined): string {
+  return NOUN_PLURALS[sectionNoun(book)] ?? "פרקים";
 }
 
 type T = [en: string, he: string, chapters: number, aliases?: string[]];
@@ -274,6 +291,7 @@ function build(): Book[] {
     }
   }
   for (const b of (extra as { books: Book[] }).books) books.push(b);
+  for (const b of (more as { books: Book[] }).books) books.push(b);
   return books;
 }
 
@@ -335,7 +353,7 @@ export function firstSection(book: Book): string {
 export function isValidSection(book: Book, section: string): boolean {
   if (book.corpus === "BAVLI") return listAmudim(book).includes(section);
   const n = Number(section);
-  return Number.isInteger(n) && n >= 1 && n <= (book.chapters ?? 0);
+  return Number.isInteger(n) && n >= 1 && n <= (book.chapters ?? 0) && !book.skip?.includes(n);
 }
 
 /** צבע (משתנה CSS) ואייקון לכל קורפוס */
@@ -347,19 +365,20 @@ export const CORPUS_STYLE: Record<Corpus, { color: string; icon: string }> = {
   TOSEFTA: { color: "var(--c-tosefta)", icon: "📗" },
   MIDRASH: { color: "var(--c-midrash)", icon: "🕊️" },
   HALAKHA: { color: "var(--c-halakha)", icon: "⚖️" },
+  MACHSHAVA: { color: "var(--c-machshava)", icon: "🕯️" },
 };
 
 /** גודל יחסי של ספר (פרקים / דפים) — לגובה השדרה במדף */
 export function bookSize(book: Book): number {
   if (book.corpus === "BAVLI") return Number((book.lastDaf ?? "2a").replace(/\D/g, ""));
-  if (book.corpus === "HALAKHA" && (book.chapters ?? 0) > 60) return 70 + (book.chapters ?? 0) / 10;
-  return (book.chapters ?? 1) * (book.corpus === "TANAKH" ? 2.2 : book.corpus === "MIDRASH" ? 1 : book.corpus === "HALAKHA" ? 4 : 9);
+  if ((book.chapters ?? 0) > 60 && ["HALAKHA", "MACHSHAVA", "MIDRASH"].includes(book.corpus)) return 70 + (book.chapters ?? 0) / 10;
+  return (book.chapters ?? 1) * (book.corpus === "TANAKH" ? 2.2 : book.corpus === "MIDRASH" ? 1 : book.corpus === "HALAKHA" || book.corpus === "MACHSHAVA" ? 4 : 9);
 }
 
 /** כל היחידות (פרקים / עמודים) של ספר, לפי הסדר */
 export function bookSections(book: Book): string[] {
   if (book.corpus === "BAVLI") return listAmudim(book);
-  return Array.from({ length: book.chapters ?? 0 }, (_, i) => String(i + 1));
+  return Array.from({ length: book.chapters ?? 0 }, (_, i) => String(i + 1)).filter((s) => !book.skip?.includes(Number(s)));
 }
 
 /** מראי המקום (URL) של כל היחידות בספר */

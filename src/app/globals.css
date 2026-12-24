@@ -24,6 +24,7 @@
   --c-tosefta: #2f9e8f;
   --c-midrash: #8a63d2;
   --c-halakha: #b0772a;
+  --c-machshava: #4f6fa8;
   --pink: #f4a6c0;
   --sky: #9fd3f5;
   --mint: #a8e6c9;
@@ -67,6 +68,7 @@
   --c-tosefta: #2b8a7e;
   --c-midrash: #7a58b8;
   --c-halakha: #9c6a24;
+  --c-machshava: #44618f;
   --pink: #e9a2b4;
   --sky: #a9cde4;
   --mint: #b3dcb9;
@@ -111,6 +113,7 @@
   --c-tosefta: #5fc7b8;
   --c-midrash: #b498ea;
   --c-halakha: #d9a35a;
+  --c-machshava: #9db8e6;
   --pink: #7d4258;
   --sky: #2c4e66;
   --mint: #2c5543;
@@ -154,6 +157,7 @@
   --color-tosefta: var(--c-tosefta);
   --color-midrash: var(--c-midrash);
   --color-halakha: var(--c-halakha);
+  --color-machshava: var(--c-machshava);
   --color-pink: var(--pink);
   --color-sky: var(--sky);
   --color-mint: var(--mint);
@@ -692,6 +696,8 @@ mark.vw-mark { background: color-mix(in oklab, var(--gold) 28%, transparent); co
   border: 1px solid color-mix(in oklab, var(--gold) 45%, var(--line));
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 24px 60px -30px rgba(0, 0, 0, 0.6);
 }
+/* בטלפון עמודה אחת עם לשוניות; ממסך בינוני — עמודות כמו בדפוס */
+@media (min-width: 48rem), print { .daf-grid { grid-template-columns: var(--daf-cols); } }
 .daf-runninghead {
   border-bottom: 3px double color-mix(in oklab, var(--gold) 60%, transparent);
 }
@@ -1096,3 +1102,12 @@ dialog, [role="dialog"], [role="menu"], [data-mobile-menu] {
 /* טעינה עצלה: אזורים ארוכים מחוץ למסך לא נצבעים עד שמגיעים אליהם */
 .sifrei-prose > *, .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 body:has([data-focus-bar]) main { padding-bottom: 5.5rem; }
+
+/* תרגום אנגלי בצד המקור (במסך רחב) */
+@media (min-width: 90rem) {
+  .en-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.25rem; align-items: start; }
+  .en-side > * { grid-column: 1; }
+  .en-side > .en-text { grid-column: 2; grid-row: 1 / span 6; margin-top: 0; }
+}
+/* סריקה במתג אחד */
+[data-switch-current] { outline: 4px solid var(--gold) !important; outline-offset: 3px; }

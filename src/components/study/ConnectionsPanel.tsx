@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { ConnectionGroup, ConnectionItem } from "@/lib/sefaria";
 import { sefariaSiteUrl } from "@/lib/text-utils";
 import { studyHref } from "@/lib/refs";
+import { bookHe, groupByBook } from "@/lib/connection-groups";
 import { addToSheet } from "@/lib/reader";
 
 const ICONS: Record<string, string> = {
@@ -102,9 +103,24 @@ export default function ConnectionsPanel({ urlRef, segment, onCount }: { urlRef:
           </h4>
           {HINTS[g.category] && <p className="mt-0.5 text-[11px] text-muted">{HINTS[g.category]}</p>}
           <ul className="mt-2 space-y-1">
-            {g.items.map((it) => (
-              <ConnectionRow key={it.ref} item={it} from={urlRef} />
-            ))}
+            {groupByBook(g.items).map(([book, items]) =>
+              items.length < 3 ? (
+                items.map((it) => <ConnectionRow key={it.ref} item={it} from={urlRef} />)
+              ) : (
+                <li key={book}>
+                  <details data-conn-book>
+                    <summary className="cursor-pointer rounded-xl px-2 py-1.5 text-sm font-semibold hover:bg-surface-2">
+                      {bookHe(items)} <span className="font-normal text-muted">({items.length})</span>
+                    </summary>
+                    <ul className="ms-3 space-y-1 border-s border-line ps-1">
+                      {items.map((it) => (
+                        <ConnectionRow key={it.ref} item={it} from={urlRef} />
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ),
+            )}
           </ul>
           {g.total > g.items.length && <p className="mt-1 text-[11px] text-muted">מוצגים {g.items.length} מתוך {g.total}</p>}
         </section>

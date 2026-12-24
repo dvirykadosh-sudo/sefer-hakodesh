@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { monthGrid } from "@/lib/progress-extras";
 import { hebrewDateParts } from "@/lib/lashon";
 import { HOLIDAY_ICONS, ORDINAL_DAY, holidayOn } from "@/data/holidays";
+import { yahrzeitsOn } from "@/data/yahrzeits";
 import { studyHref, toHebrewNumeral } from "@/lib/refs";
 
 type DailyItem = { titleEn: string; titleHe: string; displayHe: string; studyRef: string | null };
@@ -162,6 +163,19 @@ export default function CalendarClient() {
               <span aria-hidden>{HOLIDAY_ICONS[selHoliday.holiday.id] ?? "✨"}</span> <b>{selHoliday.holiday.he}</b>
               {selHoliday.day && selHoliday.day > 1 ? ` — היום ${ORDINAL_DAY[selHoliday.day]}` : ""}
             </p>
+          )}
+          {yahrzeitsOn(selParts).length > 0 && (
+            <div className="mt-3" data-yahrzeits>
+              <h3 className="font-bold">🕯️ יום הפטירה של</h3>
+              <ul className="mt-1 space-y-0.5">
+                {yahrzeitsOn(selParts).map((y) => (
+                  <li key={y.he}>
+                    <b>{y.he}</b> <span className="text-muted">· {y.known}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs text-muted">לפי דפי ימי השנה בוויקיפדיה העברית.</p>
+            </div>
           )}
           <h3 className="mt-4 font-bold">📖 הלימודים היומיים</h3>
           <DayLearning date={sel} />

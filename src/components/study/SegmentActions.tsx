@@ -1,14 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { SourceSegment, StudyText } from "@/lib/sefaria";
-import { addToSheet, HIGHLIGHT_COLORS, sheetStore, updateNote, type HighlightColor, type SegmentNote } from "@/lib/reader";
+import { addToSheet, highlightLabel, HIGHLIGHT_COLORS, settingsStore, sheetStore, updateNote, type HighlightColor, type SegmentNote } from "@/lib/reader";
 import { renderShareImage, shareOrDownload, ttsSupported } from "@/lib/browser-tools";
 import { useClientValue } from "@/lib/local-store";
 import { stripHtml } from "@/lib/text-utils";
 import { studyHref } from "@/lib/refs";
 import ShareMenu from "./ShareMenu";
 import Dictation from "./Dictation";
+import SegmentRecorder from "./SegmentRecorder";
+import { recordingSupported } from "@/lib/recordings";
 
 interface Props {
   text: StudyText;
@@ -20,11 +23,13 @@ interface Props {
 /** פעולות על הקטע הנבחר: הדגשה, הערה, שיתוף כתמונה, העתקת קישור, הוספה לדף מקורות, הקראה */
 export default function SegmentActions({ text, segment, note, onSpeak }: Props) {
   const tts = useClientValue(ttsSupported, false);
+  const canRecord = useClientValue(recordingSupported, false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note?.note ?? "");
   const [flash, setFlash] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const heRef = `${text.heRef} · ${segment.label}`;
+  const settings = settingsStore.use();
 
   const say = (m: string) => {
     setFlash(m);
@@ -101,8 +106,8 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
           {HIGHLIGHT_COLORS.map((c) => (
             <button
               key={c.id}
-              title={`הדגשה ב${c.label}`}
-              aria-label={`הדגשה ב${c.label}`}
+              title={settings.hlLabels?.[c.id] ? `${settings.hlLabels[c.id]} (${c.label})` : `הדגשה ב${c.label}`}
+              aria-label={settings.hlLabels?.[c.id] ? `הדגשה: ${highlightLabel(c.id, settings)}` : `הדגשה ב${c.label}`}
               aria-pressed={note?.color === c.id}
               onClick={() => setColor(note?.color === c.id ? undefined : c.id)}
               className={`h-5 w-5 rounded-full border-2 transition hover:scale-110 ${note?.color === c.id ? "border-ink scale-110" : "border-transparent"}`}
@@ -117,9 +122,13 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
         <button className={btn} onClick={copyLink}>🔗 קישור</button>
         <button className={btn} onClick={() => setSending((v) => !v)} aria-expanded={sending} data-send-friend>📤 שליחה לחבר</button>
         <button className={btn} onClick={() => (sheet.items.length ? (setAt(sheet.items.length), setPlacing((v) => !v)) : toSheet())} aria-expanded={placing} data-to-sheet>📄 לדף מקורות</button>
+        {!settings.simple && (
+          <Link className={btn} href={`/compare/${text.urlRef}#v-${segment.n}`} data-compare-segment>🔀 נוסחים</Link>
+        )}
         {onSpeak && tts && (
           <button className={btn} onClick={() => onSpeak(segment.n)}>🔊 הקראה מכאן</button>
         )}
+        {canRecord && !settings.simple && <SegmentRecorder refKey={segment.ref} className={btn} />}
         {flash && <span role="status" className="animate-pop text-xs font-semibold text-accent">{flash}</span>}
       </span>
       {placing && (

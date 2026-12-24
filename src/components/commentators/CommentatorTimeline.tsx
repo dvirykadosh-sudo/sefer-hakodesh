@@ -81,9 +81,9 @@ export default function CommentatorTimeline({ rows }: { rows: Row[] }) {
           </span>
         </label>
       )}
-      <div className="relative mb-2 ms-40 h-5 text-[11px] text-muted sm:ms-56" aria-hidden>
+      <div className="relative mb-2 ms-44 me-1 h-5 text-[11px] text-muted sm:ms-60" aria-hidden>
         {timelineMarks(win.min, win.max).map((m) => (
-          <span key={m} className="absolute -translate-x-1/2" style={{ insetInlineStart: `${pct(m)}%` }}>
+          <span key={m} className="absolute translate-x-1/2" style={{ insetInlineStart: `${pct(m)}%` }}>
             {m}
           </span>
         ))}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { badRequest, rateLimited, readJson, tooMany } from "@/lib/api-utils";
-import { cleanName, cleanText, cleanUrlRef, isClientId, isRoomId, mover, touchPresence } from "@/lib/chavruta-server";
+import { cleanName, cleanText, cleanUrlRef, isClientId, isRoomId, mover, recentMessages, touchPresence } from "@/lib/chavruta-server";
 
 type Ctx = { params: Promise<{ id: string }> };
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -16,11 +16,7 @@ export async function GET(req: Request, { params }: Ctx) {
   const clientId = url.searchParams.get("me") ?? "";
   const room = await prisma.chavrutaRoom.findUnique({ where: { id } });
   if (!room) return NextResponse.json({ error: "החדר לא נמצא — ייתכן שפג תוקפו (14 יום בלי פעילות)" }, { status: 404, headers: NO_STORE });
-  const messages = await prisma.chavrutaMessage.findMany({
-    where: { roomId: id, createdAt: { gt: new Date(after) } },
-    orderBy: { createdAt: "asc" },
-    take: after ? 100 : 60,
-  });
+  const messages = after ? await prisma.chavrutaMessage.findMany({ where: { roomId: id, createdAt: { gt: new Date(after) } }, orderBy: { createdAt: "asc" }, take: 100 }) : await recentMessages(id);
   const online = isClientId(clientId) ? touchPresence(id, clientId, cleanName(url.searchParams.get("name"))) : [];
   return NextResponse.json(
     {

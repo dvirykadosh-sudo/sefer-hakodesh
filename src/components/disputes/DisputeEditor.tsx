@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { CommentatorGroup, StudyText } from "@/lib/sefaria";
 import type { DisputeDTO } from "@/lib/disputes";
 import type { SeedDispute, SeedHolder, SeedPosition } from "@/data/disputes-seed";
@@ -12,6 +12,7 @@ import { studyHref, toHebrewNumeral } from "@/lib/refs";
 import { DisputeCard } from "@/components/study/DepthPanel";
 import { possibleDuplicates } from "@/lib/dispute-extras";
 import { mySuggestionsStore } from "@/lib/study-extras";
+import { queueSuggestion } from "@/lib/suggestion-queue";
 import { DISPUTE_TEMPLATES, liveQuoteCheck, moveItem } from "@/lib/reading-tools";
 
 export interface CommentatorOption {
@@ -61,7 +62,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
   const [author, setAuthor] = useState("");
   const [reviewNote, setReviewNote] = useState("");
   const [honeypot, setHoneypot] = useState("");
-  const [submit, setSubmit] = useState<{ state: "idle" | "sending" | "done" | "error"; message?: string; id?: string }>({ state: "idle" });
+  const [submit, setSubmit] = useState<{ state: "idle" | "sending" | "done" | "error"; message?: string; queued?: boolean; id?: string }>({ state: "idle" });
   const [extraGroups, setExtraGroups] = useState<Record<string, CommentatorGroup>>({});
   const [onRef, setOnRef] = useState<DisputeDTO[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -222,7 +223,13 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
     try {
       let r: Response;
       if (mode === "suggest") {
-        r = await fetch("/api/suggestions", { method: "POST", body: JSON.stringify({ dispute: d, authorName: author, disputeId: correctsId, website: honeypot }) });
+        const body = JSON.stringify({ dispute: d, authorName: author, disputeId: correctsId, website: honeypot });
+        if (!navigator.onLine) {
+          queueSuggestion(d.topic, body);
+          if (draftable) localStorage.removeItem(DRAFT_KEY);
+          return setSubmit({ state: "done", queued: true });
+        }
+        r = await fetch("/api/suggestions", { method: "POST", body });
       } else if (suggestionId) {
         r = await fetch(`/api/admin/suggestions/${suggestionId}`, { method: "POST", body: JSON.stringify({ action: "approve", dispute: d, note: reviewNote }) });
       } else {
@@ -242,9 +249,9 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
     return (
       <div className="animate-pop mx-auto max-w-xl rounded-3xl border-2 border-mint bg-surface p-8 text-center">
         <p className="text-5xl">{mode === "suggest" ? "🙏" : "✅"}</p>
-        <h2 className="mt-3 font-serif text-2xl font-bold">{mode === "suggest" ? "תודה! ההצעה התקבלה" : "המחלוקת נשמרה"}</h2>
+        <h2 className="mt-3 font-serif text-2xl font-bold">{submit.queued ? "ההצעה נשמרה במכשיר" : mode === "suggest" ? "תודה! ההצעה התקבלה" : "המחלוקת נשמרה"}</h2>
         <p className="mt-2 text-muted">
-          {mode === "suggest" ? "עורך יעבור עליה, יבדוק את המקורות, ויפרסם אותה במפת המחלוקות — עם קרדיט לשמך." : "היא כבר מופיעה במסך הלימוד ובמפת המחלוקות."}
+          {submit.queued ? "אין כרגע חיבור לרשת. ההצעה תישלח לבד כשהחיבור יחזור והאתר יהיה פתוח." : mode === "suggest" ? "עורך יעבור עליה, יבדוק את המקורות, ויפרסם אותה במפת המחלוקות — עם קרדיט לשמך." : "היא כבר מופיעה במסך הלימוד ובמפת המחלוקות."}
         </p>
         <div className="mt-5 flex justify-center gap-3">
           <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press rounded-full bg-accent px-4 py-2 text-sm font-semibold text-bg">
@@ -591,7 +598,7 @@ function HolderEditor({
   const group = groups.find((g) => g.en === h.slug);
   const isPending = !group && pending.includes(h.slug);
   const [loading, setLoading] = useState(false);
-  const listId = useMemo(() => `opts-${Math.random().toString(36).slice(2, 8)}`, []);
+  const listId = useId();
   // בדיקה חיה מול הפירוש שנבחר (או כל פירושי המפרש על הקטע)
   const live = useMemo(() => {
     if (!group) return { status: "none" as const, missing: [], checked: 0 };

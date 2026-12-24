@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { equalGematria, qereKetivPairs } from "@/lib/reading-tools";
 import { formatDualDate } from "@/lib/browser-tools";
 import { applyNikud } from "@/lib/reader";
@@ -10,6 +10,10 @@ import { stripHtml } from "@/lib/text-utils";
 import { textCounts } from "@/lib/lashon";
 import { copyText, toast } from "@/lib/toast";
 import { downloadText } from "@/lib/browser-tools";
+import type { StudyText } from "@/lib/sefaria";
+import { PairDialog, SugyaDialog, TimelineDialog } from "./StudyMaps";
+import ScanDialog from "./ScanDialog";
+import InfoDialog from "@/components/ui/InfoDialog";
 import { esc, wordDoc } from "@/components/progress/MeExtras";
 
 /** הקדשות לפרקים ("לעילוי נשמת…", "לרפואת…") — בדפדפן בלבד */
@@ -19,14 +23,15 @@ type Seg = { n: number; label: string; html: string };
 const item = "block w-full rounded-lg px-3 py-1.5 text-start text-sm hover:bg-surface-2";
 
 /** תפריט "עוד" במסך הלימוד: קטע אקראי, העתקה בלי ניקוד, ייצוא ל-Word/טקסט, הדפסת חוברת A5, שאל על הקטע, ספירת מילים, הקדשה */
-export default function StudyMore({ segments, urlRef, heRef, segment, segLabel, onSegment }: { segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
+export default function StudyMore({ text, segments, urlRef, heRef, segment, segLabel, onSegment }: { text: StudyText; segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
   const dedications = dedicationsStore.use();
   const dedication = dedications[urlRef];
   const counts = useMemo(() => textCounts(segments.map((s) => stripHtml(s.html)).join(" ")), [segments]);
   const cur = segments.find((s) => s.n === segment);
   const fileBase = urlRef.replace(/[^A-Za-z0-9.]+/g, "_");
   const close = (e: React.MouseEvent) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
-  const [panel, setPanel] = useState<null | "gem" | "qk">(null);
+  const [panel, setPanel] = useState<null | "gem" | "qk" | "timeline" | "sugya" | "pair" | "scan">(null);
+  const [shift, setShift] = useState(0);
   const qk = useMemo(() => qereKetivPairs(segments), [segments]);
   const gem = useMemo(() => (cur ? equalGematria(stripHtml(cur.html)) : null), [cur]);
   const printDesigned = () => {
@@ -54,9 +59,21 @@ export default function StudyMore({ segments, urlRef, heRef, segment, segLabel, 
   };
   return (
     <>
-      <details className="no-print relative" data-study-more>
+      <details
+        className="no-print relative"
+        data-study-more
+        onToggle={(e) => {
+          // התפריט נשאר בתוך עמודת הלימוד, גם כשהכפתור בקצה השורה
+          const d = e.currentTarget;
+          if (!d.open) return;
+          const r = d.getBoundingClientRect();
+          const col = (d.closest("main, [data-study-column]") ?? document.documentElement).getBoundingClientRect();
+          const width = 256;
+          setShift(r.right - Math.max(col.left + width + 8, Math.min(r.right, col.right - 8)));
+        }}
+      >
         <summary className="press flex h-8 cursor-pointer list-none items-center gap-1 rounded-full border-2 border-line px-3 text-xs font-semibold hover:border-accent [&::-webkit-details-marker]:hidden">⋯ עוד</summary>
-        <div className="absolute end-0 z-40 mt-1 w-64 rounded-2xl border border-line bg-surface p-1.5 shadow-xl" onClick={close}>
+        <div className="scrollbar-thin absolute z-40 mt-1 max-h-[65vh] w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-xl" style={{ insetInlineStart: shift }} onClick={close}>
           <button type="button" className={item} onClick={() => segments.length > 1 && onSegment(segments[Math.floor(Math.random() * segments.length)].n)}>
             🎲 קטע אקראי מהפרק
           </button>
@@ -102,6 +119,22 @@ export default function StudyMore({ segments, urlRef, heRef, segment, segLabel, 
               ✍️ קרי וכתיב בפרק ({qk.length})
             </button>
           )}
+          {text.commentators.length > 1 && (
+            <button type="button" className={item} onClick={() => setPanel("timeline")} data-open-timeline>
+              ⏳ ציר הדורות של הפרק
+            </button>
+          )}
+          {text.isTalmud && (
+            <button type="button" className={item} onClick={() => setPanel("sugya")} data-open-sugya>
+              🌳 מבנה הסוגיה
+            </button>
+          )}
+          <button type="button" className={item} onClick={() => setPanel("scan")} data-open-scan>
+            📷 הדף המקורי (דפוס או כתב יד)
+          </button>
+          <button type="button" className={item} onClick={() => setPanel("pair")} data-open-pair>
+            👥 לימוד בזוג על המכשיר הזה
+          </button>
           <Link href={`/ask?q=${encodeURIComponent(`${heRef} ${segLabel}`)}`} className={item}>
             ✦ שאל על הקטע הזה
           </Link>
@@ -127,7 +160,11 @@ export default function StudyMore({ segments, urlRef, heRef, segment, segLabel, 
           </p>
         </div>
       </details>
-      {panel && (
+      {panel === "timeline" && <TimelineDialog text={text} onSelect={onSegment} onClose={() => setPanel(null)} />}
+      {panel === "sugya" && <SugyaDialog text={text} onSelect={onSegment} onClose={() => setPanel(null)} />}
+      {panel === "scan" && <ScanDialog urlRef={urlRef} heRef={heRef} onClose={() => setPanel(null)} />}
+      {panel === "pair" && <PairDialog urlRef={urlRef} segment={segment} onClose={() => setPanel(null)} />}
+      {(panel === "gem" || panel === "qk") && (
         <InfoDialog title={panel === "gem" ? `גימטריה — ${heRef}, ${segLabel}` : `קרי וכתיב ב${heRef}`} onClose={() => setPanel(null)}>
           {panel === "gem" && gem && (
             <div data-gematria-panel>
@@ -180,28 +217,5 @@ export default function StudyMore({ segments, urlRef, heRef, segment, segLabel, 
         </span>
       )}
     </>
-  );
-}
-
-function InfoDialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.focus();
-    const on = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
-  }, [onClose]);
-  return (
-    <div className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3" onClick={onClose}>
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="animate-pop scrollbar-thin max-h-[80vh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-surface p-5 shadow-2xl outline-none">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="font-serif text-lg font-bold">{title}</h2>
-          <button type="button" onClick={onClose} className="press rounded-full border-2 border-line px-3 py-0.5 text-sm hover:border-accent" aria-label="סגירה">
-            ✕
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
   );
 }

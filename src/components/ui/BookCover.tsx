@@ -1,5 +1,5 @@
 import type { Corpus } from "@/lib/catalog";
-import { coverOf } from "@/lib/covers";
+import { coverOf, sederCover } from "@/lib/covers";
 
 /** גודל האות לפי המילה הארוכה ואורך השם, כדי שכל שם ייכנס לעיגול */
 function titleSize(he: string): number {
@@ -9,10 +9,12 @@ function titleSize(he: string): number {
 
 /**
  * כריכת ספר בתלת-ממד. לספרי התנ״ך: הכריכה המצוירת שלנו (scripts/gen-covers.mjs). לשאר הספרים: אותה משפחה ב-CSS,
+ * (למשנה ולבבלי: ציור הסדר, ושם המסכת עליו)
  * כתר, עיגול זהב ופס תחתון, בצבע התחום. לעיצוב בלבד: השם נקרא מהקישור שמסביב
  */
 export default function BookCover({ en, he, corpus, group, label, size = "small", thick, className = "" }: { en?: string; he: string; corpus: Corpus; group?: string; label?: string; size?: "small" | "large"; thick?: number; className?: string }) {
-  const art = en ? coverOf(en) : null;
+  const own = en ? coverOf(en) : null;
+  const art = own ?? sederCover(en, corpus, group);
   const long = he.length > 13;
   return (
     <span className={`lb ${className}`} data-corpus={corpus} data-art={art ? "" : undefined} style={{ ...(art && { ["--lb" as string]: art.color }), ...(thick && { ["--th" as string]: `${thick}px` }) }}>
@@ -21,6 +23,12 @@ export default function BookCover({ en, he, corpus, group, label, size = "small"
           <span className="lb-face lb-art">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={size === "large" ? art.large : art.small} srcSet={`${art.small} 300w, ${art.large} 720w`} sizes={size === "large" ? "(min-width: 640px) 260px, 200px" : "150px"} alt="" width={720} height={1016} loading={size === "large" ? "eager" : "lazy"} decoding="async" />
+            {!own && (
+              <>
+                <span className="lb-name" style={{ fontSize: `${(titleSize(he) * 0.66).toFixed(1)}cqi` }}>{he}</span>
+                <span className="lb-foot"><small>{corpus === "BAVLI" ? "תלמוד בבלי" : "משנה"}</small><b>{he.startsWith("פרקי") ? he : `מסכת ${he}`}</b></span>
+              </>
+            )}
           </span>
         ) : (
           <span className="lb-face">

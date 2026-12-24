@@ -1204,6 +1204,10 @@ html[data-theme="day"] .seg-badges { --muted: #465871; --gold: #7a4f08; }
 }
 .lb-face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(270deg, rgb(0 0 0 / .4) 0, rgb(255 255 255 / .16) 2.5%, rgb(0 0 0 / .22) 5.5%, transparent 9%), linear-gradient(115deg, transparent 55%, rgb(255 255 255 / .09) 70%, transparent 84%); pointer-events: none; }
 .lb-art img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.lb-name { position: absolute; top: 27.5%; left: 50%; translate: -50% -50%; width: 38cqi; text-align: center; font-family: var(--font-serif); font-weight: 700; line-height: 1; text-wrap: balance; color: #f3c04b; text-shadow: 0 .6cqi 1.4cqi rgb(0 0 0 / .8); }
+.lb-foot { position: absolute; inset: 80% 0 3%; display: grid; align-content: center; justify-items: center; padding-inline: 6cqi; text-align: center; font-family: var(--font-serif); line-height: 1.15; color: #3b2413; }
+.lb-foot small { font-size: 4.2cqi; color: #6b4d1c; }
+.lb-foot b { font-size: 8cqi; text-wrap: balance; }
 .lb-ring { position: absolute; top: 15%; left: 50%; translate: -50% 0; width: 68cqi; height: 68cqi; display: grid; place-items: center; padding: 5cqi; border: max(1.5px, 1.6cqi) solid #dfb553; border-radius: 50%; }
 .lb-plate { border-radius: 9cqi; width: 78cqi; }
 .lb-crown { position: absolute; top: -13.5cqi; left: 50%; translate: -50% 0; width: 27cqi; fill: #eac45f; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .5)); }

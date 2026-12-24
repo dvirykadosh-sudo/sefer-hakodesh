@@ -75,7 +75,7 @@ export default async function BookPage({ params }: Props) {
           </CoverZoom>
         ) : (
           <div aria-hidden className="w-44 shrink-0 ps-2 sm:w-64">
-            <BookCover he={book.he} corpus={book.corpus} label={CORPUS_LABELS[book.corpus]} thick={thick} />
+            <BookCover en={book.en} he={book.he} corpus={book.corpus} group={book.group} size="large" label={CORPUS_LABELS[book.corpus]} thick={thick} />
           </div>
         )}
         <div className="min-w-0">

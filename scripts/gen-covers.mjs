@@ -42,12 +42,27 @@ PANEL.sf[4] = [0.822, 73];
 const HUE = Object.fromEntries(TREI.map(([c], i) => [c, [0, 100, 62, -72, -98, 128, -40, 80, -118, 48, -140, 24][i]]));
 
 // ציורים מורכבים (scripts/gen-scenes.mjs). השם בעיגול נכתב מחדש היכן שהשמיים מספר אחר
-const RETITLE = { ys: "יהושע", mb: "מלכים", sa: "שמואל", is: "ישעיהו", pr: "משלי" };
+const RETITLE = { ys: "יהושע", mb: "מלכים", sa: "שמואל", is: "ישעיהו", pr: "משלי", ps: "תהלים" };
 for (const c of fs.existsSync("art/tanakh") ? fs.readdirSync("art/tanakh").map((f) => f.slice(0, -4)) : []) {
   const f = path.resolve(`art/tanakh/${c}.jpg`);
   if (BOOKS[c]) BOOKS[c] = [f, RETITLE[c] ?? BOOKS[c][1]];
 }
 HUE.pr = 80;
+// סדרי המשנה והתלמוד: כריכה עם שם הסדר (לקיר), וכריכה ריקה (‎-b) שהאתר כותב בה את שם המסכת. [שם, פס עליון, תיאור, שורה אחרונה, גוון, המפתח באתר]
+const MS = "ששה סדרי משנה";
+const SEDER = {
+  zr: ["זרעים", MS, "ברכות, תפילה ומצוות הארץ", "י״א מסכתות", -140, "סדר זרעים"], mo: ["מועד", MS, "השבת, הרגלים והמועדים", "י״ב מסכתות", 62, "סדר מועד"], ns: ["נשים", MS, "נישואין, משפחה ונדרים", "ז׳ מסכתות", 24, "סדר נשים"],
+  nz: ["נזיקין", MS, "דיני ממונות, בתי דין ומוסר", "י׳ מסכתות", -40, "סדר נזיקין"], kd: ["קדשים", MS, "המקדש, העבודה והקרבנות", "י״א מסכתות", 100, "סדר קדשים"], th: ["טהרות", MS, "הלכות טומאה וטהרה", "י״ב מסכתות", -98, "סדר טהרות"],
+  av: ["אבות", "משנה", "דרך ארץ, מידות וחכמת חיים", "ו׳ פרקים", 128, "Pirkei Avot"], bv: ["תלמוד בבלי", "תורה שבעל פה", "סוגיות הש״ס, רש״י ותוספות", "ל״ז מסכתות", -72, "BAVLI"],
+};
+for (const [c, [he, top, about, last, hue]] of Object.entries(SEDER)) {
+  const f = path.resolve(`art/tanakh/seder-${c}.jpg`);
+  if (!fs.existsSync(f)) continue;
+  const full = c === "av" ? "פרקי אבות" : c === "bv" ? he : `סדר ${he}`;
+  BOOKS[`seder-${c}`] = [f, he]; PANEL[`seder-${c}`] = [top, "", full, about, null, last];
+  BOOKS[`seder-${c}-b`] = [f, " "]; PANEL[`seder-${c}-b`] = ["", "", "", "", null, " "];
+  V[`seder-${c}`] = V[`seder-${c}-b`] = " "; HUE[`seder-${c}`] = HUE[`seder-${c}-b`] = hue;
+}
 
 const TITLES = {"gn":"Genesis","ex":"Exodus","lv":"Leviticus","nu":"Numbers","dt":"Deuteronomy","ys":"Joshua","sf":"Judges","sa":"I Samuel","sb":"II Samuel","ma":"I Kings","mb":"II Kings","is":"Isaiah","jr":"Jeremiah","ez":"Ezekiel","ho":"Hosea","jl":"Joel","am":"Amos","ob":"Obadiah","jn":"Jonah","mi":"Micah","na":"Nahum","hb":"Habakkuk","zp":"Zephaniah","hg":"Haggai","zc":"Zechariah","ml":"Malachi","ps":"Psalms","pr":"Proverbs","jb":"Job","ss":"Song of Songs","ru":"Ruth","lm":"Lamentations","ec":"Ecclesiastes","es":"Esther","dn":"Daniel","er":"Ezra","ne":"Nehemiah","ca":"I Chronicles","cb":"II Chronicles"};
 // כריכות הפרשות (יחס 2:3): אם יש כריכה מוכנה ב-art/parashot/<מזהה>.jpg|png|webp היא נכנסת כמות שהיא, ואם אין, ציור החומש עם שם הפרשה בעיגול
@@ -162,9 +177,9 @@ const draw = (src, ring, top, bottom, mid, panel, verse, hue) =>
       q.direction = "rtl"; q.textAlign = "center"; q.textBaseline = "alphabetic";
       const z = Math.min(1, h / 300), fit = (t, y, px, wt, max, col) => { px = Math.round(px * z); do { q.font = `${wt} ${px}px F`; px--; } while (q.measureText(t).width > max); q.fillStyle = col; q.fillText(t, W / 2, y); };
       fit(panel[0], h * 0.27, 34, 500, 300, "#7a5a22");
-      fit(`ספר ${panel[2]}`, h * (z < 0.9 ? 0.56 : 0.575), 82, 700, 760, "#3b2413");
+      fit(panel[5] ? panel[2] : `ספר ${panel[2]}`, h * (z < 0.9 ? 0.56 : 0.575), 82, 700, 760, "#3b2413");
       fit(panel[3], h * (z < 0.9 ? 0.725 : 0.755), 39, 500, 850, "#4d3520");
-      fit(panel[1] === "א׳" ? "פרק אחד" : `פרקים א׳ – ${panel[1]}`, h * (z < 0.9 ? 0.855 : 0.885), 30, 500, 400, "#7a5a22");
+      fit(panel[5] ? panel[5] : panel[1] === "א׳" ? "פרק אחד" : `פרקים א׳ – ${panel[1]}`, h * (z < 0.9 ? 0.855 : 0.885), 30, 500, 400, "#7a5a22");
       // המגילה והכלים שמימין מונחים על הפס: מה ששונה מצבע הפס הישן נשאר, והשאר מתחלף
       const f = q.getImageData(0, 0, W, h), b = f.data, x0 = Math.round(W * 0.615), yEnd = Math.min(h, 160);
       // רק מה שמחובר לציור שמעל הפס (מילוי מלמעלה), כדי שהכתב הישן לא ייכנס
@@ -193,7 +208,7 @@ const draw = (src, ring, top, bottom, mid, panel, verse, hue) =>
   }, { src, ring, top, bottom, mid, panel, verse, hue, W, H });
 
 fs.mkdirSync(OUT, { recursive: true });
-const colors = {};
+const colors = {}, seders = {};
 async function parasha(img, name) {
   await sharp(img).resize(720, 1080, { fit: "cover" }).webp({ quality: 80 }).toFile(`${OUT}/${name}.webp`);
   await sharp(img).resize(320, 480, { fit: "cover" }).webp({ quality: 76 }).toFile(`${OUT}/${name}-s.webp`);
@@ -221,16 +236,18 @@ for (const [code, [file, ring = null, top = null, bottom = null, mid = null]] of
     await parasha(png, code.slice(2));
     continue;
   }
-  const id = code === "site" ? "site" : `book-${code}`;
+  const id = code === "site" || code.startsWith("seder-") ? code : `book-${code}`;
   await sharp(png).resize(720, 1016).webp({ quality: 80 }).toFile(`${OUT}/${id}.webp`);
   await sharp(png).resize(300, 423).webp({ quality: 76 }).toFile(`${OUT}/${id}-s.webp`);
   // צבע השדרה: ממוצע החלק העליון של הציור, מוכהה מעט
   const { channels } = await sharp(await sharp(png).extract({ left: 0, top: 120, width: 150, height: 330 }).toBuffer()).stats();
   const m = channels.slice(0, 3).map((x) => x.mean), avg = (m[0] + m[1] + m[2]) / 3;
   const c = m.map((x) => Math.max(12, Math.min(110, Math.round((avg + (x - avg) * 1.6) * 1.35))));
-  if (code !== "site") colors[TITLES[code]] = [code, `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`];
+  if (code.startsWith("seder-")) { if (!code.endsWith("-b")) seders[SEDER[code.slice(6)][5]] = [code, `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`]; }
+  else if (code !== "site") colors[TITLES[code]] = [code, `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`];
 }
 fs.writeFileSync("src/data/covers.json", JSON.stringify(colors) + "\n");
+if (Object.keys(seders).length) fs.writeFileSync("src/data/seder-covers.json", JSON.stringify(seders) + "\n");
 if (only) {
   await browser.close();
   console.log(`${Object.keys(colors).length} כריכות ספרים`);

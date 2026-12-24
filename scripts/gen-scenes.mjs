@@ -20,6 +20,24 @@ const PROPS = {
   coal: { from: B("yeshayahu"), T: 1110, poly: v(1336, 0, [[1515, 300], [1518, 265], [1550, 232], [1680, 150], [1715, 130], [1730, 140], [1725, 160], [1745, 185], [1800, 190], [1795, 175], [1745, 145], [1745, 130], [1750, 85], [1765, 95], [1768, 125], [1800, 125], [1818, 108], [1845, 125], [1870, 108], [1888, 125], [1870, 165], [1835, 180], [1840, 200], [1900, 205], [1950, 178], [1966, 182], [1960, 205], [1940, 235], [1930, 300]]) },
   almond: { from: B("yirmiyahu"), T: 1093, poly: v(0, 530, [[135, 850], [145, 800], [190, 765], [290, 640], [300, 612], [340, 592], [355, 600], [348, 625], [345, 660], [450, 690], [520, 690], [545, 640], [570, 630], [580, 645], [578, 680], [565, 740], [600, 740], [602, 790], [560, 850]]) },
   olive: { from: B("trei-asar"), T: 1110, poly: v(1336, 530, [[1495, 830], [1500, 785], [1530, 765], [1560, 765], [1660, 680], [1690, 662], [1712, 675], [1708, 695], [1730, 715], [1800, 725], [1812, 718], [1775, 695], [1725, 662], [1722, 650], [1738, 645], [1733, 625], [1742, 595], [1755, 628], [1760, 648], [1790, 652], [1822, 635], [1840, 600], [1850, 598], [1868, 632], [1905, 650], [1915, 615], [1945, 608], [1962, 640], [1945, 685], [1910, 705], [1895, 722], [1912, 722], [1950, 703], [1968, 708], [1962, 735], [1940, 775], [1935, 830]]) },
+  ring: { from: B("daniel"), T: 1110, poly: v(0, 0, [[175, 300], [180, 262], [192, 240], [225, 228], [280, 198], [335, 150], [350, 140], [372, 130], [384, 138], [382, 158], [372, 165], [385, 185], [430, 190], [510, 208], [512, 190], [508, 178], [518, 165], [535, 175], [540, 165], [545, 148], [560, 140], [568, 125], [580, 108], [586, 118], [580, 140], [602, 142], [600, 155], [575, 168], [598, 172], [590, 188], [560, 190], [535, 208], [560, 218], [572, 215], [600, 190], [615, 176], [628, 180], [625, 200], [630, 225], [610, 264], [600, 300]]) },
+  megilla: { from: B("esther"), T: 1110, poly: v(668, 0, [[843, 300], [848, 262], [862, 240], [895, 230], [925, 200], [950, 195], [1005, 148], [1020, 145], [1040, 130], [1058, 133], [1060, 150], [1045, 162], [1055, 182], [1095, 190], [1100, 180], [1096, 140], [1102, 118], [1120, 128], [1135, 118], [1148, 118], [1160, 95], [1172, 118], [1190, 118], [1205, 108], [1225, 98], [1240, 125], [1228, 170], [1230, 195], [1205, 202], [1235, 215], [1262, 205], [1272, 185], [1290, 178], [1296, 195], [1290, 210], [1300, 232], [1275, 270], [1270, 300]]) },
+  hourglass: { from: B("kohelet"), T: 1110, poly: v(1336, 0, [[1512, 300], [1516, 275], [1530, 238], [1560, 228], [1565, 205], [1590, 195], [1625, 190], [1675, 145], [1705, 132], [1725, 132], [1728, 150], [1712, 162], [1725, 182], [1770, 188], [1812, 198], [1808, 185], [1822, 180], [1822, 30], [1808, 20], [1808, 4], [1925, 4], [1925, 22], [1908, 30], [1912, 190], [1920, 200], [1935, 195], [1948, 180], [1962, 180], [1965, 200], [1955, 212], [1965, 232], [1945, 264], [1935, 300]]) },
+  shards: { from: B("eicha"), T: 1110, poly: v(0, 530, [[155, 830], [175, 810], [185, 775], [165, 745], [160, 725], [175, 690], [200, 655], [225, 645], [250, 645], [250, 675], [292, 678], [294, 705], [340, 675], [370, 660], [388, 660], [392, 675], [378, 692], [385, 708], [430, 715], [495, 730], [500, 722], [440, 685], [450, 680], [447, 655], [456, 615], [468, 650], [466, 675], [505, 680], [508, 665], [560, 662], [575, 665], [590, 640], [612, 645], [610, 675], [580, 705], [560, 720], [540, 735], [560, 742], [590, 725], [605, 712], [622, 705], [628, 720], [618, 735], [632, 755], [612, 794], [600, 830]]) },
+  sheaf: { from: B("rut"), T: 1110, poly: v(668, 530, [[843, 830], [848, 795], [860, 770], [895, 755], [1005, 675], [1020, 665], [945, 650], [940, 635], [1000, 625], [960, 595], [1000, 590], [1060, 625], [1090, 610], [1120, 640], [1150, 650], [1155, 670], [1180, 630], [1165, 600], [1200, 592], [1240, 600], [1268, 625], [1262, 660], [1240, 690], [1245, 715], [1262, 722], [1280, 705], [1295, 708], [1292, 725], [1300, 745], [1320, 770], [1332, 800], [1330, 830]]) },
+  lamp: { from: B("iyov"), T: 1110, poly: v(1336, 530, [[1495, 830], [1500, 800], [1530, 785], [1540, 770], [1525, 745], [1560, 740], [1590, 740], [1620, 730], [1605, 705], [1635, 700], [1630, 675], [1650, 680], [1670, 700], [1665, 675], [1685, 680], [1692, 670], [1715, 690], [1715, 712], [1760, 708], [1775, 716], [1745, 735], [1790, 742], [1800, 725], [1725, 665], [1735, 655], [1733, 630], [1742, 608], [1755, 635], [1752, 655], [1790, 655], [1815, 625], [1840, 612], [1845, 598], [1855, 615], [1895, 635], [1915, 612], [1950, 615], [1958, 645], [1935, 675], [1905, 695], [1888, 725], [1890, 742], [1910, 750], [1945, 765], [1962, 785], [1950, 830]]) },
+  lily: { from: B("shir-hashirim"), T: 1110, poly: v(0, 0, [[172, 300], [178, 275], [195, 240], [210, 225], [180, 210], [165, 178], [200, 172], [196, 140], [215, 118], [250, 108], [268, 108], [285, 125], [318, 125], [338, 103], [332, 150], [368, 130], [390, 130], [388, 148], [378, 160], [384, 180], [395, 165], [410, 172], [410, 125], [430, 108], [428, 90], [445, 95], [460, 90], [465, 102], [495, 108], [510, 125], [545, 120], [552, 105], [582, 115], [575, 135], [585, 150], [612, 145], [590, 175], [590, 190], [610, 180], [628, 176], [628, 195], [628, 225], [610, 238], [612, 264], [612, 300]]) },
+};
+/** ציורי הכתובים (art/ketuvim, לא בגיט). תיקונים: [מקור x, y, רוחב, גובה, יעד x, y, רוחב, גובה, ריכוך]. כיפת זהב, צריח וזוג הוחלפו בנוף שלידם */
+const K = (n) => `art/ketuvim/${n}.jpg`, M = (n) => `art/mishnah/${n}.jpg`;
+const FIX = {
+  kohelet: [[1340, 1335, 58, 51, 1277, 1335, 58, 51, 3], [1337, 1402, 50, 25, 1299, 1407, 50, 25, 2]],
+  eicha: [[921, 1265, 40, 94, 879, 1265, 46, 94, 3]],
+  tehilim: [[184, 657, 33, 32, 150, 657, 36, 32, 2], [417, 683, 15, 24, 403, 683, 14, 24, 1]],
+  "divrei-b": [[90, 498, 194, 80, 318, 498, 194, 80, 8]],
+  // חלונות גותיים: מטושטשים לאור רך ([x, y, רוחב, גובה])
+  bavli: [[148, 600, 40, 120], [656, 600, 46, 120]],
+  ruth: [[1490, 1303, 55, 26, 1488, 1330, 62, 23, 2], [1470, 1315, 20, 18, 1470, 1334, 20, 19, 1]],
 };
 const S = (n) => `art/parashot/${n}.jpg`, twelve = (scene) => ({ base: B("trei-asar"), scene, top: 655, clean: 600, prop: "olive" });
 /** base: שמיים ועיגול. scene: [ציור, מרכז אופקי, תחתית, רוחב] ביחס לציור. top: היכן הסצנה מתחילה */
@@ -33,21 +51,44 @@ const SCENES = {
   ho: twelve([S("ekev"), 0.5, 0.79, 1]), jl: twelve([S("bechukotai"), 0.5, 0.79, 1]), am: twelve([S("toldot"), 0.5, 0.79, 1]), ob: twelve([S("vayishlach"), 0.5, 0.79, 1]),
   mi: twelve([S("reeh"), 0.5, 0.79, 1]), na: twelve([S("lech-lecha"), 0.5, 0.775, 1]), hb: { ...twelve([S("vaetchanan"), 0.5, 0.79, 1.12]), top: 630 }, zp: twelve([N("jeremiah"), 0.71, 0.66, 0.57]),
   hg: twelve([B("yeshayahu"), 0.5, 0.783, 0.945]), ml: twelve([N("trei-asar"), 0.5, 0.792, 1.1]),
-  ps: { base: B("tehillim"), scene: [N("samuel-2"), 0.5, 0.792, 1.15], top: 645, clean: 600, prop: "harp", ink: ["כֹּל הַנְּשָׁמָה", "תְּהַלֵּל", "יָהּ"] },
-  pr: { base: B("trei-asar"), scene: [S("shoftim"), 0.5, 0.79, 1.1], top: 645, clean: 600, prop: "olive" },
+  ps: { base: B("tehillim"), scene: [K("tehilim"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "crown", ink: ["כֹּל הַנְּשָׁמָה", "תְּהַלֵּל", "יָהּ"] },
+  pr: { base: B("trei-asar"), scene: [K("mishlei"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "olive" },
+  ss: { base: B("shir-hashirim"), scene: [K("shir"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "lily" },
+  dn: { base: B("daniel"), scene: [K("daniel"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "ring" },
+  es: { base: B("esther"), scene: [K("esther"), 0.48, 0.79, 1.04], top: 655, clean: 600, prop: "megilla" },
+  ec: { base: B("kohelet"), scene: [K("kohelet"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "hourglass" },
+  lm: { base: B("eicha"), scene: [K("eicha"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "shards" },
+  ru: { base: B("rut"), scene: [K("ruth"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "sheaf" },
+  jb: { base: B("iyov"), scene: [K("iyov"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "lamp" },
+  // ששה סדרי משנה, אבות ותלמוד בבלי: ציור לסדר, ושם המסכת נכתב באתר
+  ...Object.fromEntries([["zr", "zeraim"], ["mo", "moed", 0.77], ["ns", "nashim", 0.78], ["nz", "nezikin"], ["kd", "kodashim", 0.78], ["th", "tahorot"], ["av", "avot"], ["bv", "bavli"]].map(([c, n, y = 0.79]) => [`seder-${c}`, { ...twelve([M(n), 0.5, y, 1]), top: 645 }])),
   ma: { base: B("melachim-a"), prop: "crown", ink: ["וּשְׁלֹמֹה", "יָשַׁב עַל", "כִּסֵּא דָּוִד"] },
   mb: { base: B("iyov"), scene: [N("kings-2"), 0.5, 0.792, 1.18], top: 640, prop: "crown", ink: ["וַיַּעַל", "אֵלִיָּהוּ", "בַּסְעָרָה"] },
   sb: { base: B("previous/shmuel") },
-  ca: { base: B("divrei-hayamim"), prop: "harp", ink: ["לְךָ ה׳", "הַגְּדֻלָּה", "וְהַגְּבוּרָה"] },
-  cb: { base: B("divrei-hayamim"), scene: [N("kings-1"), 0.5, 0.745, 1], top: 650, prop: "harp", ink: ["מִי בָכֶם", "מִכׇּל עַמּוֹ", "וְיָעַל"] },
-  ne: { base: B("ezra-nechemya"), scene: [N("isaiah"), 0.735, 0.635, 0.53], top: 650, clean: 640, prop: "trowel", ink: ["הוּא", "יַצְלִיחַ", "לָנוּ"] },
+  ca: { base: B("divrei-hayamim"), scene: [K("divrei-a"), 0.5, 0.79, 1], top: 655, prop: "harp", ink: ["לְךָ ה׳", "הַגְּדֻלָּה", "וְהַגְּבוּרָה"] },
+  cb: { base: B("divrei-hayamim"), scene: [K("divrei-b"), 0.52, 0.775, 1.06], top: 640, prop: "harp", ink: ["מִי בָכֶם", "מִכׇּל עַמּוֹ", "וְיָעַל"] },
+  ne: { base: B("ezra-nechemya"), scene: [K("ezra"), 0.5, 0.79, 1.1], top: 655, clean: 640, prop: "trowel", ink: ["הוּא", "יַצְלִיחַ", "לָנוּ"] },
 };
 /** מקום השורות במגילה: [x, y] של אמצע כל שורה, גודל וזווית */
 const INK = { crown: [[823, 1055], [808, 1084], [792, 1113], 26, 10], harp: [[853, 1083], [840, 1104], [826, 1125], 21, 10], trowel: [[852, 1082], [838, 1103], [822, 1125], 23, 12] };
 
 const font = fs.readFileSync("public/fonts/frank-ruhl-libre-hebrew-400.woff2").toString("base64");
 const uri = async (f) => { const m = await sharp(f).metadata(); const w = Math.min(m.width, Math.floor((m.height * 1004) / 1417)); return `data:image/png;base64,${(await sharp(f).extract({ left: (m.width - w) >> 1, top: 0, width: w, height: m.height }).resize(1004, 1417, { fit: "fill" }).png().toBuffer()).toString("base64")}`; };
-const raw = (f) => `data:image/jpeg;base64,${fs.readFileSync(f).toString("base64")}`;
+const raw = async (f) => {
+  if (f === K("shir")) {
+    // שיר השירים: שני צדי הנוף מחוברים זה לזה, בלי הזוג שבאמצע
+    const cut = 424, W = 1664 - cut, H = 2496, mask = Buffer.from(`<svg width="${W}" height="${H}"><defs><filter id="b" x="-20%" width="140%"><feGaussianBlur stdDeviation="9"/></filter></defs><path d="M-90 -90H545V1290L425 1375V2600H-90Z" filter="url(#b)"/></svg>`);
+    const left = await sharp(await sharp(f).extract({ left: 0, top: 0, width: W, height: H }).ensureAlpha().png().toBuffer()).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+    return `data:image/jpeg;base64,${(await sharp(await sharp(f).extract({ left: cut, top: 0, width: W, height: H }).png().toBuffer()).composite([{ input: left }]).jpeg({ quality: 97 }).toBuffer()).toString("base64")}`;
+  }
+  const layers = [];
+  for (const [x, y, w, h, X = x, Y = y, dw = w, dh = h, soft = 0] of (/^art\/(ketuvim|mishnah)\//.test(f) && FIX[path.basename(f, ".jpg")]) || []) {
+    if (!soft) { layers.push({ input: await sharp(await sharp(f).extract({ left: x, top: y, width: w, height: h }).blur(11).ensureAlpha().png().toBuffer()).composite([{ input: Buffer.from(`<svg width="${w}" height="${h}"><rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16"/></svg>`), blend: "dest-in" }]).png().toBuffer(), left: x, top: y }); continue; }
+    const mask = await sharp({ create: { width: dw, height: dh, channels: 4, background: "#0000" } }).composite([{ input: { create: { width: dw - soft * 2, height: dh - soft * 2, channels: 4, background: "#fff" } }, left: soft, top: soft }]).png().toBuffer();
+    layers.push({ input: await sharp(await sharp(f).extract({ left: x, top: y, width: w, height: h }).resize(dw, dh, { fit: "fill" }).ensureAlpha().png().toBuffer()).composite([{ input: await sharp(mask).blur(Math.max(0.6, soft / 2)).png().toBuffer(), blend: "dest-in" }]).png().toBuffer(), left: X, top: Y });
+  }
+  return `data:image/jpeg;base64,${(layers.length ? await sharp(f).composite(layers).jpeg({ quality: 97 }).toBuffer() : fs.readFileSync(f)).toString("base64")}`;
+};
 fs.mkdirSync("art/tanakh", { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
 const page = await browser.newPage();
@@ -105,7 +146,7 @@ for (const [code, s] of Object.entries(SCENES)) {
       g.save(); g.beginPath(); g.rect(0, 0, W, T); g.clip(); g.drawImage(c5, 0, 0); g.restore();
     }
     return cv.toDataURL("image/jpeg", 0.95).split(",")[1];
-  }, { base: await uri(s.base), scene: s.scene && raw(s.scene[0]), sc: s.scene?.slice(1), top: s.top, clean: s.clean, skip: s.skip, prop: p && (await uri(p.from)), T: p?.T, poly: p?.poly, inkPoly: p?.ink, ink: s.ink, at: INK[s.prop] });
+  }, { base: await uri(s.base), scene: s.scene && (await raw(s.scene[0])), sc: s.scene?.slice(1), top: s.top, clean: s.clean, skip: s.skip, prop: p && (await uri(p.from)), T: p?.T, poly: p?.poly, inkPoly: p?.ink, ink: s.ink, at: INK[s.prop] });
   fs.writeFileSync(`art/tanakh/${code}.jpg`, Buffer.from(out, "base64"));
 }
 await browser.close();

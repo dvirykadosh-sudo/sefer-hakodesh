@@ -34,7 +34,7 @@ const NAV = [
     href: "/siddur",
     label: "סידור",
     icon: "candle",
-    match: (p: string) => p.startsWith("/siddur") || p.startsWith("/compass"),
+    match: (p: string) => p.startsWith("/siddur") || p.startsWith("/machzor") || p.startsWith("/compass"),
   },
   {
     href: "/study/Berakhot.2a",

@@ -227,7 +227,7 @@ export async function searchSaved(q: string, limit = 30): Promise<{ path: string
     if (!c) continue;
     for (const req of await c.keys()) {
       const path = new URL(req.url).pathname;
-      if (!/^\/(study|siddur|sifrei)\//.test(path) || out.some((o) => o.path === path)) continue;
+      if (!/^\/(study|siddur|machzor|sifrei)\//.test(path) || out.some((o) => o.path === path)) continue;
       const res = await c.match(req);
       if (!res) continue;
       const html = await pageHtml(res);

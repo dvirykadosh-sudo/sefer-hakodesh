@@ -1350,6 +1350,25 @@ export async function getLiveText(ref: string): Promise<{ paragraphs: string[]; 
   return { paragraphs: d.paragraphs.map((p) => sanitizeHtml(p)), version: d.version };
 }
 
+/** כמה קטעים של חיבור בבקשה אחת (bulktext), כל קטע כרשימת פסקאות. לתפילות שלמות: מחזור וקינות. קטע שלא נטען אינו במפה */
+export async function getLiveParts(refs: string[]): Promise<Record<string, string[]>> {
+  const chunks: string[][] = [[]];
+  let len = 0;
+  for (const r of refs) {
+    const l = encodeURIComponent(r).length + 1;
+    if (len + l > 2400) { chunks.push([]); len = 0; }
+    chunks[chunks.length - 1].push(r);
+    len += l;
+  }
+  const flat = (x: unknown): string[] => (Array.isArray(x) ? x.flatMap(flat) : typeof x === "string" && x.trim() ? [x] : []);
+  const out: Record<string, string[]> = {};
+  await pool(chunks, 2, async (c) => {
+    const d = await getJson(`${SEFARIA_BASE}/api/bulktext/${c.map((r) => encodeURIComponent(r)).join("|")}?parts=1`, (raw) => Object.fromEntries(Object.entries((raw ?? {}) as Record<string, { he?: unknown }>).map(([k, v]) => [k, flat(v?.he)]))).catch(() => ({}) as Record<string, string[]>);
+    for (const [k, v] of Object.entries(d)) if (v.length) out[k] = v.map((h) => sanitizeHtml(h));
+  });
+  return out;
+}
+
 /** גרסאות של פירוש אחד: אותו פירוש בכל המהדורות הפתוחות שלו */
 export async function getCommentVersions(ref: string): Promise<{ title: string; heTitle: string; html: string }[]> {
   const index = ref.replace(/ \d[\d:ab-]*$/, "");

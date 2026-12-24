@@ -2099,6 +2099,711 @@
    "author": "מיוחס לרבי שמעון בר יוחאי",
    "era": "נתפרסם בספרד בסוף המאה ה-13",
    "path": "Kabbalah/Zohar/Zohar"
+  },
+  {
+   "en": "Ein Yaakov, Berakhot",
+   "he": "עין יעקב ברכות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 9,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Shabbat",
+   "he": "עין יעקב שבת",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 24,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Eiruvin",
+   "he": "עין יעקב עירובין",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Pesakhim",
+   "he": "עין יעקב פסחים",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Yoma",
+   "he": "עין יעקב יומא",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 8,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Sukkah",
+   "he": "עין יעקב סוכה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 5,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Beitzah",
+   "he": "עין יעקב ביצה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 5,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Rosh Hashanah",
+   "he": "עין יעקב ראש השנה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Megillah",
+   "he": "עין יעקב מגילה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Taanit",
+   "he": "עין יעקב תענית",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Moed Katan",
+   "he": "עין יעקב מועד קטן",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 3,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Khagigah",
+   "he": "עין יעקב חגיגה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 3,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Yevamot",
+   "he": "עין יעקב יבמות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 16,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Ketubbot",
+   "he": "עין יעקב כתובות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 13,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Nedarim",
+   "he": "עין יעקב נדרים",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 11,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Nazir",
+   "he": "עין יעקב נזיר",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 9,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Gittin",
+   "he": "עין יעקב גיטין",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 9,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Sotah",
+   "he": "עין יעקב סוטה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 9,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Kiddushin",
+   "he": "עין יעקב קידושין",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Bava Kamma",
+   "he": "עין יעקב בבא קמא",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Bava Metzia",
+   "he": "עין יעקב בבא מציעא",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Bava Batra",
+   "he": "עין יעקב בבא בתרא",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Sanhedrin",
+   "he": "עין יעקב סנהדרין",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 11,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Makkot",
+   "he": "עין יעקב מכות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 3,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Shevuot",
+   "he": "עין יעקב שבועות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 8,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Eduyot",
+   "he": "עין יעקב עדויות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 8,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Avodah Zarah",
+   "he": "עין יעקב עבודה זרה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 5,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Horayot",
+   "he": "עין יעקב הוריות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 3,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Zevakhim",
+   "he": "עין יעקב זבחים",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 14,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Menakhot",
+   "he": "עין יעקב מנחות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 13,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Khullin",
+   "he": "עין יעקב חולין",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 12,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Bekhorot",
+   "he": "עין יעקב בכורות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 9,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Arakhin",
+   "he": "עין יעקב ערכין",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 8,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Temurah",
+   "he": "עין יעקב תמורה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 2,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Keritot",
+   "he": "עין יעקב כריתות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 6,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Meilah",
+   "he": "עין יעקב מעילה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Tamid",
+   "he": "עין יעקב תמיד",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Kinnim",
+   "he": "עין יעקב קינים",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 3,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Kelim",
+   "he": "עין יעקב כלים",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 17,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Negaim",
+   "he": "עין יעקב נגעים",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 12,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Niddah",
+   "he": "עין יעקב נידה",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 10,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Yadayim",
+   "he": "עין יעקב ידיים",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 4,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Okatzin",
+   "he": "עין יעקב עוקצין",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 3,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Ein Yaakov, Middot",
+   "he": "עין יעקב מידות",
+   "corpus": "MIDRASH",
+   "group": "עין יעקב",
+   "chapters": 1,
+   "noun": "פרק",
+   "author": "רבי יעקב בן חביב",
+   "era": "הראשונים — ראשית המאה ה-16",
+   "path": "Midrash/Aggadah/Ein Yaakov"
+  },
+  {
+   "en": "Sefer HaMitzvot, Shorashim",
+   "he": "ספר המצוות שורשים",
+   "corpus": "HALAKHA",
+   "group": "ספר המצוות",
+   "chapters": 14,
+   "noun": "מצווה",
+   "author": "הרמב״ם (רבי משה בן מימון)",
+   "era": "הראשונים — המאה ה-12",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer HaMitzvot/Sefer HaMitzvot"
+  },
+  {
+   "en": "Sefer HaMitzvot, Positive Commandments",
+   "he": "ספר המצוות מצוות עשה",
+   "corpus": "HALAKHA",
+   "group": "ספר המצוות",
+   "chapters": 248,
+   "noun": "מצווה",
+   "author": "הרמב״ם (רבי משה בן מימון)",
+   "era": "הראשונים — המאה ה-12",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer HaMitzvot/Sefer HaMitzvot"
+  },
+  {
+   "en": "Sefer HaMitzvot, Negative Commandments",
+   "he": "ספר המצוות מצוות לא תעשה",
+   "corpus": "HALAKHA",
+   "group": "ספר המצוות",
+   "chapters": 365,
+   "noun": "מצווה",
+   "author": "הרמב״ם (רבי משה בן מימון)",
+   "era": "הראשונים — המאה ה-12",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer HaMitzvot/Sefer HaMitzvot"
+  },
+  {
+   "en": "Tiferet Yisrael",
+   "he": "תפארת ישראל",
+   "corpus": "MACHSHAVA",
+   "group": "מחשבה",
+   "chapters": 70,
+   "aliases": [
+    "תפארת ישראל למהר״ל"
+   ],
+   "noun": "פרק",
+   "author": "המהר״ל מפראג (רבי יהודה ליווא)",
+   "era": "האחרונים — נדפס בשנת 1599",
+   "path": "Jewish Thought/Acharonim/Maharal/Tiferet Yisrael"
+  },
+  {
+   "en": "Sefer Charedim, Knowledge of God",
+   "he": "ספר חרדים ידיעת ה׳",
+   "corpus": "MACHSHAVA",
+   "group": "ספר חרדים",
+   "chapters": 8,
+   "noun": "פרק",
+   "author": "רבי אלעזר אזכרי",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer Charedim"
+  },
+  {
+   "en": "Sefer Charedim, Positive Commandments",
+   "he": "ספר חרדים מצוות עשה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר חרדים",
+   "chapters": 7,
+   "noun": "פרק",
+   "author": "רבי אלעזר אזכרי",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer Charedim"
+  },
+  {
+   "en": "Sefer Charedim, Negative Commandments",
+   "he": "ספר חרדים מצוות לא תעשה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר חרדים",
+   "chapters": 7,
+   "noun": "פרק",
+   "author": "רבי אלעזר אזכרי",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer Charedim"
+  },
+  {
+   "en": "Sefer Charedim, Positive Commandments from the Prophets and the Sages",
+   "he": "ספר חרדים מצוות עשה מדברי קבלה ומדברי סופרים",
+   "corpus": "MACHSHAVA",
+   "group": "ספר חרדים",
+   "chapters": 7,
+   "noun": "פרק",
+   "author": "רבי אלעזר אזכרי",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer Charedim"
+  },
+  {
+   "en": "Sefer Charedim, Negative Commandments from the Prophets and the Sages",
+   "he": "ספר חרדים מצוות לא תעשה מדברי קבלה ומדברי סופרים",
+   "corpus": "MACHSHAVA",
+   "group": "ספר חרדים",
+   "chapters": 7,
+   "noun": "פרק",
+   "author": "רבי אלעזר אזכרי",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer Charedim"
+  },
+  {
+   "en": "Sefer Charedim, Commandments Dependent on the Land of Israel",
+   "he": "ספר חרדים מצוות התלויות בארץ ישראל",
+   "corpus": "MACHSHAVA",
+   "group": "ספר חרדים",
+   "chapters": 2,
+   "noun": "פרק",
+   "author": "רבי אלעזר אזכרי",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer Charedim"
+  },
+  {
+   "en": "Sefer Charedim, The Commandment of Repentance",
+   "he": "ספר חרדים מצות התשובה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר חרדים",
+   "chapters": 7,
+   "noun": "פרק",
+   "author": "רבי אלעזר אזכרי",
+   "era": "חכמי צפת — המאה ה-16",
+   "path": "Halakhah/Sifrei Mitzvot/Sefer Charedim"
+  },
+  {
+   "en": "Tanya, Part I; Likkutei Amarim",
+   "he": "תניא ליקוטי אמרים",
+   "corpus": "MACHSHAVA",
+   "group": "ספר התניא",
+   "chapters": 53,
+   "aliases": [
+    "תניא",
+    "ספר התניא"
+   ],
+   "noun": "פרק",
+   "author": "רבי שניאור זלמן מלאדי",
+   "era": "האחרונים — נדפס בשנת 1796",
+   "path": "Chasidut/Chabad/Tanya"
+  },
+  {
+   "en": "Tanya, Part II; Shaar HaYichud VehaEmunah",
+   "he": "תניא שער היחוד והאמונה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר התניא",
+   "chapters": 12,
+   "aliases": [
+    "שער היחוד והאמונה"
+   ],
+   "noun": "פרק",
+   "author": "רבי שניאור זלמן מלאדי",
+   "era": "האחרונים — נדפס בשנת 1796",
+   "path": "Chasidut/Chabad/Tanya"
+  },
+  {
+   "en": "Tanya, Part III; Iggeret HaTeshuvah",
+   "he": "תניא אגרת התשובה",
+   "corpus": "MACHSHAVA",
+   "group": "ספר התניא",
+   "chapters": 12,
+   "aliases": [
+    "אגרת התשובה"
+   ],
+   "noun": "פרק",
+   "author": "רבי שניאור זלמן מלאדי",
+   "era": "האחרונים — נדפס בשנת 1796",
+   "path": "Chasidut/Chabad/Tanya"
+  },
+  {
+   "en": "Tanya, Part IV; Iggeret HaKodesh",
+   "he": "תניא אגרת הקודש",
+   "corpus": "MACHSHAVA",
+   "group": "ספר התניא",
+   "chapters": 32,
+   "aliases": [
+    "אגרת הקודש"
+   ],
+   "noun": "פרק",
+   "author": "רבי שניאור זלמן מלאדי",
+   "era": "האחרונים — נדפס בשנת 1796",
+   "path": "Chasidut/Chabad/Tanya"
+  },
+  {
+   "en": "Tanya, Part V; Kuntres Acharon",
+   "he": "תניא קונטרס אחרון",
+   "corpus": "MACHSHAVA",
+   "group": "ספר התניא",
+   "chapters": 9,
+   "aliases": [
+    "קונטרס אחרון"
+   ],
+   "noun": "פרק",
+   "author": "רבי שניאור זלמן מלאדי",
+   "era": "האחרונים — נדפס בשנת 1796",
+   "path": "Chasidut/Chabad/Tanya"
+  },
+  {
+   "en": "Likutei Moharan",
+   "he": "ליקוטי מוהר״ן",
+   "corpus": "MACHSHAVA",
+   "group": "ליקוטי מוהר״ן",
+   "chapters": 286,
+   "aliases": [
+    "ליקוטי מוהרן",
+    "ליקוטי מוהר״ן קמא"
+   ],
+   "noun": "תורה",
+   "author": "רבי נחמן מברסלב",
+   "era": "האחרונים — נדפס בשנת 1808",
+   "path": "Chasidut/Breslov/Likutei Moharan"
+  },
+  {
+   "en": "Likutei Moharan, Part II",
+   "he": "ליקוטי מוהר״ן תניינא",
+   "corpus": "MACHSHAVA",
+   "group": "ליקוטי מוהר״ן",
+   "chapters": 125,
+   "noun": "תורה",
+   "author": "רבי נחמן מברסלב",
+   "era": "האחרונים — נדפס בשנת 1811",
+   "path": "Chasidut/Breslov/Likutei Moharan"
   }
  ]
 }

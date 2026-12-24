@@ -4,6 +4,7 @@ import { BOOKS, bookUnits, bookUrlTitle, CORPORA } from "./catalog";
 import { LIVE_BOOKS } from "@/data/live-texts";
 import { getAllDisputes, getCommentatorList } from "./disputes-server";
 import { studyHref } from "./refs";
+import { MACHZORIM } from "./machzor-books";
 import { getSiddur } from "./siddur";
 import { getBook, getIndex, unitList } from "./sifrei";
 
@@ -17,6 +18,7 @@ export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
     return [
       ...FIXED.map((p): Entry => [p, p ? 0.8 : 1]),
       ...getSiddur().groups.map((g): Entry => [`/siddur/${g.id}`, 0.6]),
+      ...["/machzor", ...MACHZORIM.flatMap((b) => [`/machzor/${b.id}`, ...b.services.map((s) => `/machzor/${b.id}/${s.id}`)])].map((p): Entry => [p, 0.6]),
       ...disputes.map((d): Entry => [`/disputes/${encodeURIComponent(d.id)}`, 0.7]),
       ...people.map((c): Entry => [`/commentators/${encodeURIComponent(c.slug)}`, 0.6]),
       ...BOOKS.map((b): Entry => [`/book/${bookUrlTitle(b)}`, 0.6]),

@@ -4,6 +4,14 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BookCover from "@/components/ui/BookCover";
 import { LIVE_BOOKS } from "@/data/live-texts";
+import type { Corpus } from "@/lib/catalog";
+
+const COVER: Record<string, { en?: string; he: string; corpus: Corpus; group: string }> = {
+  sifra: { he: "ספרא", corpus: "MIDRASH", group: "מדרשי הלכה" },
+  haggadah: { en: "HAGGADAH", he: "הגדה של פסח", corpus: "MACHSHAVA", group: "סדר ליל פסח" },
+  "chafetz-chaim": { en: "CHAFETZCHAIM", he: "חפץ חיים", corpus: "MACHSHAVA", group: "הלכות לשון הרע" },
+  "ben-ish-hai": { en: "BENISHHAI", he: "בן איש חי", corpus: "HALAKHA", group: "הלכות ודרשות" },
+};
 
 type Props = { params: Promise<{ id: string }> };
 export const generateStaticParams = () => LIVE_BOOKS.map((b) => ({ id: b.id }));
@@ -22,9 +30,7 @@ export default async function LiveBookPage({ params }: Props) {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Breadcrumbs items={[{ label: b.he }]} />
       <div className="mt-3 flex flex-wrap items-center gap-x-10 gap-y-6 sm:flex-nowrap">
-        {b.id === "haggadah"
-          ? <BookCover en="HAGGADAH" he="הגדה של פסח" corpus="MACHSHAVA" group="סדר ליל פסח" size="large" className="!w-32 shrink-0 sm:!w-48" />
-          : <BookCover he="ספרא" corpus="MIDRASH" group="מדרשי הלכה" size="large" className="!w-32 shrink-0 sm:!w-48" />}
+        <BookCover {...COVER[b.id]} size="large" className="!w-32 shrink-0 sm:!w-48" />
         <div>
           <h1 className="text-balance font-serif text-5xl font-bold sm:text-6xl">{b.he}</h1>
           <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{b.about}</p>

@@ -55,6 +55,13 @@ const SPECS: Spec[] = [
   { root: "Guide for the Perplexed", corpus: "MACHSHAVA", group: "מחשבה", noun: "פרק", author: "הרמב״ם (רבי משה בן מימון)", era: "הראשונים — סוף המאה ה-12", he: (_t, h) => `מורה נבוכים ${afterComma(h)}`, aliases: (h) => [h.replace("׳", ""), h.replace("חלק ", "")], keep: (t) => /Part \d$/.test(t) },
   { root: "Eight Chapters", corpus: "MACHSHAVA", group: "מחשבה", noun: "פרק", author: "הרמב״ם (הקדמתו לפירוש מסכת אבות)", era: "הראשונים — המאה ה-12", aliases: () => ["שמונה פרקים לרמב״ם"] },
   { root: "Zohar", corpus: "MACHSHAVA", group: "ספר הזוהר", noun: "פרק", author: "מיוחס לרבי שמעון בר יוחאי", era: "נתפרסם בספרד בסוף המאה ה-13", he: (_t, h) => `זוהר ${afterComma(h)}`, aliases: (h) => [h.replace("זוהר ", "הזוהר ")], keep: (t) => !/Addenda/.test(t) },
+  { root: "Ein Yaakov", corpus: "MIDRASH", group: "עין יעקב", noun: "פרק", author: "רבי יעקב בן חביב", era: "הראשונים — ראשית המאה ה-16", he: (_t, h) => `עין יעקב ${afterComma(h)}` },
+  { root: "Sefer HaMitzvot", corpus: "HALAKHA", group: "ספר המצוות", noun: "מצווה", author: "הרמב״ם (רבי משה בן מימון)", era: "הראשונים — המאה ה-12", he: (_t, h) => `ספר המצוות ${afterComma(h)}`, keep: (t) => /(Shorashim|Positive Commandments|Negative Commandments)$/.test(t) },
+  { root: "Tiferet Yisrael", corpus: "MACHSHAVA", group: "מחשבה", noun: "פרק", author: "המהר״ל מפראג (רבי יהודה ליווא)", era: "האחרונים — נדפס בשנת 1599", aliases: () => ["תפארת ישראל למהר״ל"] },
+  { root: "Sefer Charedim", corpus: "MACHSHAVA", group: "ספר חרדים", noun: "פרק", author: "רבי אלעזר אזכרי", era: "חכמי צפת — המאה ה-16", he: (_t, h) => `ספר חרדים ${afterComma(h)}` },
+  { root: "Tanya", corpus: "MACHSHAVA", group: "ספר התניא", noun: "פרק", author: "רבי שניאור זלמן מלאדי", era: "האחרונים — נדפס בשנת 1796", he: (t) => `תניא ${{ "I;": "ליקוטי אמרים", "II;": "שער היחוד והאמונה", "III;": "אגרת התשובה", "IV;": "אגרת הקודש", "V;": "קונטרס אחרון" }[t.split("Part ")[1].split(" ")[0]]}`, aliases: (h) => (h === "תניא ליקוטי אמרים" ? ["תניא", "ספר התניא"] : [h.replace("תניא ", "")]), keep: (t) => !/Approbation|Title|Foreword|Katan/.test(t) },
+  { root: "Likutei Moharan", corpus: "MACHSHAVA", group: "ליקוטי מוהר״ן", noun: "תורה", author: "רבי נחמן מברסלב", era: "האחרונים — נדפס בשנת 1808", aliases: () => ["ליקוטי מוהרן", "ליקוטי מוהר״ן קמא"] },
+  { root: "Likutei Moharan, Part II", corpus: "MACHSHAVA", group: "ליקוטי מוהר״ן", noun: "תורה", author: "רבי נחמן מברסלב", era: "האחרונים — נדפס בשנת 1811", he: () => "ליקוטי מוהר״ן תניינא" },
 ];
 
 /** Sefaria מגבילה קצב (429): שתי בקשות בו זמנית, המתנה לפי Retry-After, ותשובות שכבר ירדו נשמרות בתיקייה זמנית */

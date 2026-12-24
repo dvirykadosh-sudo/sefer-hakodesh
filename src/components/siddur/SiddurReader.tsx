@@ -3,6 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import PrayerDock from "@/components/siddur/PrayerDock";
 import Icon from "@/components/ui/Icon";
 import { siddurPrefs } from "@/lib/siddur-prefs";
 import { isIsrael, useCity } from "@/lib/city-pref";
@@ -14,7 +15,7 @@ const localDay = (s: string) => { const [y, m, d] = s.split("-").map(Number); re
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** התפילה עצמה: סימון תוספות לפי היום, גלילה אוטומטית, מסך דולק, מצב ספר ושמירת מקום */
-export default function SiddurReader({ id, he, parts, children }: { id: string; he: string; parts: { id: string; he: string; b: number }[]; children: React.ReactNode }) {
+export default function SiddurReader({ id, he, parts, children, daily = true, bookHe = "סידור עדות המזרח", prev, next }: { id: string; he: string; parts: { id: string; he: string; b: number }[]; children: React.ReactNode; /** האם לסמן תוספות לפי היום (במחזור לא) */ daily?: boolean; bookHe?: string; prev?: { href: string; he: string }; next?: { href: string; he: string } }) {
   const p = siddurPrefs.use();
   const city = useCity();
   const root = useRef<HTMLDivElement>(null);
@@ -26,6 +27,8 @@ export default function SiddurReader({ id, he, parts, children }: { id: string; 
   const [book, setBook] = useState(false);
   const [msg, setMsg] = useState("");
   const [canWake, setCanWake] = useState(false);
+  const [pray, setPray] = useState(false);
+  const [back, setBack] = useState(false);
 
   useEffect(() => { setNow(new Date()); setCanWake("wakeLock" in navigator); }, []);
   const at = now ? (pick ? { date: localDay(pick), night: false } : halachicDate(now, city)) : null;
@@ -35,7 +38,7 @@ export default function SiddurReader({ id, he, parts, children }: { id: string; 
   // כל תוספת בנוסח נושאת את התנאי שלה; כאן נקבע מה מהן נאמר היום
   useEffect(() => {
     const el = root.current;
-    if (!el || !key || !day) return;
+    if (!el || !key || !day || !daily) return;
     const has = (c: string) => day.flags.has(c as Cond);
     el.querySelectorAll<HTMLElement>("[data-cond]").forEach((x) => { x.dataset.on = has(x.dataset.cond!) ? "1" : "0"; });
     el.querySelectorAll<HTMLElement>("[data-label]").forEach((x) => { x.dataset.on = has(x.dataset.label!) ? "1" : "0"; });
@@ -57,7 +60,36 @@ export default function SiddurReader({ id, he, parts, children }: { id: string; 
     addEventListener("scroll", on, { passive: true });
     return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); };
   }, []);
-  useEffect(() => { if (scrollY > 300) siddurPrefs.set((s) => ({ ...s, last: { g: id, p: cur } })); }, [cur, id]);
+  useEffect(() => { if (scrollY > 300) siddurPrefs.set((s) => ({ ...s, last: { g: id, p: cur, he, t: Date.now() } })); }, [cur, id, he]);
+  // הטלפון ננעל או שהדף נטען מחדש באמצע התפילה: חוזרים לחלק שבו עצרנו
+  useEffect(() => {
+    const l = siddurPrefs.get().last;
+    if (location.hash || !l || l.g !== id || !l.t || Date.now() - l.t > 7_200_000 || l.p === parts[0]?.id) return;
+    const t = setTimeout(() => { document.getElementById(l.p)?.scrollIntoView(); setBack(true); }, 150);
+    const h = setTimeout(() => setBack(false), 9000);
+    return () => { clearTimeout(t); clearTimeout(h); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  // מצב תפילה: רק הנוסח על המסך, והמסך נשאר דולק
+  useEffect(() => {
+    if (!pray) return;
+    const h = document.documentElement;
+    const at = document.getElementById(cur);
+    const off = at ? at.getBoundingClientRect().top : 0;
+    h.dataset.pray = "";
+    if (at) scrollBy({ top: at.getBoundingClientRect().top - off, behavior: "instant" });
+    if ("wakeLock" in navigator) setAwake(true);
+    h.requestFullscreen?.().catch(() => undefined);
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) setPray(false); };
+    addEventListener("keydown", esc);
+    return () => {
+      delete h.dataset.pray;
+      setAwake(false);
+      removeEventListener("keydown", esc);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pray]);
 
   useEffect(() => {
     if (!auto) return;
@@ -88,12 +120,13 @@ export default function SiddurReader({ id, he, parts, children }: { id: string; 
 
   const fav = p.favs.some((f) => f.g === id && f.p === cur);
   const curHe = parts.find((x) => x.id === cur)?.he ?? he;
+  const toggleFav = () => siddurPrefs.set((s) => ({ ...s, favs: fav ? s.favs.filter((f) => !(f.g === id && f.p === cur)) : [...s.favs, { g: id, p: cur, he: curHe }] }));
   const close = useCallback(() => setBook(false), []);
   const omerJump = day?.omer && id === "counting-of-the-omer";
 
   return (
-    <div ref={root} data-siddur data-show={p.show} data-ins={p.ins ? "on" : "off"} style={{ "--sd-scale": p.scale } as React.CSSProperties}>
-      {day && (
+    <div ref={root} data-siddur data-show={p.show} data-ins={p.ins ? "on" : "off"} data-bold={p.bold ? "" : undefined} style={{ "--sd-scale": p.scale, "--sd-lead": p.lead } as React.CSSProperties}>
+      {day && daily && (
         <div className="sd-day" data-day>
           <p><b>{at?.night ? `ליל ${day.text}` : day.text}</b> {day.notices.join(" ")}</p>
           {omerJump && <p className="mt-1 font-serif text-xl font-bold">{omerText(day.omer!)}</p>}
@@ -106,15 +139,16 @@ export default function SiddurReader({ id, he, parts, children }: { id: string; 
         <button type="button" className="press ur-btn" onClick={() => setBook(true)} data-open-book><Icon name="book" /> <span>ספר</span></button>
         <button type="button" className="press ur-btn" aria-label="א− הקטנת הטקסט" disabled={p.scale <= 0.8} onClick={() => siddurPrefs.set((s) => ({ ...s, scale: +Math.max(0.8, s.scale - 0.1).toFixed(2) }))}>א−</button>
         <button type="button" className="press ur-btn" aria-label="א+ הגדלת הטקסט" disabled={p.scale >= 2} onClick={() => siddurPrefs.set((s) => ({ ...s, scale: +Math.min(2, s.scale + 0.1).toFixed(2) }))}>א+</button>
+        <button type="button" className="press ur-btn" onClick={() => setPray(true)} data-pray-on>מצב תפילה</button>
         <button type="button" className="press ur-btn" aria-pressed={auto} onClick={() => setAuto((v) => !v)} data-auto>{auto ? "עצירת הגלילה" : "גלילה"}</button>
         {auto && <input type="range" min={1} max={10} value={p.speed} aria-label="מהירות הגלילה" onChange={(e) => siddurPrefs.set((s) => ({ ...s, speed: Number(e.target.value) }))} />}
         <details className="sd-more">
           <summary className="press ur-btn">עוד</summary>
           <div>
-            <label><input type="checkbox" checked={p.show === "today"} onChange={(e) => siddurPrefs.set((s) => ({ ...s, show: e.target.checked ? "today" : "all" }))} /> להציג רק מה שנאמר היום</label>
+            {daily && <label><input type="checkbox" checked={p.show === "today"} onChange={(e) => siddurPrefs.set((s) => ({ ...s, show: e.target.checked ? "today" : "all" }))} /> להציג רק מה שנאמר היום</label>}
             <label><input type="checkbox" checked={p.ins} onChange={(e) => siddurPrefs.set((s) => ({ ...s, ins: e.target.checked }))} /> להציג הוראות</label>
             {canWake && <label><input type="checkbox" checked={awake} onChange={(e) => setAwake(e.target.checked)} /> להשאיר את המסך דולק</label>}
-            <button type="button" aria-pressed={fav} onClick={() => siddurPrefs.set((s) => ({ ...s, favs: fav ? s.favs.filter((f) => !(f.g === id && f.p === cur)) : [...s.favs, { g: id, p: cur, he: curHe }] }))}>{fav ? `הסרת ״${curHe}״ מהמועדפים` : `הוספת ״${curHe}״ למועדפים`}</button>
+            <button type="button" aria-pressed={fav} onClick={toggleFav}>{fav ? `הסרת ״${curHe}״ מהמועדפים` : `הוספת ״${curHe}״ למועדפים`}</button>
             <button type="button" onClick={() => { const t = document.getElementById(cur)?.innerText ?? ""; navigator.clipboard.writeText(t).then(() => setMsg("הועתק"), () => setMsg("ההעתקה נכשלה")); }}>העתקת החלק הזה</button>
             <button type="button" onClick={() => window.print()}>הדפסה</button>
             <Link href="/compass">לאיזה כיוון מתפללים</Link>
@@ -126,7 +160,9 @@ export default function SiddurReader({ id, he, parts, children }: { id: string; 
         <aside className="ur-side no-print"><nav aria-label="חלקי התפילה"><ul className="ur-toc">{parts.map((x) => <li key={x.id}><a href={`#${x.id}`} aria-current={x.id === cur ? "location" : undefined}>{x.he}</a></li>)}</ul></nav></aside>
         <div className="sd-text" data-unit-article>{children}</div>
       </div>
-      {book && <BookMode track={false} code={id} unit={id} bookHe="סידור עדות המזרח" title={he} cover={null} toc={parts.map((x) => ({ i: x.b, t: x.he }))} startAt={parts.find((x) => x.id === cur)?.b ?? 0} onClose={close} />}
+      <PrayerDock parts={parts} cur={cur} curHe={curHe} daily={daily} auto={auto} setAuto={setAuto} pray={pray} setPray={setPray} awake={awake} setAwake={canWake ? setAwake : null} openBook={() => setBook(true)} fav={fav} toggleFav={toggleFav} prev={prev} next={next} />
+      {back && <p className="sd-back no-print" role="status">חזרנו למקום שבו עצרתם <button type="button" onClick={() => { scrollTo({ top: 0 }); setBack(false); }}>להתחלה</button></p>}
+      {book && <BookMode track={false} code={id} unit={id} bookHe={bookHe} title={he} cover={null} toc={parts.map((x) => ({ i: x.b, t: x.he }))} startAt={parts.find((x) => x.id === cur)?.b ?? 0} onClose={close} />}
     </div>
   );
 }

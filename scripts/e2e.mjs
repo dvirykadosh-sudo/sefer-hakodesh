@@ -47,6 +47,7 @@ await check("מסך לימוד: בראשית א ובחירת קטע", async (p) 
   await p.goto(`${BASE}/study/Genesis.1`);
   const seg = p.locator("button.seg-num").nth(2);
   await seg.waitFor({ timeout: 30000 });
+  await p.waitForTimeout(600); // עד שהדף פעיל
   await seg.click();
   await p.waitForURL(/Genesis\.1\.3/, { timeout: 10000 });
 });
@@ -75,6 +76,27 @@ await check("סידור: תוספות לפי תאריך", async (p) => {
   await p.locator('[data-cond="chanukah"][data-on="1"]').first().waitFor();
   await p.locator(".sd-day input[type=date]").fill("2026-09-16");
   await p.locator('[data-cond="ten"][data-on="1"]').first().waitFor();
+});
+await check("סידור בטלפון: תוכן, גודל האות, מצב תפילה וחזרה למקום", async (p) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto(`${BASE}/machzor/selichot/seder`);
+  const skip = p.getByRole("button", { name: "דלג", exact: true });
+  if (await skip.count()) await skip.click();
+  await p.locator(".sd-dock-toc").click();
+  await p.locator("dialog[open]").getByRole("button", { name: "אבינו מלכנו", exact: true }).click();
+  await p.locator(".sd-dock-toc").filter({ hasText: "אבינו מלכנו" }).waitFor();
+  await p.getByRole("button", { name: "תצוגה", exact: true }).click();
+  await p.getByRole("button", { name: "הגדלת האות" }).click();
+  await p.keyboard.press("Escape");
+  await p.locator("[data-dock] button[data-pray]").click();
+  await p.locator("[data-site-header]").waitFor({ state: "hidden" });
+  await p.locator("[data-dock] button[data-pray]").click();
+  await p.locator("[data-site-header]").waitFor();
+  await p.waitForTimeout(300);
+  await p.goto(`${BASE}/machzor/selichot/seder`);
+  await p.locator(".sd-back").waitFor();
+  if ((await p.evaluate(() => scrollY)) < 2000) throw new Error("לא חזר למקום");
+  if (!/1\.1/.test(await p.locator("[data-siddur]").getAttribute("style"))) throw new Error("גודל האות לא נשמר");
 });
 await check("מצפן: חיישן מדומה", async (p) => {
   await p.goto(`${BASE}/compass`);
@@ -189,7 +211,7 @@ await check("ספרייה: כריכות, סינון לפי תחום ורשימה
   await p.getByRole("group", { name: "סינון לפי תחום" }).getByRole("button", { name: "משנה", exact: true }).click();
   await p.waitForFunction(() => document.querySelectorAll("[data-book-link]").length === 63);
   await p.getByRole("button", { name: "רשימה", exact: true }).click();
-  await p.waitForFunction(() => !document.querySelector(".lb"));
+  await p.waitForFunction(() => !document.querySelector("[data-book-link] .lb"));
 });
 await check("מאמרים על פסוק: בחירה בטופס", async (p) => {
   await p.goto(`${BASE}/sifrei/pasuk`);
@@ -206,6 +228,7 @@ await check("דף השבוע: עליות, סימון, הדפסה, כרטיס ו�
   if (!week) await p.getByRole("link", { name: "בחירת פרשה לפי ספר" }).waitFor(); // שבת של חג
   else {
     const box = p.getByRole("checkbox", { name: "ראשון, תרגום" }).first();
+    await p.waitForTimeout(600); // עד שהדף פעיל
     await box.check();
     await p.getByText("סימנתם 1 מתוך 21 קריאות").first().waitFor();
     await p.reload();
@@ -237,7 +260,7 @@ await check("כריכות אמיתיות: ספרייה, תצוגה מלאה, ק�
   await p.goto(`${BASE}/book/Mishnah_Berakhot`);
   await p.waitForFunction(() => document.querySelector(".lb-art img")?.naturalWidth >= 200 && document.querySelector(".lb-foot b")?.textContent === "מסכת ברכות");
   await p.goto(`${BASE}/library/covers`);
-  await p.waitForFunction(() => document.querySelectorAll(".cw li").length === 129);
+  await p.waitForFunction(() => document.querySelectorAll(".cw li").length === 141);
   await p.getByRole("button", { name: "פרשות השבוע", exact: true }).click();
   await p.locator(".cw button").nth(1).click();
   await p.locator('dialog[open] img[alt="כריכת נח"]').waitFor();

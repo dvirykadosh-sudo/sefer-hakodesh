@@ -23,6 +23,26 @@ export function sanitizeHtml(html: string): string {
     .trim();
 }
 
+/**
+ * חלוקת קטע ארוך לפסקאות לקריאה בטלפון, בלי לשנות אף מילה: רק אחרי נקודתיים, מחוץ לתגיות,
+ * לפני פתיחה מודגשת או הוראה, או כשהפסקה כבר ארוכה
+ */
+export function splitLong(html: string): string[] {
+  if (html.length < 700) return [html];
+  const out: string[] = [];
+  let cur = "", depth = 0;
+  for (const t of html.match(/<[^>]+>|[^<]*?[:׃](?=\s|<|$)|[^<]+/g) ?? []) {
+    if (t.startsWith("<") && t !== "<br>") {
+      const open = !t.startsWith("</");
+      if (open && !depth && /[:׃]\s*$/.test(cur.replace(/<[^>]+>/g, "")) && cur.length > 120) { out.push(cur.trim()); cur = ""; }
+      depth += open ? 1 : -1;
+    } else if (!depth && cur.length > 520 && /[:׃]\s*$/.test(cur.replace(/<[^>]+>/g, "")) && t.trim() && !/^\s*[\])]/.test(t)) { out.push(cur.trim()); cur = ""; }
+    cur += t;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return depth === 0 ? out : [html];
+}
+
 export function stripHtml(html: string): string {
   return html
     .replace(/<(?:br|\/?p|\/?div)[^>]*>/gi, " ")

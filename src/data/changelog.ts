@@ -8,6 +8,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "12יח",
+    title: "מחזור, סליחות ותפילה בטלפון",
+    items: [
+      { text: "מחזור לראש השנה וליום הכיפורים בנוסח עדות המזרח, מחולק לפי סדר התפילות", href: "/machzor" },
+      { text: "סדר סליחות מלא, עם מעבר מהיר לכל קטע", href: "/machzor/selichot" },
+      { text: "סדר תשעה באב: ערבית, מגילת איכה והקינות", href: "/machzor/tisha-beav" },
+      { text: "הסידור בטלפון: כל הכלים בסרגל אחד בתחתית, מצב תפילה שמשאיר רק את הנוסח, וחזרה למקום שבו עצרתם", href: "/siddur/weekday-mincha" },
+      { text: "חפץ חיים ובן איש חי", href: "/texts/chafetz-chaim" },
+      { text: "עין יעקב, ספר המצוות, ספר חרדים, תפארת ישראל, תניא וליקוטי מוהר״ן בספרייה", href: "/library" },
+      { text: "כריכות חדשות לכל הספרים שנוספו, וגם בקובצי ה-PDF של ספרי התנ״ך", href: "/library/covers" },
+    ],
+  },
+  {
     version: "12יז",
     title: "הכריכות האמיתיות של הספרים",
     items: [

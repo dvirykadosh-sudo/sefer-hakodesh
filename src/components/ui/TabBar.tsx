@@ -8,11 +8,11 @@ const TABS = [
   { href: "/", label: "בית", icon: "books", on: (p: string) => p === "/" },
   { href: "/week", label: "השבוע", icon: "scroll", on: (p: string) => p === "/week" },
   { href: "/sifrei", label: "ספרים", icon: "book", on: (p: string) => p.startsWith("/sifrei") },
-  { href: "/siddur", label: "סידור", icon: "candle", on: (p: string) => p.startsWith("/siddur") },
+  { href: "/siddur", label: "סידור", icon: "candle", on: (p: string) => /^\/(siddur|machzor)/.test(p) },
   { href: "/me", label: "שלי", icon: "person", on: (p: string) => p === "/me" },
 ];
 /** בדפי קריאה התחתית שייכת לכלי הקריאה, ולכן הסרגל מופיע רק בדפי בחירה */
-const SHOW = /^\/(week|me|plans|library(\/covers)?|calendar|sifrei(\/[a-z]+)?|siddur|search|disputes|tools|halacha)?$/;
+const SHOW = /^\/(week|me|plans|library(\/covers)?|calendar|sifrei(\/[a-z]+)?|siddur|machzor(\/[a-z-]+)?|search|disputes|tools|halacha)?$/;
 
 /** סרגל תחתון קבוע בטלפון */
 export default function TabBar() {

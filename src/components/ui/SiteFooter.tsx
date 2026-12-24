@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const COLS: { title: string; links: [string, string][] }[] = [
-  { title: "ספרייה", links: [["/library", "כל הספרים"], ["/sifrei", "ספרי הקודש"], ["/siddur", "סידור עדות המזרח"], ["/random", "הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
+  { title: "ספרייה", links: [["/library", "כל הספרים"], ["/sifrei", "ספרי הקודש"], ["/siddur", "סידור עדות המזרח"], ["/machzor", "מחזור וסליחות"], ["/random", "הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
   { title: "לימוד", links: [["/disputes", "מפת המחלוקות"], ["/commentators", "המפרשים"], ["/halacha", "הלכה יומית"], ["/plans", "תוכניות לימוד"], ["/me", "הלימוד שלי"]] },
   { title: "כלים", links: [["/dictionary", "מילון"], ["/compass", "מצפן לתפילה"], ["/tools", "גימטריה ותאריך עברי"], ["/sheet", "דף מקורות"], ["/offline", "תוכן שמור"]] },
   { title: "האתר", links: [["/about", "אודות"], ["/help", "עזרה"], ["/guide", "מדריך מאויר"], ["/accessibility", "הצהרת נגישות"], ["/credits", "תודות"], ["/settings", "הגדרות"], ["/changelog", "מה חדש"]] },

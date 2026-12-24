@@ -4,6 +4,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BookCover from "@/components/ui/BookCover";
 import OfflineBookButton from "@/components/pwa/OfflineBookButton";
 import SiddurNow from "@/components/siddur/SiddurNow";
+import { MACHZORIM } from "@/lib/machzor-books";
 import { getSiddur } from "@/lib/siddur";
 
 export const metadata: Metadata = { title: "סידור עדות המזרח", description: "סידור מלא ומנוקד בנוסח עדות המזרח: התפילה שזמנה עכשיו, תוספות לפי היום, זמני היום, ברכות ומצפן." };
@@ -34,6 +35,14 @@ export default function SiddurPage() {
         </form>
       </div>
       <div className="mt-10"><SiddurNow names={names} /></div>
+      <section className="mt-14">
+        <h2 className="font-serif text-4xl font-bold">מחזור ומועדים</h2>
+        <ul className="sd-shelf mt-5">
+          {[...MACHZORIM.map((b) => [`/machzor/${b.id}`, b.he, b.cover]), ["/siddur/prayers-for-three-festivals", "שלוש רגלים", "REGALIM"], ["/texts/haggadah", "הגדה של פסח", "HAGGADAH"]].map(([href, he, en]) => (
+            <li key={href}><Link href={href} className="group block text-center"><BookCover en={en} he={he} corpus="MACHSHAVA" group="נוסח עדות המזרח" className="!w-28 sm:!w-32" /><span className="mt-3 block text-balance font-serif text-lg font-bold group-hover:text-accent">{he}</span></Link></li>
+          ))}
+        </ul>
+      </section>
       <nav aria-label="ברכות מהירות" className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
         {[["/siddur/post-meal-blessing", "ברכת המזון"], ["/siddur/al-hamihya", "מעין שלוש"], ["/siddur/blessings-on-enjoyments", "ברכות הנהנין"], ["/compass", "מצפן לתפילה"]].map(([href, t]) => (
           <Link key={href} href={href} className="bg-surface px-4 py-7 text-center font-serif text-2xl font-bold hover:text-accent">{t}</Link>

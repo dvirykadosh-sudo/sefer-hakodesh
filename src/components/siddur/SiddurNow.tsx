@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { CITIES, dayTimes, fmtTime } from "@/lib/zmanim";
 import { cityPref, isIsrael, useCity } from "@/lib/city-pref";
 import { halachicDate, serviceNow, siddurDay } from "@/lib/siddur-day";
-import { omerSefira, omerText } from "@/lib/lashon";
-import { siddurPrefs } from "@/lib/siddur-prefs";
+import { machzorNow } from "@/lib/machzor-books";
+import { hebrewDateParts, omerSefira, omerText } from "@/lib/lashon";
+import { prayerHref, siddurPrefs } from "@/lib/siddur-prefs";
 
 /** ראש דף הסידור: התאריך, התפילה שזמנה עכשיו, מה מיוחד היום והזמנים */
 export default function SiddurNow({ names }: { names: Record<string, string> }) {
@@ -23,6 +24,8 @@ export default function SiddurNow({ names }: { names: Record<string, string> }) 
   const { date, night } = halachicDate(now, city);
   const d = siddurDay(date, isIsrael(city.tz));
   const s = serviceNow(now, city);
+  const h = hebrewDateParts(date);
+  const season = h && machzorNow(h.monthEn, h.day);
   const local = new Date(now.toLocaleString("en-US", { timeZone: city.tz }));
   const t = dayTimes(local, city);
   const mins = s.until ? Math.max(0, Math.round((s.until.getTime() - now.getTime()) / 60_000)) : 0;
@@ -41,9 +44,10 @@ export default function SiddurNow({ names }: { names: Record<string, string> }) 
           )}
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href={`/siddur/${s.id}`} className="press rounded-lg bg-accent px-8 py-3.5 text-lg font-bold text-bg">פתיחת הסידור</Link>
-            {last && names[last.g] && <Link href={`/siddur/${last.g}#${last.p}`} className="press rounded-lg border border-line bg-surface px-6 py-3.5 font-semibold hover:border-accent">חזרה ל{names[last.g]}</Link>}
+            {last && (names[last.g] ?? last.he) && <Link href={`${prayerHref(last.g)}#${last.p}`} className="press rounded-lg border border-line bg-surface px-6 py-3.5 font-semibold hover:border-accent">חזרה ל{names[last.g] ?? last.he}</Link>}
           </div>
           <ul className="mt-8 space-y-1.5 border-s-2 border-gold ps-5 font-serif text-lg leading-relaxed" data-notices>
+            {season && <li><Link href={`/machzor/${season.id}`} className="text-accent underline underline-offset-4">{season.he}</Link></li>}
             {d?.notices.map((n) => <li key={n}>{n}</li>)}
             {d?.omer && <li>ספירת העומר: {omerText(d.omer)} ({omerSefira(d.omer)}). <Link href="/siddur/counting-of-the-omer" className="text-accent underline underline-offset-4">לברכה</Link></li>}
           </ul>
@@ -64,7 +68,7 @@ export default function SiddurNow({ names }: { names: Record<string, string> }) 
         </div>
       </div>
       {favs.length > 0 && (
-        <p className="mt-8 flex flex-wrap gap-x-6"><span className="py-2 text-muted">המועדפים שלי</span>{favs.map((f) => <Link key={f.g + f.p} href={`/siddur/${f.g}#${f.p}`} className="py-2 font-semibold text-accent underline-offset-4 hover:underline">{f.he}</Link>)}</p>
+        <p className="mt-8 flex flex-wrap gap-x-6"><span className="py-2 text-muted">המועדפים שלי</span>{favs.map((f) => <Link key={f.g + f.p} href={`${prayerHref(f.g)}#${f.p}`} className="py-2 font-semibold text-accent underline-offset-4 hover:underline">{f.he}</Link>)}</p>
       )}
     </div>
   );

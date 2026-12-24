@@ -2,6 +2,7 @@ import { mergeCommentary } from "../src/lib/commentary-merge";
 import type { CommentatorGroup } from "../src/lib/sefaria";
 import aliyotData from "../src/data/aliyot.json";
 import { shnayimCount, toggleShnayim } from "../src/lib/aliyot";
+import { MACHZORIM, machzorNow } from "../src/lib/machzor-books";
 import { condOf, serviceNow, siddurDay } from "../src/lib/siddur-day";
 import { bearingTo, distanceKm, turn, windOf } from "../src/lib/compass";
 import { CITIES as SD_CITIES } from "../src/lib/zmanim";
@@ -111,7 +112,7 @@ import { SEED_DISPUTES as SEED_ALL } from "../src/data/disputes-seed";
 import { isName } from "../src/components/study/WordPaint";
 
 import { clientIp } from "../src/lib/client-ip";
-import { sanitizeHtml } from "../src/lib/text-utils";
+import { sanitizeHtml, splitLong } from "../src/lib/text-utils";
 import { countOf } from "../src/lib/count";
 
 let fail = 0;
@@ -153,7 +154,7 @@ eq("parseUrlRef range", parseUrlRef("Genesis.1.1-6.8"), { title: "Genesis", book
 eq("heRef", heRefFromUrl("Bava_Metzia.2a"), "בבא מציעא ב׳ ע״א");
 eq("amudim berakhot", listAmudim(findBook("Berakhot")!).length, 125);
 eq("amudim tamid first", listAmudim(findBook("Tamid")!)[0], "25b");
-eq("books count", BOOKS.length, 39 + 63 + 37 + 39 + 61 + 10 + 84 + 4 + 154);
+eq("books count", BOOKS.length, 39 + 63 + 37 + 39 + 61 + 10 + 84 + 4 + 216);
 eq("tosefta books", BOOKS.filter((b) => b.corpus === "TOSEFTA").length, 61);
 eq("midrash rabbah books", BOOKS.filter((b) => b.corpus === "MIDRASH" && / Rabbah$/.test(b.en)).length, 10);
 eq("devarim rabbah no empty parashot", BOOKS.find((b) => b.en === "Devarim Rabbah")?.chapters, 11);
@@ -309,7 +310,7 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12יז");
+eq("changelog newest first", CHANGELOG[0].version, "12יח");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
@@ -852,7 +853,7 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("יג6 פקודות קוליות", ["הבא", "הפרק הבא", "פסוק 7", "פתח תהילים כג", "שאל מה זה שבת", "הקרא", "בננה כחולה"].map((s) => { const c = parseVoice(s); return c ? (c.do === "goto" ? c.urlRef : c.do === "segment" ? c.n : c.do === "ask" ? c.q : c.do) : null; }), ["next", "nextChapter", 7, "Psalms.23", "מה זה שבת", "read", null]);
   eq("יג7 מקומות", [placeOf("Troyes, France")?.he, placeOf("Poznań")?.he, placeOf("Nowhere"), placeOf(null)], ["טרואה, צרפת", "פוזנן, פולין", null, null]);
   eq("יג8 סמל לכל ספר ולכל מפרש", [BOOKS.every((b) => ICON_NAMES.includes(bookMotif(b))), personMotif("Rashi"), personMotif("Nobody")], [true, "bulb", undefined]);
-  eq("יג9 ספרא והגדה", LIVE_BOOKS.map((b) => [b.id, b.parts.length, new Set(b.parts.map((p) => p[0])).size === b.parts.length]), [["sifra", 278, true], ["haggadah", 31, true]]);
+  eq("יג9 ספרא והגדה", LIVE_BOOKS.map((b) => [b.id, b.parts.length, new Set(b.parts.map((p) => p[0])).size === b.parts.length]), [["sifra", 278, true], ["haggadah", 31, true], ["chafetz-chaim", 39, true], ["ben-ish-hai", 154, true]]);
   const diffs = diffWords("בראשית ברא אלהים", "בראשית יצר אלהים", "major");
   eq("יג10 הבדלים משמעותיים", [diffs.changed, diffWords("שָׁלוֹם", "שלום", "major").changed], [true, false]);
   eq("יג11 תמונת שיתוף", [ogImage("bavli").url, ogImage("אין כזה", "disputes").url], ["/og/bavli.png", "/og/disputes.png"]);
@@ -867,6 +868,10 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("יג14 שם מול מילה רגילה", ["עֵשָׂ֔ו", "עָשׂ֣וּ", "נָתָן", "נָתַן", "לְעֵשָׂו", "מֹשֶׁה", "קֹ֥רַח"].map((w) => isName(w)), [true, false, true, false, true, true, true]);
   eq("יד1 כתובת להגבלת קצב", [clientIp(new Headers({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" }), false), clientIp(new Headers({ "cf-connecting-ip": "3.3.3.3", "x-forwarded-for": "1.1.1.1" }), true), clientIp(new Headers(), false)], ["2.2.2.2", "3.3.3.3", "local"]);
   eq("יד3 ספירה", [countOf(1, "מחלוקות"), countOf(3, "מחלוקות"), countOf(0, "תוצאות")], ["מחלוקת אחת", "3 מחלוקות", "0 תוצאות"]);
+  const longPrayer = ("<b>ברוך</b> אתה ה׳ אלהינו מלך העולם. ".repeat(4) + "והכל יודוך: ").repeat(9) + "<small>הוראה</small> סוף (א: ב)";
+  eq("יד4 פסקאות של תפילה ארוכה", [splitLong(longPrayer).length > 4, splitLong(longPrayer).join(" ") === longPrayer, splitLong(longPrayer).every((x) => (x.match(/<b>/g) ?? []).length === (x.match(/<\/b>/g) ?? []).length), splitLong("קצר: מאוד")], [true, true, true, ["קצר: מאוד"]]);
+  eq("יד6 מחזור לפי התאריך", ([["Elul", 1], ["Elul", 2], ["Elul", 29], ["Tishri", 1], ["Tishri", 5], ["Tishri", 10], ["Tishri", 11], ["Av", 9]] as [string, number][]).map(([m, d]) => machzorNow(m, d)?.id ?? null), [null, "selichot", "rosh-hashana", "rosh-hashana", "selichot", "yom-kippur", null, "tisha-beav"]);
+  eq("יד5 מחזורים", MACHZORIM.map((b) => [b.id, b.services.length, b.services.every((s) => s.parts.length > 0 && s.parts.every((p) => p[0] && p[1]))]), [["rosh-hashana", 11, true], ["yom-kippur", 9, true], ["selichot", 1, true], ["tisha-beav", 2, true]]);
   eq("יד2 ניקוי טקסט", [sanitizeHtml("א < ב"), sanitizeHtml("<b class=x>שלום</b><br/>")], ["א &lt; ב", "<b>שלום</b><br>"]);
   eq("יז-ע1 שבע עליות לכל 54 הפרשות, ברצף בלי פסוק חסר בגבולות", PARASHOT.map((p, n) => {
     const [key, l] = Object.entries(aliyotData as unknown as Record<string, number[][]>)[n];

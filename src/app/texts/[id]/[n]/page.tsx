@@ -25,8 +25,10 @@ export default async function LivePartPage({ params }: Props) {
   const f = await find(params);
   if (!f) notFound();
   const { book, part, i } = f;
-  const ref = `${book.en}, ${part[0]}`;
-  const data = await getLiveText(ref).catch(() => null);
+  const refs = part[0].split("|").map((r) => `${book.en}, ${r}`);
+  const ref = refs[refs.length - 1];
+  const got = await Promise.all(refs.map((r) => getLiveText(r))).catch(() => null);
+  const data = got && { paragraphs: got.flatMap((g) => g.paragraphs), version: got[got.length - 1].version };
   const nav = (
     <nav aria-label="מעבר בין החלקים" className="no-print flex justify-between gap-3">
       {i > 1 ? <Link href={`/texts/${book.id}/${i - 1}`} className="press rounded-lg border border-line px-4 py-2 hover:border-accent">→ {book.parts[i - 2][1]}</Link> : <span />}

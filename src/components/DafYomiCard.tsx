@@ -6,6 +6,8 @@ import { disputesOnDaf } from "@/lib/dispute-extras";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
 import { hebrewDate, parseIso, todayIso } from "@/lib/halacha-days";
+import MiniCover from "@/components/ui/MiniCover";
+import { readableHalachaRef } from "@/lib/ref-text";
 import { within } from "@/lib/within";
 
 const DAILY_LABELS: Record<string, string> = {
@@ -49,7 +51,10 @@ export default async function DafYomiCard() {
         </p>
         {daf && daf.studyRef ? (
           <>
-            <h2 className="mt-3 font-serif text-5xl font-bold leading-tight sm:text-7xl">{daf.displayHe}</h2>
+            <div className="mt-3 flex items-center gap-5">
+              <MiniCover urlRef={daf.studyRef} className="!w-20 sm:!w-28" />
+              <h2 className="font-serif text-5xl font-bold leading-tight sm:text-7xl">{daf.displayHe}</h2>
+            </div>
             <p className="mt-4 max-w-md leading-relaxed text-muted">
               גמרא עם רש״י, תוספות והמפרשים.{" "}
               <span data-daf-time>כ-45 עד 60 דקות לימוד עם רש״י.</span>
@@ -92,9 +97,10 @@ export default async function DafYomiCard() {
           <ul className="mt-3 border-t border-line">
             {others.map((o) => (
               <li key={`${o.titleEn}-${o.studyRef}`} className="border-b border-line">
-                <Link href={studyHref(o.studyRef!)} className="flex min-h-12 items-center justify-between gap-4 py-2 hover:text-accent">
+                <Link href={studyHref(o.studyRef!)} className="flex min-h-12 items-center gap-4 py-2 hover:text-accent">
+                  <MiniCover urlRef={o.studyRef!} className="!w-8" />
                   <span className="shrink-0 text-muted">{DAILY_LABELS[o.titleEn]}</span>
-                  <span className="text-end font-serif text-lg">{o.displayHe}</span>
+                  <span className="ms-auto text-end font-serif text-lg">{readableHalachaRef(o.displayHe)}</span>
                 </Link>
               </li>
             ))}

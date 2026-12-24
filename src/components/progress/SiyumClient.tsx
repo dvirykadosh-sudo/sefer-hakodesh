@@ -7,9 +7,18 @@ import { burstConfetti } from "@/components/fun/confetti";
 import { CERT_DESIGN_LABELS, renderCertificate, shareOrDownload, type CertDesign } from "@/lib/browser-tools";
 import { createLocalStore } from "@/lib/local-store";
 import { completedBooks } from "@/lib/plans";
+import { BOOKS } from "@/lib/catalog";
+import { coverOf } from "@/lib/covers";
 import { statsStore } from "@/lib/stats";
 import { NextSteps } from "@/components/ui/EmptyState";
 import { copyText } from "@/lib/toast";
+
+/** כריכת ספר התנ״ך לפי שם התעודה ("ספר בראשית", "בראשית") */
+export function coverByTitle(title: string): string | undefined {
+  const he = title.replace(/^ספר\s+/, "").trim();
+  const book = BOOKS.find((b) => b.corpus === "TANAKH" && b.he === he);
+  return book ? coverOf(book.en)?.large : undefined;
+}
 
 const nameStore = createLocalStore<string>("sefer:name", "", (raw) => (typeof raw === "string" ? raw : ""));
 
@@ -52,7 +61,7 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
     let alive = true;
     let objectUrl: string | null = null;
     const t = setTimeout(async () => {
-      const blob = await renderCertificate({ title, name: shownName.trim(), date: at ? new Date(at) : new Date(), detail, design });
+      const blob = await renderCertificate({ title, name: shownName.trim(), date: at ? new Date(at) : new Date(), detail, design, cover: coverByTitle(title) });
       if (!alive) return;
       blobRef.current = blob;
       objectUrl = URL.createObjectURL(blob);

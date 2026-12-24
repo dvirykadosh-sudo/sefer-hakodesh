@@ -2,11 +2,11 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
-// הרשאת עורך: סיסמה אחת במשתנה הסביבה ADMIN_PASSWORD, ועוגייה חתומה (HMAC) ל-14 יום.
+// הרשאת עורך: סיסמה אחת במשתנה הסביבה ADMIN_PASSWORD, ועוגייה חתומה (HMAC) ל-7 ימים.
 // בפיתוח בלי סיסמה — העריכה פתוחה (כדי שיהיה נוח לנסות); בייצור בלי סיסמה — העריכה חסומה לגמרי.
 
 const COOKIE = "sefer_admin";
-const MAX_AGE = 14 * 24 * 3600;
+const MAX_AGE = 7 * 24 * 3600;
 
 export type AdminMode = "password" | "open-dev" | "disabled";
 
@@ -45,7 +45,7 @@ export async function setAdminCookie(): Promise<void> {
   const exp = String(Math.floor(Date.now() / 1000) + MAX_AGE);
   (await cookies()).set(COOKIE, `${exp}.${sign(`admin:${exp}`)}`, {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
     maxAge: MAX_AGE,
     path: "/",

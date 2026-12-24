@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { clientIp } from "./client-ip";
+import { countHit } from "./request-guard";
 import { SefariaError } from "./sefaria";
 
 /** תשובת שגיאה אחידה וידידותית לכל נתיבי ה-API */
 export function apiError(e: unknown): NextResponse {
   const status = e instanceof SefariaError && e.status ? e.status : 502;
-  return NextResponse.json({ error: e instanceof Error ? e.message : "שגיאה לא צפויה" }, { status });
+  // הודעות שכתבנו לקוראים הן בעברית. כל שגיאה אחרת (מסד, קבצים, ספריות) נרשמת ביומן השרת בלבד ולא נחשפת
+  const msg = e instanceof Error && /[א-ת]/.test(e.message) ? e.message : null;
+  if (!msg) console.error("[api]", e);
+  return NextResponse.json({ error: msg ?? "משהו השתבש אצלנו. נסו שוב בעוד רגע." }, { status });
 }
 
 export function badRequest(msg = "בקשה לא תקינה"): NextResponse {
@@ -21,11 +25,7 @@ export function rateLimited(req: Request, bucket: string, max: number, windowMs:
   const ip = clientIp(req.headers);
   const key = `${bucket}:${ip}`;
   const now = Date.now();
-  const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-  list.push(now);
-  hits.set(key, list);
-  if (hits.size > 5000) hits.clear();
-  return list.length > max;
+  return countHit(hits, key, now, windowMs, 5000) > max;
 }
 
 export function tooMany(retryAfterSec = 60): NextResponse {
@@ -34,10 +34,24 @@ export function tooMany(retryAfterSec = 60): NextResponse {
 }
 
 export async function readJson<T>(req: Request, maxBytes = 30_000): Promise<T | null> {
-  const raw = await req.text();
-  if (raw.length > maxBytes) return null;
+  // קוראים בחלקים ועוצרים ברגע שעברנו את הגודל, כדי שגוף ענק לא ימלא את הזיכרון
+  if (Number(req.headers.get("content-length")) > maxBytes) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
   try {
-    return JSON.parse(raw) as T;
+    return JSON.parse(Buffer.concat(chunks).toString("utf8")) as T;
   } catch {
     return null;
   }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BookClient from "@/components/library/BookClient";
-import { CORPUS_LABELS, bookSections, bookUrlTitle, findBook, firstSection } from "@/lib/catalog";
+import { BOOKS, CORPUS_LABELS, bookSections, bookUrlTitle, findBook, firstSection } from "@/lib/catalog";
 import { bookFact } from "@/lib/lashon";
 import { makeUrlRef, sectionLabelHe, studyHref, toHebrewNumeral } from "@/lib/refs";
 import { getAllDisputes } from "@/lib/disputes-server";
@@ -15,6 +15,11 @@ import { bookAuthor } from "@/data/authors";
 import { Suspense } from "react";
 import { getIndexDescription } from "@/lib/sefaria";
 import BookCover from "@/components/ui/BookCover";
+import { getIndex } from "@/lib/sifrei";
+import JsonLd from "@/components/ui/JsonLd";
+import { ogImage } from "@/lib/og";
+import CoverZoom from "@/components/ui/CoverZoom";
+import { coverOf, smallCover } from "@/lib/covers";
 import { bookMeta, codeOfEn } from "@/lib/sifrei-enrich";
 
 /** תיאור הספר מ-Sefaria — נטען בהזרמה; בלי חיבור פשוט לא מוצג */
@@ -35,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!book) return { title: "ספר לא נמצא" };
   return {
     title: `${book.he} — תוכן עניינים`,
+    openGraph: { title: book.he, images: [ogImage(`cov-${coverOf(book.en)?.code}`, book.corpus.toLowerCase())] },
     description: `${book.he} (${CORPUS_LABELS[book.corpus]}): ${bookFact(book)}. תוכן עניינים, התקדמות אישית ומחלוקות ממופות.`,
     alternates: { canonical: `${siteUrl()}/book/${bookUrlTitle(book)}` },
   };
@@ -52,14 +58,26 @@ export default async function BookPage({ params }: Props) {
   }
   const code = book.corpus === "TANAKH" ? codeOfEn(bookUrlTitle(book)) : null;
   const iyun = code ? bookMeta(code) : null;
+  const iyunIndex = getIndex()?.sections.flatMap((x) => x.books).find((x) => x.code === code);
+  const art = coverOf(book.en);
+  const same = BOOKS.filter((b) => b.corpus === book.corpus);
+  const pos = same.findIndex((b) => b.en === book.en);
+  // עובי הספר לפי מספר הפרקים או העמודים
+  const thick = Math.round(6 + Math.min(12, Math.sqrt(sections.length)));
   const items = sections.map((s) => ({ section: s, urlRef: makeUrlRef(book, s), label: sectionLabelHe(book, s), disputes: perSection[s] ?? 0 }));
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/library", label: "כל הספרים" }, { href: `/library?corpus=${book.corpus}`, label: CORPUS_LABELS[book.corpus] }, { label: book.he }]} />
       <header className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-12">
-        <div aria-hidden className="w-36 shrink-0 ps-1 sm:w-52">
-          <BookCover he={book.he} corpus={book.corpus} group={book.group} label={CORPUS_LABELS[book.corpus]} />
-        </div>
+        {art ? (
+          <CoverZoom src={art.large} he={book.he} className="w-44 shrink-0 ps-2 sm:w-64">
+            <BookCover en={book.en} he={book.he} corpus={book.corpus} size="large" thick={thick} />
+          </CoverZoom>
+        ) : (
+          <div aria-hidden className="w-44 shrink-0 ps-2 sm:w-64">
+            <BookCover he={book.he} corpus={book.corpus} label={CORPUS_LABELS[book.corpus]} thick={thick} />
+          </div>
+        )}
         <div className="min-w-0">
           <p className="font-semibold text-muted">
             {CORPUS_LABELS[book.corpus]} · {book.group}
@@ -97,7 +115,7 @@ export default async function BookPage({ params }: Props) {
       {iyun && (
         <Link href={`/sifrei/${iyun.code}`} className="group mt-10 flex items-center gap-5 border-y border-line py-5" data-book-iyun>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {iyun.cover && <img src={iyun.cover} alt="" width={72} height={102} className="h-24 w-auto rounded" />}
+          {iyun.cover && <img src={smallCover(iyun.cover)} alt="" width={72} height={102} className="h-24 w-auto rounded" />}
           <span>
             <span className="block font-serif text-2xl font-bold group-hover:text-accent">ספר העיון על {book.he}</span>
             <span className="mt-1 block text-muted">מאמר אחר מאמר על כל הספר, לפי חז״ל והמפרשים. אפשר לקרוא ברצף או להוריד.</span>
@@ -109,18 +127,20 @@ export default async function BookPage({ params }: Props) {
           <h2 id="parashot-h" className="font-serif text-2xl font-bold">
             פרשות השבוע
           </h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {PARASHOT.filter((p) => p.book === book.en).map((p) => (
-              <li key={p.en}>
-                <Link
-                  href={studyHref(`${bookUrlTitle(book)}.${p.start[0]}.${p.start[1]}`)}
-                  className="press inline-block rounded-lg border border-line bg-surface px-3.5 py-2 font-serif hover:border-accent hover:text-accent"
-                  title={`${p.start[0]}:${p.start[1]}–${p.end[0]}:${p.end[1]}`}
-                >
-                  {p.he}
-                </Link>
-              </li>
-            ))}
+          <ul className="mt-5 grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-4 lg:grid-cols-6">
+            {PARASHOT.filter((p) => p.book === book.en).map((p, i) => {
+              const id = iyunIndex?.parashot?.[i]?.id;
+              return (
+                <li key={p.en}>
+                  <Link href={studyHref(`${bookUrlTitle(book)}.${p.start[0]}.${p.start[1]}`)} className="cov cov-p group block text-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {id && <img src={`/covers/${code}-${id}-s.webp`} alt="" width={320} height={480} loading="lazy" />}
+                    <span className="mt-2 block font-serif text-lg font-bold group-hover:text-accent">{p.he}</span>
+                    <span className="text-sm text-muted">{toHebrewNumeral(p.start[0])} {toHebrewNumeral(p.start[1])}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}
@@ -140,7 +160,20 @@ export default async function BookPage({ params }: Props) {
           </ol>
         </nav>
       )}
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Book", name: book.he, inLanguage: "he", url: `${siteUrl()}/book/${bookUrlTitle(book)}`, author: { "@type": "Person", name: bookAuthor(book).author }, ...(art ? { image: `${siteUrl()}${art.large}` } : {}) }} />
       <BookClient bookEn={book.en} bookHe={book.he} items={items} />
+      <nav aria-label="ספרים סמוכים" className="mt-14 grid grid-cols-2 gap-4 border-t border-line pt-8 font-serif text-xl font-bold" data-near-books>
+        {[same[pos - 1], same[pos + 1]].map((b, i) =>
+          b ? (
+            <Link key={b.en} href={`/book/${bookUrlTitle(b)}`} className={`flex items-center gap-4 hover:text-accent ${i ? "flex-row-reverse text-end" : ""}`}>
+              <span aria-hidden className="mini-cover"><BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} /></span>
+              <span><span className="block font-sans text-sm font-normal text-muted">{i ? "הספר הבא" : "הספר הקודם"}</span>{b.he}</span>
+            </Link>
+          ) : (
+            <span key={i} />
+          ),
+        )}
+      </nav>
     </main>
   );
 }

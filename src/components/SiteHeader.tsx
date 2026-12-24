@@ -166,7 +166,7 @@ export default function SiteHeader() {
               className="group flex items-center gap-2"
               aria-label="ספר הקודש — דף הבית"
             >
-              <BrandEmblem size={26} />
+              <BrandEmblem size={38} />
               <span className="whitespace-nowrap font-serif text-xl font-bold">
                 ספר הקודש
               </span>

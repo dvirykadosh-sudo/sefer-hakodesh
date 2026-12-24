@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Icon from "@/components/ui/Icon";
-import { bookMotif } from "@/data/motifs";
+import BookCover from "@/components/ui/BookCover";
 import { perakimOf } from "@/lib/perakim";
 import { useMemo, useState } from "react";
 import { BOOKS, CORPUS_LABELS, CORPUS_STYLE, groupBooks, listAmudim, sectionNoun, sectionNounPlural, type Book, type Corpus, bookSections } from "@/lib/catalog";
@@ -143,7 +142,7 @@ export default function LibraryShelves() {
               <h3 className="border-b border-line pb-2 font-semibold">
                 {g.group} <span className="font-normal text-muted">({g.books.length})</span>
               </h3>
-              <ul className="mt-2 grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-5">
+              <ul className="mt-5 grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-8">
                 {g.books.map((b) => {
                   const pct = spinePct(b, learned);
                   const isOpen = openBook === b.en;
@@ -153,13 +152,13 @@ export default function LibraryShelves() {
                         onClick={() => setOpenBook(isOpen ? null : b.en)}
                         aria-expanded={isOpen}
                         title={b.corpus === "BAVLI" ? `${toHebrewNumeral(Number(b.lastDaf!.slice(0, -1)), false)} דפים` : `${b.chapters} ${sectionNounPlural(b)}`}
-                        className="press flex min-h-11 w-full items-center gap-2 py-1.5 text-start font-serif text-lg leading-snug hover:text-accent"
+                        className="press block w-full text-center font-serif text-base leading-snug hover:text-accent"
                         style={isOpen ? { color } : undefined}
                       >
-                        <Icon name={bookMotif(b)} className="shrink-0 text-base text-muted" />
-                        <span className={isOpen ? "font-bold underline decoration-2 underline-offset-[6px]" : ""}>{b.he}</span>
+                        <BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} />
+                        <span className={`mt-3 inline-block ${isOpen ? "font-bold underline decoration-2 underline-offset-[6px]" : "font-semibold"}`}>{b.he}</span>
                         {pct > 0 && (
-                          <span className="font-sans text-xs text-muted" data-spine-progress={pct}>
+                          <span className="block font-sans text-xs text-muted" data-spine-progress={pct}>
                             {pct}%<span className="sr-only"> נלמד</span>
                           </span>
                         )}

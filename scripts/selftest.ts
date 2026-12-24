@@ -16,6 +16,8 @@ import { markSages } from "../src/lib/reading-tools";
 import { addMark, eraseRange, isChazal, quotedWords, toBase, toRaw } from "../src/lib/study-layers";
 // בדיקות עצמיות למנתח מראי המקום ולעיבוד טקסטים (ללא רשת).
 import { parseHebrewRef, toHebrewNumeral, fromHebrewNumeral, parseUrlRef, heRefFromUrl } from "../src/lib/refs";
+import fs from "node:fs";
+import path from "node:path";
 import { listAmudim, findBook, BOOKS, bookUnits } from "../src/lib/catalog";
 import { diffWords, compareKey } from "../src/lib/versions";
 import { quoteFragments, nextSibling } from "../src/lib/dispute-validate";
@@ -77,6 +79,8 @@ import { diffReport } from "../src/lib/versions";
 import { freezeCandidate, streakOf } from "../src/lib/progress";
 import { applyVirtualKey } from "../src/components/ui/HebrewKeyboard";
 import { overGlobalLimit } from "../src/proxy";
+import { countHit, isCrossSiteWrite } from "../src/lib/request-guard";
+import { coverOf, smallCover } from "../src/lib/covers";
 import { segNumLabel } from "../src/lib/reader";
 import { reminderText, DEFAULT_REMINDER_TEXT, reminderIcs } from "../src/lib/reminders";
 import { isNoise } from "../src/lib/error-log";
@@ -301,7 +305,7 @@ eq("env warnings dev ok", envWarnings({ NODE_ENV: "development", DATABASE_URL: "
 eq("env warnings short pass", envWarnings({ NODE_ENV: "production", DATABASE_URL: "x", ADMIN_PASSWORD: "abc", NEXT_PUBLIC_SITE_URL: "y" }).length, 1);
 eq("extract links", extractLinks('<a href="/a">x</a><a class="b" href="/b?x=1&amp;y=2#h">y</a><a href="https://e.com">z</a><a href="//cdn">w</a>'), ["/a", "/b?x=1&y=2"]);
 eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/library?a=1</loc><loc>bad</loc>"), ["/", "/library?a=1"]);
-eq("changelog newest first", CHANGELOG[0].version, "12טז");
+eq("changelog newest first", CHANGELOG[0].version, "12יז");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
@@ -526,6 +530,37 @@ eq("global limit under", overGlobalLimit("t1", 1000, 2), false);
 overGlobalLimit("t1", 1001, 2);
 eq("global limit over", overGlobalLimit("t1", 1002, 2), true);
 eq("global limit window", overGlobalLimit("t1", 70_000, 2), false);
+{
+  // הגנות על נקודות הקצה
+  const m = new Map<string, number[]>();
+  for (let i = 0; i < 5; i++) countHit(m, "busy", 1000 + i, 60_000, 3);
+  countHit(m, "a", 2000, 60_000, 3);
+  countHit(m, "busy", 2001, 60_000, 3);
+  for (const k of ["b", "c"]) countHit(m, k, 2002, 60_000, 3);
+  eq("rate map keeps recent caller", countHit(m, "busy", 2003, 60_000, 3), 7);
+  eq("rate map is bounded", m.size, 3);
+  const h = (o: Record<string, string>) => new Headers(o);
+  eq("cross-site post blocked", isCrossSiteWrite("POST", h({ "sec-fetch-site": "cross-site" })), true);
+  eq("same-site subdomain blocked", isCrossSiteWrite("POST", h({ "sec-fetch-site": "same-site" })), true);
+  eq("same-origin post ok", isCrossSiteWrite("POST", h({ "sec-fetch-site": "same-origin" })), false);
+  eq("get never blocked", isCrossSiteWrite("GET", h({ "sec-fetch-site": "cross-site" })), false);
+  eq("origin fallback", [isCrossSiteWrite("DELETE", h({ origin: "https://x.test", host: "y.test" })), isCrossSiteWrite("DELETE", h({ origin: "https://y.test", host: "y.test" }))], [true, false]);
+  eq("scripts without headers ok", isCrossSiteWrite("POST", h({})), false);
+}
+{
+  // כריכות: לכל ספר בתנ״ך ולכל פרשה יש שני גדלים, ובמשקל סביר
+  const dir = path.join(process.cwd(), "public", "covers");
+  const kb = (f: string) => (fs.existsSync(path.join(dir, f)) ? fs.statSync(path.join(dir, f)).size / 1024 : Infinity);
+  const tanakh = BOOKS.filter((b) => b.corpus === "TANAKH");
+  eq("cover for every tanakh book", tanakh.filter((b) => !coverOf(b.en)).map((b) => b.en), []);
+  eq("cover codes unique", new Set(tanakh.map((b) => coverOf(b.en)?.code)).size, 39);
+  const idx = JSON.parse(fs.readFileSync(path.join(process.cwd(), "content", "library", "index.json"), "utf8")) as { sections: { books: { code: string; cover: string; parashot?: { id: string; cover: string }[] }[] }[] };
+  const files = idx.sections.flatMap((s) => s.books.flatMap((b) => [b.cover, ...(b.parashot ?? []).map((p) => p.cover)])).map((c) => c.replace("/covers/", ""));
+  eq("covers count", files.length, 93);
+  eq("covers exist and are light", files.filter((f) => kb(f) > 260 || kb(smallCover(f)) > 70), []);
+  eq("small cover path", [smallCover("/covers/book-gn.webp"), smallCover("/covers/gn-noach-s.webp")], ["/covers/book-gn-s.webp", "/covers/gn-noach-s.webp"]);
+  eq("no cover art outside tanakh", coverOf("Berakhot"), null);
+}
 eq("range ref", [parseHebrewRef("בראשית א-ג")?.urlRef, parseHebrewRef("בראשית א-ג")?.rangeEnd], ["Genesis.1", 3]);
 eq("range spaced", parseHebrewRef("שמות כ - כב")?.rangeEnd, 22);
 eq("range reversed ignored", parseHebrewRef("בראשית ג-א")?.rangeEnd, undefined);

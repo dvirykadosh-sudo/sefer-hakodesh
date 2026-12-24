@@ -11,10 +11,14 @@ export default function ContinueReading({ compact = false }: { compact?: boolean
   return (
     <section className="mt-6" aria-label="המשך קריאה וסימניות" data-continue-reading>
       {last && (
-        <Link href={`/sifrei/${last.code}/${last.unit}`} className="press block rounded-2xl border border-accent bg-accent-soft px-5 py-4 transition">
+        <Link href={`/sifrei/${last.code}/${last.unit}`} className="press flex items-center gap-4 rounded-2xl border border-accent bg-accent-soft px-5 py-4 transition">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/covers/book-${last.code}-s.webp`} alt="" width={52} height={73} className="shrink-0 rounded-sm shadow-lg" />
+          <span className="min-w-0">
           <span className="text-xs font-semibold text-muted">המשך קריאה</span>
           <span className="block font-serif text-2xl font-bold text-accent">{last.bookHe} — {last.title}</span>
           {pct ? <span className="text-sm text-muted">נעצרת ב-{pct}%</span> : null}
+          </span>
         </Link>
       )}
       {!compact && marks.length > 0 && (

@@ -7,7 +7,7 @@ export function envWarnings(env: Record<string, string | undefined>): string[] {
   const prod = env.NODE_ENV === "production";
   if (!env.DATABASE_URL) out.push("DATABASE_URL חסר — ראו ‎.env.example");
   if (prod && !env.ADMIN_PASSWORD) out.push("ADMIN_PASSWORD חסר — ממשק העורך (/admin) חסום בייצור");
-  if (prod && env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length < 8) out.push("ADMIN_PASSWORD קצר מ-8 תווים");
+  if (prod && env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length < 12) out.push("ADMIN_PASSWORD קצר מ-12 תווים");
   if (prod && !env.NEXT_PUBLIC_SITE_URL && !env.VERCEL_URL) out.push("NEXT_PUBLIC_SITE_URL חסר — מפת האתר וקישורי שיתוף ישתמשו בכתובת ברירת מחדל");
   if (env.MAINTENANCE_MODE === "1") out.push("MAINTENANCE_MODE=1 — האתר מציג דף תחזוקה");
   return out;

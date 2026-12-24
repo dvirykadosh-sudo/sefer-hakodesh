@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { smallCover } from "@/lib/covers";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DailyUnit from "@/components/sifrei/DailyUnit";
@@ -9,25 +10,13 @@ import Dedication from "@/components/sifrei/Dedication";
 import { getIndex } from "@/lib/sifrei";
 import { bookMeta, essayHref, getEssays, unitTitle } from "@/lib/sifrei-enrich";
 import { itemOfDay } from "@/lib/extras";
-import { getDailyLearning } from "@/lib/sefaria";
+import { weekParasha } from "@/lib/week-parasha";
 
 export const metadata: Metadata = {
   title: "ספרי הקודש: כל התנ״ך בעיון",
   description: "ספרי עיון על כל התנ״ך: פתיחה, מאמרים על פי חז״ל והמפרשים, ״המסר״ וסיכום לכל פרק; חומשי התורה לפי פרשות.",
 };
 export const dynamic = "force-dynamic";
-
-/** פרשת השבוע מתוך הלוח של Sefaria, אם יש לה דף בספרים */
-async function weekParasha() {
-  try {
-    const d = await Promise.race([getDailyLearning(), new Promise<null>((r) => setTimeout(() => r(null), 2500))]);
-    const he = d?.items.find((i) => i.titleEn === "Parashat Hashavua")?.displayHe ?? "";
-    for (const b of getIndex()?.sections[0]?.books ?? []) for (const p of b.parashot ?? []) if (new RegExp(`(^|[^א-ת])${p.he.replace(/[-־ ]/g, ".")}([^א-ת]|$)`).test(he.replace(/[־-]/g, " "))) return { code: b.code, he: b.he, p };
-  } catch {
-    /* אין רשת: הדף מוצג בלי פרשת השבוע */
-  }
-  return null;
-}
 
 export default async function SifreiPage() {
   const idx = getIndex();
@@ -68,7 +57,7 @@ export default async function SifreiPage() {
             <Link href={`/sifrei/${week.code}/${week.p.id}`} className="group flex gap-4" data-week-parasha>
               {week.p.cover && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={week.p.cover} alt="" width={96} height={136} className="h-34 w-24 rounded-sm object-cover" />
+                <img src={smallCover(week.p.cover)} alt="" width={128} height={192} className="h-48 w-32 rounded-sm object-cover shadow-xl" />
               )}
               <span>
                 <span className="text-sm text-muted">פרשת השבוע</span>
@@ -97,7 +86,7 @@ export default async function SifreiPage() {
             ))}
           </ul>
           <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-semibold text-accent">
-            {[["/sifrei/essays", "מפתח כל המאמרים"], ["/sifrei/mefarshim", "מפתח המפרשים"], ["/sifrei/msarim", "המסרים של כל התנ״ך"], ["/sifrei/marks", "הסימונים וההערות שלי"], ["/sifrei/pdf", "הורדת הספרים כ-PDF"], ["/sifrei/random", "פרק אקראי"]].map(([href, t]) => (
+            {[["/library/covers", "קיר הכריכות"], ["/sifrei/essays", "מפתח כל המאמרים"], ["/sifrei/mefarshim", "מפתח המפרשים"], ["/sifrei/msarim", "המסרים של כל התנ״ך"], ["/sifrei/marks", "הסימונים וההערות שלי"], ["/sifrei/pdf", "הורדת הספרים כ-PDF"], ["/sifrei/random", "פרק אקראי"]].map(([href, t]) => (
               <li key={href}><Link href={href} prefetch={false} className="inline-block py-2 underline-offset-4 hover:underline">{t}</Link></li>
             ))}
           </ul>
@@ -112,7 +101,7 @@ export default async function SifreiPage() {
                   <Link href={`/sifrei/${b.code}`} className="cov group block">
                     {b.cover ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={b.cover} alt="" width={520} height={735} loading="lazy" />
+                      <img src={smallCover(b.cover)} alt="" width={520} height={735} loading="lazy" />
                     ) : (
                       <span className="grid aspect-[520/735] place-items-center bg-surface-2 font-serif text-3xl font-bold">{b.he}</span>
                     )}

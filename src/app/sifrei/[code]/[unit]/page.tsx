@@ -1,5 +1,8 @@
 import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
+import CoverZoom from "@/components/ui/CoverZoom";
+import { smallCover } from "@/lib/covers";
+import { ogImage } from "@/lib/og";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -27,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = resolve(code, unit);
   if (!r) return { title: "לא נמצא" };
   const es = unitEssays(code, unit).slice(0, 3).map((e) => e.t).join("; ");
-  return { title: `${r.b.he}, ${r.list[r.i].title}`, description: `${r.list[r.i].title} בספר ${r.b.he}: ${es || "פתיחה, מאמרים והמסר"}.` };
+  return { openGraph: { title: `${r.b.he}, ${r.list[r.i].title}`, type: "article", images: [ogImage(`cov-${code}-${unit}`, `cov-${code}`)] }, title: `${r.b.he}, ${r.list[r.i].title}`, description: `${r.list[r.i].title} בספר ${r.b.he}: ${es || "פתיחה, מאמרים והמסר"}.` };
 }
 
 const PART = { a: " (תחילתו)", b: " (המשכו)", full: "" } as const;
@@ -63,6 +66,14 @@ export default async function SifrUnitPage({ params }: Props) {
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {cover && <img src={cover} alt="" className="ur-print" />}
+      {parasha && cover && (
+        <div className="sifrei-noprint mx-auto mb-8 mt-2 w-48 sm:w-60" data-parasha-cover>
+          <CoverZoom src={cover} he={`פרשת ${parasha.he}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover} srcSet={`${smallCover(cover)} 320w, ${cover} 720w`} sizes="240px" alt="" width={720} height={1080} fetchPriority="high" className="rounded shadow-2xl" />
+          </CoverZoom>
+        </div>
+      )}
       <header className="ur-head">
         <div className="atz" aria-hidden><i /><i /></div>
         <div className="atz-sheet">

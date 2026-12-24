@@ -16,6 +16,7 @@ import { positionColor } from "@/lib/disputes";
 import { studyHref } from "@/lib/refs";
 import { siteUrl } from "@/lib/site";
 import { ogImage } from "@/lib/og";
+import MiniCover from "@/components/ui/MiniCover";
 
 const HISTORY_LABEL: Record<string, string> = { create: "נוספה למפה", edit: "נערכה", approve: "הצעה שאושרה", restore: "שוחזרה" };
 
@@ -62,10 +63,15 @@ export default async function DisputePage({ params }: Props) {
             ...(d.createdAt ? { datePublished: d.createdAt } : {}),
           }} />
       <Breadcrumbs items={[{ href: "/disputes", label: "מפת המחלוקות" }, { href: studyHref(d.ref), label: d.heRef }, { label: d.topic }]} />
+      <div className="flex items-start justify-between gap-8">
+      <div className="min-w-0">
       <p className="mt-4 font-semibold text-muted">מחלוקת ב{d.heRef}</p>
       <h1 className="mt-1 text-balance font-serif text-4xl font-bold leading-tight sm:text-5xl">{d.topic}</h1>
       <p className="mt-3 text-xl leading-relaxed">{d.question}</p>
       <p className="mt-2 text-muted">{d.positions.map((p) => p.holders.map((h) => h.nameHe).join(" ו")).join(" מול ")}</p>
+      </div>
+      <MiniCover urlRef={d.ref} className="mt-6 hidden !w-32 sm:block" />
+      </div>
       <p className="mt-4 text-sm" data-verified>
         {d.origin === "SEED" ? (
           <span className="rounded-lg border border-[var(--c-mishnah)] px-2.5 py-0.5 text-[var(--c-mishnah)]" title="כל ציטוט במחלוקת נבדק אות באות מול מראה המקום ב-Sefaria">

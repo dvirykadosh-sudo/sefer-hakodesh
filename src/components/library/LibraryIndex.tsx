@@ -118,6 +118,7 @@ function BookChip({ b, fav, list = false }: { b: Book; fav: boolean; list?: bool
   const total = nStudied ? bookSections(b).length : 0;
   const facts = (
     <span className={list ? "text-sm text-muted" : "mt-3 block text-center text-xs text-muted"}>
+      {!list && <b className="mb-0.5 block font-serif text-base text-ink">{b.he}</b>}
       {bookFact(b)}
       {nDisputes > 0 && <span className="block">{countOf(nDisputes, "מחלוקות")}</span>}
     </span>
@@ -130,7 +131,7 @@ function BookChip({ b, fav, list = false }: { b: Book; fav: boolean; list?: bool
   return (
     <li className="group relative">
       <Link href={`/book/${bookUrlTitle(b)}`} data-book-link className={list ? "flex h-full items-baseline justify-between gap-3 border-b border-line py-2.5 pe-10 hover:text-accent" : "block h-full rounded-lg"}>
-        {list ? <b className="font-serif text-xl">{b.he}</b> : <BookCover he={b.he} corpus={b.corpus} group={b.group} />}
+        {list ? <b className="font-serif text-xl">{b.he}</b> : <BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} />}
         {facts}
         {progress}
       </Link>
@@ -239,6 +240,7 @@ export default function LibraryIndex({
           >
             ספר אקראי
           </button>
+          <Link href="/library/covers" className="press rounded-2xl border border-line px-4 py-2.5 hover:border-accent">קיר הכריכות</Link>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-muted" aria-live="polite">{countOf(list.length, "ספרים")}</p>

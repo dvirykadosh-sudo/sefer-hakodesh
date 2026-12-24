@@ -1,3 +1,4 @@
+import WeekParasha from "@/components/home/WeekParasha";
 import Link from "next/link";
 import { Suspense } from "react";
 import DafYomiCard, { DafYomiSkeleton } from "@/components/DafYomiCard";
@@ -108,6 +109,10 @@ export default async function HomePage() {
           <ContinueReading compact />
         </section>
       )}
+
+      <Suspense fallback={null}>
+        <WeekParasha />
+      </Suspense>
 
       <section aria-labelledby="home-siddur" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">

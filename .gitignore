@@ -16,3 +16,8 @@ backups/
 dist-app/
 .playwright-mcp/
 .cache-tanakh.json
+
+# ציורי המקור של כריכות הפרשות (כ-40MB) נשמרים במחשב בלבד; האתר משתמש ב-public/covers
+/art/parashot/*.jpg
+/art/parashot/*.png
+/art/parashot/*.webp

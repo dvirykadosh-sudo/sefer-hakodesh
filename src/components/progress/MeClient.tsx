@@ -2,6 +2,7 @@
 
 import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
+import BookCover from "@/components/ui/BookCover";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
@@ -379,11 +380,13 @@ export default function MeClient() {
         ) : (
           <>
             {books.length > 0 && (
-              <ul className="mb-3 flex flex-wrap gap-2">
+              <ul className="mb-6 flex flex-wrap gap-x-5 gap-y-6" data-finished-shelf>
                 {books.map(({ book, at }) => (
                   <li key={book.en}>
-                    <Link href={`/siyum?title=${encodeURIComponent(book.he)}&at=${at}`} className="press flex items-center gap-2 rounded-2xl border border-gold bg-surface px-4 py-2 font-semibold shadow-sm">
-                      <Icon name="scroll" /> {book.he} — לתעודה
+                    <Link href={`/siyum?title=${encodeURIComponent(book.he)}&at=${at}`} className="press block w-28 text-center">
+                      <BookCover en={book.en} he={book.he} corpus={book.corpus} group={book.group} />
+                      <span className="mt-3 block font-serif font-bold">{book.he}</span>
+                      <span className="text-sm text-accent">לתעודה</span>
                     </Link>
                   </li>
                 ))}

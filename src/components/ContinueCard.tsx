@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { learningStreak, loadHistory, loadLastPlace, timeAgoHe, type LastPlace } from "@/lib/progress";
+import MiniCover from "@/components/ui/MiniCover";
 import { studyHref } from "@/lib/refs";
 
 const DAY_LETTERS = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
@@ -46,10 +47,13 @@ export default function ContinueCard() {
   if (!last) {
     return (
       <div>
-        <Link href={studyHref("Genesis.1")} className="group block">
+        <Link href={studyHref("Genesis.1")} className="group flex gap-4">
+          <MiniCover urlRef="Genesis.1" />
+          <span className="min-w-0">
           <span className="block text-sm text-muted">המשך מאיפה שעצרת</span>
           <span className="mt-2 block font-serif text-2xl font-bold group-hover:text-accent">להתחיל בבראשית א׳</span>
           <span className="mt-2 block leading-relaxed text-muted">המקום האחרון שתלמדו יישמר כאן, במכשיר הזה בלבד.</span>
+          </span>
         </Link>
         {streakBox}
       </div>
@@ -59,7 +63,9 @@ export default function ContinueCard() {
   const href = studyHref(last.segment ? `${last.urlRef}.${last.segment}` : last.urlRef);
   return (
     <div>
-      <Link href={href} className="group block">
+      <Link href={href} className="group flex gap-4">
+        <MiniCover urlRef={last.urlRef} />
+        <span className="min-w-0">
         <span className="block text-sm text-muted">
           המשך מאיפה שעצרת · {timeAgoHe(last.ts)}
         </span>
@@ -72,6 +78,7 @@ export default function ContinueCard() {
             {last.excerpt}…
           </span>
         )}
+        </span>
       </Link>
       {streakBox}
       {history.length > 1 && (

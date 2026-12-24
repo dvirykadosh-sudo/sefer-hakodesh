@@ -1,5 +1,6 @@
 import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
+import { smallCover } from "@/lib/covers";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getBook, getIndex, getPdfs, pdfLabel } from "@/lib/sifrei";
@@ -28,7 +29,7 @@ export default function PdfIndexPage() {
               return (
                 <li key={bk.code} className="flex items-start gap-5 border-b border-line py-5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {bk.cover && <img src={bk.cover} alt="" width={76} height={108} loading="lazy" className="h-27 w-19 shrink-0 rounded object-cover" />}
+                  {bk.cover && <img src={smallCover(bk.cover)} alt="" width={76} height={108} loading="lazy" className="h-27 w-19 shrink-0 rounded object-cover" />}
                   <div className="min-w-0 flex-1">
                   <h3 className="font-serif text-2xl font-bold"><Link href={`/sifrei/${bk.code}`} className="hover:text-accent">{bk.he}</Link></h3>
                   {vols.length === 0 && <p className="text-sm text-muted">אין קובץ PDF זמין.</p>}

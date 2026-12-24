@@ -1,4 +1,4 @@
-// בונה את ספריית הספרים הכתובים: קורא את ../book (פרקים, שכבות) וכותב content/library/*.json + כריכות ל-public/library/covers.
+// בונה את ספריית הספרים הכתובים: קורא את ../book (פרקים, שכבות) וכותב content/library/*.json + כריכות ל-public/covers.
 // הרצה: node scripts/build-library.mjs   (אין תלות ברשת; sharp מתוך node_modules)
 import fs from "node:fs";
 import path from "node:path";
@@ -6,7 +6,7 @@ import sharp from "sharp";
 
 const BOOK = path.resolve(process.cwd(), "../book");
 const OUT = path.resolve(process.cwd(), "content/library");
-const COV = path.resolve(process.cwd(), "public/library/covers");
+const COV = path.resolve(process.cwd(), "public/covers");
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(COV, { recursive: true });
 
@@ -104,6 +104,8 @@ function toBlocks(lines) {
 const words = (blocks) => blocks.reduce((n, b) => n + b.x.split(/\s+/).length, 0);
 
 async function cover(name, id) {
+  // הכריכות של האתר נבנות ב-scripts/gen-covers.mjs; כאן רק ממלאים כריכה שחסרה
+  if (fs.existsSync(path.join(COV, `${id}.webp`))) return `/covers/${id}.webp`;
   for (const cand of [`covers/${name}.png`, `covers/chumash/${name}.jpg`, `covers/${name}.jpg`]) {
     const src = path.join(BOOK, cand);
     if (fs.existsSync(src)) {
@@ -111,7 +113,7 @@ async function cover(name, id) {
       if (!fs.existsSync(dst) || fs.statSync(dst).mtimeMs < fs.statSync(src).mtimeMs) {
         await sharp(src).resize({ width: 520, height: 735, fit: "cover" }).webp({ quality: 78 }).toFile(dst);
       }
-      return `/library/covers/${id}.webp`;
+      return `/covers/${id}.webp`;
     }
   }
   return null;

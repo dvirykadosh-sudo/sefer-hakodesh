@@ -200,6 +200,36 @@ await check("מאמרים על פסוק: בחירה בטופס", async (p) => {
   await p.getByRole("heading", { level: 1, name: /דברים ו/ }).waitFor();
 });
 
+await check("כריכות אמיתיות: ספרייה, תצוגה מלאה, קיר וטפט", async (p) => {
+  await p.goto(`${BASE}/book/Genesis`);
+  await p.waitForFunction(() => document.querySelector("[data-cover-zoom] img")?.naturalWidth >= 200);
+  await p.locator("[data-cover-zoom]").click();
+  await p.waitForFunction(() => document.querySelector("dialog[open] img")?.naturalWidth === 720);
+  await p.keyboard.press("Escape");
+  await p.goto(`${BASE}/library/covers`);
+  await p.waitForFunction(() => document.querySelectorAll(".cw li").length === 93);
+  await p.getByRole("button", { name: "פרשות השבוע", exact: true }).click();
+  await p.locator(".cw button").nth(1).click();
+  await p.locator('dialog[open] img[alt="כריכת נח"]').waitFor();
+  await p.keyboard.press("ArrowLeft");
+  await p.locator('dialog[open] img[alt="כריכת לך לך"]').waitFor();
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.locator("dialog[open]").getByRole("button", { name: "טפט לטלפון" }).click()]);
+  if (!/wallpaper\.jpg$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
+});
+await check("הגנות: כותרות, בקשה מאתר אחר, גוף גדול", async (p) => {
+  const r = await p.request.get(`${BASE}/`);
+  const h = r.headers();
+  for (const k of ["content-security-policy", "strict-transport-security", "cross-origin-opener-policy", "x-content-type-options", "x-frame-options"]) if (!h[k]) throw new Error(`חסרה הכותרת ${k}`);
+  const x = await p.request.post(`${BASE}/api/lashon`, { headers: { origin: "https://example.com", "sec-fetch-site": "cross-site" }, data: { text: "שלום" } });
+  if (x.status() !== 403) throw new Error(`בקשה מאתר אחר: ${x.status()}`);
+  const ok = await p.request.post(`${BASE}/api/lashon`, { headers: { "sec-fetch-site": "same-origin" }, data: { text: "שלום" } });
+  if (!ok.ok()) throw new Error(`בקשה מהאתר: ${ok.status()}`);
+  const big = await p.request.post(`${BASE}/api/reports`, { data: { text: "א".repeat(200000) } });
+  if (big.status() !== 400) throw new Error(`גוף גדול: ${big.status()}`);
+  const a = await p.request.get(`${BASE}/admin`);
+  if (!/no-store/.test(a.headers()["cache-control"] ?? "")) throw new Error("דף הניהול נשמר במטמון");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

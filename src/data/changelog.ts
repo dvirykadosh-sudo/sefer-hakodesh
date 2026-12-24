@@ -8,6 +8,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "12יז",
+    title: "הכריכות האמיתיות של הספרים",
+    items: [
+      { text: "כל ספרי התנ״ך מופיעים בכריכה המצוירת שלהם, בכל האתר", href: "/library" },
+      { text: "כריכות חדשות לפרשות השבוע, עם ציור לכל פרשה", href: "/sifrei/gn" },
+      { text: "קיר הכריכות: כל הציורים בגודל מלא, להורדה וכטפט לטלפון", href: "/library/covers" },
+      { text: "פרשת השבוע בדף הבית, עם הכריכה ושלושה מאמרים", href: "/" },
+      { text: "לשאר הספרים כריכה באותה משפחה: כתר, עיגול זהב וצבע לכל תחום", href: "/library?corpus=BAVLI" },
+      { text: "שיתוף קישור לספר או לפרשה מציג את הכריכה", href: "/sifrei" },
+      { text: "הכריכות נשמרות במכשיר ומוצגות גם בלי רשת", href: "/offline" },
+      { text: "חיזוק ההגנות של האתר ובדיקות אבטחה קבועות", href: "/about" },
+    ],
+  },
+  {
     version: "12טז",
     title: "עיצוב מחודש לכל הדפים",
     items: [

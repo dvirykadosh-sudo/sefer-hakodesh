@@ -1,5 +1,7 @@
 "use client";
 
+import BookCover from "@/components/ui/BookCover";
+import { findBook } from "@/lib/catalog";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import FamilyCircle from "./FamilyCircle";
@@ -85,8 +87,10 @@ export default function PlansClient() {
             const active = plans.some((p) => p.title === t.title && !planProgress(p, stats).complete);
             return (
               <div key={t.id} className="flex flex-col rounded-2xl border border-line bg-surface p-5" style={{ ["--i" as string]: i }}>
-                <p className="text-3xl text-accent"><Icon name={t.emoji} /></p>
-                <h3 className="mt-2 font-serif text-xl font-bold">{t.title}</h3>
+                <div className="flex items-start gap-4">
+                  <PlanCover books={t.books} emoji={t.emoji} />
+                  <h3 className="font-serif text-2xl font-bold leading-tight">{t.title}</h3>
+                </div>
                 <p className="mt-1 flex-1 text-sm text-muted">{t.description}</p>
                 <p className="mt-2 text-xs text-muted">
                   {units} יחידות · {Math.ceil(units / t.perDay)} ימים
@@ -357,4 +361,11 @@ function PlanCard({ plan, stats }: { plan: Plan; stats: StudyStats }) {
       )}
     </article>
   );
+}
+
+/** כריכת הספר הראשון בתוכנית; בלי ספר מוכר, אייקון */
+function PlanCover({ books, emoji }: { books: string[]; emoji: string }) {
+  const b = findBook(books[0] ?? "");
+  if (!b) return <span className="text-3xl text-accent"><Icon name={emoji} /></span>;
+  return <span aria-hidden className="mini-cover block"><BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} /></span>;
 }

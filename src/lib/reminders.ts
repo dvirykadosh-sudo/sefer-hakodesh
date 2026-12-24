@@ -74,7 +74,7 @@ export function markReminderShown(s: ReminderSettings, now = new Date()): Remind
 export async function showReminder(body: string, url: string): Promise<boolean> {
   reminderStore.set((s) => markReminderShown(s));
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
-  const opts: NotificationOptions = { body, icon: "/icon.svg", badge: "/icon.svg", tag: "sefer-daily", lang: "he", dir: "rtl" };
+  const opts: NotificationOptions = { body, icon: "/icon-192.png", badge: "/icon-192.png", tag: "sefer-daily", lang: "he", dir: "rtl" };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) {

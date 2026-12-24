@@ -1,3 +1,4 @@
+import { coverColor, smallCover } from "@/lib/covers";
 import Link from "next/link";
 import type { IndexBook } from "@/lib/sifrei";
 
@@ -10,12 +11,12 @@ export default function Shelf3D({ sections }: { sections: { id: string; he: stri
           <h2 id={`sh-${s.id}`}>{s.he}</h2>
           <ul>
             {s.books.map((b, i) => (
-              <li key={b.code} style={{ "--w": `${Math.round(38 + Math.min(1, Math.sqrt(b.words / 400000)) * 44)}px`, "--h": `${13.4 + ((i * 7) % 5) * 0.42}rem`, "--tone": `${((i * 5) % 7) * 4 - 12}%` } as React.CSSProperties}>
+              <li key={b.code} style={{ "--w": `${Math.round(38 + Math.min(1, Math.sqrt(b.words / 400000)) * 44)}px`, "--h": `${13.4 + ((i * 7) % 5) * 0.42}rem`, "--sp": coverColor(b.code), "--tone": `${((i * 5) % 7) * 4 - 12}%` } as React.CSSProperties}>
                 <Link href={`/sifrei/${b.code}`} prefetch={false} title={`${b.he}: ${b.parashot ? `${b.parashot.length} פרשות` : `${b.count} פרקים`}`}>
                   <span className="sp-spine"><span>{b.he}</span></span>
                   {b.cover && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={b.cover} alt="" loading="lazy" className="sp-cover" />
+                    <img src={smallCover(b.cover)} alt="" loading="lazy" className="sp-cover" />
                   )}
                   <span className="sp-top" aria-hidden />
                 </Link>

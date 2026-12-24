@@ -4,6 +4,7 @@ import type { AskSection } from "@/lib/ask";
 import { heRefFromUrl, studyHref, toHebrewNumeral } from "@/lib/refs";
 import { sefariaSiteUrl } from "@/lib/text-utils";
 import { posHe } from "@/lib/grammar";
+import MiniCover from "@/components/ui/MiniCover";
 import FullDispute from "./FullDispute";
 
 const studyLink = (urlRef: string, segment?: number | null) => studyHref(segment ? `${urlRef}.${segment}` : urlRef);
@@ -47,7 +48,7 @@ function whyShown(s: AskSection): string {
 
 function Card({ title, icon, children, more }: { title: string; icon: string; children: React.ReactNode; more?: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+    <section className="flow-root rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <h2 className="mb-3 flex items-center gap-2 border-b border-gold/25 pb-2 font-serif text-xl font-bold">
         <Icon name={icon} />
         {title}
@@ -63,6 +64,7 @@ function Section({ s }: { s: AskSection }) {
     case "ref":
       return (
         <Card title={s.segment ? `${s.heRef}, ${s.noun} ${toHebrewNumeral(s.segment, false)}` : s.heRef} icon="📜" more={<Link href={studyLink(s.urlRef, s.segment)}>ללימוד {s.heRef} עם המפרשים ←</Link>}>
+          <MiniCover urlRef={s.urlRef} className="float-end mb-4 ms-5 hidden !w-20 sm:block" />
           <div className="space-y-2">
             {s.segments.map((x) => (
               <p key={x.n} className="text-source sefaria-html text-lg">

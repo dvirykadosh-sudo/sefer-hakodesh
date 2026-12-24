@@ -7,6 +7,8 @@
 const SHELL = "sefer-shell-v1";
 const RUNTIME = "sefer-runtime-v1";
 const PAGES = "sefer-pages";
+const COVERS = "sefer-covers-v1";
+const MAX_COVERS = 160;
 const MAX_RUNTIME = 60;
 const OFFLINE_URL = "/offline";
 
@@ -30,7 +32,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("sefer-") && ![SHELL, RUNTIME, PAGES].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("sefer-") && ![SHELL, RUNTIME, PAGES, COVERS].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -47,6 +49,21 @@ async function cacheFirst(req) {
   const res = await fetch(req);
   if (res.ok || res.type === "opaque") (await caches.open(SHELL)).put(req, res.clone());
   return res;
+}
+
+/** כריכות: מוצגות מיד מהמטמון (גם בלי רשת), ומתעדכנות ברקע לביקור הבא */
+async function cover(req) {
+  const c = await caches.open(COVERS);
+  const hit = await c.match(req);
+  const fresh = fetch(req).then((res) => {
+    if (res.ok) c.put(req, res.clone()).then(() => trim(COVERS, MAX_COVERS));
+    return res;
+  });
+  if (hit) {
+    fresh.catch(() => undefined);
+    return hit;
+  }
+  return fresh;
 }
 
 /** מפתח קבוע לדף: בלי פרמטרים חולפים (room, view) כדי שהעותק השמור יימצא */
@@ -139,6 +156,7 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/fonts/") || url.pathname === "/icon.svg") return event.respondWith(cacheFirst(req));
+  if (url.pathname.startsWith("/covers/")) return event.respondWith(cover(req));
   if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/admin") || url.pathname.startsWith("/api/chavruta")) return;
   if (req.mode === "navigate") return event.respondWith(navigate(req));
   if (READ_API.test(url.pathname)) return event.respondWith(networkThenCache(req));

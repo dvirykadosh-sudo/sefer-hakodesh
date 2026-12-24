@@ -1,5 +1,6 @@
 "use client";
 
+import BookCover from "@/components/ui/BookCover";
 import Icon from "@/components/ui/Icon";
 import { searchGlossary } from "@/data/glossary";
 import { latinBooks } from "@/lib/search-utils";
@@ -156,13 +157,15 @@ export default function SearchExtras({ q }: { q: string }) {
               <li key={b.en}>
                 <Link
                   href={`/book/${bookUrlTitle(b)}`}
-                  className="font-semibold text-accent hover:underline"
+                  className="flex items-center gap-3 font-semibold text-accent hover:underline"
                 >
+                  <span aria-hidden className="mini-cover !w-9"><BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} /></span>
                   {b.he}
-                </Link>{" "}
+
                 <span className="text-xs text-muted">
-                  · {CORPUS_LABELS[b.corpus]}
+                  {CORPUS_LABELS[b.corpus]}
                 </span>
+                </Link>
               </li>
             ))}
           </ul>

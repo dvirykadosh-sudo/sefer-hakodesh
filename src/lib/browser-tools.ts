@@ -281,7 +281,7 @@ export async function renderShareImage(opts: { html: string; heRef: string; subt
   ctx.textAlign = "left";
   ctx.font = `700 30px "Heebo", sans-serif`;
   ctx.fillStyle = t.accent;
-  ctx.fillText("📖 ספר הקודש", 110, H - 100);
+  ctx.fillText("ספר הקודש", 110, H - 100);
   ctx.font = `400 22px "Heebo", sans-serif`;
   ctx.fillStyle = t.ink;
   ctx.globalAlpha = 0.6;
@@ -333,6 +333,8 @@ export interface CertificateInput {
   /** שורה נוספת, למשל "125 עמודים ב-131 ימים" */
   detail?: string;
   design?: CertDesign;
+  /** כריכת הספר, אם יש */
+  cover?: string;
 }
 
 /** תאריך עברי ולועזי, למשל "כ״ו בכסלו תשפ״ז · 6 בדצמבר 2026" */
@@ -368,7 +370,7 @@ export async function renderCertificate(c: CertificateInput): Promise<Blob> {
   const P = CERT_DESIGNS[c.design ?? "parchment"];
   const W = 2000;
   const H = 1414;
-  await Promise.all([document.fonts.load('700 120px "Frank Ruhl Libre"'), document.fonts.load('400 48px "Heebo"')]).catch(() => undefined);
+  await Promise.all([document.fonts.load('700 120px "Frank Ruhl Libre"'), document.fonts.load('400 48px "IBM Plex Sans Hebrew"')]).catch(() => undefined);
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -404,12 +406,12 @@ export async function renderCertificate(c: CertificateInput): Promise<Blob> {
     ctx.fillStyle = color;
     ctx.fillText(text, W / 2, y);
   };
-  center("בס״ד", 170, '400 40px "Heebo", sans-serif', P.soft);
+  center("בס״ד", 170, '400 40px "IBM Plex Sans Hebrew", sans-serif', P.soft);
   ctx.textAlign = "right";
   ctx.textAlign = "center";
   center("תעודת סיום", 330, '700 130px "Frank Ruhl Libre", serif', P.title);
   center("✦  ✦  ✦", 400, '400 40px serif', P.accent);
-  center("בשמחה ובהודיה מאשרים כי", 500, '400 52px "Heebo", sans-serif', P.text);
+  center("בשמחה ובהודיה מאשרים כי", 500, '400 52px "IBM Plex Sans Hebrew", sans-serif', P.text);
   center(c.name || "הלומד/ת", 640, '700 120px "Frank Ruhl Libre", serif', P.name);
   // קו תחת השם
   ctx.strokeStyle = P.accent;
@@ -418,7 +420,7 @@ export async function renderCertificate(c: CertificateInput): Promise<Blob> {
   ctx.moveTo(W / 2 - 420, 680);
   ctx.lineTo(W / 2 + 420, 680);
   ctx.stroke();
-  center("סיים/ה את לימוד", 780, '400 52px "Heebo", sans-serif', P.text);
+  center("סיים/ה את לימוד", 780, '400 52px "IBM Plex Sans Hebrew", sans-serif', P.text);
   // שם החיבור — מקטינים אם ארוך
   let size = 110;
   ctx.font = `700 ${size}px "Frank Ruhl Libre", serif`;
@@ -427,10 +429,26 @@ export async function renderCertificate(c: CertificateInput): Promise<Blob> {
     ctx.font = `700 ${size}px "Frank Ruhl Libre", serif`;
   }
   center(c.title, 910, `700 ${size}px "Frank Ruhl Libre", serif`, P.work);
-  if (c.detail) center(c.detail, 1000, '400 44px "Heebo", sans-serif', P.text);
+  if (c.detail) center(c.detail, 1000, '400 44px "IBM Plex Sans Hebrew", sans-serif', P.text);
+  // כריכת הספר שסיימו משני צידי השם (לספרי התנ״ך)
+  if (c.cover) {
+    const img = new Image();
+    img.src = c.cover;
+    await img.decode().catch(() => undefined);
+    if (img.naturalWidth) {
+      const w = 300;
+      const h = (w * img.naturalHeight) / img.naturalWidth;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,.4)";
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 16;
+      ctx.drawImage(img, W - 150 - w, 170, w, h);
+      ctx.restore();
+    }
+  }
   center(`הדרן עלך ${c.title} והדרך עלן`, 1100, 'italic 400 50px "Frank Ruhl Libre", serif', P.title);
   center(formatDualDate(c.date), 1200, '400 42px "Heebo", sans-serif', P.text);
-  center("📖 ספר הקודש", 1290, '700 36px "Heebo", sans-serif', P.frame);
+  center("ספר הקודש", 1290, '700 36px "Heebo", sans-serif', P.frame);
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("יצירת התעודה נכשלה"))), "image/png"));
 }
 

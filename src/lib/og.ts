@@ -4,7 +4,7 @@ import list from "@/data/og.json";
 export function ogImage(name: string, fallback = "home") {
   const key = name.replace(/[^\w.-]/g, "_");
   const file = (list as string[]).includes(key) ? key : fallback;
-  return { url: `/og/${file}.png`, width: 1200, height: 630 };
+  return { url: `/og/${file}.${file.startsWith("cov-") ? "jpg" : "png"}`, width: 1200, height: 630 };
 }
 
 /** מסכי פתיחה לאייפון ולאייפד: רוחב, גובה (בנקודות) וצפיפות */

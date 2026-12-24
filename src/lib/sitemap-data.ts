@@ -8,7 +8,7 @@ import { getSiddur } from "./siddur";
 import { getBook, getIndex, unitList } from "./sifrei";
 
 export type Entry = [path: string, priority: number];
-const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
+const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/library/covers", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
 
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   main: async () => {

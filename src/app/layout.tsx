@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   description: "תנ״ך, משנה, תלמוד בבלי וירושלמי, תוספתא, מדרש, משנה תורה, שולחן ערוך וספרי מוסר ומחשבה — עם המפרשים הקלאסיים ומפת מחלוקות לפי מפרש.",
   metadataBase: new URL(siteUrl()),
   applicationName: "ספר הקודש",
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-48.png", sizes: "48x48" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "ספר הקודש", statusBarStyle: "black", startupImage: SPLASH },
   openGraph: { siteName: "ספר הקודש", locale: "he_IL", type: "website", images: [ogImage("home")] },
   twitter: { card: "summary_large_image" },

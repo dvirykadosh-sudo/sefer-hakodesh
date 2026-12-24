@@ -24,10 +24,11 @@ const css = `@font-face{font-family:F;src:url(${font("frank-ruhl-libre-hebrew-40
 *{box-sizing:border-box;margin:0}body{direction:rtl;background:#0f1a34;color:#f3ead6;font-family:F,serif}`;
 const card = (title, sub, color, foot) => `<style>${css}body{width:1200px;height:630px;padding:70px 84px;display:flex;flex-direction:column;border-inline-start:22px solid ${color}}
 h1{font-size:${title.length > 26 ? 76 : title.length > 14 ? 96 : 132}px;line-height:1.1;font-weight:700}p{font-family:P;font-size:38px;line-height:1.4;margin-top:26px;color:#d6cdb9}footer{margin-top:auto;font-size:34px;color:${color}}</style><h1>${esc(title)}</h1><p>${esc(sub)}</p><footer>${esc(foot)}</footer>`;
-const logo = fs.readFileSync("public/icon.svg").toString("base64");
+const logo = fs.readFileSync("public/covers/site.webp").toString("base64");
 
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const names = [];
+const b64 = (f) => fs.readFileSync(f).toString("base64");
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 const shot = async (name, html) => {
   await page.setContent(html);
@@ -40,11 +41,22 @@ for (const d of disputes) {
   const who = d.positions.map((p) => p.holders.map((h) => h.nameHe).join(" ו")).join(" / ");
   await shot(`d-${d.ref}.${d.segment}`.replace(/[^\w.-]/g, "_"), card(d.topic, who, "#c9a45c", `${d.heRef} · ספר הקודש`));
 }
+// תמונה לכל ספר ולכל פרשה: הכריכה עצמה ליד השם
+const index = JSON.parse(fs.readFileSync("content/library/index.json", "utf8"));
+for (const s of index.sections) for (const b of s.books) {
+  const items = [[`cov-${b.code}`, `book-${b.code}`, b.he, `${s.he} · ספר עיון על כל הספר`], ...(b.parashot ?? []).map((p) => [`cov-${b.code}-${p.id}`, `${b.code}-${p.id}`, p.he, `פרשת השבוע · ספר ${b.he}`])];
+  for (const [name, file, he, sub] of items) {
+    await page.setContent(`<style>${css}body{width:1200px;height:630px;display:flex;align-items:center;gap:70px;padding:0 80px;background:linear-gradient(115deg,#0b1229,#1c2c57)}img{height:560px;border-radius:5px;box-shadow:-3px 2px 0 #e9dcbb,-7px 5px 0 #7d6a44,-24px 26px 50px #000a}h1{font-size:${he.length > 9 ? 92 : 124}px;line-height:1.05}p{font-family:P;font-size:34px;margin-top:22px;color:#cfd6ea}footer{margin-top:60px;font-size:32px;color:#f2c97c}</style><img src="data:image/webp;base64,${b64(`public/covers/${file}.webp`)}"><div><h1>${esc(he)}</h1><p>${esc(sub)}</p><footer>ספר הקודש</footer></div>`);
+    await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+    await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 80 });
+    names.push(name);
+  }
+}
 fs.writeFileSync("src/data/og.json", JSON.stringify([...new Set(names)]) + "\n");
 const src = fs.readFileSync("src/lib/og.ts", "utf8").match(/SPLASH_SIZES = (\[\[.*?\]\])/)[1];
 for (const [w, h, r] of JSON.parse(src)) {
   const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: r });
-  await p.setContent(`<style>${css}body{height:100vh;display:grid;place-content:center;justify-items:center;gap:22px}img{width:104px}h1{font-size:40px}</style><img src="data:image/svg+xml;base64,${logo}"><h1>ספר הקודש</h1>`);
+  await p.setContent(`<style>${css}body{height:100vh;display:grid;place-content:center;justify-items:center;gap:22px}img{width:190px;border-radius:3px;box-shadow:-2px 2px 0 #e9dcbb,-4px 4px 0 #7d6a44,-14px 18px 34px #000a}h1{font-size:40px}</style><img src="data:image/webp;base64,${logo}"><h1>ספר הקודש</h1>`);
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: `${OUT}/splash-${w}x${h}.png` });
   await p.close();

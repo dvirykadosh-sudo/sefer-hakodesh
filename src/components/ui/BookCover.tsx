@@ -1,20 +1,38 @@
 import type { Corpus } from "@/lib/catalog";
+import { coverOf } from "@/lib/covers";
 
-/** גודל האות לפי המילה הארוכה ואורך השם, כדי שכל שם ייכנס לכריכה */
+/** גודל האות לפי המילה הארוכה ואורך השם, כדי שכל שם ייכנס לעיגול */
 function titleSize(he: string): number {
   const longest = Math.max(...he.split(/[\s־]+/).map((w) => w.length));
-  return Math.min(he.length < 8 ? 19 : he.length < 16 ? 15 : he.length < 26 ? 12.5 : 10.5, 118 / longest);
+  return Math.min(he.length < 8 ? 18 : he.length < 13 ? 13.5 : he.length < 26 ? 11.5 : 9.5, 82 / longest);
 }
 
-/** כריכת ספר בתלת-ממד (CSS בלבד): עור בצבע התחום, מסגרת זהב, שדרה מימין ודפים משמאל. לעיצוב בלבד: השם נקרא מהקישור שמסביב */
-export default function BookCover({ he, corpus, group, label, className = "" }: { he: string; corpus: Corpus; group?: string; label?: string; className?: string }) {
+/**
+ * כריכת ספר בתלת-ממד. לספרי התנ״ך: הכריכה המצוירת שלנו (scripts/gen-covers.mjs). לשאר הספרים: אותה משפחה ב-CSS,
+ * כתר, עיגול זהב ופס תחתון, בצבע התחום. לעיצוב בלבד: השם נקרא מהקישור שמסביב
+ */
+export default function BookCover({ en, he, corpus, group, label, size = "small", thick, className = "" }: { en?: string; he: string; corpus: Corpus; group?: string; label?: string; size?: "small" | "large"; thick?: number; className?: string }) {
+  const art = en ? coverOf(en) : null;
+  const long = he.length > 13;
   return (
-    <span className={`lb ${className}`} data-corpus={corpus} data-group={corpus === "TANAKH" ? group : undefined}>
+    <span className={`lb ${className}`} data-corpus={corpus} data-art={art ? "" : undefined} style={{ ...(art && { ["--lb" as string]: art.color }), ...(thick && { ["--th" as string]: `${thick}px` }) }}>
       <span className="lb-body">
-        <span className="lb-face">
-          <span className="lb-title" style={{ fontSize: `max(.8rem, ${titleSize(he).toFixed(1)}cqi)` }}>{he}</span>
-          {label && <span className="lb-label">{label}</span>}
-        </span>
+        {art ? (
+          <span className="lb-face lb-art">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={size === "large" ? art.large : art.small} srcSet={`${art.small} 300w, ${art.large} 720w`} sizes={size === "large" ? "(min-width: 640px) 260px, 200px" : "150px"} alt="" width={720} height={1016} loading={size === "large" ? "eager" : "lazy"} decoding="async" />
+          </span>
+        ) : (
+          <span className="lb-face">
+            <span className={`lb-ring ${long ? "lb-plate" : ""}`}>
+              <svg viewBox="0 0 60 26" className="lb-crown" aria-hidden>
+                <path d="M8 25 3 7l12 8L30 1l15 14 12-8-5 18z" />
+              </svg>
+              <span className="lb-title" style={{ fontSize: `max(${long ? ".62rem" : ".7rem"}, ${titleSize(he).toFixed(1)}cqi)` }}>{he}</span>
+            </span>
+            <span className="lb-band">{label ?? group}</span>
+          </span>
+        )}
       </span>
     </span>
   );

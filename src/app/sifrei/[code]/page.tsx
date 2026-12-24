@@ -4,6 +4,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import JsonLd from "@/components/ui/JsonLd";
+import { smallCover } from "@/lib/covers";
+import { ogImage } from "@/lib/og";
+import { siteUrl } from "@/lib/site";
+import CoverZoom from "@/components/ui/CoverZoom";
 import Book3D from "@/components/motion/Book3D";
 import VisitedMark from "@/components/sifrei/VisitedMark";
 import BookProgress from "@/components/sifrei/BookProgress";
@@ -18,7 +23,7 @@ type Props = { params: Promise<{ code: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = getBook((await params).code);
   if (!b) return { title: "ספר לא נמצא" };
-  return { title: `ספר ${b.he}`, description: `ספר ${b.he}: ${isTorah(b) ? `${b.parashot.length} פרשות` : `${b.chapters.length} פרקים`} עם פתיחה, מאמרים והמסר לכל יחידה.` };
+  return { openGraph: { title: `ספר ${b.he}`, images: [ogImage(`cov-${b.code}`)] }, title: `ספר ${b.he}`, description: `ספר ${b.he}: ${isTorah(b) ? `${b.parashot.length} פרשות` : `${b.chapters.length} פרקים`} עם פתיחה, מאמרים והמסר לכל יחידה.` };
 }
 
 export default async function SifrBookPage({ params }: Props) {
@@ -36,8 +41,9 @@ export default async function SifrBookPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: b.he }]} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Book", name: `ספר ${b.he}`, inLanguage: "he", url: `${siteUrl()}/sifrei/${b.code}`, ...(b.cover ? { image: `${siteUrl()}${b.cover}` } : {}) }} />
       <header className="mt-6 grid items-center gap-12 md:grid-cols-[auto_1fr]">
-        {b.cover && <Book3D src={b.cover} alt={`כריכת ספר ${b.he}`} />}
+        {b.cover && <CoverZoom src={b.cover} he={`ספר ${b.he}`}><Book3D src={b.cover} alt="" /></CoverZoom>}
         <div className="min-w-0">
           <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>
           {verse && <p className="mt-6 max-w-xl font-serif text-2xl leading-loose">{verse}</p>}
@@ -66,10 +72,10 @@ export default async function SifrBookPage({ params }: Props) {
         <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:grid-cols-4">
           {b.parashot.map((p) => (
             <li key={p.id}>
-              <Link href={`/sifrei/${b.code}/${p.id}`} className="cov group block">
+              <Link href={`/sifrei/${b.code}/${p.id}`} className="cov cov-p group block">
                 {p.cover && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.cover} alt="" width={520} height={735} loading="lazy" />
+                  <img src={smallCover(p.cover)} srcSet={`${smallCover(p.cover)} 320w, ${p.cover} 720w`} sizes="(min-width: 768px) 260px, 45vw" alt="" width={720} height={1080} loading="lazy" />
                 )}
                 <span className="mt-3 block font-serif text-2xl font-bold group-hover:text-accent">{p.he} <VisitedMark code={b.code} unit={p.id} /></span>
                 <span className="text-sm text-muted">מפרק {hebNum(p.from[0])}, {countOf(essays.filter((e) => e.u === p.id).length, "מאמרים")}</span>
@@ -98,9 +104,15 @@ export default async function SifrBookPage({ params }: Props) {
       )}
       <Dedication />
       <nav aria-label="ספרים סמוכים" className="mt-10 flex justify-between gap-4 font-serif text-xl font-bold">
-        {before ? <Link href={`/sifrei/${before.code}`} className="py-2 hover:text-accent">→ {before.he}</Link> : <span />}
-        {after ? <Link href={`/sifrei/${after.code}`} className="py-2 hover:text-accent">{after.he} ←</Link> : <span />}
+        {before ? <Link href={`/sifrei/${before.code}`} className="flex items-center gap-4 py-2 hover:text-accent"><NearCover code={before.code} />→ {before.he}</Link> : <span />}
+        {after ? <Link href={`/sifrei/${after.code}`} className="flex items-center gap-4 py-2 hover:text-accent">{after.he} ←<NearCover code={after.code} /></Link> : <span />}
       </nav>
     </main>
   );
+}
+
+/** הכריכה הקטנה של הספר הקודם או הבא */
+function NearCover({ code }: { code: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/covers/book-${code}-s.webp`} alt="" width={56} height={79} loading="lazy" className="rounded-sm shadow-lg" />;
 }

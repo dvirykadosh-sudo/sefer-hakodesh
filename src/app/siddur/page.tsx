@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import BookCover from "@/components/ui/BookCover";
 import OfflineBookButton from "@/components/pwa/OfflineBookButton";
 import SiddurNow from "@/components/siddur/SiddurNow";
 import { getSiddur } from "@/lib/siddur";
@@ -23,7 +24,10 @@ export default function SiddurPage() {
     <main className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ label: "סידור עדות המזרח" }]} />
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h1 className="font-serif text-6xl font-bold sm:text-7xl">סידור עדות המזרח</h1>
+        <div className="flex items-center gap-6">
+          <BookCover en="SIDDUR" he="סידור עדות המזרח" corpus="MACHSHAVA" group="תפילה וברכות" size="large" className="!w-28 shrink-0 sm:!w-40" />
+          <h1 className="font-serif text-5xl font-bold sm:text-7xl">סידור עדות המזרח</h1>
+        </div>
         <form action="/siddur/search" role="search" className="flex w-full gap-2 sm:w-auto">
           <input name="q" type="search" required minLength={2} placeholder="חיפוש בסידור" aria-label="חיפוש בסידור" className="min-h-12 min-w-0 flex-1 rounded-lg border px-4 text-lg" />
           <button className="press rounded-lg bg-accent px-6 font-semibold text-bg">חיפוש</button>

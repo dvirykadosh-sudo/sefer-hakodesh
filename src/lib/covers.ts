@@ -20,7 +20,7 @@ export function sederCover(en: string | undefined, corpus: string, group = ""): 
 
 /** מה כתוב על הכריכה: שם קצר בעיגול, ובפס התחתון התחום והשם המלא */
 export function coverText(he: string, corpus: string, group = ""): { ring: string; top: string; name: string } {
-  const short = he.replace(/^(תוספתא|תנחומא|רמב״ם הלכות|רמב״ם|שולחן ערוך|מכילתא מסכתא) /, "");
+  const short = he === "סידור עדות המזרח" ? "סידור" : he.replace(/^(תוספתא|תנחומא|רמב״ם הלכות|רמב״ם|שולחן ערוך|מכילתא מסכתא|טור|שמירת הלשון|חובות הלבבות) /, "");
   const top = { MISHNAH: "משנה", BAVLI: "תלמוד בבלי", YERUSHALMI: "תלמוד ירושלמי", TOSEFTA: "תוספתא" }[corpus] ?? group.split(" — ").at(-1)!;
   const tractate = ["MISHNAH", "BAVLI", "YERUSHALMI", "TOSEFTA"].includes(corpus) && !he.startsWith("פרקי");
   return { ring: short, top, name: tractate ? `מסכת ${short}` : he.replace(/^רמב״ם /, "") };

@@ -26,6 +26,7 @@ export default function HolidaysPage() {
           </Link></li>
         ))}
       </ul>
+      <p className="mt-10 flex flex-wrap gap-x-8 text-lg"><Link href="/omer" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">ספירת העומר</Link><Link href="/holidays/fasts" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">ימי צום וזיכרון</Link></p>
     </main>
   );
 }

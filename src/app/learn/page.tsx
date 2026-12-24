@@ -24,6 +24,7 @@ export default function LearnPage() {
         <ul className="mt-4 grid gap-x-12 md:grid-cols-2">{AGES.map((a) => <li key={a.id} className="border-b border-line"><Link href={`/alon?g=${a.id}`} className="group block py-5"><b className="font-serif text-2xl group-hover:text-accent">{a.he}</b><span className="mt-1 block text-muted">{a.sub}</span></Link></li>)}</ul>
       </section>
       <p className="mt-10 text-lg"><Link href="/kids" className="text-accent underline underline-offset-4">סיפורי התורה: ספר מצויר לילדים</Link></p>
+      <p className="mt-3 text-lg"><Link href="/gates/gemara" className="text-accent underline underline-offset-4">איך לומדים דף גמרא</Link></p>
       <p className="mt-3 text-lg"><Link href="/bar-mitzvah" className="text-accent underline underline-offset-4">הכנה לבר ולבת מצווה</Link></p>
       <p className="mt-3 text-lg"><Link href="/stories" className="text-accent underline underline-offset-4">סיפור והלכה: מה למדו חכמים מסיפורי התנ״ך</Link></p>
       <p className="mt-3 text-lg"><Link href="/gates" className="text-accent underline underline-offset-4">שערי לימוד: פסוק לכל מצב, מלכים ונביאים, נשות התנ״ך ועוד</Link></p>

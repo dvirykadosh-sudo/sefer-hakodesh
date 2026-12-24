@@ -371,6 +371,19 @@ await check("שבת, חגים, מבחן ולוח שנה", async (p) => {
   if ((await p.locator("[data-year] tbody tr").count()) < 58) throw new Error("הלוח חסר");
 });
 
+await check("ציר הזמן, עומר, צומות ותהילים לפי שם", async (p) => {
+  await p.goto(`${BASE}/timeline`);
+  if ((await p.locator(".tl li").count()) < 30) throw new Error("ציר הזמן חסר");
+  await p.goto(`${BASE}/omer`);
+  if ((await p.locator("[data-omer] li").count()) !== 49) throw new Error("חסרים ימים בעומר");
+  await p.goto(`${BASE}/holidays/fasts`);
+  if ((await p.locator("[data-fasts] > li").count()) !== 5) throw new Error("חסר צום");
+  await p.goto(`${BASE}/tehillim`);
+  await p.getByLabel("לעילוי נשמה").check();
+  await p.locator("[data-name]").fill("רם");
+  if ((await p.locator("[data-psalm] .text-source p").count()) !== 48) throw new Error("מספר הפסוקים שגוי");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

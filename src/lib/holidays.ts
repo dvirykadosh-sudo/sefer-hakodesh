@@ -35,3 +35,28 @@ export function nextHoliday(id: string, fromIso: string): Date {
 }
 export const daysTo = (day: Date, fromIso: string) => Math.round((utc(isoOf(day)).getTime() - utc(fromIso).getTime()) / 86_400_000);
 export const inDays = (n: number) => (n === 0 ? "היום" : n === 1 ? "מחר" : n === 2 ? "בעוד יומיים" : `בעוד ${n} ימים`);
+
+/** צומות. כשהם חלים בשבת הם נדחים ליום ראשון, ותענית אסתר מוקדמת ליום חמישי */
+export const FASTS = [
+  { id: "gedaliah", he: "צום גדליה", m: "Tish", d: 3, src: ["II_Kings.25.25", "Zechariah.8.19"], x: "גדליה בן אחיקם הנהיג את מי שנשארו בארץ אחרי החורבן, ונרצח בידי יהודי. אז נגמרה גם השארית.", q: "איך מחלוקת בתוך העם יכולה להזיק יותר מאויב מבחוץ?" },
+  { id: "tevet", he: "עשרה בטבת", m: "Tevet", d: 10, src: ["II_Kings.25.1", "Zechariah.8.19"], x: "ביום הזה התחיל המצור של נבוכדנצר על ירושלים. עוד לא נפלה חומה, אבל הסוף התחיל.", q: "איך מזהים בעיה כשהיא עוד קטנה?" },
+  { id: "esther", he: "תענית אסתר", m: "Adar", d: 13, src: ["Esther.4.16", "Esther.9.1"], x: "זכר לצום של העם בימי מרדכי ואסתר. למחרת חוגגים.", q: "למה אסתר ביקשה שכולם יצומו יחד איתה?" },
+  { id: "tamuz", he: "שבעה עשר בתמוז", m: "Tam", d: 17, src: ["Mishnah_Taanit.4.6", "Zechariah.8.19"], x: "נשתברו הלוחות והובקעה העיר. מכאן מתחילים שלושת השבועות עד תשעה באב.", q: "מה אפשר לתקן בשלושה שבועות?" },
+  { id: "av", he: "תשעה באב", m: "Av", d: 9, src: ["Mishnah_Taanit.4.6", "Lamentations.1.1"], x: "חורבן שני המקדשים. זהו צום מלא, מערב עד ערב.", q: "על מה אנחנו מתאבלים היום?" },
+];
+export function nextFast(id: string, fromIso: string): Date {
+  if (id === "av") return nextHoliday("tisha-beav", fromIso);
+  const f = FASTS.find((x) => x.id === id)!, from = utc(fromIso), y = hdate(from).y;
+  for (const year of [y, y + 1]) {
+    const start = roshHashana(year);
+    for (let i = 0; i < 385; i++) {
+      const h = hdate(plus(start, i));
+      if (h.d !== f.d || !(f.m === "Adar" ? h.m === (isLeap(year) ? "Adar II" : "Adar") : h.m.startsWith(f.m))) continue;
+      let day = plus(start, i);
+      if (day.getUTCDay() === 6) day = plus(day, id === "esther" ? -2 : 1);
+      if (day >= from) return day;
+      break;
+    }
+  }
+  throw new Error(`no date: ${id}`);
+}

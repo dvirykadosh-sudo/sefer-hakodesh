@@ -482,6 +482,25 @@ await check("ממיר מידות, מבחן עם שעון ורשימת הכנות
   await p.locator("[data-checklist]").getByText("סומנו 1 מתוך 10").waitFor();
 });
 
+await check("שפות, מפות, חכמים, אזכרה ותעודות", async (p) => {
+  await p.goto(`${BASE}/world/fr`);
+  await p.locator('main[lang="fr"][dir="ltr"] [data-world-all] li').nth(53).waitFor();
+  await p.goto(`${BASE}/maps/exodus`);
+  await p.locator(".map svg a").nth(5).click();
+  await p.locator("#p6:target").waitFor();
+  await p.goto(`${BASE}/sages`);
+  await p.locator("[data-sages] input").fill("בני ברק");
+  await p.locator("[data-sages] h3").getByText("רבי עקיבא").waitFor();
+  await p.goto(`${BASE}/remembrance`);
+  await p.locator("[data-name]").fill("אברהם בן שרה");
+  await p.locator("[data-died]").fill("2020-01-01");
+  await p.locator("[data-yahrzeit] li").nth(4).waitFor();
+  await p.locator("[data-remember]").getByText("אברהם בן שרה").first().waitFor();
+  await p.goto(`${BASE}/teach/certificate`);
+  await p.locator("[data-names]").fill("דוד\nשרה\nיוסף");
+  await p.locator("[data-certs] article").nth(2).waitFor();
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

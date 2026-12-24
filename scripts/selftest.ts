@@ -53,6 +53,13 @@ import { shareOut } from "../src/lib/siyum-share";
 import { reviewPlan } from "../src/lib/review-plan";
 import { bingo, choices } from "../src/lib/quiz-build";
 import { measure } from "../src/lib/measures";
+import { ALL_MAPS, drawMap } from "../src/lib/maps";
+import { GATE_ART } from "../src/data/gate-art";
+import GATE_LIST from "../src/data/gates.json";
+import SAGE_LIST from "../src/data/sages-list.json";
+import { readVerse } from "../src/lib/teamim";
+import { yahrzeits } from "../src/lib/yahrzeit";
+const MELACHOT = GATE_LIST.find((g) => g.id === "melachot")!.parts.flatMap((p) => p.items.map((i) => i.t));
 import OMER from "../src/data/omer.json";
 import PS119 from "../src/data/ps119.json";
 import { nextFast, nextHoliday as holidayDate } from "../src/lib/holidays";
@@ -371,6 +378,12 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
     eq("bingo", [bingo(["a", "b"], 2, "x").length, bingo(Array.from({ length: 20 }, (_, i) => String(i)), 3, "x").map((b) => new Set(b).size)], [0, [16, 16, 16]]);
   }
   eq("measures", [measure("length", 1, 24, 0), measure("length", 1, 48_000, 0), measure("length", 1, 24, 1), measure("volume", 1, 1.5, 0), measure("volume", 40, 144, 0)], ["48 ס״מ", "960 מטר", "57.6 ס״מ", "86.4 סמ״ק", "332 ליטר"]);
+  eq("world: 4 languages", ["en", "fr", "es", "ru"].map((l) => { const d = JSON.parse(fs.readFileSync(`src/data/world/${l}.json`, "utf8")); return [d.parashot.length, d.bless.length, d.verses.length, d.city.length]; }), Array(4).fill([54, 8, 6, 10]));
+  eq("maps: every label inside", ALL_MAPS.flatMap((m) => { const d = drawMap(m); if (d.marks.length !== m.p.length) return [m.id]; return d.marks.filter((k) => k.x < 0 || k.y < 0 || k.x > d.w || k.y > d.h).map((k) => k.t); }), []);
+  eq("drawings: 39 melachot", MELACHOT.filter((t) => !GATE_ART[t]), []);
+  eq("sages", [SAGE_LIST.length, new Set(SAGE_LIST.map((s) => s[0])).size], [81, 81]);
+  eq("teamim", readVerse("בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃").map((x) => x.t?.a), ["טיפחא", "מונח", "אתנחתא", "מרכא", "טיפחא", "מרכא", "סוף פסוק"]);
+  eq("yahrzeit", [yahrzeits("2020-01-01", false, "2026-01-01", 2).days.length, yahrzeits("2020-01-01", false, "2026-01-01", 1).ask, yahrzeits("2022-03-10", false, "2026-01-01", 1).ask], [2, false, true]);
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }

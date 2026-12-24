@@ -7,6 +7,7 @@ import PickQuiz from "@/components/school/PickQuiz";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
+import { gateSvg } from "@/data/gate-art";
 import { GATES, getGate, itemHref, itemRef } from "@/lib/gates";
 
 type Props = { params: Promise<{ id: string }> };
@@ -27,6 +28,8 @@ export default async function GatePage({ params }: Props) {
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{g.intro}</p>
       <Listen target={`[data-gate="${g.id}"]`} />
       {g.src && <p className="mt-4"><Link href={studyHref(g.src)} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">המקור: {heRefFromUrl(g.src)}</Link></p>}
+      {(g.id === "melachot" || g.id === "mishkan") && <p className="no-print mt-2"><Link href={`/gates/${g.id}/color`} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">הציורים כדפי צביעה להדפסה</Link></p>}
+      {g.id === "places" && <p className="no-print mt-2"><Link href="/maps" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">מפות התנ״ך</Link></p>}
       {g.id === "measures" && <MeasureTool />}
       <nav aria-label="חלקי השער" className="no-print mt-8 flex flex-wrap gap-x-6">
         {g.parts.map((p, i) => <a key={p.h} href={`#g${i}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{p.h}</a>)}
@@ -36,7 +39,8 @@ export default async function GatePage({ params }: Props) {
           <h2 id={`gh${i}`} className="font-serif text-3xl font-bold sm:text-4xl">{p.h}</h2>
           <ul className="mt-2">
             {p.items.map((it, j) => (
-              <li key={it.t} id={`g${i}-${j}`} className="scroll-mt-24 break-inside-avoid border-b border-line py-7">
+              <li key={it.t} id={`g${i}-${j}`} className="scroll-mt-24 flow-root break-inside-avoid border-b border-line py-7">
+                {(g.id === "melachot" || g.id === "mishkan") && gateSvg(it.t) && <div className="gate-art float-end mb-2 ms-5 w-28 sm:w-40"><div dangerouslySetInnerHTML={{ __html: gateSvg(it.t) }} /></div>}
                 <h3 className="font-serif text-2xl font-bold">{it.t}</h3>
                 {it.v && <blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote>}
                 <p className="mt-2 text-lg leading-relaxed">{it.x}</p>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RecordBox from "@/components/school/RecordBox";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -39,6 +40,7 @@ export default async function ServicePage({ params }: Props) {
       <SiddurReader id={g.id} he={g.he} parts={parts.map(({ p, start }) => ({ id: p.id, he: p.he, b: start }))} prev={all[at - 1] && { href: `/siddur/${all[at - 1].id}`, he: all[at - 1].he }} next={all[at + 1] && { href: `/siddur/${all[at + 1].id}`, he: all[at + 1].he }}>
         {parts.map(({ p, start, segs }) => <PrayerPart key={p.id} id={p.id} he={p.he} start={start} segs={segs} />)}
       </SiddurReader>
+      <div className="sd-outside no-print"><RecordBox id={`siddur:${g.id}`} title="תרגול קריאה בסידור" text="הקליטו ביום חול קטע מהתפילה כדי לתרגל קריאה מדויקת." /></div>
       <nav aria-label="תפילות סמוכות" className="sd-outside no-print mt-20 flex justify-between gap-4 border-t border-line pt-6 font-serif text-xl font-bold">
         {all[at - 1] ? <Link href={`/siddur/${all[at - 1].id}`} className="py-2 hover:text-accent">→ {all[at - 1].he}</Link> : <span />}
         {all[at + 1] ? <Link href={`/siddur/${all[at + 1].id}`} className="py-2 hover:text-accent">{all[at + 1].he} ←</Link> : <span />}

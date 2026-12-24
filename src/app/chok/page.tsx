@@ -29,6 +29,8 @@ function Day({ d, n, mark }: { d: ChokDay; n: number; mark: string }) {
       {parts.map(([k, he, x]) => { const r = refOf(x!); return <section key={k} className={sec} data-part={k}><h3 className={h3}>{he}</h3><Link href={r.href} prefetch={false} className={A}>{r.he}</Link><div className="text-source mt-1"><Verses x={x!} /></div><ChokMark id={`${mark}:${n}:${k}`} label={`למדתי ${he.split(",")[0]}`} /></section>; })}
       {d.mish && <section className={sec} data-part="mish"><h3 className={h3}>משנה</h3><Link href={`/study/Mishnah_${d.mish.t}.${d.mish.c}`} prefetch={false} className={A}>{d.mish.he}, פרק {toHebrewNumeral(d.mish.c)}</Link><div className="text-source mt-1">{d.mish.v.map((t, i) => <p key={i} className="mt-3"><b className="text-base text-accent">{toHebrewNumeral(i + 1, false)}. </b>{t}</p>)}</div><ChokMark id={`${mark}:${n}:mish`} label="למדתי משנה" /></section>}
       {!d.mish && n !== 5 && <section className={sec}><h3 className={h3}>משנה</h3><p className="mt-2 text-lg">לא מצאנו מקור ברור לפרק של היום. אפשר ללמוד אותו מהספר המודפס.</p></section>}
+      {n < 5 && !d.nevi?.v.length && <section className={sec}><h3 className={h3}>נביאים</h3><p className="mt-2 text-lg">הספר שממנו לומדים השבוע הסתיים, ולא מצאנו מקור למה שלומדים היום.</p></section>}
+      {d.ram && <section className={sec}><h3 className={h3}>הלכה מהרמב״ם</h3><Link href={`/study/Mishneh_Torah,_${d.ram[1]}.${d.ram[2]}.${d.ram[3]}`} prefetch={false} className={`${A} text-lg`}>הלכות {d.ram[0]}, פרק {toHebrewNumeral(d.ram[2])}, הלכה {toHebrewNumeral(d.ram[3])}{d.ram[4] > d.ram[3] ? ` עד ${toHebrewNumeral(d.ram[4])}` : ""}</Link></section>}
       {(d.gem || d.zoh) && <section className={sec}><h3 className={h3}>גמרא וזוהר</h3>{d.gem && <p className="mt-2 text-lg">גמרא: מסכת {d.gem[0]}, דף {d.gem[1]}</p>}{d.zoh && <p className="mt-1 text-lg">זוהר: חלק {d.zoh[0]}, דף {d.zoh[1]}</p>}</section>}
     </>
   );
@@ -60,7 +62,7 @@ export default async function ChokPage({ searchParams }: { searchParams: Promise
       <section className="no-print mt-14 border-t border-line pt-8 text-lg leading-loose"><h2 className="font-serif text-3xl font-bold">מאיפה הסדר</h2>
         <p className="mt-3">מניין הפסוקים מובא ב<Link href="/study/Sha'ar_HaMitzvot,_Vaetchanan.1" prefetch={false} className="text-accent underline underline-offset-4">שער המצוות, פרשת ואתחנן</Link>: שישה פסוקים ביום ראשון, ארבעה בשני, חמישה בשלישי, שישה ברביעי וחמישה בחמישי. בליל שישי לומדים עוד עשרים ושישה פסוקים מהתורה. שם כתוב לקרוא כל פסוק פעמיים, ופעם אחת תרגום.</p>
         <p className="mt-3">את המקומות בנביאים, בכתובים ובמשנה חישבנו לפי הכלל שבסדר המודפס, והשווינו לימים שתועדו ב<a href="https://he.wikisource.org/wiki/חק_לישראל" target="_blank" rel="noreferrer" className="text-accent underline underline-offset-4">ויקיטקסט</a> בשמונה פרשות. בשאר הפרשות ייתכנו הבדלים מהספר המודפס.</p>
-        <p className="mt-3">בחק המודפס יש גם גמרא, זוהר, הלכה ומוסר לכל יום. גמרא וזוהר מוצגים כאן רק בימים שמצאנו להם מקור. להלכה אפשר ללמוד את <Link href="/halacha" className="text-accent underline underline-offset-4">ההלכה היומית</Link>.</p>
+        <p className="mt-3">בחק המודפס יש גם גמרא, זוהר, הלכה ומוסר לכל יום. גמרא, זוהר ורמב״ם מוצגים כאן רק בימים שמצאנו להם מקור. להלכה אפשר ללמוד את <Link href="/halacha" className="text-accent underline underline-offset-4">ההלכה היומית</Link>.</p>
         <p className="mt-3 text-base text-muted">נוסח התנ״ך: מקרא על פי המסורה, CC BY-SA. נוסח המשנה: תורת אמת 357, CC BY-NC. שניהם מתוך Sefaria.</p></section>
     </main>
   );

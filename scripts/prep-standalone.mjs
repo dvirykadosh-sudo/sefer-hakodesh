@@ -49,7 +49,7 @@ rmSync(pubDst, { recursive: true, force: true });
 cpSync(pubSrc, pubDst, { recursive: true, filter: (f) => path.relative(pubSrc, f) !== "pdf" });
 
 // הטקסטים שנקראים מהדיסק בזמן ריצה: ספרי הקודש, הסידור והמחזור, הספרים השמורים והמילון
-for (const dir of ["library", "siddur", "texts", "comments", "lashon"]) {
+for (const dir of ["library", "siddur", "texts", "comments", "lashon", "chok"]) {
   const from = path.join(root, "content", dir);
   if (existsSync(from)) cpSync(from, path.join(standalone, "content", dir), { recursive: true });
 }

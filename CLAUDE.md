@@ -143,3 +143,4 @@
 - הדפסה תמיד בצבעי יום (סוף `globals.css`). ב-`header` מודפס הכותרת נעלמת, לכן משתמשים ב-`div`.
 - רשימת הנושאים והמצב: `TOPICS-80.md`.
 - חק לישראל: `content/chok/*.json` נבנה מראש. אין להשלים פרקים חסרים בלי מקור.
+- שפות, מפות וציורים: `src/data/world/*.json`, `src/data/maps.json` (ציור ב-`src/lib/maps.ts`, מסגרת לפי `f`), `src/data/gate-art.ts` (המפתח הוא כותרת הפריט ב-`gates.json`), `src/data/sages-list.json`, `src/data/teamim.json`, `src/data/remembrance.json` (נוסח הסידור המקומי ותורת אמת, CC-BY-NC).

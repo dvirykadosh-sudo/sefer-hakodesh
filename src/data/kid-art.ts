@@ -12,6 +12,8 @@ const cloudAt = (x: number, y: number, s: number, f = W) => p(`M${x - 34 * s} ${
 const leafAt = (x: number, y: number, rot: number, f = L) => e(x, y, 8, 4, f, rot);
 const legs = (xs: number[], y: number, h: number, f: string) => xs.map((x) => r(x, y, 7, h, f, 3)).join("");
 
+export const PEN = { G, B, S, E, L, R, W, N, K, D, Y, O, T, p, c, e, r, dot, times, star, flame };
+
 export const ART: Record<string, string> = {
   sun: times(12, (i) => { const a = (i * Math.PI) / 6; return p(`M${(50 + 30 * Math.cos(a)).toFixed(1)} ${(50 + 30 * Math.sin(a)).toFixed(1)}L${(50 + 43 * Math.cos(a)).toFixed(1)} ${(50 + 43 * Math.sin(a)).toFixed(1)}`); }) + c(50, 50, 24, Y),
   sunrise: times(7, (i) => { const a = Math.PI + (i * Math.PI) / 6; return p(`M${(50 + 32 * Math.cos(a)).toFixed(1)} ${(76 + 32 * Math.sin(a)).toFixed(1)}L${(50 + 46 * Math.cos(a)).toFixed(1)} ${(76 + 46 * Math.sin(a)).toFixed(1)}`); }) + p("M24 76a26 26 0 0 1 52 0Z", O) + p("M4 76H96M14 86H86"),

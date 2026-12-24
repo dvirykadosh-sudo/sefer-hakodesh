@@ -27,6 +27,8 @@ export default function LearnPage() {
       <p className="mt-3 text-lg"><Link href="/teach/practice" className="text-accent underline underline-offset-4">הכנה למבחן</Link></p>
       <p className="mt-3 text-lg"><Link href="/words" className="text-accent underline underline-offset-4">מילון לתלמיד</Link></p>
       <p className="mt-3 text-lg"><Link href="/read" className="text-accent underline underline-offset-4">לומדים לקרוא</Link></p>
+      <p className="mt-3 text-lg"><Link href="/teamim" className="text-accent underline underline-offset-4">טעמי המקרא והקלטה עצמית</Link></p>
+      <p className="mt-3 text-lg"><Link href="/maps" className="text-accent underline underline-offset-4">מפות התנ״ך</Link></p>
       <p className="mt-3 text-lg"><Link href="/notebook" className="text-accent underline underline-offset-4">מחברת התלמיד</Link></p>
       <p className="mt-3 text-lg"><Link href="/shulchan-arukh" className="text-accent underline underline-offset-4">ארון ההלכה לפי נושא</Link></p>
       <p className="mt-3 text-lg"><Link href="/daily" className="text-accent underline underline-offset-4">לימוד לכל זמן ביום</Link></p>

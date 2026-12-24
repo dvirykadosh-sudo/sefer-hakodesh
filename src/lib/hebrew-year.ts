@@ -93,3 +93,22 @@ export function mitzvah(birthIso: string, girl: boolean, evening: boolean) {
   while (shabbat.getUTCDay() !== 6) shabbat = plus(shabbat, 1);
   return { birth: plus(utc(birthIso), evening ? 1 : 0), day, shabbat, parasha: parashaOf(shabbat) };
 }
+
+/** מה מוסיפים היום בתפילה, לפי נוסח עדות המזרח בארץ ישראל. d הוא התאריך העברי של היום */
+export function prayerNotes(h: HDate): string[] {
+  const i = h.m.startsWith("Tish") ? 1 : h.m.startsWith("Hesh") || h.m.startsWith("Mar") ? 2 : h.m.startsWith("Nis") ? 7 : /^(Iy|Siv|Tam|Av|El)/.test(h.m) ? 8 : 3;
+  const rain = (i === 1 && h.d >= 23) || (i > 1 && i < 7) || (i === 7 && h.d <= 14);
+  const out = [rain ? "משיב הרוח ומוריד הגשם" : "מוריד הטל"];
+  out.push((i === 2 && h.d >= 7) || (i > 2 && i < 7) || (i === 7 && h.d <= 14) ? "ברך עלינו" : "ברכנו");
+  if (h.d === 30 || (h.d === 1 && i !== 1)) out.push("יעלה ויבוא, ראש חודש");
+  if (i === 1 && h.d <= 10) out.push("המלך הקדוש, המלך המשפט");
+  if (h.m.startsWith("Kis") && h.d >= 25) out.push("על הנסים, חנוכה");
+  return out;
+}
+
+/** היום בספירה לפי שעות היום: ט״ז בניסן הוא 1. מחוץ לתקופה: 0 או פחות, או יותר מ-49 */
+export function omerDay(iso: string): number | null {
+  const now = utc(iso), h = hdate(now);
+  const back = h.m.startsWith("Nis") && h.d >= 15 ? h.d - 15 : h.m.startsWith("Iyar") ? h.d + 15 : h.m.startsWith("Sivan") && h.d <= 5 ? h.d + 44 : null;
+  return back;
+}

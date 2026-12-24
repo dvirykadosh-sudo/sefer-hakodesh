@@ -47,6 +47,7 @@ import KID_HOLIDAYS from "../src/data/holidays.json";
 import { ART } from "../src/data/kid-art";
 import { FAMILIES, tree } from "../src/lib/families";
 import { MITZVOT } from "../src/lib/mitzvot";
+import { omerDay as omerToday, prayerNotes } from "../src/lib/hebrew-year";
 import OMER from "../src/data/omer.json";
 import PS119 from "../src/data/ps119.json";
 import { nextFast, nextHoliday as holidayDate } from "../src/lib/holidays";
@@ -351,6 +352,8 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("psalm 119 letters", "אבגדהוזחטיכלמנסעפצקרשת".split("").every((c, i) => PS119.slice(i * 8, i * 8 + 8).every((v) => v.replace(/[^א-ת]/g, "")[0] === c)), true);
   eq("fast dates", [isoOf(nextFast("gedaliah", "2026-09-10")), isoOf(nextFast("esther", "2024-03-01")), isoOf(nextFast("tamuz", "2022-07-01"))], ["2026-09-14", "2024-03-21", "2022-07-17"]);
   eq("mitzvot: 613, verses are in the Torah", [MITZVOT.filter((m) => m.k === "p").length, MITZVOT.filter((m) => m.k === "n").length, MITZVOT.every((m) => m.t && !/[.]\S|--/.test(m.t))], [248, 365, true]);
+  eq("prayer notes", [prayerNotes({ y: 5787, m: "Tishri", d: 22 })[0], prayerNotes({ y: 5787, m: "Heshvan", d: 7 })[1], prayerNotes({ y: 5787, m: "Nisan", d: 15 })[1], prayerNotes({ y: 5787, m: "Tevet", d: 1 }).length], ["מוריד הטל", "ברך עלינו", "ברכנו", 3]);
+  eq("omer day", [omerToday("2027-04-22"), omerToday("2027-04-23"), omerToday("2027-06-10"), omerToday("2027-06-11")], [0, 1, 49, null]);
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }

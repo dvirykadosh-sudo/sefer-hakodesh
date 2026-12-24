@@ -396,6 +396,15 @@ await check("תרי״ג, דבר תורה, הילולות ודף לשולחן", a
   if ((await p.locator("[data-table] section").count()) !== 3) throw new Error("חסרה סעודה");
 });
 
+await check("לימוד לכל זמן, הורים וילדים ולוח קיר", async (p) => {
+  await p.goto(`${BASE}/daily`);
+  if ((await p.locator("[data-slot]").count()) !== 3) throw new Error("חסר זמן ביום");
+  await p.goto(`${BASE}/family`);
+  if ((await p.locator("[data-family] > li").count()) !== 4) throw new Error("חסר שלב");
+  await p.goto(`${BASE}/board?c=haifa`);
+  if (!(await p.locator("[data-board]").innerText()).includes("חיפה")) throw new Error("העיר לא נבחרה");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

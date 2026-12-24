@@ -23,6 +23,7 @@ export default function KidsPage() {
           </ul>
         </section>
       ))}
+      <p className="mt-10 text-lg"><Link href="/family" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">לימוד הורים וילדים</Link></p>
     </main>
   );
 }

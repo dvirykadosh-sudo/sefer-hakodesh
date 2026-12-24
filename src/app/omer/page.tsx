@@ -4,20 +4,13 @@ import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import OMER from "@/data/omer.json";
 import { todayIso } from "@/lib/halacha-days";
-import { hdate, plus, utc } from "@/lib/hebrew-year";
+import { omerDay, plus } from "@/lib/hebrew-year";
 import { daysTo, inDays, nextHoliday } from "@/lib/holidays";
 
 export const dynamic = "force-dynamic";
 const description = "ספירת העומר: מה סופרים הערב, לוח של 49 הימים בנוסח עדות המזרח ומידה לכל יום.";
 export const metadata: Metadata = { title: "ספירת העומר", description, openGraph: { title: "ספירת העומר", description } };
 const heb = (s: string) => s.replace(/"/g, "״").replace(/^([א-ת]) /, "$1׳ ");
-
-/** היום בספירה לפי שעות היום: ט״ז בניסן הוא 1. מחוץ לתקופה: 0 או פחות, או יותר מ-49 */
-function omerDay(iso: string): number | null {
-  const now = utc(iso), h = hdate(now);
-  const back = h.m.startsWith("Nis") && h.d >= 15 ? h.d - 15 : h.m.startsWith("Iyar") ? h.d + 15 : h.m.startsWith("Sivan") && h.d <= 5 ? h.d + 44 : null;
-  return back;
-}
 
 export default function OmerPage() {
   const today = todayIso(), n = omerDay(today), pesach = nextHoliday("pesach", today);

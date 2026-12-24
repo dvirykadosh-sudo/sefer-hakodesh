@@ -71,6 +71,7 @@ const MORE_PAGES = [
   { href: "/stories", label: "סיפור והלכה", icon: "book" },
   { href: "/kids", label: "סיפורי התורה לילדים", icon: "book" },
   { href: "/gates", label: "שערי לימוד", icon: "book" },
+  { href: "/daily", label: "לימוד לכל זמן ביום", icon: "clock" },
   { href: "/dvar", label: "דבר תורה מוכן", icon: "book" },
   { href: "/mitzvot", label: "תרי״ג מצוות", icon: "scroll" },
   { href: "/timeline", label: "ציר הזמן", icon: "history" },

@@ -241,6 +241,27 @@ const page = await browser.newPage();
 await page.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font});font-weight:300 900}</style><p style="font:700 40px F">אבג</p><p style="font:500 40px F">אבג</p>`);
 await page.evaluate(() => Promise.all([document.fonts.load("700 40px F", "אבג"), document.fonts.load("500 40px F", "אבג")]));
 let site;
+// "node scripts/gen-covers.mjs volumes": כריכה לכל כרך PDF (חלק, טווח הפרקים), אל art/volumes. משם pdf-volumes.mjs מכניס אותן לקבצים
+if (process.argv[2] === "volumes") {
+  fs.mkdirSync("art/volumes", { recursive: true });
+  const ART = { "melachim-1": "ma", "melachim-2": "ma", "melachim-3": "mb", "melachim-4": "mb", "divrei-hayamim-1": "ca", "divrei-hayamim-2": "cb", "divrei-hayamim-3": "cb", "ezra-nechemya": "er", "ezra-nechemya-1": "er", "ezra-nechemya-2": "ne",
+    "megillot-1": "ss", "megillot-2": "ec", "megillot-3": "es", "trei-asar-1": "ho", "trei-asar-2": "am", "trei-asar-3": "mi", "trei-asar-4": "zc", "trei-asar-5": "ml",
+    daniel: "dn", iyov: "jb", mishlei: "pr", "shmuel-a": "sa", "shmuel-b": "sb", shoftim: "sf", tehillim: "ps", yechezkel: "ez", yehoshua: "ys", yeshayahu: "is", yirmiyahu: "jr", "sefer-bereshit": "gn", "sefer-shemot": "ex", "sefer-vayikra": "lv", "sefer-bamidbar": "nu", "sefer-devarim": "dt" };
+  const RING = { megillot: "חמש מגילות", "trei-asar": "תרי עשר", "ezra-nechemya": "עזרא ונחמיה" };
+  let n = 0;
+  for (const name of fs.readdirSync("public/pdf").filter((f) => f.endsWith(".pdf") && !f.startsWith("parashat-")).map((f) => f.slice(0, -4))) {
+    const base = name.replace(/-\d$/, ""), code = ART[name] ?? ART[base], j = JSON.parse(fs.readFileSync(path.join(ROOT, "covers", `${name}.json`), "utf8"));
+    const [file, ring = null] = BOOKS[code], P = PANEL[code], [, chapters] = j.range.split(/\s{2,}/), multi = !chapters;
+    const buf = fs.readFileSync(path.resolve(ROOT, file)), mime = file.endsWith("png") ? "png" : "jpeg";
+    const about = multi ? (j.tagline.includes("זכריה") ? j.tagline : j.range) : P[3];
+    const png = await draw(`data:image/${mime};base64,${buf.toString("base64")}`, RING[base] ?? ring, null, null, null, [P[0], "", (j.vol === "ספר שלם" ? `ספר ${j.name}`.replace("ספר חמש", "חמש").replace("ספר תרי", "תרי") : `${j.name}, ${j.vol}`), about.replace(/דברי הימים ([אב])(?!׳)/g, "דברי הימים $1׳"), P[4], multi ? " " : chapters], V[code], HUE[code]);
+    await sharp(Buffer.from(png, "base64")).jpeg({ quality: 88, mozjpeg: true }).toFile(`art/volumes/${name}.jpg`);
+    n++;
+  }
+  await browser.close();
+  console.log(`${n} כריכות כרכים`);
+  process.exit(0);
+}
 // "node scripts/gen-covers.mjs books": רק כריכות 39 הספרים
 const only = process.argv[2] === "books";
 for (const [code, [file, ring = null, top = null, bottom = null, mid = null]] of Object.entries(BOOKS)) {

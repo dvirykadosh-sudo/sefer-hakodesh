@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import NamePsalm from "@/components/school/NamePsalm";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
@@ -12,6 +13,7 @@ export default function TehillimPage() {
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">תהילים לפי שם</h1>
       <p className="no-print mt-4 max-w-2xl text-lg leading-relaxed text-muted">במזמור קי״ט יש שמונה פסוקים לכל אות. נוהגים לומר את הפסוקים לפי אותיות השם. השם לא נשמר ולא נשלח.</p>
       <NamePsalm />
+      <p className="no-print mt-10"><Link href="/hilulot" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">הילולות צדיקים</Link></p>
     </main>
   );
 }

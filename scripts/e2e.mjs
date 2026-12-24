@@ -384,6 +384,18 @@ await check("ציר הזמן, עומר, צומות ותהילים לפי שם", 
   if ((await p.locator("[data-psalm] .text-source p").count()) !== 48) throw new Error("מספר הפסוקים שגוי");
 });
 
+await check("תרי״ג, דבר תורה, הילולות ודף לשולחן", async (p) => {
+  await p.goto(`${BASE}/mitzvot`);
+  await p.locator("[data-mq]").fill("שופר");
+  await p.waitForFunction(() => { const n = document.querySelectorAll("[data-mitzvot] li").length; return n > 0 && n < 10; });
+  await p.goto(`${BASE}/dvar`);
+  if (!(await p.locator("[data-talks] li").count())) throw new Error("אין מאמרים לפרשה");
+  await p.goto(`${BASE}/hilulot`);
+  if ((await p.locator("[data-hilulot] li").count()) !== 37) throw new Error("חסרות הילולות");
+  await p.goto(`${BASE}/shabbat/table`);
+  if ((await p.locator("[data-table] section").count()) !== 3) throw new Error("חסרה סעודה");
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

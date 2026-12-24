@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "מרכז השבת", description, ope
 const H = "font-serif text-3xl font-bold";
 const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 const STEPS: [string, string, [string, string][]][] = [
-  ["עד יום שישי", "קונים, מבשלים ומזמינים אורחים. לומדים את הפרשה, פעמיים בלשון התורה ופעם בתרגום.", [["/week", "פרשת השבוע"]]],
+  ["עד יום שישי", "קונים, מבשלים ומזמינים אורחים. לומדים את הפרשה, פעמיים בלשון התורה ופעם בתרגום.", [["/week", "פרשת השבוע"], ["/shabbat/table", "דף לשולחן שבת"], ["/dvar", "דבר תורה מוכן"]]],
   ["לפני כניסת השבת", "מכבים את מה שצריך לכבות, מכוונים שעון שבת ומטמינים את האוכל. מדליקים נרות בזמן, ולא אחריו.", [["/siddur/shabbat-candle-lighting", "הדלקת נרות"], ["/gates/melachot", "ל״ט מלאכות"]]],
   ["ליל שבת", "קבלת שבת, שלום עליכם, אשת חיל וקידוש.", [["/siddur/kabbalat-shabbat", "קבלת שבת"], ["/siddur/shabbat-evening", "קידוש וליל שבת"]]],
   ["יום השבת", "תפילה, קידוש וסעודה, וזמן ללימוד עם הילדים.", [["/siddur/daytime-meal", "סעודת היום"], ["/siddur/third-meal", "סעודה שלישית"], ["/siddur/mishna-study-for-shabbat", "משניות לשבת"]]],

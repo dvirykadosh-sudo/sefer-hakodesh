@@ -55,3 +55,13 @@ export function alonEssay(code: string, id: string, n: number, min: number, max:
   const pool = fit.length ? fit : all.filter((e) => e.w <= max).sort((a, b) => b.w - a.w).slice(0, 3);
   return pool.length ? shuffle(pool, rng(id))[n % pool.length] : null;
 }
+
+/** כל המאמרים לפרשה עם זמן דיבור משוער, מהקצר לארוך (כ-120 מילים בדקה) */
+export function talks(code: string, id: string): { t: string; m: string; href: string; min: number }[] {
+  const blocks = getBook(code)?.parashot.find((p) => p.id === id)?.items.flatMap((i) => i.blocks) ?? [];
+  return unitEssays(code, id).map((e) => {
+    let words = 0;
+    for (let k = e.i + 1; k < blocks.length && blocks[k].t !== "h2"; k++) words += blocks[k].x.split(/\s+/).length;
+    return { t: e.t, m: e.m, href: `/sifrei/${code}/${id}#b${e.i}`, min: Math.max(1, Math.round(words / 120)) };
+  }).sort((a, b) => a.min - b.min);
+}

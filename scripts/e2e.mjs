@@ -331,6 +331,18 @@ await check("מורים: דף עבודה ותשובות", async (p) => {
   await p.locator("[data-worksheet-key]").waitFor();
   if ((await p.locator("[data-worksheet] ol").first().locator("li").count()) !== 5) throw new Error("חסרים פסוקים להשלמה");
 });
+await check("ילדים: סיפור מצויר, חג ומשחק קבוצות", async (p) => {
+  await p.goto(`${BASE}/kids`);
+  if ((await p.locator(".kid-grid a").count()) !== 65) throw new Error("חסרים סיפורים");
+  await p.goto(`${BASE}/kids/chanukah`);
+  await p.locator("[data-kid] summary").first().click();
+  await p.goto(`${BASE}/alon?g=adults&p=purim`);
+  await p.locator(".al-title", { hasText: "פורים" }).first().waitFor();
+  await p.goto(`${BASE}/teach/game`);
+  await p.locator("[data-chidon-start]").click();
+  for (let i = 0; i < 10; i++) { await p.locator(`[data-opt="${i % 2 ? 0 : 1}"]`).first().click(); await p.locator("[data-chidon-next]").click(); }
+  await p.getByText("ניצחה קבוצה א").waitFor();
+});
 
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);

@@ -43,6 +43,8 @@ import { pairStats, commentatorStats, rivalsOf } from "../src/lib/dispute-extras
 import { statsToCsv } from "../src/lib/stats";
 import { envWarnings } from "../src/instrumentation";
 import { extractLinks, sitemapPaths } from "./check-links";
+import KID_HOLIDAYS from "../src/data/holidays.json";
+import { ART } from "../src/data/kid-art";
 import KIDS from "../src/data/kids.json";
 import { GATES } from "../src/lib/gates";
 import { bareWord, cloze, rng, softName, wordSearch } from "../src/lib/puzzles";
@@ -327,10 +329,14 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   const c = cloze("בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", 2, rng("a"));
   eq("cloze blanks", c.parts.filter((p) => p === null).length, c.missing.length);
   eq("soft name", softName("וַיֹּאמֶר יְהוָה אֶל־מֹשֶׁה"), "וַיֹּאמֶר ה׳ אֶל־מֹשֶׁה");
+  eq("soft name after maqaf", softName("דְּבַר־יְהֹוָה אֶל־יְהוּדָה"), "דְּבַר־ה׳ אֶל־יְהוּדָה");
+  eq("no full name on print pages", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].filter((k) => /(^|[^א-ת])[ולבכמש]?יהוה([^א-ת]|$)/.test(softName(String(k.v[3])).replace(/[\u05b0-\u05bd\u05bf-\u05c7]/g, ""))).length, 0);
   eq("who said", whoSaid("וַיֹּאמֶר שָׁאוּל אֶל־דָּוִד לֵךְ וַיהוָה יִהְיֶה עִמָּךְ")?.to, "דוד");
   eq("who said: stops at reply", bareWord(whoSaid("וַיֹּאמֶר יִשְׂרָאֵל אֶל־יוֹסֵף לְכָה וְאֶשְׁלָחֲךָ אֲלֵיהֶם וַיֹּאמֶר לוֹ הִנֵּנִי")?.quote ?? ""), "לכהואשלחךאליהם");
   eq("kids: 54 parashot", Object.values(KIDS).every((k) => k.q.length === 4 && k.w.length === 6 && k.mo.length === 3) && Object.keys(KIDS).length, 54);
-  eq("gates: verses present", GATES.every((g) => g.parts.every((p) => p.items.every((x) => x.v && x.x))), true);
+  eq("gates: verses present", GATES.every((g) => g.parts.every((p) => p.items.every((x) => (x.v || g.src) && x.x))), true);
+  eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
+  eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }
 eq("changelog newest first", CHANGELOG[0].version, "12כא");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");

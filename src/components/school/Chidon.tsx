@@ -22,29 +22,36 @@ function make(pool: PoolVerse[], facts: [string, string, string][]): Q[] {
   }
   for (const [q, a, par] of shuffle(facts, r).slice(0, LEN - out.length)) {
     // המסיחים באים מאותה פרשה ואחר כך מכל השאר, ובאורך דומה
-    const near = facts.filter((f) => f[1] !== a && Math.abs(f[1].length - a.length) < 6);
+    // לשאלת "כמה" מציעים רק תשובות של "כמה", לשאלת "מי" רק של "מי", וכן הלאה
+    const kind = (x: string) => x.split(" ")[0].replace(/^(ל|ב|מ|את )?(?=איזה|איזו|מי$|כמה)/, "");
+    const other = facts.filter((f) => f[1] !== a);
+    const same = other.filter((f) => kind(f[0]) === kind(q));
+    const near = new Set(same.map((f) => f[1])).size >= 3 ? same : other.filter((f) => Math.abs(f[1].length - a.length) < 6);
     out.push({ ask: q, verse: "", ok: a, opts: four(a, [...new Set(near.map((f) => f[1]))]), ref: `פרשת ${par}` });
   }
   return shuffle(out, r);
 }
 
 /** חידון של עשר שאלות. התשובות מגיעות מהפסוקים עצמם ומשאלות הפרשה */
-export default function Chidon({ pool, facts }: { pool: PoolVerse[]; facts: [string, string, string][] }) {
+export default function Chidon({ pool, facts, teams = false }: { pool: PoolVerse[]; facts: [string, string, string][]; /** שתי קבוצות לסירוגין, למסך הכיתה */ teams?: boolean }) {
   const [qs, setQs] = useState<Q[] | null>(null);
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<string | null>(null);
   const [score, setScore] = useState(0);
+  const [team, setTeam] = useState([0, 0]);
   const top = best.use();
-  const start = () => { setQs(make(pool, facts)); setI(0); setPick(null); setScore(0); };
+  const start = () => { setQs(make(pool, facts)); setI(0); setPick(null); setScore(0); setTeam([0, 0]); };
   const btn = "press inline-flex min-h-12 items-center rounded-lg bg-accent px-6 font-semibold text-bg";
-  if (!qs) return <div><button type="button" className={btn} onClick={start} data-chidon-start>להתחיל חידון</button>{top > 0 && <p className="mt-3 text-muted">השיא שלכם: {top} מתוך {LEN}</p>}</div>;
+  if (!qs) return <div><button type="button" className={btn} onClick={start} data-chidon-start>להתחיל חידון</button>{!teams && top > 0 && <p className="mt-3 text-muted">השיא שלכם: {top} מתוך {LEN}</p>}</div>;
+  if (i >= qs.length && teams) return <div role="status"><p className="font-serif text-4xl font-bold">{team[0] === team[1] ? "תיקו!" : `ניצחה קבוצה ${team[0] > team[1] ? "א" : "ב"}`}</p><p className="mt-2 text-2xl">קבוצה א: {team[0]}. קבוצה ב: {team[1]}.</p><button type="button" className={`${btn} mt-5`} onClick={start}>משחק חדש</button></div>;
   if (i >= qs.length) return <div role="status"><p className="font-serif text-4xl font-bold">{score} מתוך {LEN}</p><p className="mt-2 text-lg text-muted">{score === LEN ? "מושלם! כל התשובות נכונות." : score >= 7 ? "יפה מאוד. עוד סיבוב?" : "כל טעות היא הזדמנות לפתוח את הפרק."}</p><button type="button" className={`${btn} mt-5`} onClick={start}>חידון חדש</button></div>;
   const q = qs[i];
-  const choose = (o: string) => { if (pick) return; setPick(o); if (o === q.ok) setScore((s) => s + 1); };
-  const next = () => { if (i + 1 === qs.length && score > top) best.set(score); setPick(null); setI(i + 1); };
+  const choose = (o: string) => { if (pick) return; setPick(o); if (o !== q.ok) return; setScore((s) => s + 1); setTeam((t) => t.map((x, k) => (k === i % 2 ? x + 1 : x))); };
+  const next = () => { if (!teams && i + 1 === qs.length && score > top) best.set(score); setPick(null); setI(i + 1); };
   return (
     <div data-chidon>
       <p className="text-muted">שאלה {i + 1} מתוך {LEN}</p>
+      {teams && <p className="mt-2 text-2xl" data-teams><b>תור קבוצה {i % 2 ? "ב" : "א"}</b> <span className="text-muted">א: {team[0]}, ב: {team[1]}</span></p>}
       {q.verse && <blockquote className="text-source mt-3">{q.verse}</blockquote>}
       <p className="mt-3 font-serif text-2xl font-bold">{q.ask}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">

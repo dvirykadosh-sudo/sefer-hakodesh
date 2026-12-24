@@ -1,4 +1,5 @@
 import "server-only";
+import HOL from "@/data/holidays.json";
 import KIDS from "@/data/kids.json";
 import { shuffle, rng } from "./puzzles";
 import { getBook, getIndex, type Block } from "./sifrei";
@@ -7,6 +8,16 @@ import { GROWN, STORIES, type Story } from "./stories";
 
 export interface Kid { a: string; b: string; m: string; q: [string, string][]; w: string[]; mo: string[]; v: [string, number, number, string]; d: string }
 export const KID = KIDS as unknown as Record<string, Kid>;
+/** חגים: אותו מבנה כמו פרשה, עם מאמר שנכתב לעלון */
+export interface Holiday { id: string; he: string; kid: Kid; story: string; essay: { t: string; m: string; ps: string[] } }
+export const HOLIDAYS = HOL as unknown as Holiday[];
+/** נושא לעלון או לסיפור: פרשה או חג */
+export function kidTopic(id: string): { id: string; he: string; title: string; kid: Kid } | null {
+  const h = HOLIDAYS.find((x) => x.id === id);
+  if (h) return { id, he: h.he, title: h.he, kid: h.kid };
+  const p = parashot().find((x) => x.id === id);
+  return p ? { id, he: p.he, title: `פרשת ${p.he}`, kid: KID[id] } : null;
+}
 export const AGES = [
   { id: "4-6", he: "גיל 4 עד 6", sub: "סיפור קצר, דף צביעה, ספירה ומעקב אחרי אותיות" },
   { id: "6-9", he: "גיל 6 עד 9", sub: "סיפור הפרשה, תפזורת, שאלות וציור לצביעה" },

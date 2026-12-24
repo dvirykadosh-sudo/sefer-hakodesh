@@ -67,6 +67,7 @@ const MORE_PAGES = [
   { href: "/week", label: "פרשת השבוע", icon: "scroll" },
   { href: "/alon", label: "עלון שבועי לפי גיל", icon: "print" },
   { href: "/stories", label: "סיפור והלכה", icon: "book" },
+  { href: "/kids", label: "סיפורי התורה לילדים", icon: "book" },
   { href: "/gates", label: "שערי לימוד", icon: "book" },
   { href: "/teach", label: "למורים", icon: "clipboard" },
   { href: "/learn", label: "לתלמידים", icon: "pencil" },

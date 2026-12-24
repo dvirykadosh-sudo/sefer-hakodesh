@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { heRefFromUrl, studyHref } from "@/lib/refs";
 import { GATES, getGate, itemHref, itemRef } from "@/lib/gates";
 
 type Props = { params: Promise<{ id: string }> };
@@ -21,6 +22,7 @@ export default async function GatePage({ params }: Props) {
       <div className="no-print"><Breadcrumbs items={[{ href: "/gates", label: "שערי לימוד" }, { label: g.t }]} /></div>
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{g.t}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{g.intro}</p>
+      {g.src && <p className="mt-4"><Link href={studyHref(g.src)} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">המקור: {heRefFromUrl(g.src)}</Link></p>}
       <nav aria-label="חלקי השער" className="no-print mt-8 flex flex-wrap gap-x-6">
         {g.parts.map((p, i) => <a key={p.h} href={`#g${i}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{p.h}</a>)}
       </nav>
@@ -31,9 +33,9 @@ export default async function GatePage({ params }: Props) {
             {p.items.map((it) => (
               <li key={it.t} className="break-inside-avoid border-b border-line py-7">
                 <h3 className="font-serif text-2xl font-bold">{it.t}</h3>
-                <blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote>
+                {it.v && <blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote>}
                 <p className="mt-2 text-lg leading-relaxed">{it.x}</p>
-                <Link href={itemHref(it)} className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4">{itemRef(it)}</Link>
+                {it.b && <Link href={itemHref(it)} className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4">{itemRef(it)}</Link>}
               </li>
             ))}
           </ul>

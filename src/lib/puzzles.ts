@@ -16,7 +16,7 @@ export function shuffle<T>(list: readonly T[], r: () => number): T[] {
 }
 export const bareWord = (w: string) => w.replace(/[\u0591-\u05c7]/g, "").replace(/[^א-ת]/g, "");
 /** השם המפורש כ"ה׳", לדפים שמודפסים ומחולקים לילדים */
-export const softName = (s: string) => s.replace(/(^|[^א-ת\u0591-\u05c7])([ולבכמש]?[\u05b0-\u05bc]*)י[\u0591-\u05c7]*ה[\u0591-\u05c7]*ו[\u0591-\u05c7]*ה[\u0591-\u05c7]*(?![א-ת])/g, "$1$2ה׳");
+export const softName = (s: string) => s.replace(/(^|[^א-ת\u0591-\u05bd\u05bf-\u05c7])([ולבכמש]?[\u05b0-\u05bc]*)י[\u0591-\u05c7]*ה[\u0591-\u05c7]*ו[\u0591-\u05c7]*ה[\u0591-\u05c7]*(?![א-ת])/g, "$1$2ה׳");
 
 export interface WordSearch { grid: string[][]; cells: Record<string, [number, number][]> }
 /** תפזורת: מילים מימין לשמאל, מלמעלה למטה, ובגיל גדול גם באלכסון. עמודה 0 היא הימנית */

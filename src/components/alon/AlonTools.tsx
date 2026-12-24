@@ -24,7 +24,7 @@ export default function AlonTools({ ages, age, list, id, n }: { ages: { id: stri
         {ages.map((a) => <Link key={a.id} href={to(a.id, id)} scroll={false} aria-current={a.id === age ? "page" : undefined} className={`press inline-flex min-h-12 items-center rounded-lg border px-5 font-semibold ${a.id === age ? "border-accent bg-accent text-bg" : "border-line hover:border-accent"}`} data-age={a.id}>{a.he}</Link>)}
       </nav>
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
-        <label>פרשה
+        <label>פרשה או חג
           <select className={input} value={id} onChange={(e) => router.push(to(age, e.target.value), { scroll: false })}>
             {[...new Set(list.map((p) => p.book))].map((b) => <optgroup key={b} label={b}>{list.filter((p) => p.book === b).map((p) => <option key={p.id} value={p.id}>{p.he}</option>)}</optgroup>)}
           </select>
@@ -34,7 +34,7 @@ export default function AlonTools({ ages, age, list, id, n }: { ages: { id: stri
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <PrintButton label="הדפסת העלון" primary />
-        <Link href={to(age, id, n + 1)} scroll={false} className="press inline-flex min-h-12 items-center rounded-lg border border-line px-6 font-semibold hover:border-accent" data-al-next>תוכן אחר לאותה פרשה</Link>
+        <Link href={to(age, id, n + 1)} scroll={false} className="press inline-flex min-h-12 items-center rounded-lg border border-line px-6 font-semibold hover:border-accent" data-al-next>החלפת הסיפור והחידות</Link>
       </div>
     </div>
   );

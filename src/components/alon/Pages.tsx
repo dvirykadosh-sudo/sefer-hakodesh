@@ -6,7 +6,7 @@ import { heRefFromUrl } from "@/lib/refs";
 import { hebNumeral, bookHe } from "@/lib/story-labels";
 import { storyRef, type Story } from "@/lib/stories";
 
-export interface PageData { he: string; id: string; n: number; k: Kid; cover?: string; story: Story; essay: AlonEssay | null; haftarah?: string; times?: { city: string; in: string; out: string }[]; date?: string; ask: string[] }
+export interface PageData { title: string; holiday: boolean; id: string; n: number; k: Kid; cover?: string; story: Story; essay: AlonEssay | null; haftarah?: string; times?: { city: string; in: string; out: string }[]; date?: string; ask: string[] }
 
 const Svg = ({ html, className = "" }: { html: string; className?: string }) => <div className={`al-pic ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
 const icon = (n: string, line = false) => `<svg viewBox="0 0 100 100" class="k-art${line ? " k-line" : ""}" aria-hidden="true">${ART[n]}</svg>`;
@@ -15,7 +15,7 @@ const vRef = (k: Kid) => `${bookHe(k.v[0])} ${hebNumeral(k.v[1])}, ${hebNumeral(
 function Head({ d, age, small = false }: { d: PageData; age: string; small?: boolean }) {
   return (
     <div className={`al-head ${small ? "al-small" : ""}`}>
-      <div><p className="al-kick">{age}</p>{small ? <p className="al-title">פרשת {d.he}</p> : <h2 className="al-title">פרשת {d.he}</h2>}</div>
+      <div><p className="al-kick">{age}</p>{small ? <p className="al-title">{d.title}</p> : <h2 className="al-title">{d.title}</h2>}</div>
       <div className="al-meta"><p data-al-place hidden />{!small && d.date && <p>{d.date}</p>}</div>
     </div>
   );
@@ -68,7 +68,7 @@ function Young({ d }: { d: PageData }) {
         <Svg html={scene(d.k.mo, false, true)} className="al-grow" />
         <div className="al-story"><p>{d.k.a}</p><p>{d.k.b}</p></div>
         <figure className="al-verse"><blockquote>{softName(d.k.v[3])}</blockquote><figcaption>{vRef(d.k)}</figcaption></figure>
-        <div className="al-band"><b>המשימה לשבת:</b> {d.k.m}</div>
+        <div className="al-band"><b>{d.holiday ? "המשימה לחג:" : "המשימה לשבת:"}</b> {d.k.m}</div>
         <Foot />
       </section>
       <section className="al-page al-young">
@@ -124,7 +124,7 @@ function Middle({ d }: { d: PageData }) {
         <ul className="al-secret">{secret.map((w) => <li key={w}><b>{bareWord(atbash(w))}</b><i /></li>)}</ul>
         <h3>תפזורת, גם באלכסון</h3>
         <Search d={d} size={9} words={d.k.w.map(bareWord)} diagonal />
-        <h3>חידון הפרשה</h3>
+        <h3>חידון</h3>
         <ol className="al-qs">{d.k.q.map(([q]) => <li key={q}>{q}<Lines n={1} /></li>)}</ol>
         <Answers list={[...d.k.q.map((x) => x[1]), c.missing.join(", "), secret.join(", ")]} />
         <Foot />
@@ -138,7 +138,7 @@ function Teen({ d }: { d: PageData }) {
     <>
       <section className="al-page al-teen">
         <Head d={d} age="לגיל 12 עד 16" />
-        <div className="al-lead">{d.cover && <img src={d.cover} alt="" />}<div><p className="al-kick">הדילמה של הפרשה</p><p className="al-big">{d.k.d}</p><figure className="al-verse"><blockquote>{softName(d.k.v[3])}</blockquote><figcaption>{vRef(d.k)}</figcaption></figure></div></div>
+        <div className="al-lead">{d.cover ? <img src={d.cover} alt="" /> : <Svg html={scene(d.k.mo, false, true)} className="al-leadpic" />}<div><p className="al-kick">{d.holiday ? "דילמה לחג" : "דילמה לשבת"}</p><p className="al-big">{d.k.d}</p><figure className="al-verse"><blockquote>{softName(d.k.v[3])}</blockquote><figcaption>{vRef(d.k)}</figcaption></figure></div></div>
         <StoryBox s={d.story} full />
         <Foot />
       </section>
@@ -159,8 +159,8 @@ function Adult({ d }: { d: PageData }) {
   return (
     <>
       <section className="al-page al-adult">
-        <Head d={d} age="עלון השבת" />
-        <div className="al-lead">{d.cover && <img src={d.cover} alt="" />}<div>
+        <Head d={d} age={d.holiday ? "עלון לחג" : "עלון השבת"} />
+        <div className="al-lead">{d.cover ? <img src={d.cover} alt="" /> : <Svg html={scene(d.k.mo, false, true)} className="al-leadpic" />}<div>
           {d.haftarah && <p>הפטרה: {d.haftarah}</p>}
           {d.times && <table className="al-times"><thead><tr><th>עיר</th><th>כניסה</th><th>יציאה</th></tr></thead><tbody>{d.times.map((t) => <tr key={t.city}><td>{t.city}</td><td>{t.in}</td><td>{t.out}</td></tr>)}</tbody></table>}
           <figure className="al-verse"><blockquote>{softName(d.k.v[3])}</blockquote><figcaption>{vRef(d.k)}</figcaption></figure>
@@ -169,7 +169,7 @@ function Adult({ d }: { d: PageData }) {
         <Foot />
       </section>
       <section className="al-page al-adult">
-        <Head d={d} age="הלכה ושולחן שבת" small />
+        <Head d={d} age={d.holiday ? "הלכה ושולחן חג" : "הלכה ושולחן שבת"} small />
         <StoryBox s={d.story} full />
         <h3>לשיחה סביב השולחן</h3>
         <ol className="al-qs">{[d.k.d, ...d.ask].slice(0, 5).map((q) => <li key={q}>{softName(q)}</li>)}</ol>

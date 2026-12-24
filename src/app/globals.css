@@ -1364,3 +1364,8 @@ a:hover > .lb .lb-body, a:focus-visible > .lb .lb-body, button:hover > .lb .lb-b
 @media screen and (min-width: 851px), print { .al-adult .al-lead { grid-template-columns: 30mm 1fr; } .al-adult .al-lead img { width: 30mm; } .al-adult .al-small ~ * { font-size: 15.5pt; } .al-adult .al-small ~ h3 { font-size: 18pt; } .al-adult .al-small ~ .al-foot { font-size: 9.5pt; } .al-adult .al-small ~ .al-box .al-kick { font-size: 12pt; } .al-teen .al-head:not(.al-small) ~ .al-box { font-size: 15.5pt; } }
 /* הדפסה מיד עם פתיחת הדף: בלי זה הכניסה ההדרגתית מדפיסה דף ריק */
 @media print { .animate-page { animation: none !important; opacity: 1 !important; } }
+.al-page .al-leadpic { width: 44mm; } .al-lead:has(.al-leadpic) { grid-template-columns: 62mm 1fr !important; } .al-lead .al-leadpic { width: 62mm; }
+@media screen and (max-width: 850px) { .al-lead:has(.al-leadpic) { grid-template-columns: 1fr !important; } .al-lead .al-leadpic { width: 100%; } }
+/* סיפורי התורה לילדים */
+.kid-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1rem; }
+.kid-grid a { display: grid; justify-items: center; gap: .6rem; padding: 1.1rem .75rem .8rem; border-radius: .9rem; background: #f4ead2; color: #2a1d10; font-family: var(--font-serif); font-size: 1.25rem; text-align: center; } .kid-grid svg { width: 5.5rem; height: 5.5rem; }

@@ -5,13 +5,14 @@ import { LIVE_BOOKS } from "@/data/live-texts";
 import { getAllDisputes, getCommentatorList } from "./disputes-server";
 import { studyHref } from "./refs";
 import { MACHZORIM } from "./machzor-books";
+import { HOLIDAYS, parashot } from "./alon";
 import { GATES } from "./gates";
 import { STORIES } from "./stories";
 import { getSiddur } from "./siddur";
 import { getBook, getIndex, unitList } from "./sifrei";
 
 export type Entry = [path: string, priority: number];
-const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/library/covers", "/week", "/alon", "/stories", "/gates", "/teach", "/learn", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
+const FIXED = ["", "/ask", "/search", "/disputes", "/commentators", "/plans", "/library", "/library/covers", "/week", "/alon", "/stories", "/gates", "/teach", "/teach/game", "/learn", "/kids", "/dictionary", "/tools", "/calendar", "/about", "/help", "/guide", "/accessibility", "/credits", "/sifrei", "/sifrei/pdf", "/sifrei/essays", "/sifrei/mefarshim", "/sifrei/msarim", "/siddur", "/compass", "/halacha", "/halacha/month"];
 
 export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
   main: async () => {
@@ -21,6 +22,7 @@ export const SITEMAPS: Record<string, () => Promise<Entry[]>> = {
       ...FIXED.map((p): Entry => [p, p ? 0.8 : 1]),
       ...getSiddur().groups.map((g): Entry => [`/siddur/${g.id}`, 0.6]),
       ...["/machzor", ...MACHZORIM.flatMap((b) => [`/machzor/${b.id}`, ...b.services.map((s) => `/machzor/${b.id}/${s.id}`)])].map((p): Entry => [p, 0.6]),
+      ...[...parashot(), ...HOLIDAYS].map((p): Entry => [`/kids/${p.id}`, 0.6]),
       ...GATES.map((g): Entry => [`/gates/${g.id}`, 0.7]),
       ...STORIES.map((s): Entry => [`/stories/${s.id}`, 0.6]),
       ...disputes.map((d): Entry => [`/disputes/${encodeURIComponent(d.id)}`, 0.7]),

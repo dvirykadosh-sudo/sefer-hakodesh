@@ -3,7 +3,7 @@ import { ogImage } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getStudyBase, SefariaError, type CommentaryData, type StudyBase } from "@/lib/sefaria";
+import { getStudyBase, SefariaError, type CommentaryStream, type StudyBase } from "@/lib/sefaria";
 import { getDisputesForRef } from "@/lib/disputes-server";
 import { reanchorDisputes } from "@/lib/disputes";
 import { heRefFromUrl, parseUrlRef, studyHref } from "@/lib/refs";
@@ -12,6 +12,9 @@ import RetryButton from "@/components/RetryButton";
 import RefJumpBar from "@/components/RefJumpBar";
 
 export const dynamic = "force-dynamic";
+
+/** אחרי הזמן הזה מוצגים הפירושים שכבר הגיעו, והשאר מצטרפים כשיגיעו */
+const FIRST_WAVE_MS = 1500;
 
 type Params = { params: Promise<{ ref: string }>; searchParams: Promise<{ view?: string }> };
 
@@ -47,13 +50,14 @@ export default async function StudyPage({ params, searchParams }: Params) {
   const rawDisputes = await getDisputesForRef(parsed.base).catch(() => []);
   const cited = [...new Set(rawDisputes.flatMap((d) => d.positions.flatMap((p) => p.holders.map((h) => h.slug))))];
   let text: StudyBase;
-  let commentary: Promise<CommentaryData>;
+  let commentary: CommentaryStream;
   try {
     // הזרמה: הטקסט מוצג מיד, טקסטי הפירושים מגיעים כ-Promise ומוזרמים ללקוח כשהם מוכנים
     const res = await getStudyBase(parsed.base, { alsoLoad: cited });
     text = res.base;
-    commentary = res.loadCommentary();
-    commentary.catch(() => undefined); // השגיאה מוצגת בלקוח
+    commentary = res.streamCommentary(FIRST_WAVE_MS);
+    commentary.first.catch(() => undefined);
+    commentary.late.catch(() => undefined); // השגיאה מוצגת בלקוח
   } catch (e) {
     const msg = e instanceof SefariaError ? e.message : "שגיאה לא צפויה בטעינת הטקסט";
     return (
@@ -102,7 +106,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <StudyClient key={text.urlRef} base={text} commentary={commentary} disputes={disputes} initialSegment={initialSegment} initialView={initialView} />
+      <StudyClient key={text.urlRef} base={text} commentary={commentary.first} late={commentary.late} disputes={disputes} initialSegment={initialSegment} initialView={initialView} />
     </>
   );
 }

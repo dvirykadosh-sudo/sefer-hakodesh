@@ -1,3 +1,5 @@
+import { mergeCommentary } from "../src/lib/commentary-merge";
+import type { CommentatorGroup } from "../src/lib/sefaria";
 import aliyotData from "../src/data/aliyot.json";
 import { shnayimCount, toggleShnayim } from "../src/lib/aliyot";
 import { condOf, serviceNow, siddurDay } from "../src/lib/siddur-day";
@@ -873,6 +875,9 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   }).filter(Boolean), []);
   const marked = toggleShnayim(toggleShnayim({}, "gn/noach", 2, 4), "gn/noach", 2, 1);
   eq("יז-ע2 סימון שניים מקרא ואחד תרגום", [marked["gn/noach"], shnayimCount(marked["gn/noach"]), shnayimCount(toggleShnayim(marked, "gn/noach", 2, 4)["gn/noach"]), shnayimCount(undefined)], [[0, 0, 5, 0, 0, 0, 0], 2, 1, 0]);
+  const grp = (en: string, order: number, ...ids: string[]) => ({ en, he: en, era: "rishon", order, comments: ids.map((id) => ({ id, sourceRef: id })) }) as unknown as CommentatorGroup;
+  const merged = mergeCommentary({ 1: [grp("Rashi", 1, "R 1:1", "R 1:10")] }, { 1: [grp("Onkelos", 0, "O 1:1"), grp("Rashi", 1, "R 1:2", "R 1:10")], 2: [grp("Ramban", 2, "N 2:1")] });
+  eq("יז-ע3 פירושים שהתעכבו מצטרפים במקומם ובלי כפילות", Object.values(merged).map((l) => l.map((g) => [g.en, g.comments.map((c) => c.id)])), [[["Onkelos", ["O 1:1"]], ["Rashi", ["R 1:1", "R 1:2", "R 1:10"]]], [["Ramban", ["N 2:1"]]]]);
   const seeds = [...SEED_ALL];
   eq("יג13 לכל מחלוקת יש מדריך עם תשובה לכל שיטה", seeds.filter((d) => { const g = guideFor(d.topic); return !g || g.answers.length !== d.positions.length; }).map((d) => d.topic), []);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeCommentary } from "@/lib/commentary-merge";
 import { countOf } from "@/lib/count";
 import Icon from "@/components/ui/Icon";
 import { parashaOf } from "@/data/parashot";
@@ -65,6 +66,8 @@ interface Props {
   base: StudyBase;
   /** טקסטי הפירושים — מגיעים בהזרמה אחרי שהטקסט כבר מוצג */
   commentary: Promise<CommentaryData>;
+  /** פירושים שהתעכבו (null כשאין כאלה) */
+  late: Promise<CommentaryData | null>;
   disputes: DisputeDTO[];
   initialSegment: number;
   initialView: ViewMode;
@@ -86,7 +89,7 @@ const useIsDesktop = () =>
     () => true,
   );
 
-export default function StudyClient({ base, commentary: commentaryPromise, disputes, initialSegment, initialView }: Props) {
+export default function StudyClient({ base, commentary: commentaryPromise, late, disputes, initialSegment, initialView }: Props) {
   const [loaded, setLoaded] = useState<CommentaryData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -95,11 +98,16 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
       (d) => alive && setLoaded(d),
       (e: unknown) => alive && (setLoaded(EMPTY), setLoadError(e instanceof Error && e.message ? e.message : "טעינת הפירושים נכשלה")),
     );
+    late.then(
+      (d) => alive && d && setLoaded((cur) => ({ commentary: mergeCommentary(cur?.commentary ?? {}, d.commentary), warning: d.warning, failedRefs: d.failedRefs })),
+      () => alive && setLoaded((cur) => (cur?.partial ? { ...cur, partial: false, warning: "חלק מהפירושים לא נטענו כרגע. נסו לרענן את הדף בעוד רגע." } : cur)),
+    );
     return () => {
       alive = false;
     };
-  }, [commentaryPromise]);
+  }, [commentaryPromise, late]);
   const commentaryLoading = loaded === null;
+  const moreComing = commentaryLoading || !!loaded?.partial;
   const text: StudyText = useMemo(() => ({ ...base, ...(loaded ?? EMPTY) }), [base, loaded]);
   const warning = loadError ? `הפירושים לא נטענו (${loadError}). הטקסט זמין במלואו — נסו לרענן.` : text.warning;
   // טעינה חוזרת של הפירושים בלבד, בלי לרענן את הדף. פירושים שכבר נטענו שמורים במטמון השרת,
@@ -723,9 +731,9 @@ export default function StudyClient({ base, commentary: commentaryPromise, dispu
             <span className="hidden 2xl:inline">נוסחים</span>
           </Link>}
           <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
-          {commentaryLoading && (
+          {moreComing && (
             <span className="ms-1 inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 text-[11px] text-muted" role="status">
-              <span className="h-2 w-2 animate-ping rounded-full bg-accent" /> טוען פירושים
+              <span className="h-2 w-2 animate-ping rounded-full bg-accent" /> {commentaryLoading ? "טוען פירושים" : "עוד פירושים בדרך"}
             </span>
           )}
         </div>

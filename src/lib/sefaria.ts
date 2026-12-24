@@ -19,15 +19,21 @@ import { isOpenLicense, type VersionInfo, type VersionSegment } from "./versions
 export { SEFARIA_BASE, sanitizeHtml, splitDibur, stripHtml, sefariaSiteUrl } from "./text-utils";
 
 const TIMEOUT_MS = 25000;
-/** אורך מרבי של רשימת refs מקודדת בבקשת bulktext אחת */
-const BULK_URL_BUDGET = 1800;
+/** אורך מרבי של רשימת refs מקודדת בבקשת bulktext אחת (נבדק: 3200 עובר, 3700 מחזיר 502) */
+const BULK_URL_BUDGET = 3000;
 const BULK_CONCURRENCY = 4;
 /** מספר מרבי של בקשות מקבילות ל-Sefaria מכל התהליך (Sefaria מגבילה קצב ומחזירה 429) */
 const MAX_IN_FLIGHT = 4;
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 /** כמה זמן תשובה במטמון הקבוע נחשבת טרייה (הלוח היומי מתחלף — חצי שעה) */
 const freshForMs = (url: string) => (url.includes("/api/calendars") ? 30 * 60 * 1000 : 14 * 24 * 60 * 60 * 1000);
-/** מפרש עם לפחות כך פירושים בפרק נשלף בבקשת v3 אחת לכל הפרק */
+/**
+ * מפרש שרשימת הפירושים שלו ארוכה מזה (בתווי כתובת) נשלף בבקשת v3 אחת לכל הפרק. הקצרים מתאחדים
+ * לבקשות bulktext משותפות: Sefaria מגבילה את מספר הבקשות, וכל 429 עולה בהמתנה של 10 שניות.
+ */
+const V3_MIN_CHARS = 2400;
+/** המפרשים הראשונים ברשימה (רש״י תחילה) נשלפים תמיד לבד: v3 עונה בחלקיק שנייה, bulktext בכמה שניות */
+const V3_FIRST = 4;
 const V3_MIN_REFS = 5;
 
 /** הודעה מפורטת לפי קוד השגיאה: מה קרה, ומה אפשר לעשות */
@@ -65,6 +71,8 @@ async function fixturePath(url: string): Promise<string> {
   return path.join(process.cwd(), "fixtures", "http", `${key}.json`);
 }
 
+/** אחרי 429 כל הבקשות ממתינות יחד עד הזמן ש-Sefaria ביקשה, במקום שכל אחת תיתקל במגבלה בעצמה */
+let coolUntil = 0;
 let inFlight = 0;
 const waiters: (() => void)[] = [];
 async function acquire(): Promise<void> {
@@ -157,14 +165,21 @@ async function fetchWithRetry<T>(url: string, slim: ((raw: unknown) => T) | unde
   let lastErr: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    let timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     let wait = 0;
     await acquire();
     try {
+      const cool = coolUntil - Date.now();
+      if (cool > 0) {
+        clearTimeout(timer);
+        await sleep(cool);
+        timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      }
       const res = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" }, cache: "no-store" });
       if (res.status === 429) {
         const after = Number(res.headers.get("retry-after"));
         wait = Number.isFinite(after) && after > 0 ? Math.min(after, 30) * 1000 : 1500 * 2 ** attempt;
+        coolUntil = Math.max(coolUntil, Date.now() + wait);
         throw new SefariaError("Sefaria עמוסה כרגע (יותר מדי בקשות). נסו שוב בעוד רגע.", 429);
       }
       if (!res.ok) throw new SefariaError(sefariaStatusMessage(res.status), res.status);
@@ -394,6 +409,14 @@ export interface CommentaryData {
   warning?: string;
   /** refs שלא נטענו בגלל עומס/רשת */
   failedRefs?: string[];
+  /** חלק מהפירושים עוד בדרך */
+  partial?: boolean;
+}
+
+/** הפירושים בשני גלים: מה שהגיע עד המועד, ואחר כך רק מה שהתעכב (null כשהכול הגיע בגל הראשון) */
+export interface CommentaryStream {
+  first: Promise<CommentaryData>;
+  late: Promise<CommentaryData | null>;
 }
 
 export type StudyText = StudyBase & CommentaryData;
@@ -571,7 +594,7 @@ async function bulkChunk(refs: string[]): Promise<BulkResult> {
 }
 
 /** טקסטים עבריים לפי refs מדויקים, במנות מקבילות */
-export async function bulkText(refs: string[]): Promise<BulkResult> {
+export async function bulkText(refs: string[], texts: Record<string, string> = {}): Promise<BulkResult> {
   const unique = [...new Set(refs)];
   const chunks: string[][] = [];
   let cur: string[] = [];
@@ -587,8 +610,12 @@ export async function bulkText(refs: string[]): Promise<BulkResult> {
     len += l;
   }
   if (cur.length) chunks.push(cur);
-  const parts = await pool(chunks, BULK_CONCURRENCY, bulkChunk);
-  return { texts: Object.assign({}, ...parts.map((p) => p.texts)), failed: parts.flatMap((p) => p.failed) };
+  const failed = await pool(chunks, BULK_CONCURRENCY, async (chunk) => {
+    const part = await bulkChunk(chunk);
+    Object.assign(texts, part.texts);
+    return part.failed;
+  });
+  return { texts, failed: failed.flat() };
 }
 
 /** "Rashi on Genesis 1:3:2" -> { chapter: "Rashi on Genesis 1", path: [3, 2] } (בלי טווחים) */
@@ -604,10 +631,10 @@ function slimV3(raw: unknown): unknown {
 }
 
 /**
- * טקסטים לפי refs, ביעילות: מפרש עם הרבה פירושים בפרק נשלף בבקשת v3 אחת לכל הפרק
+ * טקסטים לפי refs, ביעילות. `texts` מתמלא תוך כדי הטעינה, כך שאפשר להציג את מה שכבר הגיע: מפרש עם הרבה פירושים בפרק נשלף בבקשת v3 אחת לכל הפרק
  * (פני משה על פרק בירושלמי = מאות פירושים), והשאר דרך bulktext.
  */
-export async function fetchTexts(refs: string[]): Promise<BulkResult> {
+export async function fetchTexts(refs: string[], texts: Record<string, string> = {}): Promise<BulkResult> {
   const unique = [...new Set(refs)];
   const byChapter = new Map<string, { ref: string; path: number[] }[]>();
   const rest: string[] = [];
@@ -621,11 +648,13 @@ export async function fetchTexts(refs: string[]): Promise<BulkResult> {
     list.push({ ref: r, path: sp.path });
     byChapter.set(sp.chapter, list);
   }
-  const big = [...byChapter.entries()].filter(([, l]) => l.length >= V3_MIN_REFS);
-  for (const [, l] of byChapter) if (l.length < V3_MIN_REFS) rest.push(...l.map((x) => x.ref));
+  const big: [string, { ref: string; path: number[] }[]][] = [];
+  for (const [chapter, l] of byChapter) {
+    if ((big.length < V3_FIRST && l.length >= V3_MIN_REFS) || l.reduce((n, x) => n + encodeURIComponent(x.ref).length + 1, 0) > V3_MIN_CHARS) big.push([chapter, l]);
+    else rest.push(...l.map((x) => x.ref));
+  }
 
-  const texts: Record<string, string> = {};
-  const v3Results = await pool(big, BULK_CONCURRENCY, async ([chapter, list]) => {
+  const single = pool(big, BULK_CONCURRENCY, async ([chapter, list]) => {
     try {
       const tree = await getJson(`${SEFARIA_BASE}/api/v3/texts/${encodeURIComponent(chapter)}?version=hebrew`, slimV3);
       const missing: string[] = [];
@@ -641,9 +670,9 @@ export async function fetchTexts(refs: string[]): Promise<BulkResult> {
       return list.map((x) => x.ref);
     }
   });
-  rest.push(...v3Results.flat());
-  const bulk = await bulkText(rest);
-  return { texts: { ...texts, ...bulk.texts }, failed: bulk.failed };
+  const small = bulkText(rest, texts); // אחרי הבודדים, כדי שהמפרשים הראשיים יתפסו את התור
+  const again = await bulkText((await single).flat(), texts);
+  return { texts, failed: [...(await small).failed, ...again.failed] };
 }
 
 function toEntry(link: LinkMeta, info: ReturnType<typeof classifyCommentator>, rawHe: string, sourceHtml: string): CommentEntry | null {
@@ -765,7 +794,7 @@ export interface StudyOptions {
  * שלב 1 (מהיר): טקסט + קישורים. מחזיר גם פונקציה לשלב 2 (טקסטי המפרשים המרכזיים),
  * כך שמסך הלימוד מציג את הטקסט מיד והמפרשים זורמים פנימה.
  */
-export async function getStudyBase(urlRef: string, options: StudyOptions = {}): Promise<{ base: StudyBase; loadCommentary: () => Promise<CommentaryData> }> {
+export async function getStudyBase(urlRef: string, options: StudyOptions = {}): Promise<{ base: StudyBase; loadCommentary: () => Promise<CommentaryData>; streamCommentary: (ms: number) => CommentaryStream }> {
   const also = new Set(options.alsoLoad ?? []);
   const eager = (a: Assignment) => options.loadAll || a.info.primary || also.has(a.info.en);
   const [raw, linksResult] = await Promise.all([
@@ -779,7 +808,8 @@ export async function getStudyBase(urlRef: string, options: StudyOptions = {}): 
   const links = linksResult.ok ? linksResult.v : [];
   const resolve = anchorResolver(ref, segments);
   const assignments = assignLinks(links, resolve);
-  const eagerList = assignments.filter(eager);
+  // המפרשים הראשיים קודם, כדי שיגיעו ראשונים
+  const eagerList = assignments.filter(eager).sort((a, b) => a.info.order - b.info.order);
 
   const pending: Record<number, PendingGroup[]> = {};
   for (const a of assignments) {
@@ -829,14 +859,34 @@ export async function getStudyBase(urlRef: string, options: StudyOptions = {}): 
     eagerCount: eagerList.length,
   };
 
-  const loadCommentary = async (): Promise<CommentaryData> => {
-    const { texts, failed } = await fetchTexts(eagerList.map((a) => a.link.sourceRef));
+  const refs = eagerList.map((a) => a.link.sourceRef);
+  const notes = (failed: string[]): Pick<CommentaryData, "warning" | "failedRefs"> => {
     let warning: string | undefined;
     if (!linksResult.ok) warning = "רשימת המפרשים לא נטענה כרגע מ-Sefaria. הטקסט מוצג במלואו; נסו לרענן כדי לטעון את המפרשים.";
     if (failed.length) warning = `${failed.length === 1 ? "פירוש אחד לא נטען" : `${failed.length} פירושים לא נטענו`} כרגע מ-Sefaria (עומס זמני). נסו לרענן את הדף בעוד רגע.`;
-    return { commentary: buildGroups(eagerList, texts, segments), warning, failedRefs: failed };
+    return { warning, failedRefs: failed };
   };
-  return { base, loadCommentary };
+  const loadCommentary = async (): Promise<CommentaryData> => {
+    const { texts, failed } = await fetchTexts(refs);
+    return { commentary: buildGroups(eagerList, texts, segments), ...notes(failed) };
+  };
+  const streamCommentary = (ms: number): CommentaryStream => {
+    const texts: Record<string, string> = {};
+    const all = fetchTexts(refs, texts);
+    let shown: Record<string, string> = {};
+    const first = Promise.race([all.then((r) => r.failed), sleep(ms).then(() => null)]).then((failed): CommentaryData => {
+      shown = { ...texts };
+      const commentary = buildGroups(eagerList, shown, segments);
+      return failed ? { commentary, ...notes(failed) } : { commentary, partial: true };
+    });
+    const late = first.then(async (f): Promise<CommentaryData | null> => {
+      if (!f.partial) return null;
+      const { failed } = await all;
+      return { commentary: buildGroups(eagerList.filter((a) => shown[a.link.sourceRef] === undefined), texts, segments), ...notes(failed) };
+    });
+    return { first, late };
+  };
+  return { base, loadCommentary, streamCommentary };
 }
 
 /** הטקסט בלבד, בלי מפרשים וקישורים */

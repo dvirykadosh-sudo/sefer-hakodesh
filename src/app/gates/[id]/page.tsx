@@ -30,8 +30,8 @@ export default async function GatePage({ params }: Props) {
         <section key={p.h} id={`g${i}`} className="mt-14 scroll-mt-24" aria-labelledby={`gh${i}`}>
           <h2 id={`gh${i}`} className="font-serif text-3xl font-bold sm:text-4xl">{p.h}</h2>
           <ul className="mt-2">
-            {p.items.map((it) => (
-              <li key={it.t} className="break-inside-avoid border-b border-line py-7">
+            {p.items.map((it, j) => (
+              <li key={it.t} id={`g${i}-${j}`} className="scroll-mt-24 break-inside-avoid border-b border-line py-7">
                 <h3 className="font-serif text-2xl font-bold">{it.t}</h3>
                 {it.v && <blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote>}
                 <p className="mt-2 text-lg leading-relaxed">{it.x}</p>

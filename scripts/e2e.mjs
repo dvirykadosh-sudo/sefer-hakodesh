@@ -405,6 +405,21 @@ await check("לימוד לכל זמן, הורים וילדים ולוח קיר",
   if (!(await p.locator("[data-board]").innerText()).includes("חיפה")) throw new Error("העיר לא נבחרה");
 });
 
+await check("ארון ההלכה, מחברת ואנציקלופדיה", async (p) => {
+  await p.goto(`${BASE}/shulchan-arukh`);
+  await p.locator("[data-saq]").fill("משכורת");
+  await p.getByRole("button", { name: /שכירות פועלים/ }).click();
+  await p.getByLabel("למדתי סימן של״א").check();
+  await p.goto(`${BASE}/notebook`);
+  await p.getByLabel("מה למדנו").fill("בראשית פרק א׳");
+  await p.getByRole("button", { name: "שמירה" }).click();
+  await p.reload();
+  await p.locator("[data-notes] li").first().waitFor();
+  await p.goto(`${BASE}/topics`);
+  await p.locator("[data-tq]").fill("אורחים");
+  await p.waitForFunction(() => { const n = document.querySelectorAll("[data-topics] li").length; return n > 0 && n < 30; });
+});
+
 await browser.close();
 for (const [ok, name, ms] of results) console.log(`${ok ? "✓" : "✗"} ${name} (${ms}ms)`);
 const failed = results.filter((r) => !r[0]).length;

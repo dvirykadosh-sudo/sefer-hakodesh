@@ -30,6 +30,7 @@ export default async function CreditsPage() {
             רוב הפירושים המרכזיים שמורים באתר, במהדורות שהן נחלת הכלל או ברישיון פתוח, כפי שפורסמו ב-Sefaria ובלי שינוי בנוסח.{" "}
             {editions.length > 0 && <>המהדורות שדורשות ייחוס: {editions.map((e, i) => <span key={e.version}>{i > 0 && ", "}<bdi>{e.version}</bdi> (<bdi>{e.license}</bdi>)</span>)}.</>}
           </li>
+          <li>אל מלא רחמים ומי שברך לחולה: סידור נוסח ספרד, מהדורת תורת אמת (Torat Emet 357), מתוך Sefaria, ברישיון CC BY-NC.</li>
           <li>המהדורות הדיגיטליות שעליהן Sefaria נשענת — לכל טקסט מצוינת המהדורה שלו ב-Sefaria.</li>
         </ul>
       </InfoSection>

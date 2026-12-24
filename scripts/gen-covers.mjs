@@ -41,11 +41,13 @@ PANEL.sf[4] = [0.822, 73];
 /** גוון השמיים של כל אחד מתרי עשר (מעלות סיבוב), כדי שלא ייראו כולם אותו ספר */
 const HUE = Object.fromEntries(TREI.map(([c], i) => [c, [0, 100, 62, -72, -98, 128, -40, 80, -118, 48, -140, 24][i]]));
 
-// ציורים שהורכבו לספרים שחלקו ציור אחד וליהושע (scripts/gen-scenes.mjs). השם בעיגול נכתב מחדש היכן שהשמיים מספר אחר
-for (const c of ["ys", "sb", "ma", "mb", "ca", "cb", "ne"]) {
+// ציורים מורכבים (scripts/gen-scenes.mjs). השם בעיגול נכתב מחדש היכן שהשמיים מספר אחר
+const RETITLE = { ys: "יהושע", mb: "מלכים", sa: "שמואל", is: "ישעיהו", pr: "משלי" };
+for (const c of fs.existsSync("art/tanakh") ? fs.readdirSync("art/tanakh").map((f) => f.slice(0, -4)) : []) {
   const f = path.resolve(`art/tanakh/${c}.jpg`);
-  if (fs.existsSync(f)) BOOKS[c] = [f, c === "ys" ? "יהושע" : c === "mb" ? "מלכים" : BOOKS[c][1]];
+  if (BOOKS[c]) BOOKS[c] = [f, RETITLE[c] ?? BOOKS[c][1]];
 }
+HUE.pr = 80;
 
 const TITLES = {"gn":"Genesis","ex":"Exodus","lv":"Leviticus","nu":"Numbers","dt":"Deuteronomy","ys":"Joshua","sf":"Judges","sa":"I Samuel","sb":"II Samuel","ma":"I Kings","mb":"II Kings","is":"Isaiah","jr":"Jeremiah","ez":"Ezekiel","ho":"Hosea","jl":"Joel","am":"Amos","ob":"Obadiah","jn":"Jonah","mi":"Micah","na":"Nahum","hb":"Habakkuk","zp":"Zephaniah","hg":"Haggai","zc":"Zechariah","ml":"Malachi","ps":"Psalms","pr":"Proverbs","jb":"Job","ss":"Song of Songs","ru":"Ruth","lm":"Lamentations","ec":"Ecclesiastes","es":"Esther","dn":"Daniel","er":"Ezra","ne":"Nehemiah","ca":"I Chronicles","cb":"II Chronicles"};
 // כריכות הפרשות (יחס 2:3): אם יש כריכה מוכנה ב-art/parashot/<מזהה>.jpg|png|webp היא נכנסת כמות שהיא, ואם אין, ציור החומש עם שם הפרשה בעיגול

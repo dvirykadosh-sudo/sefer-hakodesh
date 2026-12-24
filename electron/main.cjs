@@ -1,5 +1,5 @@
 // תהליך ראשי של Electron — עוטף את שרת ה-Next (פלט standalone) בחלון מחשב.
-const { app, BrowserWindow, Menu, session, shell, dialog } = require("electron");
+const { app, BrowserWindow, Menu, net: webNet, session, shell, dialog } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const net = require("node:net");
@@ -144,15 +144,37 @@ function createWindow() {
 /** קובץ PDF של ספר מגיע מהאתר החי, ונשמר במקום שהמשתמש בוחר */
 function setupPdfDownloads() {
   const ses = session.defaultSession;
+  const pending = new Set();
+  const failed = () => dialog.showMessageBox({ type: "info", title: "ספר הקודש", message: "ההורדה לא הושלמה", detail: "קובצי ה-PDF מגיעים מהאתר, ולכן צריך חיבור לאינטרנט. אפשר לנסות שוב בעוד דקה, ובינתיים כל הספרים פתוחים כאן לקריאה." });
+  const say = (text) => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.executeJavaScript(`window.dispatchEvent(new CustomEvent("sefer:toast", { detail: { id: Date.now(), text: ${JSON.stringify(text)}, icon: "✓" } }))`).catch(() => {});
+  };
+  const fetchPdf = async (pathname) => {
+    if (pending.has(pathname)) return;
+    pending.add(pathname);
+    say("מתחיל להוריד מהאתר. לפעמים זה לוקח עד דקה");
+    try {
+      // האתר עלול להיות "ישן": מעירים אותו, ורק אז מורידים
+      const r = await webNet.fetch(SITE + pathname, { method: "HEAD", signal: AbortSignal.timeout(120_000) });
+      if (!r.ok) throw new Error(String(r.status));
+      ses.downloadURL(SITE + pathname);
+    } catch {
+      failed();
+    } finally {
+      pending.delete(pathname);
+    }
+  };
   ses.webRequest.onBeforeRequest({ urls: [`http://${HOST}/pdf/*`] }, (details, done) => {
     const { pathname, port } = new URL(details.url);
     const book = Number(port) === chosenPort && /^\/pdf\/[a-z0-9-]+\.pdf$/.test(pathname);
     done({ cancel: book });
-    if (book) ses.downloadURL(SITE + pathname);
+    if (book) void fetchPdf(pathname);
   });
-  ses.on("will-download", (_e, item) => {
+  ses.on("will-download", (e, item) => {
+    // הבקשה המקומית שבוטלה: בלי חלון שמירה, הקובץ מגיע מיד מהאתר
+    if (item.getURL().startsWith(`http://${HOST}:${chosenPort}/pdf/`)) return e.preventDefault();
     item.once("done", (_x, state) => {
-      if (state === "interrupted" && item.getURL().startsWith(SITE)) dialog.showMessageBox({ type: "info", title: "ספר הקודש", message: "ההורדה לא הושלמה", detail: "קובצי ה-PDF מגיעים מהאתר, ולכן צריך חיבור לאינטרנט. אפשר לקרוא את כל הספרים כאן גם בלי חיבור." });
+      if (state === "interrupted" && item.getURL().startsWith(SITE)) failed();
     });
   });
 }

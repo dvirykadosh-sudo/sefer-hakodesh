@@ -58,6 +58,7 @@ export default function SiddurReader({ id, he, parts, children, daily = true, ka
       });
     };
     addEventListener("scroll", on, { passive: true });
+    on(); // הגענו מקישור לאמצע התפילה, בלי גלילה
     return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); };
   }, []);
   useEffect(() => { if (scrollY > 300) siddurPrefs.set((s) => ({ ...s, last: { g: id, p: cur, he, t: Date.now() } })); }, [cur, id, he]);

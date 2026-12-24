@@ -37,12 +37,13 @@ const FIX = {
   "divrei-b": [[90, 498, 194, 80, 318, 498, 194, 80, 8]],
   // חלונות גותיים: מטושטשים לאור רך ([x, y, רוחב, גובה])
   shulchan: [[0, 1040, 84, 410], [440, 1130, 114, 320]],
+  obadiah: [[1308, 1290, 48, 30, 1252, 1290, 56, 30, 3]], micah: [[1445, 1264, 22, 28, 1414, 1264, 31, 28, 2]], nahum: [[1203, 1436, 26, 96, 1227, 1436, 30, 96, 2]],
   siddur: [[765, 1490, 140, 50]],
   machshava: [[1340, 1333, 126, 75, 950, 1333, 160, 75, 3], [1535, 1336, 44, 92, 1579, 1336, 47, 92, 3]],
   bavli: [[148, 600, 40, 120], [656, 600, 46, 120]],
   ruth: [[1490, 1303, 55, 26, 1488, 1330, 62, 23, 2], [1470, 1315, 20, 18, 1470, 1334, 20, 19, 1]],
 };
-const S = (n) => `art/parashot/${n}.jpg`, twelve = (scene) => ({ base: B("trei-asar"), scene, top: 655, clean: 600, prop: "olive" });
+const twelve = (scene) => ({ base: B("trei-asar"), scene, top: 655, clean: 600, prop: "olive" });
 /** base: שמיים ועיגול. scene: [ציור, מרכז אופקי, תחתית, רוחב] ביחס לציור. top: היכן הסצנה מתחילה */
 const SCENES = {
   ys: { base: B("tehillim"), scene: [N("joshua"), 0.45, 0.792, 1.1], top: 655, clean: 600, prop: "shofar" },
@@ -50,10 +51,10 @@ const SCENES = {
   sa: { base: B("trei-asar"), scene: [N("samuel-1"), 0.5, 0.792, 1.2], top: 630, clean: 600, prop: "horn" },
   is: { base: B("divrei-hayamim"), scene: [N("isaiah"), 0.5, 0.792, 1.1], top: 655, prop: "coal" },
   jr: { base: B("yirmiyahu"), scene: [N("jeremiah"), 0.5, 0.792, 1.27], top: 625, clean: 640, skip: [400, 640, 738], prop: "almond" },
-  // שנים עשר הנביאים: לכל אחד סצנה מתאימה לספרו. זכריה נשאר עם המנורה ושני הזיתים (זכריה ד)
-  ho: twelve([S("ekev"), 0.5, 0.79, 1]), jl: twelve([S("bechukotai"), 0.5, 0.79, 1]), am: twelve([S("toldot"), 0.5, 0.79, 1]), ob: twelve([S("vayishlach"), 0.5, 0.79, 1]),
-  jn: { ...twelve([M("jonah"), 0.5, 0.79, 1.08]), top: 640 }, mi: twelve([S("reeh"), 0.5, 0.79, 1]), na: twelve([S("lech-lecha"), 0.5, 0.775, 1]), hb: { ...twelve([S("vaetchanan"), 0.5, 0.79, 1.12]), top: 630 }, zp: twelve([N("jeremiah"), 0.71, 0.66, 0.57]),
-  hg: twelve([B("yeshayahu"), 0.5, 0.783, 0.945]), ml: twelve([N("trei-asar"), 0.5, 0.792, 1.1]),
+  // שנים עשר הנביאים: לכל אחד ציור משלו (art/nevim)
+  ...Object.fromEntries([["ho", "hosea", 0.745, 1.06], ["jl", "joel", 0.775, 1.04], ["am", "amos", 0.745, 1.02], ["ob", "obadiah", 0.775, 1.1], ["mi", "micah", 0.785, 1], ["na", "nahum", 0.765, 1.07], ["hb", "habakkuk", 0.745, 1], ["zp", "zephaniah", 0.735, 1], ["hg", "haggai", 0.735, 1], ["zc", "zechariah", 0.79, 1]]
+    .map(([c, n, y, w]) => [c, { ...twelve([N(n), 0.5, y, w]), top: 640 }])),
+  jn: { ...twelve([M("jonah"), 0.5, 0.79, 1.08]), top: 640 }, ml: twelve([N("trei-asar"), 0.5, 0.792, 1.1]),
   ps: { base: B("tehillim"), scene: [K("tehilim"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "crown", ink: ["כֹּל הַנְּשָׁמָה", "תְּהַלֵּל", "יָהּ"] },
   pr: { base: B("trei-asar"), scene: [K("mishlei"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "olive" },
   ss: { base: B("shir-hashirim"), scene: [K("shir"), 0.5, 0.79, 1.1], top: 655, clean: 600, prop: "lily" },
@@ -89,7 +90,7 @@ const raw = async (f) => {
     return `data:image/jpeg;base64,${(await sharp(await sharp(f).extract({ left: cut, top: 0, width: W, height: H }).png().toBuffer()).composite([{ input: left }]).jpeg({ quality: 97 }).toBuffer()).toString("base64")}`;
   }
   const layers = [];
-  for (const [x, y, w, h, X = x, Y = y, dw = w, dh = h, soft = 0] of (/^art\/(ketuvim|mishnah)\//.test(f) && FIX[path.basename(f, ".jpg")]) || []) {
+  for (const [x, y, w, h, X = x, Y = y, dw = w, dh = h, soft = 0] of (/^art\/(ketuvim|mishnah|nevim)\//.test(f) && FIX[path.basename(f, ".jpg")]) || []) {
     if (!soft) { layers.push({ input: await sharp(await sharp(f).extract({ left: x, top: y, width: w, height: h }).blur(11).ensureAlpha().png().toBuffer()).composite([{ input: Buffer.from(`<svg width="${w}" height="${h}"><rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="16"/></svg>`), blend: "dest-in" }]).png().toBuffer(), left: x, top: y }); continue; }
     const mask = await sharp({ create: { width: dw, height: dh, channels: 4, background: "#0000" } }).composite([{ input: { create: { width: dw - soft * 2, height: dh - soft * 2, channels: 4, background: "#fff" } }, left: soft, top: soft }]).png().toBuffer();
     layers.push({ input: await sharp(await sharp(f).extract({ left: x, top: y, width: w, height: h }).resize(dw, dh, { fit: "fill" }).ensureAlpha().png().toBuffer()).composite([{ input: await sharp(mask).blur(Math.max(0.6, soft / 2)).png().toBuffer(), blend: "dest-in" }]).png().toBuffer(), left: X, top: Y });

@@ -24,9 +24,22 @@ const BOOKS = {
   site: [bg("bereshit"), "ספר הקודש", "תורה נביאים וכתובים", "ספר הקודש", "מקרא, משנה, תלמוד, מדרש והלכה"],
 };
 
-// ציורים מוכנים ביחס 2:3 עם הכתב בתוכם (art/nevim). נחתכים ליחס של כריכות הספרים; לתרי עשר נכתב שם הנביא במקום שם הקובץ
-const NEVIM = { ys: "joshua", sf: "judges", sa: "samuel-1", sb: "samuel-2", ma: "kings-1", mb: "kings-2", is: "isaiah", jr: "jeremiah", ez: "ezekiel", ...Object.fromEntries(TREI.map(([c]) => [c, "trei-asar"])) };
-for (const [c, n] of Object.entries(NEVIM)) if (fs.existsSync(`art/nevim/${n}.jpg`)) BOOKS[c] = [null, TREI.find(([t]) => t === c)?.[1] ?? null];
+// הפס התחתון: אותו עיצוב לכל 39 הספרים. [שורה עליונה, פרקים, שם, תיאור]
+const V = JSON.parse(fs.readFileSync("src/data/cover-verses.json", "utf8"));
+const N1 = "נביאים ראשונים", N2 = "נביאים אחרונים", K = "כתובים", T12 = "מתוך שנים עשר הנביאים";
+const PANEL = {
+  gn: ["תורה", "נ׳", "בראשית", "בריאת העולם, תולדות האבות והברית"], ex: ["תורה", "מ׳", "שמות", "היציאה ממצרים, מתן תורה ובניין המשכן"], lv: ["תורה", "כ״ז", "ויקרא", "קרבנות, כהונה, קדושה ועבודת המשכן"], nu: ["תורה", "ל״ו", "במדבר", "מפקד בני ישראל, מסעות המדבר והדגלים"], dt: ["תורה", "ל״ד", "דברים", "משנה תורה, הברכה ופרידת משה מהר נבו"],
+  ys: [N1, "כ״ד", "יהושע", "לבוא אל הארץ"], sf: [N1, "כ״א", "שופטים", "בימי שפוט השופטים"], sa: [N1, "ל״א", "שמואל א׳", "הנבואה, משיחת מלכים ומלכות דוד"], sb: [N1, "כ״ד", "שמואל ב׳", "הנבואה, משיחת מלכים ומלכות דוד"], ma: [N1, "כ״ב", "מלכים א׳", "תולדות המלכים ביהודה ובישראל"], mb: [N1, "כ״ה", "מלכים ב׳", "תולדות המלכים ביהודה ובישראל"],
+  is: [N2, "ס״ו", "ישעיהו", "חזיונות הנבואה, נחמה ומלכות ה׳ לעולם"], jr: [N2, "נ״ב", "ירמיהו", "נבואות החורבן והנחמה"], ez: [N2, "מ״ח", "יחזקאל", "נבואות החורבן, הנחמה וחזון המקדש"],
+  ...Object.fromEntries(TREI.map(([c, he], i) => [c, [N2, ["י״ד", "ד׳", "ט׳", "א׳", "ד׳", "ז׳", "ג׳", "ג׳", "ג׳", "ב׳", "י״ד", "ג׳"][i], he, T12]])),
+  ps: [K, "ק״נ", "תהלים", "מזמורי דוד ותהילות ישראל"], pr: [K, "ל״א", "משלי", "חכמה, מוסר ודברי בינה"], jb: [K, "מ״ב", "איוב", "ניסיון האמונה והמענה מן הסערה"], ss: [K, "ח׳", "שיר השירים", "שירת האהבה והקודש לשלמה"], ru: [K, "ד׳", "רות", "מגילת חסד וראשית מלכות דוד"], lm: [K, "ה׳", "איכה", "קינות על חורבן ירושלים ומקדשה"], ec: [K, "י״ב", "קהלת", "דברי חכמה, עתות החיים ויראת ה׳"], es: [K, "י׳", "אסתר", "מגילת הנס, הישועה וימי הפורים"], dn: [K, "י״ב", "דניאל", "חזיונות, ניסים וישועת דניאל בגוב האריות"],
+  er: [K, "י׳", "עזרא", "שיבת ציון, בניין המקדש וחומות ירושלים"], ne: [K, "י״ג", "נחמיה", "שיבת ציון, בניין המקדש וחומות ירושלים"], ca: [K, "כ״ט", "דברי הימים א׳", "תולדות המלוכה, המקדש ושרשרת הדורות"], cb: [K, "ל״ו", "דברי הימים ב׳", "תולדות המלוכה, המקדש ושרשרת הדורות"],
+};
+// שאריות של קווי הפס הישן שנוגעות במגילה: מימין ל-x (חלק מהרוחב) אין העתקה מתחת ל-y
+for (const c of ["gn", "lv", "nu"]) PANEL[c][4] = [0, 77];
+PANEL.sf[4] = [0.822, 73];
+/** גוון השמיים של כל אחד מתרי עשר (מעלות סיבוב), כדי שלא ייראו כולם אותו ספר */
+const HUE = Object.fromEntries(TREI.map(([c], i) => [c, [0, 100, 62, -72, -98, 128, -40, 80, -118, 48, -140, 24][i]]));
 
 const TITLES = {"gn":"Genesis","ex":"Exodus","lv":"Leviticus","nu":"Numbers","dt":"Deuteronomy","ys":"Joshua","sf":"Judges","sa":"I Samuel","sb":"II Samuel","ma":"I Kings","mb":"II Kings","is":"Isaiah","jr":"Jeremiah","ez":"Ezekiel","ho":"Hosea","jl":"Joel","am":"Amos","ob":"Obadiah","jn":"Jonah","mi":"Micah","na":"Nahum","hb":"Habakkuk","zp":"Zephaniah","hg":"Haggai","zc":"Zechariah","ml":"Malachi","ps":"Psalms","pr":"Proverbs","jb":"Job","ss":"Song of Songs","ru":"Ruth","lm":"Lamentations","ec":"Ecclesiastes","es":"Esther","dn":"Daniel","er":"Ezra","ne":"Nehemiah","ca":"I Chronicles","cb":"II Chronicles"};
 // כריכות הפרשות (יחס 2:3): אם יש כריכה מוכנה ב-art/parashot/<מזהה>.jpg|png|webp היא נכנסת כמות שהיא, ואם אין, ציור החומש עם שם הפרשה בעיגול
@@ -43,8 +56,8 @@ for (const [code, list] of Object.entries(PARASHOT)) for (const [id, he] of list
 const font = fs.readFileSync("public/fonts/frank-ruhl-libre-hebrew-400.woff2").toString("base64");
 
 /** מצייר כריכה אחת. מחזיר PNG */
-const draw = (src, ring, top, bottom, mid) =>
-  page.evaluate(async ({ src, ring, top, bottom, mid, W, H }) => {
+const draw = (src, ring, top, bottom, mid, panel, verse, hue) =>
+  page.evaluate(async ({ src, ring, top, bottom, mid, panel, verse, hue, W, H }) => {
     const img = new Image();
     img.src = src;
     await img.decode();
@@ -84,6 +97,82 @@ const draw = (src, ring, top, bottom, mid) =>
         g.shadowColor = "transparent"; g.lineWidth = 1.5; g.strokeStyle = "rgba(255,240,190,.45)"; g.strokeText(l, W / 2, y);
       });
     }
+    if (hue) {
+      // מסובבים את הגוון רק בכחול-סגול של השמיים. הזהב, האבן והעצים נשארים
+      const d = g.getImageData(0, 0, W, Math.round(H * 0.62)), a = d.data;
+      const c = Math.cos((hue * Math.PI) / 180), n = Math.sin((hue * Math.PI) / 180);
+      const M = [0.213 + c * 0.787 - n * 0.213, 0.715 - c * 0.715 - n * 0.715, 0.072 - c * 0.072 + n * 0.928, 0.213 - c * 0.213 + n * 0.143, 0.715 + c * 0.285 + n * 0.14, 0.072 - c * 0.072 - n * 0.283, 0.213 - c * 0.213 - n * 0.787, 0.715 - c * 0.715 + n * 0.715, 0.072 + c * 0.928 + n * 0.072];
+      for (let i = 0; i < a.length; i += 4) {
+        const y = (i / 4 / W) | 0, [r, q, b] = [a[i], a[i + 1], a[i + 2]];
+        const m = Math.min(1, Math.max(0, (b - q) / 14)) * Math.min(1, Math.max(0, (b - r + 34) / 30)) * Math.min(1, (d.height - y) / (H * 0.2));
+        if (m > 0) for (let j = 0; j < 3; j++) a[i + j] = a[i + j] * (1 - m) + (M[j * 3] * r + M[j * 3 + 1] * q + M[j * 3 + 2] * b) * 1.45 * m;
+      }
+      g.putImageData(d, 0, 0);
+    }
+    if (verse) {
+      // מרכז העיגול ורדיוסו נמדדים מן הציור: הזהב הבהיר התחתון והימני ביותר על הצירים
+      const px = g.getImageData(0, 0, W, H).data, at = (x, y) => { const i = (Math.round(y) * W + Math.round(x)) * 4; return [px[i], px[i + 1], px[i + 2]]; };
+      const gold = ([r, q, b]) => r > 150 && r - b > 60;
+      let bot = 0; for (let y = Math.round(H * 0.4); y < H * 0.475; y++) if (gold(at(W / 2 + 3, y)) && gold(at(W / 2 - 3, y)) && gold(at(W / 2 + 12, y)) && gold(at(W / 2 - 12, y)) && gold(at(W / 2 + 21, y - 0.8)) && gold(at(W / 2 - 21, y - 0.8))) bot = y; else if (bot && y > bot + (bot < H * 0.44 ? 26 : 4)) break;
+      const cy = H * 0.2755, R = bot - cy, r0 = R + 9, r1 = R + 66;
+      const cx = W / 2, d = g.getImageData(0, 0, W, H), a = d.data;
+      // מחיקת הפסוק הישן: מילוי רדיאלי בין הרקע שליד הטבעת לרקע שמעבר לכתב
+      const mean = (r, t) => { const s = [0, 0, 0]; let n = 0; for (let k = -10; k <= 10; k++) for (let e = -2; e <= 2; e++) { const p = at(Math.min(W - 1, Math.max(0, cx + (r + e) * Math.cos(t + k * 0.006))), cy + (r + e) * Math.sin(t + k * 0.006)); if (p[0] > 175) continue; n++; for (let j = 0; j < 3; j++) s[j] += p[j]; } return n ? s.map((v) => v / n) : null; };
+      const T0 = 0.3, T1 = Math.PI - 0.3, S = 900, inn = [], out = [];
+      for (let i = 0; i <= S; i++) { const t = T0 + ((T1 - T0) * i) / S; inn.push(mean(r0 + 1, t)); out.push(mean(r1 + 2, t)); }
+      // היכן שאין מדידה: השכן הקרוב
+      for (const l of [inn, out]) { const ok = l.map((v, i) => (v ? i : -1)).filter((i) => i >= 0); l.forEach((v, i) => { if (!v) l[i] = l[ok.reduce((b, j) => (Math.abs(j - i) < Math.abs(b - i) ? j : b), ok[0])]; }); }
+      for (let y = Math.floor(cy - 80); y < cy + r1 + 2; y++) for (let x = Math.floor(cx - r1); x < cx + r1; x++) {
+        const r = Math.hypot(x - cx, y - cy); if (r < r0 || r > r1) continue;
+        let t = Math.atan2(y - cy, x - cx); if (t < -Math.PI / 2) t += 2 * Math.PI;
+        if (t < T0 || t > T1) continue;
+        const i = ((t - T0) / (T1 - T0)) * S | 0, k = (r - r0) / (r1 - r0), m = Math.min(1, (t - T0) / 0.05, (T1 - t) / 0.05, (r - r0) / 3, (r1 - r) / 4), n = (Math.random() - 0.5) * 5, o = (y * W + x) * 4;
+        for (let j = 0; j < 3; j++) a[o + j] = a[o + j] * (1 - m) + (inn[i][j] * (1 - k) + out[i][j] * k + n) * m;
+      }
+      g.putImageData(d, 0, 0);
+      const cl = verse.match(/[^\u05b0-\u05c7][\u05b0-\u05c7]*/g);
+      g.font = "500 40px F";
+      const wd = (c) => g.measureText(c).width + (c === " " ? 5 : 1.6), len = cl.reduce((s, c) => s + wd(c), 0), rt = R + 48;
+      let t = Math.PI / 2 - len / 2 / (rt - 12);
+      g.textBaseline = "alphabetic"; g.fillStyle = "#f0deb0"; g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 7; g.shadowOffsetY = 2;
+      for (const c of cl) { const w = wd(c) / (rt - 12); t += w / 2; g.save(); g.translate(cx + rt * Math.cos(t), cy + rt * Math.sin(t)); g.rotate(t - Math.PI / 2); g.fillText(c, 0, 0); g.restore(); t += w / 2; }
+      g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0; g.textBaseline = "middle";
+    }
+    if (panel) {
+      // תחילת הפס: השורה הראשונה שכולה בהירה משמאל
+      const im = g.getImageData(0, 0, W, H), a = im.data, X = Math.round(W * 0.05);
+      const row = (y) => { const s = [0, 0, 0]; for (let x = X; x < X + 60; x++) for (let j = 0; j < 3; j++) s[j] += a[(y * W + x) * 4 + j] / 60; return s; };
+      let T = Math.round(H * 0.74); while (T < H * 0.86 && !(row(T)[2] > 205 && row(T + 6)[2] > 205)) T++;
+      T -= 1;
+      const h = H - T, p = Object.assign(document.createElement("canvas"), { width: W, height: h }), q = p.getContext("2d", { willReadFrequently: true });
+      const bgc = q.createLinearGradient(0, 0, 0, h); bgc.addColorStop(0, "#fbf4e2"); bgc.addColorStop(1, "#f1e4c6"); q.fillStyle = bgc; q.fillRect(0, 0, W, h);
+      const gl = q.createLinearGradient(0, 0, W, 0); [[0, "#8f6a26"], [0.5, "#dcbb6a"], [1, "#8f6a26"]].forEach(([o, c]) => gl.addColorStop(o, c));
+      q.fillStyle = gl; q.fillRect(0, 0, W, 5); q.fillRect(0, h - 5, W, 5);
+      // מסגרת דקה עם פינות שקועות
+      q.strokeStyle = "#b8924a"; const e = 22, n = 24;
+      for (const [o, lw] of [[0, 2.2], [7, 1]]) { q.lineWidth = lw; const [l, t, r, b] = [e + o, e + o - 2, W - e - o, h - e - o + 2]; q.beginPath(); q.moveTo(l + n, t); q.lineTo(r - n, t); q.arc(r, t, n, Math.PI, Math.PI / 2, true); q.lineTo(r, b - n); q.arc(r, b, n, -Math.PI / 2, Math.PI, true); q.lineTo(l + n, b); q.arc(l, b, n, 0, -Math.PI / 2, true); q.lineTo(l, t + n); q.arc(l, t, n, Math.PI / 2, 0, true); q.closePath(); q.stroke(); }
+      q.direction = "rtl"; q.textAlign = "center"; q.textBaseline = "alphabetic";
+      const z = Math.min(1, h / 300), fit = (t, y, px, wt, max, col) => { px = Math.round(px * z); do { q.font = `${wt} ${px}px F`; px--; } while (q.measureText(t).width > max); q.fillStyle = col; q.fillText(t, W / 2, y); };
+      fit(panel[0], h * 0.27, 34, 500, 300, "#7a5a22");
+      fit(`ספר ${panel[2]}`, h * (z < 0.9 ? 0.56 : 0.575), 82, 700, 760, "#3b2413");
+      fit(panel[3], h * (z < 0.9 ? 0.725 : 0.755), 39, 500, 850, "#4d3520");
+      fit(panel[1] === "א׳" ? "פרק אחד" : `פרקים א׳ – ${panel[1]}`, h * (z < 0.9 ? 0.855 : 0.885), 30, 500, 400, "#7a5a22");
+      // המגילה והכלים שמימין מונחים על הפס: מה ששונה מצבע הפס הישן נשאר, והשאר מתחלף
+      const f = q.getImageData(0, 0, W, h), b = f.data, x0 = Math.round(W * 0.615), yEnd = Math.min(h, 160);
+      // רק מה שמחובר לציור שמעל הפס (מילוי מלמעלה), כדי שהכתב הישן לא ייכנס
+      const bs = Array.from({ length: yEnd }, (_, y) => { const s = [0, 0, 0]; for (let x = x0; x < x0 + 12; x++) for (let j = 0; j < 3; j++) s[j] += a[((T + y) * W + x) * 4 + j] / 12; return s; }), D = (x, y) => { const s = ((T + y) * W + x) * 4; return Math.max(Math.abs(a[s] - bs[y][0]), Math.abs(a[s + 1] - bs[y][1]), Math.abs(a[s + 2] - bs[y][2])); };
+      const on = new Uint8Array(W * yEnd), st = [];
+      for (let x = x0; x < W; x++) for (let y = 0; y < 14; y++) if (D(x, y) > 9 && !on[y * W + x]) { on[y * W + x] = 1; st.push([x, y]); }
+      while (st.length) { const [x, y] = st.pop(); for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (u >= x0 && u < W && v >= 0 && v < yEnd && !on[v * W + u] && D(u, v) > 9) { on[v * W + u] = 1; st.push([u, v]); } }
+      for (let y = 0; y < yEnd; y++) { const base = bs[y]; for (let x = x0; x < W; x++) {
+        const s = ((T + y) * W + x) * 4, o = (y * W + x) * 4, dif = Math.max(Math.abs(a[s] - base[0]), Math.abs(a[s + 1] - base[1]), Math.abs(a[s + 2] - base[2]));
+        if (!on[y * W + x] || (panel[4] && x > panel[4][0] * W && y > panel[4][1])) continue;
+        const al = Math.min(1, Math.max(0, (dif - 9) / 26)) * Math.min(1, ((panel[4] && x > panel[4][0] * W ? panel[4][1] : yEnd) - y) / 5) * Math.min(1, (x - x0) / 10);
+        for (let j = 0; j < 3; j++) b[o + j] = b[o + j] * (1 - al) + a[s + j] * al;
+      } }
+      g.putImageData(f, 0, T);
+      return cv.toDataURL("image/png").split(",")[1];
+    }
     // פסים תחתונים: כל שורה נמתחת מהפיקסל הנקי שלידה, ומעליה הכתב החדש
     const band = (r0, r1, x0, x1, y, text, px, wt) => {
       for (let r = Math.round(r0 * H); r < Math.round(r1 * H); r++) { const p = g.getImageData(Math.round((x0 - 0.03) * W), r, 1, 1).data; g.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`; g.fillRect(Math.round(x0 * W), r, Math.round((x1 - x0) * W), 1); }
@@ -93,53 +182,7 @@ const draw = (src, ring, top, bottom, mid) =>
     if (mid) band(0.862, 0.915, 0.1, 0.9, 0.886, mid, 50, 700);
     if (bottom) band(0.928, 0.982, 0.14, 0.86, 0.956, bottom, 58, 700);
     return cv.toDataURL("image/png").split(",")[1];
-  }, { src, ring, top, bottom, mid, W, H });
-
-/** כריכה מתוך art/nevim. name: שם הנביא שנכתב במקום "תרי עשר" */
-const drawNevim = (src, name) =>
-  page.evaluate(async ({ src, name, W, H }) => {
-    const img = new Image();
-    img.src = src;
-    await img.decode();
-    const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
-    const g = cv.getContext("2d", { willReadFrequently: true });
-    g.drawImage(img, 0, 0);
-    if (name) {
-      const k = img.width / 1333;
-      g.scale(k, k);
-      g.direction = "rtl";
-      g.textAlign = "center";
-      // כל טור מושלם בין הצבע שמעל הכתב לצבע שמתחתיו
-      const wipe = (x0, y0, x1, y1) => {
-        const [X, Y, w, h] = [x0, y0, x1 - x0, y1 - y0].map((v) => Math.round(v * k));
-        const d = g.getImageData(X, Y, w, h), a = d.data;
-        const avg = (x, r0) => { const t = [0, 0, 0]; let n = 0; for (let r = r0; r < r0 + 5; r++) for (let c = Math.max(0, x - 6); c < Math.min(w, x + 7); c++, n++) for (let j = 0; j < 3; j++) t[j] += a[(r * w + c) * 4 + j]; return t.map((v) => v / n); };
-        const cols = Array.from({ length: w }, (_, x) => [avg(x, 0), avg(x, h - 5)]);
-        for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { const n = (Math.random() - 0.5) * 4; const i = (y * w + x) * 4, m = Math.min(1, Math.min(x, w - 1 - x) / 10); for (let j = 0; j < 3; j++) a[i + j] = a[i + j] * (1 - m) + (cols[x][0][j] * (1 - y / h) + cols[x][1][j] * (y / h) + n) * m; }
-        g.putImageData(d, X, Y);
-      };
-      wipe(432, 530, 901, 684);
-      wipe(440, 1766, 890, 1902);
-      let size = 176;
-      do { size -= 2; g.font = `700 ${size}px F`; } while (g.measureText(name).width > 440);
-      const gr = g.createLinearGradient(0, 640 - size * 0.7, 0, 660);
-      [[0, "#f8e8b8"], [0.5, "#e9cd88"], [1, "#c9a156"]].forEach(([p, c]) => gr.addColorStop(p, c));
-      g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 10 * k; g.shadowOffsetY = 4 * k;
-      g.fillStyle = gr;
-      g.fillText(name, 666, 608 + size * 0.31);
-      g.shadowColor = "transparent";
-      g.fillStyle = "#4a2710";
-      g.font = "700 74px F"; g.fillText(`ספר ${name}`, 666, 1828);
-      g.font = "500 46px F"; g.fillText("מתוך תרי עשר", 666, 1889);
-      g.setTransform(1, 0, 0, 1, 0, 0);
-    }
-    // הפס הכחול שבתחתית ומעט מן השמים יורדים, כדי להגיע ליחס של שאר הכריכות בלי לגעת במסגרת
-    const out = Object.assign(document.createElement("canvas"), { width: W, height: H });
-    const h = (img.width * H) / W, o = out.getContext("2d");
-    o.imageSmoothingQuality = "high";
-    o.drawImage(cv, 0, (img.height - h) * 0.48, img.width, h, 0, 0, W, H);
-    return out.toDataURL("image/png").split(",")[1];
-  }, { src, name, W, H });
+  }, { src, ring, top, bottom, mid, panel, verse, hue, W, H });
 
 fs.mkdirSync(OUT, { recursive: true });
 const colors = {};
@@ -159,14 +202,12 @@ const page = await browser.newPage();
 await page.setContent(`<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font});font-weight:300 900}</style><p style="font:700 40px F">אבג</p><p style="font:500 40px F">אבג</p>`);
 await page.evaluate(() => Promise.all([document.fonts.load("700 40px F", "אבג"), document.fonts.load("500 40px F", "אבג")]));
 let site;
-// "node scripts/gen-covers.mjs nevim": רק הכריכות של art/nevim, בלי לקרוא מ-../book
-const only = process.argv[2] === "nevim";
-// צבעי השדרה של ספרי הנביאים נשמרים, כדי שהמדף לא יהיה כולו בצבע אחד
-Object.assign(colors, JSON.parse(fs.readFileSync("src/data/covers.json", "utf8")));
+// "node scripts/gen-covers.mjs books": רק כריכות 39 הספרים
+const only = process.argv[2] === "books";
 for (const [code, [file, ring = null, top = null, bottom = null, mid = null]] of Object.entries(BOOKS)) {
-  if (only && file) continue;
-  const buf = fs.readFileSync(file ? path.join(ROOT, file) : `art/nevim/${NEVIM[code]}.jpg`);
-  const png = Buffer.from(!file ? await drawNevim(`data:image/jpeg;base64,${buf.toString("base64")}`, ring) : await draw(`data:image/${file.endsWith("png") ? "png" : file.endsWith("webp") ? "webp" : "jpeg"};base64,${buf.toString("base64")}`, ring, top, bottom, mid), "base64");
+  if (only && !PANEL[code]) continue;
+  const buf = fs.readFileSync(path.join(ROOT, file));
+  const png = Buffer.from(await draw(`data:image/${file.endsWith("png") ? "png" : file.endsWith("webp") ? "webp" : "jpeg"};base64,${buf.toString("base64")}`, ring, top, bottom, mid, PANEL[code], V[code], HUE[code]), "base64");
   if (code === "site") site = png;
   if (code.startsWith("p:")) {
     await parasha(png, code.slice(2));
@@ -179,12 +220,12 @@ for (const [code, [file, ring = null, top = null, bottom = null, mid = null]] of
   const { channels } = await sharp(await sharp(png).extract({ left: 0, top: 120, width: 150, height: 330 }).toBuffer()).stats();
   const m = channels.slice(0, 3).map((x) => x.mean), avg = (m[0] + m[1] + m[2]) / 3;
   const c = m.map((x) => Math.max(12, Math.min(110, Math.round((avg + (x - avg) * 1.6) * 1.35))));
-  if (code !== "site" && file) colors[TITLES[code]] = [code, `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`];
+  if (code !== "site") colors[TITLES[code]] = [code, `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`];
 }
 fs.writeFileSync("src/data/covers.json", JSON.stringify(colors) + "\n");
 if (only) {
   await browser.close();
-  console.log("כריכות הנביאים מוכנות");
+  console.log(`${Object.keys(colors).length} כריכות ספרים`);
   process.exit(0);
 }
 

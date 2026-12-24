@@ -20,7 +20,7 @@
     "check:secrets": "node scripts/check-secrets.mjs",
     "covers": "node scripts/gen-covers.mjs",
     "covers:parashot": "node scripts/gen-covers.mjs parashot",
-    "covers:nevim": "node scripts/gen-covers.mjs nevim",
+    "covers:books": "node scripts/gen-covers.mjs books",
     "covers:pdf": "node scripts/pdf-covers.mjs",
     "test": "tsx scripts/selftest.ts && tsx scripts/selftest-process.ts",
     "verify:live": "tsx scripts/verify-live.ts",

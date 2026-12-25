@@ -1,5 +1,7 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
+import { itemArt } from "@/data/item-art";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hebrewDateParts } from "@/lib/lashon";
@@ -48,9 +50,9 @@ function Spots({ id, title, lead, items, round, children }: { id: string; title:
       <h2 id={`hp-${id}`} className={H}>{title}</h2><p className="mt-2 text-lg leading-relaxed">{lead}</p>
       <div className="mt-5 grid items-center gap-8 md:grid-cols-2">
         <div className={round ? "plate" : "tray"} role="group" aria-label={title}>
-          {items.map((s, k) => { const a = (k / items.length) * 2 * Math.PI - Math.PI / 2; return <button key={s.t} type="button" aria-pressed={i === k} onClick={() => setI(k)} className="press" style={{ "--c": s.c, ...(round ? { left: `${(50 + 34 * Math.cos(a)).toFixed(2)}%`, top: `${(50 + 34 * Math.sin(a)).toFixed(2)}%` } : {}) } as React.CSSProperties}><i aria-hidden /><span>{s.t}</span></button>; })}
+          {items.map((s, k) => { const a = (k / items.length) * 2 * Math.PI - Math.PI / 2; return <button key={s.t} type="button" aria-pressed={i === k} onClick={() => setI(k)} className="press" style={{ "--c": s.c, ...(round ? { left: `${(50 + 34 * Math.cos(a)).toFixed(2)}%`, top: `${(50 + 34 * Math.sin(a)).toFixed(2)}%` } : {}) } as React.CSSProperties}>{itemArt(s.t) ? <img src={itemArt(s.t)!} alt="" width={480} height={480} loading="lazy" /> : <i aria-hidden />}<span>{s.t}</span></button>; })}
         </div>
-        <div aria-live="polite" className="rounded-2xl border border-line bg-surface p-6 sm:p-8"><h3 className="font-serif text-3xl font-bold">{c.t}</h3><p className="mt-3 text-xl leading-relaxed">{c.x}</p></div>
+        <div aria-live="polite" className="rounded-2xl border border-line bg-surface p-6 sm:p-8">{itemArt(c.t) && <img src={itemArt(c.t)!} alt="" width={480} height={480} loading="lazy" className="item-art" />}<h3 className="font-serif text-3xl font-bold">{c.t}</h3><p className="mt-3 text-xl leading-relaxed">{c.x}</p></div>
       </div>{children}
     </section>
   );

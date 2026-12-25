@@ -3,7 +3,7 @@
 import sharp from "sharp";
 import { statSync } from "node:fs";
 const A = "art/scenes/", O = "public/scenes/";
-const FILE = { path: "path.png", "shabbat-window": "shabbat-window2.jpg", "library-shelf": "shelf.jpg", gate: "gate-open.jpg" };
+const FILE = { path: "path.png", "shabbat-window": "shabbat-window2.jpg", "library-shelf": "shelf.jpg", gate: "gate-open.jpg", brook: "brook5.jpg" };
 const src = (n) => A + (FILE[n] ?? `${n}.jpg`);
 const save = async (img, name, q = 74) => {
   await img.webp({ quality: q, effort: 6, alphaQuality: 85 }).toFile(O + name + ".webp");
@@ -33,7 +33,7 @@ for (const p of ["dawn", "day", "dusk", "night"]) {
   const cut = await (await at(`${A}jer-${p}.jpg`)).extract({ left: 0, top: TOP, width: W, height: H }).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
   await save(sharp(cut), `wall-${p}`, 66);
 }
-for (const n of ["library", "shabbat", "desk", "zeraim", "nashim", "nezikin", "kodashim", "taharot", "beit-midrash", "two-ways", "path", "kotel", "sinai", "sukkah", "seder", "tishrei", "species", "spring", "light-book", "noach", "garden", "ladder", "sea", "basket", "tents", "bedtime", "land", "pasture", "study-room", "olive", "babylon", "tzfat", "chanukah", "purim", "lag-baomer", "havdalah", "vineyard", "alley", "shabbat-window", "library-shelf"]) {
+for (const n of ["library", "shabbat", "desk", "zeraim", "nashim", "nezikin", "kodashim", "taharot", "beit-midrash", "two-ways", "path", "kotel", "sinai", "sukkah", "seder", "tishrei", "species", "spring", "light-book", "noach", "garden", "ladder", "sea", "basket", "tents", "bedtime", "land", "pasture", "study-room", "olive", "babylon", "tzfat", "chanukah", "purim", "lag-baomer", "havdalah", "vineyard", "alley", "shabbat-window", "library-shelf", "storm", "walls", "carmel", "brook", "jericho", "scroll-window"]) {
   await save(sharp(src(n)).resize(1600, null, { withoutEnlargement: true }), n, 70);
   await save(sharp(src(n)).resize(800), `${n}-s`, 68);
 }

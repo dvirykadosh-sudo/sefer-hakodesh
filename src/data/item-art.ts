@@ -1,0 +1,3 @@
+/** ציורי הפריטים ב-public/items (scripts/gen-items.mjs), לפי השם בדפי החגים ובדף הברכות */
+export const ITEM_ART: Record<string, string> = {"זרוע":"zeroa","ביצה":"egg","מרור":"lettuce","חרוסת":"charoset","כרפס":"karpas","חזרת":"horseradish","אתרוג":"etrog","לולב":"lulav","הדס":"hadas","ערבה":"arava","רוביא":"rubia","כרתי":"karti","סילקא":"silka","תמרים":"dates","קרא":"kara","תפוח בדבש":"apple-honey","רימון":"pomegranate","חיטה":"wheat","שעורה":"barley","גפן":"grapes","תאנה":"figs","זית":"olives","תמר":"dates","ענבים":"grapes","זיתים":"olives","חסה":"lettuce","דלעת":"kara","שעועית":"rubia"};
+export const itemArt = (t: string) => (ITEM_ART[t] ? `/items/${ITEM_ART[t]}.webp` : null);

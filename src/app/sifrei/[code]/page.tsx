@@ -5,6 +5,7 @@ import Link from "next/link";
 import PosterButton from "@/components/ui/PosterButton";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageScene, { BOOK_SCENE } from "@/components/ui/PageScene";
 import JsonLd from "@/components/ui/JsonLd";
 import { smallCover } from "@/lib/covers";
 import { ogImage } from "@/lib/og";
@@ -33,7 +34,7 @@ export default async function SifrBookPage({ params }: Props) {
   const flat = getIndex()?.sections.flatMap((s) => s.books) ?? [];
   const at = flat.findIndex((x) => x.code === b.code);
   const [meta, before, after] = [flat[at], flat[at - 1], flat[at + 1]];
-  const torah = isTorah(b);
+  const torah = isTorah(b), scene = BOOK_SCENE[b.en.replace(/_/g, " ")];
   const essays = getEssays().essays.filter((e) => e.c === b.code);
   const units = torah ? b.parashot.map((p) => p.id) : b.chapters.map((c) => String(c.ch));
   const { themes } = getEssays();
@@ -41,10 +42,11 @@ export default async function SifrBookPage({ params }: Props) {
   const verse = (OPENINGS as Record<string, string[]>)[b.code]?.[0];
   return (
     <main data-chumash={torah ? b.code : undefined} className="mx-auto max-w-6xl px-4 py-8">
+      {scene && <PageScene name={scene} />}
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: b.he }]} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Book", name: `ספר ${b.he}`, inLanguage: "he", url: `${siteUrl()}/sifrei/${b.code}`, ...(b.cover ? { image: `${siteUrl()}${b.cover}` } : {}) }} />
       <header className="book-hero mt-6 grid items-center gap-12 md:grid-cols-[auto_1fr]">
-        {b.cover && <div aria-hidden className="book-haze no-print" style={{ backgroundImage: `url(${smallCover(b.cover)})` }} />}
+        {b.cover && !scene && <div aria-hidden className="book-haze no-print" style={{ backgroundImage: `url(${smallCover(b.cover)})` }} />}
         {b.cover && <CoverZoom src={b.cover} he={`ספר ${b.he}`}><Book3D src={b.cover} alt="" title={b.he} words={meta?.words} back={verse} /></CoverZoom>}
         <div className="min-w-0">
           <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>

@@ -1,4 +1,4 @@
-import PageScene, { SEDER_SCENE } from "@/components/ui/PageScene";
+import PageScene, { BOOK_SCENE, SEDER_SCENE } from "@/components/ui/PageScene";
 import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
 import { perakimOf } from "@/lib/perakim";
@@ -68,7 +68,7 @@ export default async function BookPage({ params }: Props) {
   const items = sections.map((s) => ({ section: s, urlRef: makeUrlRef(book, s), label: sectionLabelHe(book, s), disputes: perSection[s] ?? 0 }));
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      {SEDER_SCENE[book.group] && <PageScene name={SEDER_SCENE[book.group]} />}
+      {(BOOK_SCENE[book.en] ?? SEDER_SCENE[book.group]) && <PageScene name={BOOK_SCENE[book.en] ?? SEDER_SCENE[book.group]} />}
       <Breadcrumbs items={[{ href: "/library", label: "כל הספרים" }, { href: `/library?corpus=${book.corpus}`, label: CORPUS_LABELS[book.corpus] }, { label: book.he }]} />
       <header className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-12">
         {art ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SealedBackup from "./SealedBackup";
 import QrCode from "@/components/ui/QrCode";
 import { QR_MAX_BYTES } from "@/lib/qr";
 import { mergeBackupValue } from "@/lib/progress-extras";
@@ -75,6 +76,7 @@ export default function TransferCard() {
         <p className="mt-3 text-sm">יש הרבה נתונים, ולכן אין קוד לסריקה. שלחו לעצמכם את הקישור. <button type="button" onClick={() => copyText(url, "הקישור הועתק")} className={btn}>העתקת הקישור</button></p>
       ) : <p className="mt-3 text-sm">יש יותר מדי נתונים לקישור. השתמשו בגיבוי לקובץ, ושחזרו אותו במכשיר השני.</p>)}
       <p role="status" className="mt-2 text-sm">{msg}</p>
+      <SealedBackup collect={collect} onOpen={(x) => { const p = x as Pack | null; if (p?.app !== "sefer-hakodesh" || !p.d || typeof p.d !== "object") return false; setIncoming(p); return true; }} />
     </div>
   );
 }

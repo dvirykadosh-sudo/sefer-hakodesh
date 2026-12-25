@@ -1,4 +1,5 @@
 import PageScene from "@/components/ui/PageScene";
+import Wayfinder from "@/components/ui/Wayfinder";
 import Link from "next/link";
 import RefJumpBar from "@/components/RefJumpBar";
 import { itemOfDay } from "@/lib/extras";
@@ -29,6 +30,7 @@ export default function NotFound() {
       <div className="mt-6 w-full text-start">
         <RefJumpBar compact autoFocus />
       </div>
+      <div className="mt-10 w-full"><p className="mb-6 text-start text-lg text-muted">או שלוש שאלות, ונמצא יחד לאן:</p><Wayfinder /></div>
       <nav aria-label="קישורים מהירים" className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
         {[
           ["/", "לספרייה"],

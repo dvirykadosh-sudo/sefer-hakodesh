@@ -29,6 +29,7 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
         <li className="mt-10"><p className={min}>2 דקות</p><h2 className={h2}>לוקחים לשבוע</h2><p className="mt-3 text-xl leading-relaxed">{k.m}</p></li>
       </ol>
       <section className="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-8" aria-labelledby="fa-t"><h2 id="fa-t" className="font-serif text-2xl font-bold">להורה</h2><ul className="mt-2 list-disc ps-5 text-lg leading-loose">{TIPS.map((t) => <li key={t}>{t}</li>)}</ul></section>
+      <p className="no-print mt-8"><Link href="/family/bless" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">ברכת הבנים עם שמות הילדים</Link></p>
       <p className="no-print mt-8 flex flex-wrap items-center gap-x-8 gap-y-3"><PrintButton label="הדפסה" /><Link href={`/alon?p=${p.id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">עלון לפי גיל</Link><Link href={`/kids/${p.id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">הסיפור במסך מלא</Link></p>
     </main>
   );

@@ -484,3 +484,4 @@
 - [x] מסך הלימוד: `ChapterOpen`, `useQuietHeader`, תפריטי "כלים" ו"עוד". פרק בלי פסוק בכתובת נפתח מראשו ולא במחלוקת הראשונה
 - [x] `WordSpread` בחיפוש; `QuickAsk` מציע דפים וספרים תוך כדי הקלדה
 - [x] `/calendar/wall` (`src/lib/month-pages.ts`: שנה עברית שלמה, צומות נדחים, לפי ארץ ישראל), `/gabbai`, `/dvar/write`, משחק זיכרון ב-`/play`
+- [x] `/timer` (שעון, סיכום ושאלות פתוחות), `/family/bless`, `SealedBackup` (`secret-box.ts`: PBKDF2 ו-AES-GCM בדפדפן), `MemorialCandle`, `Wayfinder` בדף שלא נמצא

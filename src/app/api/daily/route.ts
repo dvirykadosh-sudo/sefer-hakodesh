@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDailyLearning } from "@/lib/sefaria";
-import { badRequest } from "@/lib/api-utils";
+import { apiError, badRequest } from "@/lib/api-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,6 @@ export async function GET(req: Request) {
   try {
     return NextResponse.json(await getDailyLearning(date), date ? { headers: { "Cache-Control": "public, max-age=3600" } } : undefined);
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "שגיאה" }, { status: 502 });
+    return apiError(e);
   }
 }

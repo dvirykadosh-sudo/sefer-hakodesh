@@ -7,7 +7,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BookClient from "@/components/library/BookClient";
 import { BOOKS, CORPUS_LABELS, bookSections, bookUrlTitle, findBook, firstSection } from "@/lib/catalog";
 import { bookFact } from "@/lib/lashon";
-import { makeUrlRef, sectionLabelHe, studyHref, toHebrewNumeral } from "@/lib/refs";
+import { makeUrlRef, sectionLabelHe, studyHref, toHebrewNumeral, safeDecode } from "@/lib/refs";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { siteUrl } from "@/lib/site";
 import { PARASHOT } from "@/data/parashot";
@@ -36,7 +36,7 @@ async function BookDescription({ title }: { title: string }) {
 type Props = { params: Promise<{ name: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const book = findBook(decodeURIComponent((await params).name));
+  const book = findBook(safeDecode((await params).name));
   if (!book) return { title: "ספר לא נמצא" };
   return {
     title: `${book.he} — תוכן עניינים`,
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BookPage({ params }: Props) {
-  const book = findBook(decodeURIComponent((await params).name));
+  const book = findBook(safeDecode((await params).name));
   if (!book) notFound();
   const sections = bookSections(book);
   const disputes = (await getAllDisputes()).filter((d) => d.book === book.en || d.ref.startsWith(`${bookUrlTitle(book)}.`));

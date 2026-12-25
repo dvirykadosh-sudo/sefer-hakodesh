@@ -35,6 +35,21 @@ async function check(name, fn) {
   }
 }
 
+await check("מבקר חדש: צעדים ראשונים, ילדים ותפריט הטלפון", async (p) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto(`${BASE}/`);
+  await p.locator("[data-doors]").getByRole("link", { name: "אני רק מתחיל" }).click();
+  await p.waitForURL(/\/start$/);
+  if ((await p.locator("[data-start-rashi] li").count()) !== 7) throw new Error("פסוק בכתב רש״י");
+  await p.goto(`${BASE}/kids`);
+  await p.locator("[data-kids-week]").click();
+  await p.waitForURL(/\/kids\/[a-z-]+$/);
+  await p.getByRole("button", { name: "פתיחת התפריט" }).click();
+  if ((await p.locator("[data-menu-group]").count()) !== 6) throw new Error("קבוצות בתפריט");
+  await p.goto(`${BASE}/teach`);
+  if ((await p.locator("[data-teach-group]").count()) !== 4) throw new Error("קבוצות למורים");
+});
+
 await check("דף הבית נטען עם תיבת השאלה", async (p) => {
   await p.goto(`${BASE}/`);
   await p.getByRole("search").first().waitFor();
@@ -249,7 +264,7 @@ await check("דף השבוע: עליות, סימון, הדפסה, כרטיס ו�
 await check("טלפון: סרגל תחתון בדפי בחירה בלבד", async (p) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto(`${BASE}/`);
-  await p.getByRole("button", { name: "דלג", exact: true }).click();
+  if ((await p.locator("[data-doors] li a").count()) !== 6 || await p.locator("[role=dialog]:visible").count()) throw new Error("בחירה בדף הבית בלי חלון חוסם");
   await p.locator("[data-tabbar]").getByRole("link", { name: "סידור" }).click();
   await p.waitForURL(/\/siddur$/);
   if ((await p.locator("[data-tabbar] a[aria-current]").innerText()).trim() !== "סידור") throw new Error("סימון הלשונית");

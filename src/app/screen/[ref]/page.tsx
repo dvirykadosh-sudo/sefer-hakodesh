@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BigScreen from "@/components/study/BigScreen";
 import { getPageSegments } from "@/lib/sefaria";
-import { heRefFromUrl, parseUrlRef } from "@/lib/refs";
+import { heRefFromUrl, parseUrlRef, safeDecode } from "@/lib/refs";
 
 type Props = { params: Promise<{ ref: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -15,5 +15,5 @@ export default async function ScreenPage({ params }: Props) {
   const p = parseUrlRef((await params).ref);
   if (!p?.book) notFound();
   const segments = await getPageSegments(p.base).catch(() => []);
-  return <BigScreen urlRef={p.base} heRef={heRefFromUrl(p.base)} start={Number(p.base === (await params).ref ? 1 : decodeURIComponent((await params).ref).split(".").pop()) || 1} segments={segments.map((s) => ({ n: s.n, label: s.label, html: s.html }))} />;
+  return <BigScreen urlRef={p.base} heRef={heRefFromUrl(p.base)} start={Number(p.base === (await params).ref ? 1 : safeDecode((await params).ref).split(".").pop()) || 1} segments={segments.map((s) => ({ n: s.n, label: s.label, html: s.html }))} />;
 }

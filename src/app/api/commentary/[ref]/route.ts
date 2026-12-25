@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSegmentCommentary, SefariaError } from "@/lib/sefaria";
+import { apiError } from "@/lib/api-utils";
+import { getSegmentCommentary } from "@/lib/sefaria";
 import { parseUrlRef } from "@/lib/refs";
 
 /**
@@ -23,7 +24,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ ref: string }> 
     const groups = await getSegmentCommentary(parsed.base, segment, names.length ? names : undefined);
     return NextResponse.json({ groups }, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
   } catch (e) {
-    const status = e instanceof SefariaError && e.status ? e.status : 502;
-    return NextResponse.json({ error: e instanceof Error ? e.message : "שגיאה" }, { status });
+    return apiError(e);
   }
 }

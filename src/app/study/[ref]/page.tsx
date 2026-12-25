@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getStudyBase, SefariaError, type CommentaryStream, type StudyBase } from "@/lib/sefaria";
 import { getDisputesForRef } from "@/lib/disputes-server";
 import { reanchorDisputes } from "@/lib/disputes";
-import { heRefFromUrl, parseUrlRef, studyHref } from "@/lib/refs";
+import { heRefFromUrl, parseUrlRef, studyHref, safeDecode } from "@/lib/refs";
 import StudyClient from "@/components/study/StudyClient";
 import RetryButton from "@/components/RetryButton";
 import RefJumpBar from "@/components/RefJumpBar";
@@ -40,7 +40,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
 
   if (!parsed?.book) {
     return (
-      <Problem title="מראה המקום לא זוהה" detail={`לא מצאנו ספר בשם "${decodeURIComponent(ref)}". נסו לחפש שוב:`}>
+      <Problem title="מראה המקום לא זוהה" detail={`לא מצאנו ספר בשם "${safeDecode(ref)}". נסו לחפש שוב:`}>
         <div className="mx-auto mt-6 max-w-xl text-start">
           <RefJumpBar compact autoFocus />
         </div>

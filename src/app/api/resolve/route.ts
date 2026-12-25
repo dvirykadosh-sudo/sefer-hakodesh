@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
   if (!q) return NextResponse.json({ error: "חסר מראה מקום" }, { status: 400 });
+  if (q.length > 160) return NextResponse.json({ error: "מראה המקום ארוך מדי" }, { status: 400 });
   // "דף כא" בלי מסכת → מסכת הדף היומי
   const bd = bareDaf(q);
   if (bd) {

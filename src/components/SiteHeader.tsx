@@ -62,8 +62,10 @@ const NAV = [
   },
 ];
 
-/** עמודים משניים — מופיעים בתפריט הטלפון רק בחיפוש בתוכו */
+/** עמודים משניים בתפריט הטלפון, לפי הקבוצות שב-MENU_GROUPS */
 const MORE_PAGES = [
+  { href: "/start", label: "צעדים ראשונים", icon: "book" },
+  { href: "/guide", label: "מדריך מאויר", icon: "❔" },
   { href: "/week", label: "פרשת השבוע", icon: "scroll" },
   { href: "/shabbat", label: "מרכז השבת", icon: "candle" },
   { href: "/holidays", label: "חגים ומועדים", icon: "calendar" },
@@ -109,6 +111,14 @@ const MORE_PAGES = [
   { href: "/help", label: "עזרה", icon: "❔" },
   { href: "/changelog", label: "מה חדש", icon: "✨" },
   { href: "/about", label: "אודות", icon: "ℹ️" },
+];
+
+const MENU_GROUPS: [string, string[]][] = [
+  ["שבת, חג ותפילה", ["/week", "/shabbat", "/holidays", "/tehillim", "/compass", "/remembrance", "/calendar", "/bar-mitzvah"]],
+  ["לילדים ולכיתה", ["/kids", "/learn", "/teach", "/alon", "/stories", "/maps", "/families", "/teamim"]],
+  ["לימוד יומי", ["/start", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/dvar", "/random"]],
+  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/gates", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
+  ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],
 ];
 
 export default function SiteHeader() {
@@ -273,22 +283,30 @@ export default function SiteHeader() {
                 data-menu-search
               />
             </form>
-            <nav id="mobile-nav" aria-label="ניווט ראשי" className="grid sm:grid-cols-2 sm:gap-x-8">
-              {(menuQ.trim() ? filterMenu([...NAV, ...MORE_PAGES], menuQ) : [...NAV, ...MORE_PAGES]).map((n) => {
-                const active = "match" in n && typeof n.match === "function" && (n.match as (p: string) => boolean)(pathname);
-                return (
-                  <Link
-                    key={n.href}
-                    href={n.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-12 items-center gap-3 border-b border-line px-1 text-base ${active ? "font-semibold text-accent" : ""}`}
-                    data-menu-item
-                  >
-                    <Icon name={n.icon} className="text-lg text-muted" />
-                    {n.label}
-                  </Link>
-                );
-              })}
+            <nav id="mobile-nav" aria-label="ניווט ראשי">
+              {(menuQ.trim() ? [["", filterMenu([...NAV, ...MORE_PAGES], menuQ)] as const] : [["", NAV] as const, ...MENU_GROUPS.map(([h, l]) => [h, l.map((x) => MORE_PAGES.find((p) => p.href === x)!)] as const)]).map(([head, items]) => (
+                <div key={head || "main"} data-menu-group>
+                  {head && <h2 className="mt-6 px-1 text-sm font-semibold text-muted">{head}</h2>}
+                  <ul className="grid sm:grid-cols-2 sm:gap-x-8">
+                    {items.map((n) => {
+                      const active = "match" in n && typeof n.match === "function" && (n.match as (p: string) => boolean)(pathname);
+                      return (
+                        <li key={n.href}>
+                          <Link
+                            href={n.href}
+                            aria-current={active ? "page" : undefined}
+                            className={`flex min-h-12 items-center gap-3 border-b border-line px-1 text-base ${active ? "font-semibold text-accent" : ""}`}
+                            data-menu-item
+                          >
+                            <Icon name={n.icon} className="text-lg text-muted" />
+                            {n.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
             </nav>
             {menuQ.trim() && (
               <Link href={`/ask?q=${encodeURIComponent(menuQ.trim())}`} className="mt-3 block rounded-xl border border-gold/60 px-3 py-2 text-center text-gold" data-menu-ask>

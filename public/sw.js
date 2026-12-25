@@ -88,6 +88,9 @@ function openPage(res) {
 
 async function savePage(href) {
   const key = pageKey(href);
+  // רק דפים של האתר עצמו, ולעולם לא דפי ניהול
+  const u = new URL(key);
+  if (u.origin !== self.location.origin || /^\/(admin|api)(\/|$)/.test(u.pathname)) throw new Error("not a page");
   const res = await fetch(key, { credentials: "same-origin" });
   if (!res.ok) throw new Error(String(res.status));
   // גם הסקריפטים והעיצוב של הדף, כדי שדף שנשמר בלי שנפתח יעבוד במלואו

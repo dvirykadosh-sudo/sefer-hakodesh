@@ -2,7 +2,7 @@ import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getHebrewVersions, getVersionSegments, SefariaError } from "@/lib/sefaria";
-import { heRefFromUrl, parseUrlRef, studyHref } from "@/lib/refs";
+import { heRefFromUrl, parseUrlRef, studyHref, safeDecode } from "@/lib/refs";
 import type { VersionInfo } from "@/lib/versions";
 import CompareClient from "@/components/compare/CompareClient";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -34,7 +34,7 @@ export default async function ComparePage({ params, searchParams }: Params) {
   const { ref } = await params;
   const sp = await searchParams;
   const parsed = parseUrlRef(ref);
-  if (!parsed?.book) return <Problem title="מראה המקום לא זוהה" detail={`לא מצאנו ספר בשם "${decodeURIComponent(ref)}".`} />;
+  if (!parsed?.book) return <Problem title="מראה המקום לא זוהה" detail={`לא מצאנו ספר בשם "${safeDecode(ref)}".`} />;
   const urlRef = parsed.base;
   const heRef = heRefFromUrl(urlRef);
   const back = (

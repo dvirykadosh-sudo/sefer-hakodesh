@@ -13,7 +13,6 @@ import SuggestionFlusher from "@/components/pwa/SuggestionFlusher";
 import KeyboardHelp from "@/components/KeyboardHelp";
 import Toaster from "@/components/ui/Toaster";
 import SiteFooter from "@/components/ui/SiteFooter";
-import Onboarding from "@/components/ui/Onboarding";
 import ShortcutsHelp from "@/components/ui/ShortcutsHelp";
 import FocusBar from "@/components/ui/FocusBar";
 import GlobalPrefs from "@/components/ui/GlobalPrefs";
@@ -74,7 +73,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Toaster />
         <GlobalPrefs />
         <FocusBar />
-        <Onboarding />
         <ShortcutsHelp />
         <WeeklyDisputeNudge />
         <FocusTrap />

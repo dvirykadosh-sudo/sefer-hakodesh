@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiError } from "@/lib/api-utils";
 import { prisma } from "@/lib/db";
 import { bulkText, sanitizeHtml, SefariaError } from "@/lib/sefaria";
 
@@ -18,7 +19,6 @@ export async function GET(req: Request) {
     if (!he) return NextResponse.json({ error: "אין נוסח עברי למקור זה ב-Sefaria" }, { status: 404 });
     return NextResponse.json({ ref, html: sanitizeHtml(he) }, { headers: { "Cache-Control": "public, s-maxage=604800" } });
   } catch (e) {
-    const status = e instanceof SefariaError && e.status ? e.status : 502;
-    return NextResponse.json({ error: e instanceof Error ? e.message : "שגיאה" }, { status });
+    return apiError(e);
   }
 }

@@ -31,5 +31,22 @@ export function isCrossSiteWrite(method: string, h: Headers): boolean {
   }
 }
 
+/** נקודות קצה שכל פנייה אליהן עלולה להפוך לבקשה ל-Sefaria */
+export const asksSefaria = (path: string): boolean => /^\/api\/(author|comment-links|comment-versions|commentary|connections|context|daily|disputes\/validate|margins|page|preview|quote|resolve|scans|search|text|versions|word)(\/|$)/.test(path);
+
+/**
+ * אותו פרמטר פעמיים (?q=a&q=b) מגיע לדפים כמערך במקום כמילה, ומפיל אותם. מחזיר כתובת עם הערך הראשון בלבד,
+ * או null כשאין כפילות. אין באתר דף שמשתמש בכמה ערכים לאותו פרמטר.
+ */
+export function singleParams(params: URLSearchParams): URLSearchParams | null {
+  const out = new URLSearchParams();
+  let changed = false;
+  for (const [k, v] of params) {
+    if (out.has(k)) changed = true;
+    else out.append(k, v);
+  }
+  return changed ? out : null;
+}
+
 /** כתובת בקשה ארוכה מזה אינה נוצרת בשימוש רגיל באתר */
 export const MAX_URL = 8000;

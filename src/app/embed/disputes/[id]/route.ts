@@ -1,3 +1,4 @@
+import { safeDecode } from "@/lib/refs";
 import { getDispute } from "@/lib/disputes-server";
 import { siteUrl } from "@/lib/site";
 
@@ -6,7 +7,7 @@ const COLORS = ["#2f6f8f", "#9a4a2c", "#4f7a3a", "#6d4c8f"];
 
 /** כרטיס מחלוקת עצמאי להטמעה (iframe) באתר אחר — HTML קטן בלי סקריפטים. ?theme=dark לרקע כהה */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const id = decodeURIComponent((await params).id);
+  const id = safeDecode((await params).id);
   const d = await getDispute(id).catch(() => null);
   const dark = new URL(req.url).searchParams.get("theme") === "dark";
   const link = `${siteUrl()}/disputes/${encodeURIComponent(id)}`;

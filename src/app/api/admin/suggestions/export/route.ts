@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdmin } from "@/lib/admin-auth";
+import { csvText } from "@/lib/dispute-extras";
 
 /** ייצוא הצעות הקהילה לעורך: /api/admin/suggestions/export?format=json|csv&status=PENDING|ALL */
 export async function GET(req: Request) {
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
   }));
   const stamp = new Date().toISOString().slice(0, 10);
   if (sp.get("format") === "csv") {
-    const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const cell = (v: unknown) => `"${csvText(v).replace(/"/g, '""')}"`;
     const head = ["id", "status", "ref", "segment", "heRef", "topic", "authorName", "correctsDispute", "createdAt", "reviewedAt", "reviewNote"] as const;
     const csv = "﻿" + [head.join(","), ...rows.map((r) => head.map((h) => cell(r[h])).join(","))].join("\r\n");
     return new NextResponse(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="suggestions-${stamp}.csv"`, "Cache-Control": "no-store" } });

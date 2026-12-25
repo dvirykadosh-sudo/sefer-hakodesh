@@ -51,9 +51,10 @@ export function touchPresence(roomId: string, clientId: string, name: string): {
   const now = Date.now();
   let room = presence.get(roomId);
   if (!room) presence.set(roomId, (room = new Map()));
-  if (name) room.set(clientId, { name, at: now });
+  if (name && (room.has(clientId) || room.size < 100)) room.set(clientId, { name, at: now });
   for (const [k, v] of room) if (now - v.at > ONLINE_MS) room.delete(k);
-  if (presence.size > 2000) for (const [k, v] of presence) if (!v.size) presence.delete(k);
+  // חדר שאף אחד לא נמצא בו כבר לא נשאר בזיכרון
+  if (presence.size > 500) for (const [k, v] of presence) if (![...v.values()].some((x) => now - x.at <= ONLINE_MS)) presence.delete(k);
   return [...room.entries()].map(([id, v]) => ({ id, name: v.name }));
 }
 

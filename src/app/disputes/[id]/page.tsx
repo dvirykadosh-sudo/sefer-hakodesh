@@ -13,7 +13,7 @@ import { discussionQuestions, disputeDomain, disputeTags, eraTimeline, disputeHa
 import ReportError from "@/components/disputes/ReportError";
 import { ERA_LABELS, type Era } from "@/lib/commentators";
 import { positionColor } from "@/lib/disputes";
-import { studyHref } from "@/lib/refs";
+import { studyHref, safeDecode } from "@/lib/refs";
 import { siteUrl } from "@/lib/site";
 import { ogImage } from "@/lib/og";
 import MiniCover from "@/components/ui/MiniCover";
@@ -23,7 +23,7 @@ const HISTORY_LABEL: Record<string, string> = { create: "נוספה למפה", e
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const d = await getDispute(decodeURIComponent((await params).id)).catch(() => null);
+  const d = await getDispute(safeDecode((await params).id)).catch(() => null);
   if (!d) return { title: "מחלוקת לא נמצאה" };
   const who = d.positions.map((p) => p.holders.map((h) => h.nameHe).join(" ו")).join(" נגד ");
   return {
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DisputePage({ params }: Props) {
-  const id = decodeURIComponent((await params).id);
+  const id = safeDecode((await params).id);
   const d = await getDispute(id).catch(() => null);
   if (!d) notFound();
   const all = await getAllDisputes();

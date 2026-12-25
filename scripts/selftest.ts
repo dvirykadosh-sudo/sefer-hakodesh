@@ -21,7 +21,7 @@ import { recordVital } from "../src/lib/web-vitals";
 import { markSages } from "../src/lib/reading-tools";
 import { addMark, eraseRange, isChazal, quotedWords, toBase, toRaw } from "../src/lib/study-layers";
 // בדיקות עצמיות למנתח מראי המקום ולעיבוד טקסטים (ללא רשת).
-import { parseHebrewRef, toHebrewNumeral, fromHebrewNumeral, parseUrlRef, heRefFromUrl } from "../src/lib/refs";
+import { parseHebrewRef, toHebrewNumeral, fromHebrewNumeral, parseUrlRef, heRefFromUrl, safeDecode } from "../src/lib/refs";
 import fs from "node:fs";
 import path from "node:path";
 import { listAmudim, findBook, BOOKS, bookUnits } from "../src/lib/catalog";
@@ -34,7 +34,7 @@ import { hebrewDate as halachaDate, addDays, inRange, monthDays, parseIso, toIso
 import { readableHalachaRef } from "../src/lib/ref-text";
 import { gematria, atbash, albam, transliterate, omerDay, omerText, omerSefira, hebrewDateParts, suggestBooks, editDistance, bookFact, textCounts } from "../src/lib/lashon";
 import { searchGlossary, glossaryExact } from "../src/data/glossary";
-import { similarDisputes, discussionQuestions, disputesToCsv, disputesToRss } from "../src/lib/dispute-extras";
+import { similarDisputes, discussionQuestions, disputesToCsv, disputesToRss, csvText } from "../src/lib/dispute-extras";
 import { bestStreak, weekSummary, achievements } from "../src/lib/achievements";
 import { toolIntent } from "../src/lib/ask";
 import { CITIES, nextFriday, shabbatTimes, fmtTime } from "../src/lib/zmanim";
@@ -111,7 +111,7 @@ import { diffReport } from "../src/lib/versions";
 import { freezeCandidate, streakOf } from "../src/lib/progress";
 import { applyVirtualKey } from "../src/components/ui/HebrewKeyboard";
 import { overGlobalLimit } from "../src/proxy";
-import { countHit, isCrossSiteWrite } from "../src/lib/request-guard";
+import { asksSefaria, countHit, isCrossSiteWrite, singleParams } from "../src/lib/request-guard";
 import { coverOf, smallCover } from "../src/lib/covers";
 import { segNumLabel } from "../src/lib/reader";
 import { reminderText, DEFAULT_REMINDER_TEXT, reminderIcs } from "../src/lib/reminders";
@@ -138,7 +138,7 @@ import { SEED_DISPUTES as SEED_ALL } from "../src/data/disputes-seed";
 
 import { isName } from "../src/components/study/WordPaint";
 
-import { clientIp } from "../src/lib/client-ip";
+import { clientIp, network } from "../src/lib/client-ip";
 import { sanitizeHtml, splitLong } from "../src/lib/text-utils";
 import { countOf } from "../src/lib/count";
 
@@ -628,6 +628,11 @@ eq("global limit window", overGlobalLimit("t1", 70_000, 2), false);
   eq("get never blocked", isCrossSiteWrite("GET", h({ "sec-fetch-site": "cross-site" })), false);
   eq("origin fallback", [isCrossSiteWrite("DELETE", h({ origin: "https://x.test", host: "y.test" })), isCrossSiteWrite("DELETE", h({ origin: "https://y.test", host: "y.test" }))], [true, false]);
   eq("scripts without headers ok", isCrossSiteWrite("POST", h({})), false);
+  eq("ipv6 נספר לפי רשת", [network("2001:db8:1:2:aaaa::1"), network("2001:DB8:1:2:bbbb:1:2:3"), network("2001:db8::1"), network("::ffff:1.2.3.4"), network("::1"), network("5.6.7.8")], ["2001:db8:1:2::/64", "2001:db8:1:2::/64", "2001:db8:0:0::/64", "1.2.3.4", "0:0:0:0::/64", "5.6.7.8"]);
+  eq("פרמטר כפול", [singleParams(new URLSearchParams("q=a&q=b&x=1"))?.toString(), singleParams(new URLSearchParams("p=a&q=1"))], ["q=a&x=1", null]);
+  eq("מגבלת מקורות", ["/api/text/Genesis.1", "/api/resolve", "/api/health", "/api/disputes", "/study/Genesis.1"].map(asksSefaria), [true, true, false, false, false]);
+  eq("תא csv לא מופעל כנוסחה", ["=1+1", "@x", "-5", "שלום", "a=b"].map(csvText), ["'=1+1", "'@x", "'-5", "שלום", "a=b"]);
+  eq("קידוד כתובת שבור", [safeDecode("%E0"), safeDecode("%D7%90"), parseUrlRef("%E0"), parseUrlRef("1.".repeat(2000))], ["%E0", "א", null, null]);
 }
 {
   // כריכות: לכל ספר בתנ״ך ולכל פרשה יש שני גדלים, ובמשקל סביר

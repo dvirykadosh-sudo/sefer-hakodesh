@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthorWorks, getCommentatorPage } from "@/lib/commentator-profiles";
 import { commentatorForTopic, ERA_LABELS } from "@/lib/commentators";
 import { positionColor } from "@/lib/disputes";
-import { studyHref } from "@/lib/refs";
+import { studyHref, safeDecode } from "@/lib/refs";
 import BookCover from "@/components/ui/BookCover";
 import Avatar from "@/components/fun/Avatar";
 import CommentatorEntries, { StartWith, type EntryItem } from "@/components/commentators/CommentatorEntries";
@@ -20,7 +20,7 @@ export const generateStaticParams = () => [];
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const slug = decodeURIComponent((await params).slug);
+  const slug = safeDecode((await params).slug);
   return { title: `${slug} — מפרש`, description: `השיטות של ${slug} במפת המחלוקות, עם ביוגרפיה מ-Sefaria.` };
 }
 
@@ -30,7 +30,7 @@ const COVER: Record<string, string> = { Rashi: "RASHI", Ramban: "RAMBAN", "Or Ha
 const yr = (y: number) => (y < 0 ? `${-y} לפנה״ס` : String(y));
 
 export default async function CommentatorPage({ params }: Params) {
-  const slug = decodeURIComponent((await params).slug);
+  const slug = safeDecode((await params).slug);
   // קישור לפי מזהה הנושא ב-Sefaria (מכרטיס המחבר) — מפנים לשם המפרש
   const fromTopic = commentatorForTopic(slug);
   if (fromTopic && fromTopic !== slug) redirect(`/commentators/${encodeURIComponent(fromTopic)}`);

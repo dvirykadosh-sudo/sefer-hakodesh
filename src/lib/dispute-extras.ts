@@ -42,8 +42,11 @@ export function discussionQuestions(d: DisputeDTO): string[] {
   return out;
 }
 
+/** תא שמתחיל ב-= + - @ מופעל באקסל כנוסחה. גרש לפניו הופך אותו לטקסט, כי חלק מהתוכן מגיע מהציבור */
+export const csvText = (v: unknown): string => String(v ?? "").replace(/^(?=[=+\-@\t\r])/, "'");
+
 const csvCell = (v: unknown) => {
-  const s = String(v ?? "");
+  const s = csvText(v);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 

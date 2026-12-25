@@ -8,6 +8,8 @@ export async function GET(req: Request) {
   const u = new URL(req.url);
   const q = (u.searchParams.get("q") ?? "").trim();
   if (!q) return badRequest("חסרה מילת חיפוש");
+  // חיפוש ארוך מאוד נדחה ב-Sefaria, והחסימה שלה הייתה פוגעת בכל המבקרים
+  if (q.length > 200) return badRequest("החיפוש ארוך מדי (עד 200 תווים)");
   const c = u.searchParams.get("corpus");
   const corpus = CORPORA.includes(c as Corpus) ? (c as Corpus) : null;
   const b = u.searchParams.get("book");

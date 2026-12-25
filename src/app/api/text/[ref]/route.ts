@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getStudyText, SefariaError } from "@/lib/sefaria";
+import { apiError } from "@/lib/api-utils";
+import { getStudyText } from "@/lib/sefaria";
 import { getDisputesForRef } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
 
@@ -14,7 +15,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ ref: string }>
     const text = await getStudyText(parsed.base, { alsoLoad: cited });
     return NextResponse.json(text, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
   } catch (e) {
-    const status = e instanceof SefariaError && e.status ? e.status : 502;
-    return NextResponse.json({ error: e instanceof Error ? e.message : "שגיאה" }, { status });
+    return apiError(e);
   }
 }

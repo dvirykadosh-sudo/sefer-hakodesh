@@ -102,6 +102,46 @@ async function startServer() {
   return `http://${HOST}:${port}`;
 }
 
+/** כתובת של האתר שבתוך התוכנה. משווים כתובת מלאה: תחילית כמו "http://127.0.0.1" מתאימה גם ל-http://127.0.0.1.example.com */
+function isOurs(url) {
+  try {
+    return new URL(url).origin === (process.env.ELECTRON_START_URL ? new URL(process.env.ELECTRON_START_URL).origin : `http://${HOST}:${chosenPort}`);
+  } catch {
+    return false;
+  }
+}
+
+/** קישור חיצוני נפתח בדפדפן רק אם הוא דף רשת או דואר. כתובות אחרות (file:, תוכנות אחרות) לא מופעלות */
+function openOutside(url) {
+  try {
+    if (/^(https?|mailto|tel):$/.test(new URL(url).protocol)) void shell.openExternal(url);
+  } catch { /* כתובת לא תקינה */ }
+}
+
+/** הכללים חלים על כל חלון, גם על חלון שנפתח מתוך חלון */
+function guardWindows() {
+  app.on("web-contents-created", (_e, wc) => {
+    wc.setWindowOpenHandler(({ url }) => {
+      // about:blank: חלון ריק שהאתר עצמו פותח וממלא (הדפסת הקטעים שהודגשו)
+      if (isOurs(url) || url === "about:blank") return { action: "allow" };
+      openOutside(url);
+      return { action: "deny" };
+    });
+    const stay = (e, url) => {
+      if (isOurs(url)) return;
+      e.preventDefault();
+      openOutside(url);
+    };
+    wc.on("will-navigate", stay);
+    wc.on("will-redirect", stay);
+    wc.on("will-attach-webview", (e) => e.preventDefault());
+  });
+  // מיקרופון, מיקום והתראות: רק לאתר שבתוך התוכנה
+  const ses = session.defaultSession;
+  ses.setPermissionRequestHandler((wc, _p, done) => done(isOurs(wc.getURL())));
+  ses.setPermissionCheckHandler((_wc, _p, origin) => isOurs(origin));
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1240,
@@ -117,6 +157,7 @@ function createWindow() {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
       spellcheck: false,
     },
   });
@@ -124,19 +165,6 @@ function createWindow() {
   // מסך טעינה מקומי בזמן שהשרת עולה
   mainWindow.loadFile(path.join(__dirname, "loading.html"));
   mainWindow.once("ready-to-show", () => mainWindow.show());
-
-  // קישורים חיצוניים (למשל ל-Sefaria) — נפתחים בדפדפן ברירת המחדל
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("http://" + HOST)) return { action: "allow" };
-    shell.openExternal(url);
-    return { action: "deny" };
-  });
-  mainWindow.webContents.on("will-navigate", (e, url) => {
-    if (!url.startsWith("http://" + HOST) && !url.startsWith("file://")) {
-      e.preventDefault();
-      shell.openExternal(url);
-    }
-  });
 
   mainWindow.on("closed", () => { mainWindow = null; });
 }
@@ -232,6 +260,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     buildMenu();
+    guardWindows();
     setupPdfDownloads();
     createWindow();
     try {

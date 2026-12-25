@@ -65,13 +65,25 @@ export interface ParsedUrlRef {
   base: string;
 }
 
+/** פענוח חלק של כתובת. קידוד שבור (%E0 לבד) נשאר כמו שהוא, במקום להפיל את הדף */
+export function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+/** מראה מקום אמיתי קצר בהרבה מזה */
+const MAX_REF = 300;
+
 /**
  * מפרק כתובת בפורמט Sefaria: "Berakhot.2a", "Genesis.1.5", "Jerusalem_Talmud_Berakhot.1.2",
  * וגם "Berakhot 2a:5" / "Genesis 1:5". טווחים ("1.1-6.8") נחתכים לתחילתם.
  */
 export function parseUrlRef(raw: string): ParsedUrlRef | null {
-  let s = decodeURIComponent(raw).trim();
-  if (!s) return null;
+  let s = safeDecode(raw).trim();
+  if (!s || s.length > MAX_REF) return null;
   s = s.split("-")[0];
   let title: string;
   let parts: string[];

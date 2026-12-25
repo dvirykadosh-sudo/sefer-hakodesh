@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/client-ip";
 import { prisma } from "@/lib/db";
 import { badRequest, rateLimited, tooMany } from "@/lib/api-utils";
 import { isClientId, isRoomId } from "@/lib/chavruta-server";
@@ -20,7 +21,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       const write = (s: string) => {
         try { c.enqueue(enc.encode(s)); } catch { stop(); }
       };
-      const off = subscribeRoom(id, me, (e: RoomEvent) => write(`event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`));
+      const off = subscribeRoom(id, me, (e: RoomEvent) => write(`event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`), clientIp(req.headers));
       stop = () => {
         clearInterval(beat);
         off?.();

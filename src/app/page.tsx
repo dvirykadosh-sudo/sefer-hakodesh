@@ -40,11 +40,14 @@ async function getDisputeStats() {
   }
 }
 
-const EXAMPLES: [string, string][] = [
-  ["שמות כ׳", "/study/Exodus.20"],
-  ["ברכות ב׳ ע״א", "/study/Berakhot.2a"],
-  ["תהילים כ״ג", "/study/Psalms.23"],
-  ["מה אומר רש״י על בראשית א א", `/ask?q=${encodeURIComponent("מה אומר רש״י על בראשית א א")}`],
+/** למה באים לאתר: הקישור הראשון של כל מבקר, לפני הגלילה */
+const DOORS: [string, string][] = [
+  ["להתפלל", "/siddur"],
+  ["דבר תורה לשבת", "/dvar"],
+  ["סיפור לילדים", "/kids"],
+  ["להכין שיעור", "/teach"],
+  ["הפרשה והמפרשים", "/week"],
+  ["אני רק מתחיל", "/start"],
 ];
 
 export default async function HomePage() {
@@ -83,18 +86,18 @@ export default async function HomePage() {
         <div className="mx-auto mt-10 max-w-2xl text-start">
           <AskForm jump />
         </div>
-        <ul className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm" aria-label="דוגמאות לחיפוש">
-          {EXAMPLES.map(([label, href]) => (
-            <li key={href}>
-              <Link href={href} className="text-accent underline-offset-4 hover:underline">
-                {label}
-              </Link>
-            </li>
-          ))}
-          <li>
-            <DiceLink />
-          </li>
-        </ul>
+        <nav aria-label="מה תרצו לעשות?" className="mt-7" data-doors>
+          <ul className="mx-auto grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-3">
+            {DOORS.map(([label, href]) => (
+              <li key={href}>
+                <Link href={href} className="press flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-3 text-center font-semibold hover:border-accent">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm"><DiceLink /></p>
+        </nav>
         <HolidayBanner />
       </section>
       </div>

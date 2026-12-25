@@ -36,6 +36,7 @@ import { SifreiChapterLink } from "./SifreiLinks";
 import { CleanView, ContinuousView, DafView, type SourceProps } from "./SourceText";
 import { burstConfetti } from "@/components/fun/confetti";
 import StudyMore from "./StudyMore";
+import ChapterTakeaway from "./ChapterTakeaway";
 import ChapterEnd from "./ChapterEnd";
 import ChapterOpen from "./ChapterOpen";
 import { useQuietHeader } from "./useQuietHeader";
@@ -847,10 +848,10 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       book={book}
       next={text.next ? { href: navHref(text.next), he: heRefFromUrl(text.next), chapter: Number(text.next.split(".")[1]) || null, verse: nextVerse } : undefined}
       prev={text.prev ? { href: navHref(text.prev), he: heRefFromUrl(text.prev) } : undefined}
-      extra={inPlans.length > 0 && <p className="mt-4 flex flex-wrap justify-center gap-3">{inPlans.map((p) => {
+      extra={<>{!settings.simple && <ChapterTakeaway urlRef={text.urlRef} he={heRef} />}{inPlans.length > 0 && <p className="mt-4 flex flex-wrap justify-center gap-3">{inPlans.map((p) => {
         const pr = planProgress(p, stats);
         return <Link key={p.id} href="/plans" className="inline-flex min-h-11 items-center rounded-lg bg-surface-2 px-4 hover:text-accent">{p.title}: {pr.doneCount}/{pr.total}</Link>;
-      })}</p>}
+      })}</p>}</>}
     />
     {book && !settings.simple && <UnitSlider units={bookUnits(book)} current={text.urlRef} navHref={navHref} />}
     <ChapterNotebook urlRef={text.urlRef} heRef={heRef} />

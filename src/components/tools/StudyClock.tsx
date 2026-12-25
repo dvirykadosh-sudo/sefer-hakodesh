@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createLocalStore } from "@/lib/local-store";
+import Link from "next/link";
+import { studyHref } from "@/lib/refs";
+import { addStudyEntry, openQuestions, studyLogStore as store } from "@/lib/study-log";
 
-interface Entry { id: string; at: number; min: number; got: string; ask: string; ans: string }
-const store = createLocalStore<Entry[]>("sefer:study-log", [], (r) => (Array.isArray(r) ? r.filter((x): x is Entry => !!x && typeof x.id === "string" && Number.isFinite(x.at) && [x.got, x.ask, x.ans].every((s) => typeof s === "string")).slice(-500) : []));
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const day = (t: number) => new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long" }).format(t);
 const OPT = [[15, 3], [25, 5], [45, 10], [60, 10]];
@@ -19,8 +19,8 @@ export default function StudyClock() {
     return () => clearInterval(t);
   }, [phase, hold, end, work]);
   const stop = () => { done.current = Math.round((work * 60 - left) / 60); setPhase("note"); };
-  const save = (then: "rest" | "idle") => { if (got.trim() || ask.trim() || done.current) store.set((l) => [...l, { id: crypto.randomUUID(), at: Date.now(), min: done.current, got: got.trim(), ask: ask.trim(), ans: "" }]); setGot(""); setAsk(""); if (then === "rest") go("rest"); else setPhase("idle"); };
-  const open = log.filter((e) => e.ask && !e.ans), solved = log.filter((e) => e.ask && e.ans).reverse(), told = log.filter((e) => e.got).slice(-20).reverse(), B = "press min-h-12 rounded-lg border border-line bg-surface px-5 text-lg hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-bg", M = "press min-h-12 rounded-lg bg-accent px-8 text-lg font-bold text-bg", F = "mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-lg";
+  const save = (then: "rest" | "idle") => { if (got.trim() || ask.trim() || done.current) addStudyEntry({ min: done.current, got: got.trim(), ask: ask.trim() }); setGot(""); setAsk(""); if (then === "rest") go("rest"); else setPhase("idle"); };
+  const open = openQuestions(log), solved = log.filter((e) => e.ask && e.ans).reverse(), told = log.filter((e) => e.got).slice(-20).reverse(), B = "press min-h-12 rounded-lg border border-line bg-surface px-5 text-lg hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-bg", M = "press min-h-12 rounded-lg bg-accent px-8 text-lg font-bold text-bg", F = "mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2 text-lg";
   return (
     <div className="mt-10" data-study-clock={phase}>
       {phase === "note" ? <form className="max-w-2xl space-y-5" onSubmit={(e) => { e.preventDefault(); save("rest"); }}>
@@ -35,7 +35,7 @@ export default function StudyClock() {
           {log.length > 0 && <p className="text-lg text-muted">עד היום נרשמו {log.reduce((n, e) => n + e.min, 0)} דקות לימוד.</p>}</div>
       </div>}
       <section className="mt-16" aria-labelledby="oq"><h2 id="oq" className="font-serif text-4xl font-bold">שאלות פתוחות</h2>{!open.length && <p className="mt-2 text-lg text-muted">אין שאלות שמחכות.</p>}
-        <ul className="mt-3 divide-y divide-line">{open.map((e) => <li key={e.id} className="py-4"><p className="font-serif text-2xl">{e.ask}</p><p className="text-muted">{day(e.at)}</p><form className="mt-2 flex flex-wrap gap-2" onSubmit={(v) => { v.preventDefault(); const t = String(new FormData(v.currentTarget).get("a") ?? "").trim(); if (t) store.set((l) => l.map((x) => (x.id === e.id ? { ...x, ans: t } : x))); }}><input name="a" maxLength={500} aria-label={`תשובה: ${e.ask}`} placeholder="מצאתי תשובה" className="min-h-12 min-w-0 grow rounded-lg border border-line bg-surface px-3 text-lg" /><button className={B}>שמירה</button></form></li>)}</ul></section>
+        <ul className="mt-3 divide-y divide-line">{open.map((e) => <li key={e.id} className="py-4"><p className="font-serif text-2xl">{e.ask}</p><p className="text-muted">{day(e.at)}{e.ref && <>, <Link href={studyHref(e.ref)} className="text-accent underline underline-offset-4">{e.he ?? "למקום"}</Link></>}</p><form className="mt-2 flex flex-wrap gap-2" onSubmit={(v) => { v.preventDefault(); const t = String(new FormData(v.currentTarget).get("a") ?? "").trim(); if (t) store.set((l) => l.map((x) => (x.id === e.id ? { ...x, ans: t } : x))); }}><input name="a" maxLength={500} aria-label={`תשובה: ${e.ask}`} placeholder="מצאתי תשובה" className="min-h-12 min-w-0 grow rounded-lg border border-line bg-surface px-3 text-lg" /><button className={B}>שמירה</button></form></li>)}</ul></section>
       {solved.length > 0 && <section className="mt-12"><h2 className="font-serif text-3xl font-bold">שאלות שנפתרו</h2><ul className="mt-2 divide-y divide-line">{solved.map((e) => <li key={e.id} className="py-3 text-lg"><b>{e.ask}</b><p>{e.ans}</p></li>)}</ul></section>}
       {told.length > 0 && <section className="mt-12"><h2 className="font-serif text-3xl font-bold">מה למדתי</h2><ul className="mt-2 divide-y divide-line">{told.map((e) => <li key={e.id} className="py-3 text-lg">{e.got} <span className="text-muted">{day(e.at)}</span></li>)}</ul></section>}
     </div>

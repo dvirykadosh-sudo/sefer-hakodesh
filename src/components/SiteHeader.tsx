@@ -120,6 +120,9 @@ const MORE_PAGES = [
   { href: "/calendar/wall", label: "לוח שנה מצויר לתלייה", icon: "calendar" },
   { href: "/gabbai", label: "דף לגבאי", icon: "clipboard" },
   { href: "/dvar/write", label: "לכתוב דבר תורה", icon: "pencil" },
+  { href: "/tefilot", label: "תפילות מן התנ״ך", icon: "scroll" },
+  { href: "/camp", label: "מחנה ישראל", icon: "people" },
+  { href: "/verse-cards", label: "פתקים וסימניות", icon: "print" },
   { href: "/timer", label: "שעון לימוד", icon: "hourglass" },
   { href: "/family/bless", label: "ברכת הבנים", icon: "candle" },
   { href: "/invite", label: "בית הדפוס: הזמנות ומודעות", icon: "print" },
@@ -140,8 +143,8 @@ const MORE_PAGES = [
 
 const QUICK_PAGES = [...NAV, ...MORE_PAGES];
 const MENU_GROUPS: [string, string[]][] = [
-  ["שבת, חג ותפילה", ["/week", "/shabbat", "/family/bless", "/family-days", "/calendar/wall", "/gabbai", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/compass", "/remembrance", "/calendar", "/display", "/bar-mitzvah"]],
-  ["לילדים ולכיתה", ["/kids", "/play", "/choshen", "/learn", "/timer", "/teach", "/teach/class", "/dvar/write", "/alon", "/stories", "/maps", "/families", "/teamim"]],
+  ["שבת, חג ותפילה", ["/week", "/shabbat", "/family/bless", "/family-days", "/calendar/wall", "/gabbai", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/tefilot", "/compass", "/remembrance", "/calendar", "/display", "/bar-mitzvah"]],
+  ["לילדים ולכיתה", ["/kids", "/play", "/choshen", "/learn", "/timer", "/teach", "/teach/class", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
   ["לימוד יומי", ["/start", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
   ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
   ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],

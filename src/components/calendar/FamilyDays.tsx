@@ -16,6 +16,8 @@ function next(d: Day, today: string, n: number): { iso: string; age: number }[] 
   for (let y = y0; out.length < n && y < y0 + n + 2; y++) { const iso = isoOf(hebrewBirthday(b, y)); if (iso >= today) out.push({ iso, age: y - b.y }); }
   return out;
 }
+export { store as familyDaysStore, next as nextFamilyDays };
+export const familyDayLabel = (d: Day) => `${KIND[d.kind][0]}: ${d.name}`;
 const he = (iso: string) => { const d = parseIso(iso); return d ? hebrewDate(d) : ""; };
 const civil = (iso: string) => new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" }).format(utc(iso));
 const FIELD = "mt-1 block min-h-12 w-full rounded-lg border border-line bg-bg px-3 text-lg";
@@ -37,7 +39,7 @@ export default function FamilyDays() {
           <li key={d.id} className="grid grid-cols-[1fr_auto] gap-x-4 py-5"><div><p className="font-serif text-2xl font-bold">{KIND[d.kind][1]} {d.name}</p><p className="mt-1 text-lg">{he(n.iso)}{d.kind === "birth" ? `, גיל ${n.age}` : d.kind === "azkara" ? `, ${n.age === 1 ? "שנה ראשונה" : `${n.age} שנים`}` : `, ${n.age === 1 ? "שנה" : `${n.age} שנים`}`}</p><p className="text-muted">{civil(n.iso)}. מתחיל בערב שלפני.</p></div>
             <div className="text-end"><p className="font-serif text-2xl font-bold tabular-nums">{days === 0 ? "היום" : days === 1 ? "מחר" : `בעוד ${days} ימים`}</p><button type="button" onClick={() => { setGone(d); store.set((l) => l.filter((x) => x.id !== d.id)); }} className="min-h-11 text-accent underline underline-offset-4">הסרה</button></div></li>); })}</ol>
         <div role="status">{gone && <p className="mt-3">{gone.name} הוסר מהרשימה. <button type="button" className="min-h-11 text-accent underline underline-offset-4" onClick={() => { store.set((l) => [...l, gone]); setGone(null); }}>ביטול ההסרה</button></p>}</div>
-        {rows.length > 0 && <div className="mt-6 flex flex-wrap gap-3"><button type="button" onClick={ics} className="press min-h-12 rounded-lg bg-accent px-6 text-lg font-bold text-bg">קובץ ליומן, לעשר שנים</button><button type="button" onClick={() => window.print()} className="press no-print min-h-12 rounded-lg border border-line px-6 text-lg">הדפסה</button></div>}
+        {rows.length > 0 && <div className="mt-6 flex flex-wrap gap-3"><button type="button" onClick={ics} className="press min-h-12 rounded-lg bg-accent px-6 text-lg font-bold text-bg">קובץ ליומן, לעשר שנים</button><button type="button" onClick={() => window.print()} className="press no-print min-h-12 rounded-lg border border-line px-6 text-lg">הדפסה</button><a href="/calendar/wall" className="no-print inline-flex min-h-12 items-center text-lg text-accent underline underline-offset-4">לוח שנה לתלייה עם הימים האלה</a></div>}
       </section>
       <form className="no-print space-y-4 rounded-2xl border border-line bg-surface p-6" onSubmit={(e) => { e.preventDefault(); if (!f.name.trim() || !f.iso) return; store.set((l) => [...l, { ...f, name: f.name.trim(), id: crypto.randomUUID() }]); setF({ ...f, name: "", iso: "" }); setGone(null); }}>
         <h2 className="font-serif text-3xl font-bold">הוספת יום</h2>

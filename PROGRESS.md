@@ -483,3 +483,4 @@
 - [x] `/parallels` (`src/lib/parallels.ts`: יישור לפי דמיון), `/kings` (`src/lib/kings.ts`), `/invite`, `/teach/class`, `/family-days`, `/maaser`
 - [x] מסך הלימוד: `ChapterOpen`, `useQuietHeader`, תפריטי "כלים" ו"עוד". פרק בלי פסוק בכתובת נפתח מראשו ולא במחלוקת הראשונה
 - [x] `WordSpread` בחיפוש; `QuickAsk` מציע דפים וספרים תוך כדי הקלדה
+- [x] `/calendar/wall` (`src/lib/month-pages.ts`: שנה עברית שלמה, צומות נדחים, לפי ארץ ישראל), `/gabbai`, `/dvar/write`, משחק זיכרון ב-`/play`

@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import CoverWall, { type WallItem } from "@/components/library/CoverWall";
@@ -38,9 +39,11 @@ export default function CoversPage() {
   ];
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      <PageScene name="library-shelf" y="45%" />
       <Breadcrumbs items={[{ href: "/library", label: "כל הספרים" }, { label: "קיר הכריכות" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-6xl">קיר הכריכות</h1>
-      <p className="mb-8 mt-3 max-w-2xl text-lg leading-relaxed text-muted">הכריכות שציירנו לכל ספרי התנ״ך, למשנה, לתלמוד, למדרש, להלכה, למוסר, לסידור ולפרשות השבוע. לחיצה פותחת כריכה בגודל מלא, ומשם אפשר להוריד אותה או להפוך אותה לטפט לטלפון.</p>
+      <p className="mb-2 mt-3 max-w-2xl text-lg leading-relaxed text-muted">הכריכות שציירנו לכל ספרי התנ״ך, למשנה, לתלמוד, למדרש, להלכה, למוסר, לסידור ולפרשות השבוע. לחיצה פותחת כריכה בגודל מלא, ומשם אפשר להוריד אותה או להפוך אותה לטפט לטלפון.</p>
+      <p className="mb-8"><a href="/scenes/phone-night.jpg" download="jerusalem-night.jpg" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">רקע לטלפון: חומת ירושלים בלילה</a></p>
       <CoverWall items={items} groups={[...sections.map((s) => s.he), "משנה ותלמוד", "מדרש והלכה", "מוסר, מחשבה ותפילה", "מפרשי התורה", "פרשות השבוע"]} />
     </main>
   );

@@ -3,7 +3,8 @@
 import sharp from "sharp";
 import { statSync } from "node:fs";
 const A = "art/scenes/", O = "public/scenes/";
-const src = (n) => `${A}${n}.${n === "path" ? "png" : "jpg"}`;
+const FILE = { path: "path.png", "shabbat-window": "shabbat-window2.jpg", "library-shelf": "shelf.jpg", gate: "gate-open.jpg" };
+const src = (n) => A + (FILE[n] ?? `${n}.jpg`);
 const save = async (img, name, q = 74) => {
   await img.webp({ quality: q, effort: 6, alphaQuality: 85 }).toFile(O + name + ".webp");
   console.log(name, Math.round(statSync(O + name + ".webp").size / 1024) + "KB");
@@ -32,12 +33,28 @@ for (const p of ["dawn", "day", "dusk", "night"]) {
   const cut = await (await at(`${A}jer-${p}.jpg`)).extract({ left: 0, top: TOP, width: W, height: H }).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
   await save(sharp(cut), `wall-${p}`, 66);
 }
-for (const n of ["library", "shabbat", "desk", "zeraim", "nashim", "nezikin", "kodashim", "taharot", "beit-midrash", "two-ways", "path", "kotel", "sinai", "sukkah", "seder", "tishrei", "species", "spring", "light-book", "noach", "garden", "ladder", "sea", "basket", "tents", "bedtime", "land", "pasture", "study-room", "olive", "babylon", "tzfat"]) {
+for (const n of ["library", "shabbat", "desk", "zeraim", "nashim", "nezikin", "kodashim", "taharot", "beit-midrash", "two-ways", "path", "kotel", "sinai", "sukkah", "seder", "tishrei", "species", "spring", "light-book", "noach", "garden", "ladder", "sea", "basket", "tents", "bedtime", "land", "pasture", "study-room", "olive", "babylon", "tzfat", "chanukah", "purim", "lag-baomer", "havdalah", "vineyard", "alley", "shabbat-window", "library-shelf"]) {
   await save(sharp(src(n)).resize(1600, null, { withoutEnlargement: true }), n, 70);
   await save(sharp(src(n)).resize(800), `${n}-s`, 68);
 }
-// רק החלק התחתון: העיטור שבראש הארון בציור המקורי אינו מתאים
-for (const [s, w] of [["", 864], ["-s", 800]]) await save(sharp(`${A}synagogue.jpg`).extract({ left: 0, top: 560, width: 864, height: 500 }).resize(w), `synagogue${s}`, 76);
+// בית הכנסת: מעל הכתר צויר עיטור בצורת צלב, והוא מכוסה באבן שלידו
+const SY = `${A}synagogue2.jpg`, FW = 30, FH = 25;
+const feather = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${FW}" height="${FH}"><defs><filter id="b"><feGaussianBlur stdDeviation="1.6"/></filter></defs><rect x="4" y="3" width="${FW - 8}" height="${FH - 5}" rx="3" fill="#fff" filter="url(#b)"/></svg>`);
+const stone = await sharp(SY).extract({ left: 562, top: 34, width: FW, height: FH }).ensureAlpha().composite([{ input: feather, blend: "dest-in" }]).png().toBuffer();
+const shul = await sharp(SY).composite([{ input: stone, left: 525, top: 34 }]).png().toBuffer();
+await save(sharp(shul), "synagogue", 74);
+await save(sharp(shul).resize(800), "synagogue-s", 70);
+// הבדלה: מגדל באופק שנראה כמו צריח מכוסה בשמיים ובבתים שלידו
+const HV = `${A}havdalah.jpg`, TW = 28, TH = 50;
+const soft = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}"><defs><filter id="b"><feGaussianBlur stdDeviation="1.8"/></filter></defs><rect x="4" y="4" width="${TW - 8}" height="${TH - 8}" rx="3" fill="#fff" filter="url(#b)"/></svg>`);
+const sky = await sharp(HV).extract({ left: 816, top: 177, width: TW, height: TH }).ensureAlpha().composite([{ input: soft, blend: "dest-in" }]).png().toBuffer();
+const hav = await sharp(HV).composite([{ input: sky, left: 843, top: 177 }]).png().toBuffer();
+await save(sharp(hav), "havdalah", 74);
+await save(sharp(hav).resize(800), "havdalah-s", 70);
+// חמש ארצות בדף החכמים
+for (const [n, f] of [["israel", "tzfat"], ["babylon", "babylon"], ["spain", "spain"], ["africa", "morocco"], ["ashkenaz", "ashkenaz2"]]) await save(sharp(`${A}${f}.jpg`).resize(480, 320, { fit: "cover" }), `land-${n}`, 72);
+await sharp(`${A}phone-night2.jpg`).jpeg({ quality: 86 }).toFile(`${O}phone-night.jpg`);
+for (const [s, w] of [["", 1500], ["-s", 800]]) await save((await at(`${A}gate-open.jpg`)).extract({ left: 0, top: 500, width: 1500, height: 900 }).resize(w), `gate${s}`, 62);
 await save((await at(`${A}klaf.jpg`)).extract({ left: 260, top: 420, width: 1200, height: 1200 }).resize(900), "klaf", 60);
 await save((await at(`${A}leather.jpg`)).extract({ left: 120, top: 200, width: 1500, height: 1500 }).resize(900), "leather", 60);
 // חלונות הקשת בדף הבית

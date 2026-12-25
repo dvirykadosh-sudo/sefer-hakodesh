@@ -1163,7 +1163,7 @@ body:has([data-focus-bar]) main { padding-bottom: 5.5rem; }
 .sd-size { display: grid; grid-template-columns: 4rem 1fr 4rem; align-items: center; gap: .6rem; padding-block: .7rem; } .sd-size button { min-height: 3.2rem; border: 1px solid var(--line); border-radius: .6rem; font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; } .sd-size button:disabled { opacity: .4; } .sd-size p { overflow: hidden; height: 3.2rem; line-height: 3.2rem; text-align: center; white-space: nowrap; font-family: var(--font-serif); }
 .sd-seg { display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .sd-seg div { display: flex; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; } .sd-seg button { min-height: 2.75rem; padding-inline: 1rem; } .sd-seg button[aria-pressed="true"] { background: var(--accent); color: var(--bg); font-weight: 700; }
 /* מצב תפילה: רק הנוסח */
-[data-pray] :is([data-site-header], footer, .sd-day, .sd-bar, .ur-side, [data-crumbs], .sd-outside, [data-reminder-bar], .seal) { display: none !important; }
+[data-pray] :is([data-site-header], footer, .sd-day, .sd-bar, .ur-side, [data-crumbs], .page-scene, .sd-outside, [data-reminder-bar], .seal) { display: none !important; }
 [data-pray] .ur-grid { grid-template-columns: minmax(0, 1fr); margin-top: 0; } [data-pray] .sd-dock { display: block; } [data-pray] body { padding-bottom: 30vh; }
 [data-pray] .sd-dock[data-away] { translate: 0 calc(100% - 2px); } [data-pray] .sd-text section { scroll-margin-top: 1rem; }
 @media (min-width: 48rem) { [data-pray] .sd-dock-row { max-width: 44rem; margin-inline: auto; } }
@@ -1437,6 +1437,12 @@ main:has(> .home-close) ~ *, #content:has(.home-close) + [data-site-footer] { ma
 main:not([class*="py-"]) > .page-scene { margin-top: 0; }
 .page-scene img { width: 100%; height: 100%; object-fit: cover; animation: scene-in 1.4s ease-out both; } [data-theme="night"] .page-scene img { filter: brightness(.82); } [data-theme="sepia"] .page-scene img { filter: sepia(.35); }
 @keyframes scene-in { from { scale: 1.06; opacity: 0; } to { scale: 1; opacity: 1; } }
+/* ארצות בדף החכמים */
+.land-btn { display: block; overflow: hidden; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); text-align: center; font-weight: 600; line-height: 1.3; }
+.land-btn img { width: 100%; aspect-ratio: 3/2; height: auto; object-fit: cover; }
+.land-btn span { display: grid; place-items: center; min-height: 3.4rem; padding: .3rem .5rem; }
+.land-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.land-btn:last-child:nth-child(odd) { grid-column: span 2; } @media (min-width: 640px) { .land-btn:last-child:nth-child(odd) { grid-column: auto; } }
 /* תפריט */
 .nav-mark { position: absolute; bottom: 0; left: 0; height: 2px; background: var(--accent); transition: transform .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1); }
 .menu-all { animation: menu-open .28s cubic-bezier(.2,.8,.2,1); } @keyframes menu-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }

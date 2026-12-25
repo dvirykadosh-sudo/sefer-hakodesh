@@ -27,7 +27,7 @@ export default function ShabbatPage() {
   const list = parashot(), pars = parashaOf(utc(sat)).map((n) => list[n - 1]);
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
-      <PageScene name="shabbat" y="70%" />
+      <PageScene name="shabbat-window" y="88%" />
       <div className="no-print"><Breadcrumbs items={[{ label: "מרכז השבת" }]} /></div>
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{pars.length ? `שבת ${pars.map((p) => p.he).join("־")}` : "שבת וחג"}</h1>
       <p className="mt-3 text-lg text-muted">{hebrewDate(parseIso(sat)!)}, {gregDate(parseIso(sat)!)}</p>

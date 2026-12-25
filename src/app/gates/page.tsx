@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "שערי לימוד", description, o
 export default function GatesPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
+      <PageScene name="gate" y="55%" />
       <Breadcrumbs items={[{ label: "שערי לימוד" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">שערי לימוד</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">נכנסים לתנ״ך דרך נושא. בכל שער פסוקים, הסבר קצר ודרך אל הפרק המלא עם המפרשים.</p>

@@ -86,6 +86,7 @@ const MORE_PAGES = [
   { href: "/wall", label: "חומת התנ״ך", icon: "award" },
   { href: "/sayings", label: "ניבים מהתנ״ך", icon: "note" },
   { href: "/questions", label: "תיבת שאלות לשולחן", icon: "people" },
+  { href: "/easy", label: "דף פשוט, אותיות גדולות", icon: "book" },
   { href: "/play", label: "משחקים לילדים", icon: "dice" },
   { href: "/choshen", label: "אבני החושן", icon: "star" },
   { href: "/gallery", label: "גלריית הציורים", icon: "book" },

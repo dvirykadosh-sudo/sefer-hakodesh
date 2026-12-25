@@ -85,8 +85,9 @@ export default function GlobalPrefs() {
     html.classList.toggle("colorblind", !!s.colorblind);
     html.classList.toggle("big-targets", !!s.bigTargets);
     html.classList.toggle("minimal", !!s.minimal);
+    html.classList.toggle("short-home", !!s.shortHome);
     html.classList.toggle("parchment-tex", !!s.parchment);
-  }, [s.motion, s.warm, s.gilt, s.accent, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
+  }, [s.motion, s.warm, s.gilt, s.accent, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.shortHome, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
   const parchmentCards = disputeParchmentStore.use();
   useEffect(() => {
     document.documentElement.classList.toggle("dispute-parchment", parchmentCards);

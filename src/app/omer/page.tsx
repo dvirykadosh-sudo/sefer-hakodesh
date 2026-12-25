@@ -2,6 +2,7 @@ import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckOne } from "@/components/school/Checklist";
+import OmerWall from "@/components/play/OmerWall";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import OMER from "@/data/omer.json";
@@ -31,6 +32,7 @@ export default function OmerPage() {
         </>}
         <Link href="/siddur/counting-of-the-omer" className="mt-4 inline-flex min-h-11 items-center text-accent underline underline-offset-4">הברכה והנוסח המלא בסידור</Link>
       </div>
+      <OmerWall days={OMER} now={n} />
       <section className="mt-12" aria-labelledby="o-f"><h2 id="o-f" className="font-serif text-3xl font-bold">שאלות נפוצות</h2>
         <dl className="mt-3 text-lg leading-relaxed">{[["שכחתי לספור בלילה", "סופרים ביום בלי ברכה, ובלילה הבא ממשיכים לספור בברכה."], ["פספסתי יום שלם", "ממשיכים לספור בכל לילה בלי ברכה. אפשר לשמוע את הברכה מאחר."], ["מישהו שאל אותי איזה יום היום", "לפני שספרתם אומרים כמה היה אתמול, כדי לא לצאת ידי חובה בלי ברכה."], ["למה סופרים?", "כדי לחבר בין היציאה לחופש ובין מתן תורה. כל יום הוא צעד."]].map(([q, a]) => <div key={q} className="border-b border-line py-4"><dt className="font-bold">{q}</dt><dd>{a}</dd></div>)}</dl>
         <p className="mt-3 text-muted">הדברים מובאים ללימוד. במעשה שואלים רב.</p></section>

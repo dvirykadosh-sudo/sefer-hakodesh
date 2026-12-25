@@ -6,6 +6,7 @@ import DailyUnit from "@/components/sifrei/DailyUnit";
 import BackupReading from "@/components/sifrei/BackupReading";
 import ContinueReading from "@/components/sifrei/ContinueReading";
 import Shelf3D from "@/components/sifrei/Shelf3D";
+import BookOfWeek from "@/components/sifrei/BookOfWeek";
 import Dedication from "@/components/sifrei/Dedication";
 import { getIndex } from "@/lib/sifrei";
 import { bookMeta, essayHref, getEssays, unitTitle } from "@/lib/sifrei-enrich";
@@ -27,6 +28,7 @@ export default async function SifreiPage() {
   const byTheme = Object.entries(themes).map(([id, he]) => ({ id, he, n: essays.filter((e) => e.th === id).length }));
   return (
     <main>
+      <BookOfWeek books={idx.sections.flatMap((s) => s.books.map((b) => ({ code: b.code, he: b.he, cover: b.cover, sec: s.id })))} />
       <div className="mx-auto max-w-6xl px-4 pt-8">
         <Breadcrumbs items={[{ label: "ספרי הקודש" }]} />
         <header className="grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">

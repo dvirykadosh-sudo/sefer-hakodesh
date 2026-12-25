@@ -21,6 +21,7 @@ import { CORPUS_LABELS, CORPUS_STYLE, type Corpus } from "@/lib/catalog";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
 import BookmarksHistory from "./BookmarksHistory";
 import AchievementsCard from "./AchievementsCard";
+import MyGrowth from "./MyGrowth";
 import MeExtras from "./MeExtras";
 import MeStudyExtras from "./MeStudyExtras";
 import { backupDue, lastBackupStore } from "@/lib/study-extras";
@@ -372,6 +373,8 @@ export default function MeClient() {
           </ul>
         )}
       </Card>
+
+      <MyGrowth />
 
       <AchievementsCard />
       <BookmarksHistory />

@@ -23,6 +23,7 @@ import { getSiddur } from "@/lib/siddur";
 import PrayerNow from "@/components/home/PrayerNow";
 import SkyScene from "@/components/sky/SkyScene";
 import HomeBook, { type HomeBookItem } from "@/components/book3d/HomeBook";
+import HomeDesk from "@/components/home/HomeDesk";
 import SeasonBand from "@/components/home/SeasonBand";
 import TodayStrip from "@/components/home/TodayStrip";
 import VERSES from "@/data/cover-verses.json";
@@ -116,7 +117,7 @@ export default async function HomePage() {
       </div>
 
       {tanakh.length > 0 && (
-        <section aria-labelledby="home-sifrei" className="relative z-[2] mx-auto max-w-7xl overflow-x-clip px-4 pb-20 sm:px-8 sm:pb-28">
+        <section aria-labelledby="home-sifrei" className="home-book relative z-[2] mx-auto max-w-7xl overflow-x-clip px-4 pb-20 sm:px-8 sm:pb-28">
           <div className="-mt-40 sm:-mt-56">
             <HomeBook items={tanakh} sections={parts} />
           </div>
@@ -129,6 +130,7 @@ export default async function HomePage() {
         </section>
       )}
 
+      <HomeDesk />
       <SeasonBand />
 
       {verse && (
@@ -171,7 +173,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="home-school" className="mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
+      <section aria-labelledby="home-school" className="home-extra mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
         <h2 id="home-school" className="font-serif text-4xl font-bold sm:text-5xl">לכיתה, לבית ולשולחן שבת</h2>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2" data-home-school>
           {([
@@ -188,11 +190,11 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <div className="home-extra mx-auto max-w-6xl px-4 py-16 sm:py-24">
         <LibraryShelves />
       </div>
 
-      <section className="border-t border-line" aria-labelledby="home-disputes">
+      <section className="home-extra border-t border-line" aria-labelledby="home-disputes">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <h2 id="home-disputes" className="font-serif text-4xl font-bold">

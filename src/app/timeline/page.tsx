@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/school/PrintButton";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "ציר הזמן", description, openG
 export default function TimelinePage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
+      <PageScene name="babylon" y="55%" />
       <div className="no-print"><Breadcrumbs items={[{ label: "ציר הזמן" }]} /></div>
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">ציר הזמן</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">מבריאת העולם ועד ימינו. השנים הקדומות הן לפי המניין המסורתי, ובמחקר יש להן גם תאריכים אחרים.</p>

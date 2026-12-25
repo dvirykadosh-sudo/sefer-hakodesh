@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ByHeart from "@/components/school/ByHeart";
@@ -14,6 +15,7 @@ export default function LearnPage() {
   const { list, pool, facts } = quizData();
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
+      <PageScene name="pasture" y="60%" />
       <Breadcrumbs items={[{ label: "לתלמידים" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">לתלמידים</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">לומדים, משחקים וזוכרים. בלי הרשמה, והתוצאות נשארות אצלכם במכשיר.</p>

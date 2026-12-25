@@ -18,14 +18,32 @@ export const themeInitScript = `(function(){try{var t=localStorage.getItem("${TH
 
 const THEME_EVENT = "sefer:theme-change";
 
-/** החלפת ערכת נושא עם מעבר צבעים חלק; שומר ומודיע לבורר */
+/** צבע שורת המערכת בטלפון לפי הרקע של הערכה */
+export function syncThemeColor(): void {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (bg) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", bg));
+}
+
+/** החלפת ערכת נושא: המראה החדש יורד על המסך כמו שקיעה (או מעבר צבעים, בדפדפן ישן); שומר ומודיע לבורר */
 export function applyTheme(t: Theme): void {
   const html = document.documentElement;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    html.classList.add("theme-anim");
-    setTimeout(() => html.classList.remove("theme-anim"), 450);
+  const set = () => {
+    html.setAttribute("data-theme", t);
+    syncThemeColor();
+  };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || html.classList.contains("reduce-motion");
+  if (!calm && document.startViewTransition && html.getAttribute("data-theme") !== t) {
+    html.classList.add("theme-sunset");
+    const vt = document.startViewTransition(set);
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).finally(() => html.classList.remove("theme-sunset"));
+  } else {
+    if (!calm) {
+      html.classList.add("theme-anim");
+      setTimeout(() => html.classList.remove("theme-anim"), 450);
+    }
+    set();
   }
-  html.setAttribute("data-theme", t);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, t);
   } catch {
@@ -49,6 +67,7 @@ export default function ThemeSwitcher() {
 
   useEffect(() => {
     const current = document.documentElement.getAttribute("data-theme");
+    syncThemeColor();
     if (current === "day" || current === "sepia" || current === "night") setTheme(current);
     const on = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
     window.addEventListener(THEME_EVENT, on);

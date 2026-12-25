@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default async function CommentatorsPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      <PageScene name="beit-midrash" y="60%" />
       <Breadcrumbs items={[{ label: "המפרשים" }]} />
       <header className="animate-fade-up mb-8">
         <h1 className="font-serif text-5xl font-bold sm:text-6xl">המפרשים לאורך הדורות</h1>

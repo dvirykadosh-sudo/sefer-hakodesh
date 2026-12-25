@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -20,6 +21,7 @@ export default async function DvarPage({ searchParams }: { searchParams: Promise
   const box = "mt-1 block min-h-12 rounded-lg border border-line bg-bg px-3";
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
+      <PageScene name="study-room" y="70%" />
       <Breadcrumbs items={[{ label: "דבר תורה מוכן" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">דבר תורה מוכן</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">בוחרים פרשה וכמה זמן יש לכם. הדקות מחושבות לפי דיבור רגוע.</p>

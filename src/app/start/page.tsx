@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -33,6 +34,7 @@ const DAILY: [string, string, string][] = [
 export default function StartPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8" id="start">
+      <PageScene name="path" y="35%" />
       <Breadcrumbs items={[{ label: "צעדים ראשונים" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">צעדים ראשונים</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">לא צריך לדעת דבר מראש. חמישה צעדים קצרים, ואפשר לעצור אחרי כל אחד מהם.</p>

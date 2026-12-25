@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -10,6 +11,7 @@ export default function MachzorimPage() {
   const all = [...MACHZORIM.map((b) => ({ href: `/machzor/${b.id}`, he: b.he, about: b.about, cover: b.cover })), { href: "/texts/haggadah", he: "הגדה של פסח", about: "מקדש ועד נרצה, עם ההוראות לכל שלב.", cover: "HAGGADAH" }];
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      <PageScene name="tishrei" y="45%" />
       <Breadcrumbs items={[{ href: "/siddur", label: "סידור" }, { label: "מחזור" }]} />
       <h1 className="font-serif text-5xl font-bold sm:text-7xl">מחזור, סליחות וקינות</h1>
       <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">נוסח עדות המזרח, לפי סדר התפילות.</p>

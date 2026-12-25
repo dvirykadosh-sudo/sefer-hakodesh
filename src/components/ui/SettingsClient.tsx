@@ -89,6 +89,8 @@ export default function SettingsClient() {
         <Toggle k="shabbatTheme" label="גוון תכלת בשבת" hint="בערב שבת ובשבת העיטורים הופכים לתכלת, אוטומטית (קירוב: שישי מ-16:00 עד מוצאי שבת 20:00)." />
         <Toggle k="hcTheme" label="ניגודיות גבוהה מלאה" hint="שחור ולבן עם הדגשות צהובות, בכל אחד מהמצבים." />
         <Toggle k="aaa" label="ניגודיות AAA (7:1)" hint="טקסט משני כהה יותר, לעמידה בתקן AAA." />
+        <Toggle k="oled" label="שחור מלא" hint="במצב לילה הרקע שחור לגמרי. חוסך סוללה במסכי OLED." />
+        <Toggle k="eink" label="מסך נייר אלקטרוני" hint="שחור על לבן, בלי צללים ובלי תנועה." />
         <Toggle k="pocket" label="מצב ספר כיס" hint="שוליים צרים וטקסט גדול יותר, לטלפון קטן." />
         <Slider k="uiScale" label="גודל הממשק כולו" min={0.85} max={1.3} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Toggle k="autoNight" label="החלפה אוטומטית" hint="מצב לילה מ-19:00 עד 06:00, ומצב אור בשאר השעות." />

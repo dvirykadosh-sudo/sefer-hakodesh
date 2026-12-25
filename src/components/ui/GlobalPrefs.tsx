@@ -1,5 +1,6 @@
 "use client";
 
+import { syncThemeColor } from "@/components/ThemeSwitcher";
 import { recordError } from "@/lib/error-log";
 import SwitchScan from "./SwitchScan";
 import { useEffect, useState } from "react";
@@ -64,7 +65,10 @@ export default function GlobalPrefs() {
   }, []);
   useEffect(() => {
     const html = document.documentElement;
-    html.classList.toggle("reduce-motion", !s.motion);
+    html.classList.toggle("reduce-motion", !s.motion || !!s.eink);
+    html.classList.toggle("oled-black", !!s.oled);
+    html.classList.toggle("eink", !!s.eink);
+    syncThemeColor();
     html.classList.toggle("warm-eyes", s.warm);
     const shabbat = !!s.shabbatTheme && isShabbatNow(new Date());
     html.setAttribute("data-gilt", shabbat ? "tekhelet" : (s.gilt ?? "gold"));
@@ -78,7 +82,7 @@ export default function GlobalPrefs() {
     html.classList.toggle("big-targets", !!s.bigTargets);
     html.classList.toggle("minimal", !!s.minimal);
     html.classList.toggle("parchment-tex", !!s.parchment);
-  }, [s.motion, s.warm, s.gilt, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket]);
+  }, [s.motion, s.warm, s.gilt, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
   const parchmentCards = disputeParchmentStore.use();
   useEffect(() => {
     document.documentElement.classList.toggle("dispute-parchment", parchmentCards);

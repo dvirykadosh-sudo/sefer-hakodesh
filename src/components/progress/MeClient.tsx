@@ -1,5 +1,6 @@
 "use client";
 
+import PageScene from "@/components/ui/PageScene";
 import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
 import BookCover from "@/components/ui/BookCover";
@@ -102,6 +103,7 @@ export default function MeClient() {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+      <PageScene name="desk" />
       <header className="animate-fade-up">
         <h1 className="font-serif text-5xl font-bold sm:text-6xl">הלימוד שלי</h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">הכול נשמר בדפדפן שלך בלבד — בלי הרשמה ובלי מעקב. אפשר לגבות ולשחזר בתחתית הדף.</p>

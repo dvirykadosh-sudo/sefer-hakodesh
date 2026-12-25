@@ -39,11 +39,11 @@ export default async function SifrBookPage({ params }: Props) {
   const top = Object.entries(themes).map(([id, he]) => ({ id, he, n: essays.filter((e) => e.th === id).length })).filter((t) => t.n > 1).sort((a, c) => c.n - a.n).slice(0, 6);
   const verse = (OPENINGS as Record<string, string[]>)[b.code]?.[0];
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main data-chumash={torah ? b.code : undefined} className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: b.he }]} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Book", name: `ספר ${b.he}`, inLanguage: "he", url: `${siteUrl()}/sifrei/${b.code}`, ...(b.cover ? { image: `${siteUrl()}${b.cover}` } : {}) }} />
       <header className="mt-6 grid items-center gap-12 md:grid-cols-[auto_1fr]">
-        {b.cover && <CoverZoom src={b.cover} he={`ספר ${b.he}`}><Book3D src={b.cover} alt="" /></CoverZoom>}
+        {b.cover && <CoverZoom src={b.cover} he={`ספר ${b.he}`}><Book3D src={b.cover} alt="" title={b.he} words={meta?.words} back={verse} /></CoverZoom>}
         <div className="min-w-0">
           <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>
           {verse && <p className="mt-6 max-w-xl font-serif text-2xl leading-loose">{verse}</p>}

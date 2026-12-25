@@ -40,6 +40,7 @@ await check("מבקר חדש: צעדים ראשונים, ילדים ותפריט
   await p.goto(`${BASE}/`);
   await p.locator("[data-doors]").getByRole("link", { name: "אני רק מתחיל" }).click();
   await p.waitForURL(/\/start$/);
+  await p.locator("[data-start-rashi] li").first().waitFor();
   if ((await p.locator("[data-start-rashi] li").count()) !== 7) throw new Error("פסוק בכתב רש״י");
   await p.locator("[data-start-first]").click();
   await p.waitForURL(/\/study\/Genesis/);

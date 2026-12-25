@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/school/PrintButton";
@@ -30,6 +31,7 @@ function Branch({ n }: { n: Node }) {
 export default function FamiliesPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
+      <PageScene name="olive" y="45%" />
       <div className="no-print"><Breadcrumbs items={[{ label: "אילנות יוחסין" }]} /></div>
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">אילנות יוחסין</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">משפחות התנ״ך, דור אחרי דור. אחים מופיעים זה תחת זה, ולפני בן יחיד בשושלת כתוב ״בנו״. לחיצה על שם פותחת את הפסוק.</p>

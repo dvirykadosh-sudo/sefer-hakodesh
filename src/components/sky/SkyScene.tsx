@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { hebrewDateParts } from "@/lib/lashon";
 import { motionOk } from "@/lib/motion";
+import { cityPref } from "@/lib/city-pref";
+import { siddurDay } from "@/lib/siddur-day";
+import { skyPhase, type SkyPhase } from "@/lib/today";
+import { CITIES, dayTimes } from "@/lib/zmanim";
 
 /** כוכבים במיקום קבוע (לא אקראי), כדי שהשרת והדפדפן יציירו אותו דבר */
 const STARS = Array.from({ length: 90 }, (_, i) => ({
@@ -32,14 +36,21 @@ const crenel = (x0: number, x1: number, y: number, w = 9, h = 7) => {
 
 /**
  * שמי ירושלים מעל דף הבית: במצב אור בוקר ושמש, במצב לילה כוכבים והירח כפי שהוא באמת לפי התאריך העברי,
- * ובמצב קלף תחריט חום. שלוש שכבות גבעות זזות במהירות שונה בגלילה. קישוט בלבד (aria-hidden).
+ * ובמצב קלף תחריט חום. צבע השמיים משתנה לפי השעה בעיר שנבחרה, ובימים שאומרים בהם "משיב הרוח" יורד גשם דק.
+ * שלוש שכבות גבעות זזות במהירות שונה בגלילה. קישוט בלבד (aria-hidden).
  */
-export default function SkyScene() {
+export default function SkyScene({ fixed }: { fixed?: SkyPhase } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const [day, setDay] = useState(15);
+  const [phase, setPhase] = useState<SkyPhase | undefined>(fixed);
+  const [rain, setRain] = useState(false);
   useEffect(() => {
     const p = hebrewDateParts(new Date());
     if (p?.day) setDay(p.day);
+    const now = new Date();
+    const city = CITIES.find((c) => c.id === cityPref.get().city) ?? CITIES[0];
+    if (!fixed) setPhase(skyPhase(now, dayTimes(now, city)));
+    setRain(!fixed && !!siddurDay(now)?.flags.has("winter"));
     const el = ref.current;
     if (!el || !motionOk()) return;
     let raf = 0;
@@ -55,9 +66,10 @@ export default function SkyScene() {
       removeEventListener("scroll", on);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [fixed]);
   return (
-    <div ref={ref} className="sky" aria-hidden data-moon-day={day}>
+    <div ref={ref} className="sky" aria-hidden data-phase={phase} data-moon-day={day}>
+      {phase && <span className="sky-paint" style={{ backgroundImage: `url(/scenes/sky-${phase}.webp)` }} />}
       <svg className="sky-stars" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMin slice">
         {STARS.map((s, i) => (
           <circle key={i} cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} opacity={s.o.toFixed(2)} className={s.t ? "tw" : undefined} style={s.t ? { animationDelay: `${(i % 9) * 0.7}s` } : undefined} />
@@ -77,7 +89,7 @@ export default function SkyScene() {
             <path key={x} d={`M${x} ${272 - (i % 3) * 10}c9 14 12 34 8 58h-16c-4-24-1-44 8-58Z`} />
           ))}
         </g>
-        <g className="h3">
+        <g className="h3" data-old={phase ? "" : undefined}>
           {/* חומה, מגדלים ובתי אבן */}
           <path d="M0 420V352H1600V420Z" />
           <path d={`${crenel(0, 1600, 345)}V360H0Z`} />
@@ -87,12 +99,17 @@ export default function SkyScene() {
           <path d="M1290 420V286h70V420Z" /><path d={`${crenel(1284, 1364, 278, 8, 9)}V290H1284Z`} />
           <path d="M420 420V326h70v-16h48V420Z" />
         </g>
-        <g className="win">
+        <g className="win" data-old={phase ? "" : undefined}>
           {[[238, 330], [262, 330], [662, 332], [716, 308], [716, 336], [776, 334], [884, 344], [916, 344], [984, 326], [984, 354], [1064, 350], [1094, 350], [1316, 312], [1316, 346], [446, 344], [508, 330]].map(([x, y], i) => (
             <path key={i} d={`M${x} ${y + 14}v-9a5 5 0 0 1 10 0v9Z`} style={{ animationDelay: `${(i * 1.7) % 7}s` }} />
           ))}
         </g>
       </svg>
+      {phase && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="sky-wall" src={`/scenes/wall-${phase}.webp`} alt="" width={1478} height={525} />
+      )}
+      {rain && <span className="sky-rain" />}
     </div>
   );
 }

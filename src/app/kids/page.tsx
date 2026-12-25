@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -19,6 +20,7 @@ export default async function KidsPage() {
   const groups = [...[...new Set(list.map((p) => p.book))].map((b) => ({ h: b, items: list.filter((p) => p.book === b).map((p) => ({ id: p.id, he: p.he, mo: KID[p.id].mo[0] })) })), { h: "חגים ומועדים", items: HOLIDAYS.map((h) => ({ id: h.id, he: h.he, mo: h.kid.mo[0] })) }];
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      <PageScene name="garden" y="55%" />
       <Breadcrumbs items={[{ label: "סיפורי התורה" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">סיפורי התורה</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">סיפור קצר לכל פרשה ולכל חג. אפשר לקרוא יחד לפני השינה, או להקשיב.</p>

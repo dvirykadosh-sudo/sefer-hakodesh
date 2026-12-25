@@ -1,0 +1,50 @@
+// בונה את public/scenes מציורי המקור שב-art/scenes (לא בגיט). הרצה: node scripts/gen-page-scenes.mjs
+// נוף ירושלים: רק השמיים, החומה ועצי הזית. קו החיתוך עובר בראש החומה, וכל מה שמעליה מוסר.
+import sharp from "sharp";
+import { statSync } from "node:fs";
+const A = "art/scenes/", O = "public/scenes/";
+const src = (n) => `${A}${n}.${n === "path" ? "png" : "jpg"}`;
+const save = async (img, name, q = 74) => {
+  await img.webp({ quality: q, effort: 6, alphaQuality: 85 }).toFile(O + name + ".webp");
+  console.log(name, Math.round(statSync(O + name + ".webp").size / 1024) + "KB");
+};
+/** קנה מידה אחיד: כל נקודות החיתוך נמדדו בציור ברוחב הזה */
+const BASE = { "gate-open": 1500, "gate-closed": 1500, klaf: 1932, leather: 1932, path: 1344 };
+const at = async (file) => sharp(await sharp(file).resize(BASE[file.replace(/^.*\/|\.\w+$/g, "")] ?? 2000).toBuffer());
+const W = 1478, TOP = 600, H = 525;
+/** ראש החומה בנקודות מהציור */
+const TOPLINE = [[0, 650], [104, 650], [106, 636], [156, 636], [158, 652], [202, 654], [204, 640], [264, 640], [266, 664], [464, 678], [466, 664], [543, 664], [545, 684], [834, 701], [836, 678], [945, 678], [947, 704], [1155, 717], [1478, 688]];
+let d = `M0 ${H}`;
+for (let i = 0; i < TOPLINE.length; i++) {
+  const [x, y] = TOPLINE[i], [nx, ny] = TOPLINE[i + 1] ?? [];
+  d += `L${x} ${y - TOP}`;
+  if (!nx || nx - x < 40) continue;
+  // שיני החומה
+  for (let c = x + 9; c + 9 < nx; c += 18) {
+    const yy = y + ((ny - y) * (c - x)) / (nx - x) - TOP;
+    d += `L${c} ${yy.toFixed(1)}v7h9v-7`;
+  }
+}
+d += `L${W} ${H}Z`;
+const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path d="${d}" fill="#fff"/></svg>`);
+for (const p of ["dawn", "day", "dusk", "night"]) {
+  await save((await at(`${A}jer-${p}.jpg`)).extract({ left: 0, top: 6, width: 2000, height: 424 }).resize(1600), `sky-${p}`, 60);
+  const cut = await (await at(`${A}jer-${p}.jpg`)).extract({ left: 0, top: TOP, width: W, height: H }).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+  await save(sharp(cut), `wall-${p}`, 66);
+}
+for (const n of ["library", "shabbat", "desk", "zeraim", "nashim", "nezikin", "kodashim", "taharot", "beit-midrash", "two-ways", "path", "kotel", "sinai", "sukkah", "seder", "tishrei", "species", "spring", "light-book", "noach", "garden", "ladder", "sea", "basket", "tents", "bedtime", "land", "pasture", "study-room", "olive", "babylon", "tzfat"]) {
+  await save(sharp(src(n)).resize(1600, null, { withoutEnlargement: true }), n, 70);
+  await save(sharp(src(n)).resize(800), `${n}-s`, 68);
+}
+// רק החלק התחתון: העיטור שבראש הארון בציור המקורי אינו מתאים
+for (const [s, w] of [["", 864], ["-s", 800]]) await save(sharp(`${A}synagogue.jpg`).extract({ left: 0, top: 560, width: 864, height: 500 }).resize(w), `synagogue${s}`, 76);
+await save((await at(`${A}klaf.jpg`)).extract({ left: 260, top: 420, width: 1200, height: 1200 }).resize(900), "klaf", 60);
+await save((await at(`${A}leather.jpg`)).extract({ left: 120, top: 200, width: 1500, height: 1500 }).resize(900), "leather", 60);
+// חלונות הקשת בדף הבית
+const door = async (src, left, top, width, height, name) => save((await at(src)).extract({ left, top, width, height }).resize(300, 400), `door-${name}`, 74);
+await door(`${A}jer-dawn.jpg`, 750, 668, 260, 347, "siddur").catch(console.log);
+await door(`${A}shabbat.jpg`, 600, 340, 588, 784, "dvar");
+await door(`${A}library.jpg`, 960, 130, 660, 880, "teach");
+await door(`${A}desk.jpg`, 60, 60, 540, 720, "week");
+await door(`${A}path.png`, 500, 150, 440, 586, "start");
+await door("../../app/art/parashot/noach.jpg", 640, 1290, 810, 1075, "kids");

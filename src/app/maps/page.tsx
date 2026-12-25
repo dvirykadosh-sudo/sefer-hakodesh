@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "מפות התנ״ך", description, o
 export default function MapsPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
+      <PageScene name="land" y="40%" />
       <Breadcrumbs items={[{ label: "מפות התנ״ך" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">מפות התנ״ך</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>

@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Remembrance from "@/components/school/Remembrance";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default function RemembrancePage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
+      <PageScene name="kotel" y="85%" />
       <Breadcrumbs items={[{ label: "אזכרה ותפילה לחולה" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-6xl">אזכרה ותפילה לחולה</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description} השמות והתאריכים נשארים במכשיר.</p>

@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BookCover from "@/components/ui/BookCover";
@@ -23,6 +24,7 @@ export default async function LibraryPage({ searchParams }: Props) {
   }
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      <PageScene name="library" y="45%" />
       <Breadcrumbs items={[{ label: "כל הספרים" }]} />
       <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">כל הספרים</h1>
       <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{BOOKS.length} ספרים, מבראשית ועד ספרי המוסר. לכל ספר יש תוכן עניינים, המפרשים שלו והמקום שבו עצרתם.</p>

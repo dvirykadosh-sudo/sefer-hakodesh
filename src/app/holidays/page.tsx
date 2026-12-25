@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -15,6 +16,7 @@ export default function HolidaysPage() {
   const list = HOLIDAYS.map((h) => ({ h, day: nextHoliday(h.id, today) })).sort((a, b) => a.day.getTime() - b.day.getTime());
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
+      <PageScene name="sukkah" y="60%" />
       <Breadcrumbs items={[{ label: "חגים ומועדים" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">חגים ומועדים</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">מהחג הקרוב והלאה. לכל חג דף אחד עם כל מה שצריך.</p>

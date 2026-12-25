@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -15,6 +16,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
   const list = STORIES.filter((s) => !on || s.topic === on);
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
+      <PageScene name="bedtime" y="60%" />
       <Breadcrumbs items={[{ label: "סיפור והלכה" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">סיפור והלכה</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">חכמים קראו את סיפורי התנ״ך ולמדו מהם איך לחיות. כאן מופיעים הסיפור, מה שהגמרא למדה ממנו, וההלכה שיצאה מכך.</p>

@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckOne } from "@/components/school/Checklist";
@@ -19,6 +20,7 @@ export default function OmerPage() {
   const start = plus(pesach, 0);
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
+      <PageScene name="zeraim" y="60%" />
       <div className="no-print"><Breadcrumbs items={[{ href: "/holidays", label: "חגים ומועדים" }, { label: "ספירת העומר" }]} /></div>
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">ספירת העומר</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">ארבעים ותשעה ימים מפסח ועד שבועות. סופרים בכל לילה, אחרי צאת הכוכבים, בעמידה ובברכה.</p>

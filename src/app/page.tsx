@@ -23,6 +23,8 @@ import { getSiddur } from "@/lib/siddur";
 import PrayerNow from "@/components/home/PrayerNow";
 import SkyScene from "@/components/sky/SkyScene";
 import HomeBook, { type HomeBookItem } from "@/components/book3d/HomeBook";
+import TodayStrip from "@/components/home/TodayStrip";
+import VERSES from "@/data/cover-verses.json";
 import OPENINGS from "@/data/book-openings.json";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +43,7 @@ async function getDisputeStats() {
 }
 
 /** למה באים לאתר: הקישור הראשון של כל מבקר, לפני הגלילה */
+const TITLE = [..."ספר הקודש"];
 const DOORS: [string, string][] = [
   ["להתפלל", "/siddur"],
   ["דבר תורה לשבת", "/dvar"],
@@ -71,27 +74,36 @@ export default async function HomePage() {
     essays: (byBook.get(b.code) ?? []).slice(0, 3),
     first: `/sifrei/${b.code}/${b.parashot?.[0]?.id ?? 1}`,
   }));
+  const verse = itemOfDay(tanakh.filter((b) => b.code in VERSES));
+  const names = Object.fromEntries(getSiddur().groups.map((g) => [g.id, g.he]));
   const story = storyOfDay(todayIso());
   const parts = sections.map((s, i) => ({ he: s.he, at: sections.slice(0, i).reduce((n, x) => n + x.books.length, 0) }));
   return (
     <main>
       <div className="relative">
       <SkyScene />
-      <section className="relative z-[1] has-[[data-ask-menu]]:z-[3] mx-auto max-w-3xl px-4 pb-64 pt-12 text-center sm:pb-80 sm:pt-16">
+      <div className="relative z-[1] mx-auto max-w-5xl px-4 pt-2"><TodayStrip names={names} /></div>
+      <section className="relative z-[1] has-[[data-ask-menu]]:z-[3] mx-auto max-w-3xl px-4 pb-80 pt-6 text-center sm:pb-[max(18rem,34vw)] sm:pt-8">
         <HomeGreeting />
-        <h1 className="mt-3 font-serif text-[clamp(3.25rem,11vw,6.5rem)] font-bold leading-none">ספר הקודש</h1>
+        <h1 className="gilt-title mt-3 font-serif text-[clamp(3.5rem,14vw,8.5rem)] font-bold leading-none" aria-label="ספר הקודש">
+          {TITLE.map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${i * 90}ms` }}>{c === " " ? "\u00a0" : c}</span>)}
+        </h1>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
           תנ״ך, משנה, תלמוד, מדרש והלכה עם המפרשים, ומפת מחלוקות שמראה מי אומר מה.
         </p>
         <div className="mx-auto mt-10 max-w-2xl text-start">
           <AskForm jump />
         </div>
-        <nav aria-label="מה תרצו לעשות?" className="mt-7" data-doors>
-          <ul className="mx-auto grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-3">
+        <nav aria-label="מה תרצו לעשות?" className="mt-9" data-doors>
+          <ul className="mx-auto grid max-w-2xl grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6">
             {DOORS.map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="press flex min-h-12 items-center justify-center rounded-lg border border-line bg-surface px-3 text-center font-semibold hover:border-accent">
-                  {label}
+                <Link href={href} className="gate">
+                  <span className="gate-arch" aria-hidden>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/scenes/door-${href.slice(1)}.webp`} alt="" width={300} height={400} />
+                  </span>
+                  <span className="gate-name">{label}</span>
                 </Link>
               </li>
             ))}
@@ -116,13 +128,22 @@ export default async function HomePage() {
         </section>
       )}
 
+      {verse && (
+        <section aria-label="פסוק היום" className="klaf-strip" data-day-verse>
+          <Link href={`/sifrei/${verse.code}`}>
+            <span className="klaf-verse">{(VERSES as Record<string, string>)[verse.code]}</span>
+            <span className="klaf-from">פסוק היום, מתוך ספר {verse.he}</span>
+          </Link>
+        </section>
+      )}
+
       <Suspense fallback={null}>
         <WeekParasha />
       </Suspense>
 
       <section aria-labelledby="home-siddur" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-          <PrayerNow names={Object.fromEntries(getSiddur().groups.map((g) => [g.id, g.he]))} />
+          <PrayerNow names={names} />
         </div>
       </section>
 
@@ -192,6 +213,18 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section data-theme="night" className="home-close" aria-labelledby="home-close">
+        <SkyScene fixed="night" />
+        <div className="relative z-[1] mx-auto max-w-2xl px-4 pb-72 pt-20 text-center">
+          <h2 id="home-close" className="font-serif text-4xl font-bold sm:text-5xl">לסיום היום</h2>
+          <p className="mt-4 text-lg leading-relaxed text-muted">סיפור קצר, קריאת שמע שעל המיטה, ומחר ממשיכים מאותו מקום.</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link href="/siddur/bedtime-shema" className="press rounded-lg bg-accent px-6 py-3 font-semibold text-bg">קריאת שמע שעל המיטה</Link>
+            <Link href={`/stories/${story.id}`} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">סיפור היום</Link>
+          </div>
         </div>
       </section>
     </main>

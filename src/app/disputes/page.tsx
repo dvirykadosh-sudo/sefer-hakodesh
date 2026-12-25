@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -26,6 +27,7 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
   const inParasha = found.flatMap((p) => disputesInParasha(disputes, p));
   return (
     <main className="pb-20">
+      <PageScene name="two-ways" y="55%" />
       <section className="mb-8 border-b border-line">
         <div className="relative mx-auto max-w-6xl px-4 py-12">
           <Breadcrumbs items={[{ label: "מפת המחלוקות" }]} />

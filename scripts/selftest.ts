@@ -1,3 +1,5 @@
+import { shabbatPhase, skyPhase, untilText, weekShare } from "../src/lib/today";
+import type { DayTimes, ShabbatTimes } from "../src/lib/zmanim";
 import { mergeCommentary } from "../src/lib/commentary-merge";
 import type { CommentatorGroup } from "../src/lib/sefaria";
 import aliyotData from "../src/data/aliyot.json";
@@ -387,7 +389,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }
-eq("changelog newest first", CHANGELOG[0].version, "12כא");
+eq("changelog newest first", CHANGELOG[0].version, "13א");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
@@ -972,6 +974,16 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("יז-ע3 פירושים שהתעכבו מצטרפים במקומם ובלי כפילות", Object.values(merged).map((l) => l.map((g) => [g.en, g.comments.map((c) => c.id)])), [[["Onkelos", ["O 1:1"]], ["Rashi", ["R 1:1", "R 1:2", "R 1:10"]]], [["Ramban", ["N 2:1"]]]]);
   const seeds = [...SEED_ALL];
   eq("יג13 לכל מחלוקת יש מדריך עם תשובה לכל שיטה", seeds.filter((d) => { const g = guideFor(d.topic); return !g || g.answers.length !== d.positions.length; }).map((d) => d.topic), []);
+}
+
+{
+  const at = (h: number, m = 0) => new Date(2026, 11, 23, h, m);
+  const dt = { alot: at(5, 12), sunrise: at(6, 34), sunset: at(16, 40), tzeit: at(16, 58) } as unknown as DayTimes;
+  eq("סבב 1: צבע השמיים לפי השעה", [at(3), at(6), at(7, 10), at(12), at(16), at(20)].map((d) => skyPhase(d, dt)), ["night", "dawn", "dawn", "day", "dusk", "night"]);
+  const sh = { candles: new Date(2026, 11, 25, 16, 1), havdalah: new Date(2026, 11, 26, 17, 21) } as unknown as ShabbatTimes;
+  eq("סבב 1: שבוע, ערב שבת, שבת ומוצאי שבת", [at(12), new Date(2026, 11, 25, 11), new Date(2026, 11, 26, 9), new Date(2026, 11, 26, 18)].map((d) => shabbatPhase(d, sh)), ["week", "eve", "shabbat", "after"]);
+  eq("סבב 1: זמן שנותר במילים", [72, 60, 1, 2 * 1440 + 240, 1440 + 60].map((m) => untilText(m * 60_000)), ["שעה ו-12 דקות", "שעה", "דקה", "יומיים ו-4 שעות", "יום ושעה"]);
+  eq("סבב 1: שעון החול בתחילת השבוע ובסופו", [weekShare(new Date(2026, 11, 19, 17, 21), sh), weekShare(new Date(2026, 11, 25, 16, 1), sh)], [0, 1]);
 }
 
 if (fail) {

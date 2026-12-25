@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PickQuiz from "@/components/school/PickQuiz";
@@ -16,6 +17,7 @@ export default function SagesPage() {
   const list: Sage[] = LIST.map(([n, k, era, place, from, to, x, r]) => ({ n, k, era, place, from, to, x, href: !r ? "" : r[0] === "@" ? `/commentators/${encodeURIComponent(r.slice(1))}` : `/study/${r}`, ref: !r ? "" : r[0] === "@" ? "עוד על החכם ופירושיו" : `מקור: ${refOf(r)}` }));
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
+      <PageScene name="tzfat" y="55%" />
       <Breadcrumbs items={[{ label: "חכמי ישראל" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">חכמי ישראל</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description} לתנאים ולאמוראים יש גם מקור. קשרי הרב והתלמיד הושוו לוויקיפדיה.</p>

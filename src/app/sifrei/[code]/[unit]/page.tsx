@@ -64,7 +64,7 @@ export default async function SifrUnitPage({ params }: Props) {
   });
   const cover = parasha?.cover ?? b.cover;
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main data-chumash={torah ? b.code : undefined} className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {cover && <img src={cover} alt="" className="ur-print" />}

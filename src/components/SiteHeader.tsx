@@ -3,10 +3,11 @@
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { filterMenu } from "@/lib/search-utils";
 import QuickAsk from "./ask/QuickAsk";
 import ThemeSwitcher from "./ThemeSwitcher";
+import { recentPages, rememberPage } from "@/lib/recent-pages";
 import BrandEmblem from "./ui/BrandEmblem";
 import ConnectionDot from "./ui/ConnectionDot";
 
@@ -121,12 +122,44 @@ const MENU_GROUPS: [string, string[]][] = [
   ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],
 ];
 
+/** הספרים שבראש תפריט ״כל האתר״ במחשב */
+const MENU_COVERS: [string, string, string][] = [
+  ["/sifrei/gn", "בראשית", "/covers/book-gn-s.webp"],
+  ["/sifrei/ex", "שמות", "/covers/book-ex-s.webp"],
+  ["/sifrei/is", "ישעיהו", "/covers/book-is-s.webp"],
+];
+
 export default function SiteHeader() {
   const router = useRouter();
   const [menuQ, setMenuQ] = useState("");
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   useEffect(() => (setOpen(false), setMenuQ("")), [pathname]);
+  const recent = recentPages.use().filter((r) => r.href !== pathname).slice(0, 5);
+  useEffect(() => {
+    // הכותרת של הדף מתעדכנת רגע אחרי המעבר
+    const t = setTimeout(() => rememberPage(location.pathname, document.title), 1500);
+    return () => clearTimeout(t);
+  }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    addEventListener("keydown", esc);
+    return () => removeEventListener("keydown", esc);
+  }, [open]);
+  // סמן אחד מחליק בין הקישורים שבכותרת
+  const bar = useRef<HTMLElement>(null);
+  const [mark, setMark] = useState<{ x: number; w: number } | null>(null);
+  useEffect(() => {
+    const upd = () => {
+      const a = bar.current?.querySelector<HTMLElement>("[aria-current]");
+      setMark(a?.offsetWidth ? { x: a.offsetLeft, w: a.offsetWidth } : null);
+    };
+    upd();
+    document.fonts?.ready.then(upd);
+    addEventListener("resize", upd);
+    return () => removeEventListener("resize", upd);
+  }, [pathname]);
   const [quickAsk, setQuickAsk] = useState(false);
   const closeQuickAsk = useCallback(() => setQuickAsk(false), []);
 
@@ -193,6 +226,7 @@ export default function SiteHeader() {
     <>
       <header
         data-site-header
+        data-clear={pathname === "/" && !scrolled && !open ? "" : undefined}
         className={`no-print sticky top-0 z-30 border-b transition-[translate,border-color] duration-200 ${isHidden ? "-translate-y-full" : ""} ${scrolled || open || pathname !== "/" ? "border-line" : "border-transparent"}`}
       >
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
@@ -207,7 +241,7 @@ export default function SiteHeader() {
                 ספר הקודש
               </span>
             </Link>
-            <nav aria-label="ניווט ראשי" className="hidden h-14 items-stretch gap-6 text-[0.95rem] min-[1180px]:flex">
+            <nav ref={bar} aria-label="ניווט ראשי" className="relative hidden h-14 items-stretch gap-6 text-[0.95rem] min-[1180px]:flex">
               {NAV.map((n) => {
                 const active = n.match(pathname);
                 return (
@@ -216,12 +250,13 @@ export default function SiteHeader() {
                     href={n.href}
                     aria-current={active ? "page" : undefined}
                     title={n.href === "/ask" ? "שאל (Ctrl+K)" : undefined}
-                    className={`flex items-center whitespace-nowrap border-b-2 pt-0.5 transition-colors ${active ? "border-accent font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}
+                    className={`flex items-center whitespace-nowrap transition-colors ${active ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
                   >
                     {n.label}
                   </Link>
                 );
               })}
+              {mark && <span aria-hidden className="nav-mark" style={{ width: mark.w, transform: `translateX(${mark.x}px)` }} />}
             </nav>
           </div>
           <div className="flex items-center gap-1">
@@ -251,14 +286,14 @@ export default function SiteHeader() {
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
-              className="press flex h-10 w-10 items-center justify-center rounded-lg text-xl hover:bg-surface-2 min-[1180px]:hidden"
+              className="press flex h-10 w-10 items-center justify-center rounded-lg text-xl hover:bg-surface-2"
             >
               <Icon name={open ? "close" : "menu"} />
             </button>
           </div>
         </div>
         {open && (
-          <div className="border-t border-line bg-bg p-3 text-sm max-h-[calc(100dvh-3.5rem)] overflow-y-auto min-[1180px]:hidden" data-mobile-menu>
+          <div className="menu-all border-t border-line bg-bg p-3 text-sm max-h-[calc(100dvh-3.5rem)] overflow-y-auto min-[1180px]:px-10 min-[1180px]:py-8" data-mobile-menu>
             <form
               role="search"
               aria-label="חיפוש בתפריט"
@@ -270,7 +305,7 @@ export default function SiteHeader() {
                 router.push(hits.length === 1 ? hits[0].href : `/ask?q=${encodeURIComponent(q)}`);
                 setOpen(false);
               }}
-              className="mb-3"
+              className="mb-3 min-[1180px]:mx-auto min-[1180px]:max-w-xl"
             >
               <input
                 type="search"
@@ -283,9 +318,15 @@ export default function SiteHeader() {
                 data-menu-search
               />
             </form>
-            <nav id="mobile-nav" aria-label="ניווט ראשי">
+            {!menuQ.trim() && recent.length > 0 && (
+              <nav aria-label="ביקרתם לאחרונה" className="mb-2" data-menu-recent>
+                <h2 className="mt-4 px-1 text-sm font-semibold text-muted">ביקרתם לאחרונה</h2>
+                <ul className="flex flex-wrap gap-x-6 px-1">{recent.map((r) => <li key={r.href}><Link href={r.href} className="inline-flex min-h-11 items-center text-base text-accent hover:underline">{r.t}</Link></li>)}</ul>
+              </nav>
+            )}
+            <nav id="mobile-nav" aria-label="כל האתר" className={menuQ.trim() ? "" : "min-[1180px]:mx-auto min-[1180px]:grid min-[1180px]:max-w-7xl min-[1180px]:grid-cols-3 min-[1180px]:gap-x-12 min-[1180px]:gap-y-4"}>
               {(menuQ.trim() ? [["", filterMenu([...NAV, ...MORE_PAGES], menuQ)] as const] : [["", NAV] as const, ...MENU_GROUPS.map(([h, l]) => [h, l.map((x) => MORE_PAGES.find((p) => p.href === x)!)] as const)]).map(([head, items]) => (
-                <div key={head || "main"} data-menu-group>
+                <div key={head || "main"} data-menu-group className={head || menuQ.trim() ? "" : "min-[1180px]:hidden"}>
                   {head && <h2 className="mt-6 px-1 text-sm font-semibold text-muted">{head}</h2>}
                   <ul className="grid sm:grid-cols-2 sm:gap-x-8">
                     {items.map((n) => {
@@ -307,6 +348,19 @@ export default function SiteHeader() {
                   </ul>
                 </div>
               ))}
+              {!menuQ.trim() && (
+                <ul className="hidden grid-cols-3 content-start gap-5 pt-6 min-[1180px]:grid" data-menu-covers>
+                  {MENU_COVERS.map(([href, he, src]) => (
+                    <li key={href}>
+                      <Link href={href} className="cov block text-center font-serif text-base font-bold hover:text-accent">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" width={320} height={452} />
+                        <span className="mt-1 block">{he}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </nav>
             {menuQ.trim() && (
               <Link href={`/ask?q=${encodeURIComponent(menuQ.trim())}`} className="mt-3 block rounded-xl border border-gold/60 px-3 py-2 text-center text-gold" data-menu-ask>

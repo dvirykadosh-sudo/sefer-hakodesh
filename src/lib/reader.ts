@@ -163,6 +163,10 @@ export interface ReaderSettings {
   shabbatTheme?: boolean;
   hcTheme?: boolean;
   aaa?: boolean;
+  /** שחור מלא למסכי OLED, במצב לילה */
+  oled?: boolean;
+  /** שחור-לבן בלי תנועה, למסך נייר אלקטרוני */
+  eink?: boolean;
   pocket?: boolean;
   /** מסגרת דף מעוטרת סביב הטקסט */
   frame?: boolean;

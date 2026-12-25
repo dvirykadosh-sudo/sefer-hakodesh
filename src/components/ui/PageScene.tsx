@@ -1,0 +1,15 @@
+export type SceneName = "library" | "shabbat" | "desk" | "beit-midrash" | "two-ways" | "path" | "zeraim" | "nashim" | "nezikin" | "kodashim" | "taharot" | "kotel" | "sinai" | "sukkah" | "seder" | "tishrei" | "species" | "spring" | "light-book" | "synagogue" | "noach" | "garden" | "ladder" | "sea" | "basket" | "tents" | "bedtime" | "land" | "pasture" | "study-room" | "olive" | "babylon" | "tzfat";
+/** הציור של כל סדר במשנה ובתלמוד */
+export const SEDER_SCENE: Record<string, SceneName> = { "סדר זרעים": "zeraim", "סדר מועד": "shabbat", "סדר נשים": "nashim", "סדר נזיקין": "nezikin", "סדר קדשים": "kodashim", "סדר טהרות": "taharot" };
+export const HOLIDAY_SCENE: Record<string, SceneName> = { "rosh-hashana": "tishrei", "yom-kippur": "synagogue", sukkot: "sukkah", "simchat-torah": "synagogue", "tu-bishvat": "species", pesach: "seder", shavuot: "sinai", "tisha-beav": "kotel" };
+/** ציור לסיפור הפרשה, רק היכן שהוא מתאים לסיפור עצמו */
+export const KID_SCENE: Record<string, SceneName> = { ...HOLIDAY_SCENE, bereshit: "garden", noach: "noach", vayetze: "ladder", shemot: "basket", beshalach: "sea", yitro: "sinai", bamidbar: "tents" };
+/** ציור פותח לרוחב הדף, שנמוג אל הרקע. קישוט בלבד: הכותרת והתוכן באים אחריו */
+export default function PageScene({ name, y = "50%" }: { name: SceneName; y?: string }) {
+  return (
+    <div className="page-scene no-print" aria-hidden data-scene={name}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/scenes/${name}.webp`} srcSet={`/scenes/${name}-s.webp 800w, /scenes/${name}.webp 1600w`} sizes="100vw" alt="" width={1600} height={900} style={{ objectPosition: `50% ${y}` }} />
+    </div>
+  );
+}

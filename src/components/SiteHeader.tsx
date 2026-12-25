@@ -114,6 +114,13 @@ const MORE_PAGES = [
   { href: "/halacha", label: "הלכה יומית", icon: "⚖️" },
   { href: "/dictionary", label: "מילון", icon: "📘" },
   { href: "/calendar", label: "לוח שנה וזמנים", icon: "🗓️" },
+  { href: "/pesukim", label: "כלי פסוקים", icon: "search" },
+  { href: "/parallels", label: "פעמיים בתנ״ך", icon: "columns" },
+  { href: "/kings", label: "מלכי יהודה וישראל", icon: "history" },
+  { href: "/invite", label: "בית הדפוס: הזמנות ומודעות", icon: "print" },
+  { href: "/teach/class", label: "כלי כיתה", icon: "clipboard" },
+  { href: "/family-days", label: "הלוח המשפחתי", icon: "calendar" },
+  { href: "/maaser", label: "מעשר כספים", icon: "heart" },
   { href: "/tools", label: "כלים (גימטריה ועוד)", icon: "🧮" },
   { href: "/plans", label: "תוכניות לימוד", icon: "🎯" },
   { href: "/disputes/quiz", label: "חידון מחלוקות", icon: "❓" },
@@ -126,12 +133,13 @@ const MORE_PAGES = [
   { href: "/about", label: "אודות", icon: "ℹ️" },
 ];
 
+const QUICK_PAGES = [...NAV, ...MORE_PAGES];
 const MENU_GROUPS: [string, string[]][] = [
-  ["שבת, חג ותפילה", ["/week", "/shabbat", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/compass", "/remembrance", "/calendar", "/display", "/bar-mitzvah"]],
-  ["לילדים ולכיתה", ["/kids", "/play", "/choshen", "/learn", "/teach", "/alon", "/stories", "/maps", "/families", "/teamim"]],
+  ["שבת, חג ותפילה", ["/week", "/shabbat", "/family-days", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/compass", "/remembrance", "/calendar", "/display", "/bar-mitzvah"]],
+  ["לילדים ולכיתה", ["/kids", "/play", "/choshen", "/learn", "/teach", "/teach/class", "/alon", "/stories", "/maps", "/families", "/teamim"]],
   ["לימוד יומי", ["/start", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
-  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
-  ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],
+  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
+  ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],
 ];
 
 /** הספרים שבראש תפריט ״כל האתר״ במחשב */
@@ -384,7 +392,7 @@ export default function SiteHeader() {
           </div>
         )}
       </header>
-      <QuickAsk open={quickAsk} onClose={closeQuickAsk} />
+      <QuickAsk open={quickAsk} onClose={closeQuickAsk} pages={QUICK_PAGES} />
     </>
   );
 }

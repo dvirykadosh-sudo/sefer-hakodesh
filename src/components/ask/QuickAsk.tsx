@@ -4,7 +4,9 @@ import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AskAnswer, AskSection } from "@/lib/ask";
-import { studyHref } from "@/lib/refs";
+import { bookUrlTitle } from "@/lib/catalog";
+import { searchBooks, studyHref } from "@/lib/refs";
+import { filterMenu } from "@/lib/search-utils";
 import { stripHtml } from "@/lib/text-utils";
 import { rememberQuestion } from "./AskForm";
 
@@ -37,7 +39,7 @@ function linesOf(s: AskSection): { title: string; icon: string; lines: Line[] } 
 }
 
 /** Ctrl/⌘+K מכל דף: חלון צף עם תשובה מקוצרת — בלי לעזוב את הדף */
-export default function QuickAsk({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function QuickAsk({ open, onClose, pages }: { open: boolean; onClose: () => void; pages: { href: string; label: string }[] }) {
   const [q, setQ] = useState("");
   const [state, setState] = useState<{ status: "idle" | "loading" | "done" | "error"; ans?: AskAnswer; error?: string }>({ status: "idle" });
   const input = useRef<HTMLInputElement>(null);
@@ -69,6 +71,8 @@ export default function QuickAsk({ open, onClose }: { open: boolean; onClose: ()
       setState({ status: "error", error: navigator.onLine ? (e as Error).message : "אין חיבור לאינטרנט" });
     }
   };
+  // תוך כדי הקלדה: מעבר ישיר לדפי האתר ולספרים
+  const go = q.trim().length > 1 ? [...filterMenu(pages, q).slice(0, 6).map((p) => ({ href: p.href, label: p.label, kind: "דף" })), ...searchBooks(q, 4).map((b) => ({ href: `/book/${bookUrlTitle(b)}`, label: b.he, kind: "ספר" }))] : [];
   const full = `/ask?q=${encodeURIComponent(q.trim())}`;
 
   return (
@@ -97,6 +101,7 @@ export default function QuickAsk({ open, onClose }: { open: boolean; onClose: ()
           <kbd className="hidden text-[11px] text-muted sm:inline">Esc</kbd>
         </form>
         <div className="max-h-[60vh] overflow-y-auto p-3" aria-live="polite">
+          {state.status !== "loading" && go.length > 0 && <ul className="mb-3" aria-label="מעבר ישיר" data-quick-go>{go.map((g) => <li key={g.href}><Link href={g.href} onClick={onClose} className="flex min-h-12 items-center justify-between rounded-lg px-3 text-lg hover:bg-surface-2 focus:bg-surface-2"><span>{g.label}</span><span className="text-sm text-muted">{g.kind}</span></Link></li>)}</ul>}
           {state.status === "idle" && <p className="p-4 text-center text-sm text-muted">Enter לשאלה · התשובה המלאה בעמוד ״שאל״</p>}
           {state.status === "loading" && <div className="shimmer h-24 rounded-2xl" />}
           {state.status === "error" && (

@@ -19,6 +19,8 @@ interface Props {
   onMatchStep: (dir: 1 | -1) => void;
   speaking: boolean;
   onToggleSpeak: () => void;
+  /** שורת הכלים הנוספים פתוחה */
+  tools: boolean;
   focus: boolean;
   onToggleFocus: () => void;
 }
@@ -142,21 +144,21 @@ export default function ReaderToolbar(p: Props) {
         </button>
       )}
 
-      {!s.simple && <button className={iconBtn(s.dictionary)} onClick={() => set({ dictionary: !s.dictionary })} title="מצב מילון: לחיצה על מילה מציגה פירוש (או לחיצה כפולה בכל מצב)" aria-pressed={s.dictionary}>
+      {!s.simple && (p.tools || s.dictionary) && <button className={iconBtn(s.dictionary)} onClick={() => set({ dictionary: !s.dictionary })} title="מצב מילון: לחיצה על מילה מציגה פירוש (או לחיצה כפולה בכל מצב)" aria-pressed={s.dictionary}>
         <Icon name="books" />
       </button>}
 
-      {p.hasEnglish && !s.simple && (
+      {p.hasEnglish && !s.simple && (p.tools || s.english) && (
         <button className={iconBtn(s.english)} onClick={() => set({ english: !s.english })} title="תרגום לאנגלית" aria-pressed={s.english}>
           EN
         </button>
       )}
 
-      {!s.simple && <button className={iconBtn(p.focus)} onClick={p.onToggleFocus} title="מצב ריכוז — רק הטקסט (z)" aria-pressed={p.focus}>
+      {!s.simple && (p.tools || p.focus) && <button className={iconBtn(p.focus)} onClick={p.onToggleFocus} title="מצב ריכוז — רק הטקסט (z)" aria-pressed={p.focus}>
         <Icon name="target" />
       </button>}
 
-      {!s.simple && <StudyTimers />}
+      {!s.simple && <span className={p.tools ? "contents" : "hidden"}><StudyTimers /></span>}
 
       <div className="relative" ref={settingsRef}>
         <button className={iconBtn(settingsOpen)} onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} title="הגדרות קריאה">

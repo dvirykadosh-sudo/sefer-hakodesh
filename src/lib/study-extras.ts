@@ -20,6 +20,8 @@ export interface Starred {
 const isObj = (raw: unknown): raw is Record<string, unknown> => !!raw && typeof raw === "object" && !Array.isArray(raw);
 
 export const starredStore = createLocalStore<Record<string, Starred>>("sefer:starred", {}, (raw) => (isObj(raw) ? (raw as Record<string, Starred>) : {}));
+/** שורת הכלים הנוספים במסך הלימוד: פתוחה או סגורה */
+export const studyToolsStore = createLocalStore<{ open: boolean }>("sefer:study-tools", { open: false }, (raw) => ({ open: isObj(raw) && (raw as { open?: unknown }).open === true }));
 export const starKey = (urlRef: string, segment: number) => `${urlRef}.${segment}`;
 
 /** מוסיף או מסיר כוכב; מחזיר true אם נוסף */

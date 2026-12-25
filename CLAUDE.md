@@ -144,3 +144,4 @@
 - רשימת הנושאים והמצב: `TOPICS-80.md`.
 - חק לישראל: `content/chok/*.json` נבנה מראש. אין להשלים פרקים חסרים בלי מקור.
 - שפות, מפות וציורים: `src/data/world/*.json`, `src/data/maps.json` (ציור ב-`src/lib/maps.ts`, מסגרת לפי `f`), `src/data/gate-art.ts` (המפתח הוא כותרת הפריט ב-`gates.json`), `src/data/sages-list.json`, `src/data/teamim.json`, `src/data/remembrance.json` (נוסח הסידור המקומי ותורת אמת, CC-BY-NC).
+- 13ב: התנ״ך המלא ב-`content/tanakh` (`src/lib/tanakh-local.ts`), משמש את `/pesukim`, `/parallels`, `/kings`, מפת המילה בחיפוש, וגיבוי ל-`getRawText`. לא להשתמש שם ב-`normalizeHebrew`. דף חדש: להוסיף ל-`MORE_PAGES` ול-`MENU_GROUPS` ב-`SiteHeader`, ל-`new-pages.ts` ול-`sitemap-data.ts`.

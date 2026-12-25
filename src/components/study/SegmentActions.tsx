@@ -31,6 +31,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [more, setMore] = useState(false);
   const heRef = `${text.heRef} · ${segment.label}`;
   const settings = settingsStore.use();
 
@@ -121,19 +122,22 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
         <button className={btn} onClick={() => (setDraft(note?.note ?? ""), setEditing((e) => !e))}>
           <Icon name="note" /> {note?.note ? "עריכת הערה" : "הערה"}
         </button>
-        {!settings.simple && <button className={btn} onClick={share}>תמונה לשיתוף</button>}
+        {onSpeak && tts && (
+          <button className={btn} onClick={() => onSpeak(segment.n)}>הקראה מכאן</button>
+        )}
+        <button className={btn} onClick={() => setMore((m) => !m)} aria-expanded={more} data-seg-more>{more ? "פחות" : "עוד"}</button>
+        {flash && <span role="status" className="animate-pop text-xs font-semibold text-accent">{flash}</span>}
+      </span>
+      {more && <span className="animate-pop flex flex-wrap items-center gap-1.5">
         <button className={btn} onClick={copyLink}>קישור</button>
+        {!settings.simple && <button className={btn} onClick={share}>תמונה לשיתוף</button>}
         {!settings.simple && <button className={btn} onClick={() => setSending((v) => !v)} aria-expanded={sending} data-send-friend>שליחה לחבר</button>}
         {!settings.simple && <button className={btn} onClick={() => (sheet.items.length ? (setAt(sheet.items.length), setPlacing((v) => !v)) : toSheet())} aria-expanded={placing} data-to-sheet>לדף מקורות</button>}
         {!settings.simple && (
           <Link className={btn} href={`/compare/${text.urlRef}#v-${segment.n}`} data-compare-segment>נוסחים</Link>
         )}
-        {onSpeak && tts && (
-          <button className={btn} onClick={() => onSpeak(segment.n)}>הקראה מכאן</button>
-        )}
         {canRecord && !settings.simple && <SegmentRecorder refKey={segment.ref} className={btn} />}
-        {flash && <span role="status" className="animate-pop text-xs font-semibold text-accent">{flash}</span>}
-      </span>
+      </span>}
       {placing && (
         <span className="animate-pop mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-bg/60 p-2 text-xs" data-sheet-place>
           <label htmlFor={`place-${segment.n}`}>איפה בדף?</label>

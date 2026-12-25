@@ -27,6 +27,10 @@ export default async function CreditsPage() {
             <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. חילקנו את הנוסח לפסקאות, ותיקנו בו שבע טעויות הקלדה.
           </li>
           <li>
+            התנ״ך השמור באתר: מקרא על פי המסורה, מתוך Sefaria, ברישיון{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-SA</a>, בלי שינוי בנוסח.
+          </li>
+          <li>
             רוב הפירושים המרכזיים שמורים באתר, במהדורות שהן נחלת הכלל או ברישיון פתוח, כפי שפורסמו ב-Sefaria ובלי שינוי בנוסח.{" "}
             {editions.length > 0 && <>המהדורות שדורשות ייחוס: {editions.map((e, i) => <span key={e.version}>{i > 0 && ", "}<bdi>{e.version}</bdi> (<bdi>{e.license}</bdi>)</span>)}.</>}
           </li>

@@ -28,7 +28,7 @@ import { lastSegmentStore, scaleByViewStore } from "@/lib/study-extras";
 import { applyNikud, haptic, notesStore, settingsStore, type ViewMode } from "@/lib/reader";
 import { ashkenazi, highlightMatches, speakSequence, textIncludes } from "@/lib/browser-tools";
 import { stripHtml } from "@/lib/text-utils";
-import { addVisit, chapterNotesStore, starKey, starredStore, toggleStar, viewByCorpusStore, visitsStore } from "@/lib/study-extras";
+import { addVisit, chapterNotesStore, starKey, starredStore, studyToolsStore, toggleStar, viewByCorpusStore, visitsStore } from "@/lib/study-extras";
 import { dayKey } from "@/lib/stats";
 import TtsBar from "./TtsBar";
 import NavPanel from "./NavPanel";
@@ -36,6 +36,8 @@ import { SifreiChapterLink } from "./SifreiLinks";
 import { CleanView, ContinuousView, DafView, type SourceProps } from "./SourceText";
 import { burstConfetti } from "@/components/fun/confetti";
 import StudyMore from "./StudyMore";
+import ChapterOpen from "./ChapterOpen";
+import { useQuietHeader } from "./useQuietHeader";
 import DepthPanel from "./DepthPanel";
 import ReaderToolbar from "./ReaderToolbar";
 import DepthSheet from "./DepthSheet";
@@ -150,6 +152,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
     el.addEventListener("scroll", save, { passive: true });
     return () => { clearTimeout(timer); el.removeEventListener("scroll", save); };
   }, [text.urlRef]);
+  const toolsOpen = studyToolsStore.use().open;
+  const headRef = useQuietHeader();
   const inRoom = !!chavrutaStore.use().roomId;
   const [bookMode, setBookMode] = useState(false);
   const [voice, setVoice] = useState(false);
@@ -158,7 +162,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   useEffect(() => {
     const on = () => setScreen(window.innerWidth < 1280 ? "tablet" : window.innerWidth >= 1800 ? "huge" : "normal");
     on();
-    if (window.innerWidth < 1280) setNavOpen(false);
+    if (window.innerWidth < 1500) setNavOpen(false);
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
@@ -653,8 +657,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   };
 
   const header = (
-    <div className={`no-print border-b border-line bg-bg ${isDesktop ? "sticky top-0 z-10" : "relative z-10"}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div ref={headRef} className={`study-head no-print border-b border-line bg-bg ${isDesktop ? "sticky top-0 z-10" : "relative z-10"}`} data-study-head>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           {text.prev ? (
             <Link href={navHref(text.prev)} className="press flex h-9 w-9 items-center justify-center rounded-lg text-lg text-muted hover:bg-surface-2 hover:text-ink" title={`הקודם: ${heRefFromUrl(text.prev)} (p)`}>
@@ -702,6 +706,13 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           {text.corpus === "TANAKH" && <SifreiChapterLink urlRef={text.urlRef} />}
           <GoalRing />
           {!settings.simple && (
+            <button type="button" onClick={() => studyToolsStore.set((s) => ({ open: !s.open }))} aria-expanded={toolsOpen} aria-controls="study-tools" className={`press min-h-9 rounded-lg px-3 text-sm font-semibold ${toolsOpen ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`} data-tools-toggle>
+              כלים
+            </button>
+          )}
+          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
+          <div id="study-tools" className={toolsOpen && !settings.simple ? "order-last flex basis-full flex-wrap items-center gap-1" : "hidden"} data-study-tools>
+          {!settings.simple && (
             <>
               <button type="button" onClick={() => setCardMode(true)} className="press hidden h-9 w-9 items-center justify-center rounded-lg text-base text-muted hover:bg-surface-2 hover:text-ink sm:flex" title="כרטיסיות — קטע אחד בכל פעם (v)" aria-label="מצב כרטיסיות" data-card-btn>
                 <Icon name="cards" />
@@ -728,9 +739,9 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
             className="press no-print inline-flex items-center gap-1 min-h-9 rounded-lg px-2 text-sm text-muted hover:bg-surface-2 hover:text-ink"
           >
             <span aria-hidden><Icon name="shuffle" /></span>
-            <span className="hidden 2xl:inline">נוסחים</span>
+            <span>נוסחים</span>
           </Link>}
-          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
+          </div>
           {moreComing && (
             <span className="ms-1 inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 text-[11px] text-muted" role="status">
               <span className="h-2 w-2 animate-ping rounded-full bg-accent" /> {commentaryLoading ? "טוען פירושים" : "עוד פירושים בדרך"}
@@ -749,6 +760,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           onMatchStep={stepMatch}
           speaking={speaking !== null}
           onToggleSpeak={toggleSpeak}
+          tools={toolsOpen}
           focus={focusMode}
           onToggleFocus={() => setFocusMode((f) => !f)}
         />
@@ -904,6 +916,9 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
 
   const reader = (
     <div ref={rootRef} style={readerStyle} className={readerClass}>
+      {!settings.simple && view !== "daf" && (
+        <ChapterOpen book={book} chapter={chapterNum} title={heRef} sub={[parasha && `פרשת ${parasha.he}`, countOf(text.segments.length, "קטעים"), `כ-${minutes} דקות קריאה`].filter(Boolean).join(" · ")} />
+      )}
       {warningBox}
       {resumeShown && segment === 1 && (
         <div role="status" className="no-print animate-pop mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-gold/50 bg-accent-soft px-4 py-3 text-sm" data-resume>

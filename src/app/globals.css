@@ -1559,3 +1559,21 @@ main:has(.book-haze) { overflow-x: clip; }
 .new-dot { position: absolute; top: 4px; inset-inline-end: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); } .new-tag { order: 9; margin-inline-start: auto; padding: 0 .5rem; border: 1px solid currentColor; border-radius: 99px; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) .map-river { stroke-dasharray: 1; animation: draw-river 2.2s ease-out both; } html:not(.reduce-motion) .map-way { animation: draw-way 2.4s .5s ease-in-out both; } } @keyframes draw-river { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes draw-way { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px); } }
 @media print { .map-river, .map-way { animation: none !important; } }
+
+/* מסך הלימוד: כותרת שמתקפלת בגלילה, פתיחת פרק מצוירת */
+.study-head { transition: translate .3s cubic-bezier(.2,.8,.2,1); } .study-head[data-away] { translate: 0 calc(-100% + 5px); } .study-head[data-away]:focus-within { translate: none; }
+.ch-open { position: relative; display: grid; justify-items: center; margin-bottom: 1.6rem; text-align: center; }
+.ch-open .page-scene { width: 100%; margin: 0; height: clamp(10rem, 24vw, 17rem); border-radius: 14px 14px 0 0; }
+.ch-title { margin-top: -2.2rem; position: relative; font-family: var(--font-serif); font-weight: 800; font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.1; text-wrap: balance; }
+.ch-sub { margin-top: .5rem; color: var(--muted); }
+@media print { .study-head { translate: none !important; } }
+.vt-map { display: flex; align-items: flex-end; gap: 3px; overflow-x: auto; padding-bottom: .5rem; } .vt-map li { flex: 1 0 1.35rem; display: grid; grid-template-rows: 10rem auto auto; justify-items: center; align-items: end; }
+.vt-bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--accent); } .vt-bar[data-zero] { height: 2px !important; background: var(--line); } .vt-n { font-size: .8rem; min-height: 1.2rem; font-variant-numeric: tabular-nums; } .vt-he { writing-mode: vertical-rl; font-size: .85rem; height: 5.5rem; text-align: start; align-self: start; }
+.par-diff { background: color-mix(in srgb, var(--gold) 30%, transparent); color: inherit; border-radius: 4px; padding: 0 .12em; } .par-spell { text-decoration: underline dotted var(--accent) 2px; text-underline-offset: .35em; }
+.par-head { position: sticky; top: var(--hdr, 3.5rem); z-index: 2; background: var(--bg); padding-top: .6rem; } @media print { .par-head { position: static; } }
+.king { padding: .6rem 0; } .king-bar { grid-column: 1 / -1; display: block; height: 7px; margin-top: .35rem; border-radius: 4px; background: var(--surface-2); overflow: hidden; } .king-bar span { display: block; height: 100%; border-radius: 4px; background: var(--muted); }
+[data-king="good"] .king-bar span, .king-key[data-king="good"]::before { background: var(--gold); } [data-king="bad"] .king-bar span, .king-key[data-king="bad"]::before { background: var(--accent); } .king-key::before { content: ""; display: inline-block; width: 1.6rem; height: 7px; margin-inline-end: .5rem; border-radius: 4px; vertical-align: middle; }
+.wheel-pin { position: absolute; z-index: 2; top: -6px; left: 50%; translate: -50% 0; border: 15px solid transparent; border-top: 30px solid var(--gold); border-bottom: 0; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .4)); }
+.timer-ring { display: grid; place-items: center; width: min(17rem, 70vw); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; background: radial-gradient(var(--bg) 66%, transparent 66.5%), conic-gradient(var(--gold) var(--p), var(--surface-2) 0); } .timer-ring[data-done] { background: radial-gradient(var(--bg) 66%, transparent 66.5%), var(--accent); }
+@media print { .invite-canvas { max-height: none !important; width: 100% !important; box-shadow: none !important; border-radius: 0 !important; } main:has(.invite-canvas) { max-width: none; padding: 0; margin: 0; } main:has(.invite-canvas) * { margin-top: 0 !important; } }
+.ws-bars { display: flex; align-items: flex-end; gap: 3px; height: 5rem; border-bottom: 1px solid var(--line); } .ws-bars span { flex: 1; border-radius: 3px 3px 0 0; background: var(--accent); } .ws-bars [data-zero] { background: var(--line); }

@@ -389,7 +389,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13א");
+eq("changelog newest first", CHANGELOG[0].version, "13ב");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");

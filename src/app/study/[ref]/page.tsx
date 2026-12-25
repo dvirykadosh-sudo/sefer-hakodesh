@@ -108,6 +108,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      {!parsed.focus.length && <span hidden data-open-at={initialSegment} />}
       <StudyClient key={text.urlRef} base={text} commentary={commentary.first} late={commentary.late} disputes={disputes} initialSegment={initialSegment} initialView={initialView} />
     </>
   );

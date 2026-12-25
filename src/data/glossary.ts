@@ -12,6 +12,9 @@ export interface GlossEntry {
 export const GLOSS_KIND_LABELS: Record<GlossKind, string> = { abbr: "ראשי תיבות", term: "מונח לימוד", aramaic: "ארמית" };
 
 const abbr: [string, string][] = [
+  ["הקב״ה", "הקדוש ברוך הוא"],
+  ["קב״ה", "קודשא בריך הוא, הקדוש ברוך הוא"],
+  ["וכו׳", "וכולי"],
   ["ת״ר", "תנו רבנן — פתיחה לברייתא"],
   ["ת״ש", "תא שמע — בוא ושמע (הבאת ראיה)"],
   ["א״ר", "אמר רבי / אמר רב"],

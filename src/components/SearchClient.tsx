@@ -19,6 +19,7 @@ import { addToSheet } from "@/lib/reader";
 import { copyText, toast } from "@/lib/toast";
 import { downloadText } from "@/lib/browser-tools";
 import SearchExtras from "./search/SearchExtras";
+import WordSpread from "./search/WordSpread";
 import SearchOpsHelp from "./search/SearchOpsHelp";
 import { describeOps, parseSearchOps } from "@/lib/search-ops";
 import { bookOfHit, hitsByBook, sortHitsByBookOrder } from "@/lib/search-utils";
@@ -406,6 +407,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
             )}
           </p>
         )}
+        {params.q && <WordSpread q={params.q} />}
         {params.q && <SearchExtras q={params.q} />}
         {hits.length > 0 && (
           <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs" data-corpus-counts>

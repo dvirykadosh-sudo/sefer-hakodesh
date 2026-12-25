@@ -11,7 +11,7 @@ const SCALE_KEY = "sefer:read-scale";
 /** סרגל תחתון לקריאה ביד אחת (מובייל) + מצב קריאה ממוקד (מסתיר כותרת/פוטר/פירורים). מוצג רק בדפי קריאה */
 export default function FocusBar() {
   const path = usePathname() ?? "/";
-  const reading = path.startsWith("/study/") || path === "/halacha";
+  const reading = path === "/halacha";
   const [focus, setFocus] = useState(false);
   const [scale, setScale] = useState(1);
   useEffect(() => {

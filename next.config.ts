@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
     "/siddur/**": ["./content/siddur/*"],
     "/machzor/**": ["./content/siddur/*"],
     "/texts/**": ["./content/texts/*"],
-    "/**": ["./content/comments/*"],
+    "/**": ["./content/comments/*", "./content/tanakh/*"],
   },
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client", "libsql"],
   async headers() {

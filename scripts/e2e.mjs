@@ -172,6 +172,7 @@ await check("חברותא: הודעה מגיעה מיד לצד השני", async 
     // כשהמפרשים מגיעים המסך מתחלף לגרסה המלאה; לחיצה לפני כן הולכת לאיבוד
     await p.waitForLoadState("networkidle");
     await p.waitForTimeout(500);
+    if (await p.locator("[data-tools-toggle][aria-expanded=false]").count()) await p.locator("[data-tools-toggle]").click();
     await p.getByRole("button", { name: "פתיחת חדר חברותא" }).click();
     await p.locator("#chv-name").fill("ראשון");
     await p.getByRole("button", { name: "פתיחת חדר", exact: true }).click();
@@ -222,12 +223,16 @@ await check("רשימת ההצעות אינה מוסתרת", async (p) => {
     if (covered) throw new Error(`${u}: ${covered} הצעות מוסתרות`);
   }
 });
-await check("טלפון: סרגל הקריאה אינו מכסה את כפתור המפרשים", async (p) => {
+await check("טלפון: פרק נפתח מראשו, וכפתור המפרשים גלוי ואינו מכוסה", async (p) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto(`${BASE}/study/Genesis.1`);
-  const bar = await p.getByRole("toolbar", { name: "כלי קריאה" }).boundingBox();
-  const btn = await p.locator("button.fixed[aria-haspopup=dialog]").boundingBox();
-  if (!bar || !btn || btn.y + btn.height > bar.y) throw new Error("חפיפה");
+  const btn = p.locator("button.fixed[aria-haspopup=dialog]");
+  await btn.waitFor();
+  await p.waitForTimeout(1200);
+  if (await p.evaluate(() => window.scrollY) > 60) throw new Error("הפרק לא נפתח מראשו");
+  await btn.click({ trial: true });
+  await p.goto(`${BASE}/study/Genesis.12.10`);
+  await p.waitForFunction(() => window.scrollY > 600);
 });
 
 await check("ספרייה: כריכות, סינון לפי תחום ורשימה", async (p) => {

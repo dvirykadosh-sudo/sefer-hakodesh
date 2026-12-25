@@ -103,7 +103,12 @@ const hlCss = (note?: SegmentNote) => HIGHLIGHT_COLORS.find((c) => c.id === note
 /** מגלגל את הקטע הנבחר לתצוגה */
 function useScrollToSelected(selected: number) {
   const refs = useRef<Record<number, HTMLElement | null>>({});
+  const opened = useRef<number | null>(null);
   useEffect(() => {
+    // פרק שנפתח בלי פסוק מסוים מתחיל מראשו, גם אם נבחר בו קטע עם מחלוקת
+    if (opened.current === null) opened.current = Number(document.querySelector("[data-open-at]")?.getAttribute("data-open-at") ?? -1);
+    if (opened.current === selected) return;
+    opened.current = -1;
     const el = refs.current[selected];
     if (!el) return;
     const r = el.getBoundingClientRect();

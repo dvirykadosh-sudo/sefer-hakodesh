@@ -12,7 +12,7 @@
 //   מטמון: זיכרון התהליך + טבלת SefariaCache במסד (טרי 14 יום; ישן מוגש כש-Sefaria לא זמינה).
 import { classifyCommentator, type Era } from "./commentators";
 import { parseUrlRef, sefariaRefToUrl, toHebrewNumeral } from "./refs";
-import type { Corpus } from "./catalog";
+import { BOOKS, type Corpus } from "./catalog";
 import { SEFARIA_BASE, sanitizeHtml, splitDibur, stripHtml } from "./text-utils";
 import { isOpenLicense, type VersionInfo, type VersionSegment } from "./versions";
 
@@ -773,7 +773,22 @@ export function buildGroups(assignments: Assignment[], texts: Record<string, str
 // ---------------------------------------------------------------------------
 
 export async function getRawText(urlRef: string): Promise<RawText> {
-  return getJson<RawText>(`${SEFARIA_BASE}/api/texts/${encodeURIComponent(urlRef)}?context=0&pad=0`, slimRawText);
+  try {
+    return await getJson<RawText>(`${SEFARIA_BASE}/api/texts/${encodeURIComponent(urlRef)}?context=0&pad=0`, slimRawText);
+  } catch (e) {
+    // כש-Sefaria אינה זמינה: פרקי התנ״ך מוגשים מהעותק ששמור אצלנו, בלי התרגום לאנגלית
+    const saved = await savedChapter(urlRef);
+    if (saved) return saved;
+    throw e;
+  }
+}
+async function savedChapter(urlRef: string): Promise<RawText | null> {
+  const m = /^([A-Za-z_]+)\.(\d+)$/.exec(urlRef);
+  const book = m && BOOKS.find((b) => b.corpus === "TANAKH" && b.en === m[1].replace(/_/g, " "));
+  if (!m || !book) return null;
+  const { localChapter } = await import("./tanakh-local"), n = Number(m[2]), he = localChapter(book.en, n);
+  if (!he) return null;
+  return { ref: `${book.en} ${n}`, heRef: `${book.he} ${toHebrewNumeral(n)}`, book: book.en, heTitle: book.he, categories: ["Tanakh"], he, text: [], next: n < (book.chapters ?? 0) ? `${book.en} ${n + 1}` : null, prev: n > 1 ? `${book.en} ${n - 1}` : null };
 }
 
 export interface Scan {

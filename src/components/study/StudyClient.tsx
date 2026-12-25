@@ -36,6 +36,7 @@ import { SifreiChapterLink } from "./SifreiLinks";
 import { CleanView, ContinuousView, DafView, type SourceProps } from "./SourceText";
 import { burstConfetti } from "@/components/fun/confetti";
 import StudyMore from "./StudyMore";
+import ChapterEnd from "./ChapterEnd";
 import ChapterOpen from "./ChapterOpen";
 import { useQuietHeader } from "./useQuietHeader";
 import DepthPanel from "./DepthPanel";
@@ -72,6 +73,8 @@ interface Props {
   late: Promise<CommentaryData | null>;
   disputes: DisputeDTO[];
   initialSegment: number;
+  /** תחילת הפרק הבא, להצצה בסוף */
+  nextVerse?: string | null;
   initialView: ViewMode;
 }
 
@@ -91,7 +94,7 @@ const useIsDesktop = () =>
     () => true,
   );
 
-export default function StudyClient({ base, commentary: commentaryPromise, late, disputes, initialSegment, initialView }: Props) {
+export default function StudyClient({ base, commentary: commentaryPromise, late, disputes, initialSegment, initialView, nextVerse }: Props) {
   const [loaded, setLoaded] = useState<CommentaryData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -831,53 +834,26 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
 
   const footerNav = (
     <>
-    <div className="no-print mt-10 flex flex-wrap items-center justify-center gap-3 border-t border-line pt-6 text-sm">
-      {completedAt ? (
-        <span className="flex items-center gap-2">
-          <span className="text-xl"><Icon name="checkCircle" /></span> סיימת את {heRef}!
-          <button onClick={() => unmarkCompleted(text.urlRef)} className="text-xs text-muted underline hover:text-ink">
-            ביטול
-          </button>
-        </span>
-      ) : (
-        <button
-          onClick={(e) => {
-            markCompleted({ urlRef: text.urlRef, heRef, corpus: text.corpus, total: text.segments.length });
-            const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-            burstConfetti(r.left + r.width / 2, r.top, 40);
-          }}
-          className="press rounded-lg bg-accent px-5 py-2 font-bold text-bg shadow-md transition"
-        >
-          ✓ סיימתי את {heRef}
-        </button>
-      )}
-      {inPlans.map((p) => {
+    <ChapterEnd
+      title={heRef}
+      stats={[countOf(text.segments.length, "קטעים"), `${countWords(text.segments.map((x) => x.html)).toLocaleString("he-IL")} מילים`, timesLearned > 1 ? `פעם ${timesLearned} שאתם לומדים את הפרק` : ""].filter(Boolean).join(" · ")}
+      done={!!completedAt}
+      onDone={(el) => {
+        markCompleted({ urlRef: text.urlRef, heRef, corpus: text.corpus, total: text.segments.length });
+        const r = el.getBoundingClientRect();
+        burstConfetti(r.left + r.width / 2, r.top, 40);
+      }}
+      onUndo={() => unmarkCompleted(text.urlRef)}
+      book={book}
+      next={text.next ? { href: navHref(text.next), he: heRefFromUrl(text.next), chapter: Number(text.next.split(".")[1]) || null, verse: nextVerse } : undefined}
+      prev={text.prev ? { href: navHref(text.prev), he: heRefFromUrl(text.prev) } : undefined}
+      extra={inPlans.length > 0 && <p className="mt-4 flex flex-wrap justify-center gap-3">{inPlans.map((p) => {
         const pr = planProgress(p, stats);
-        return (
-          <Link key={p.id} href="/plans" className="rounded-lg bg-surface-2 px-3 py-1 text-xs hover:text-accent">
-            <Icon name={p.emoji} /> {p.title}: {pr.doneCount}/{pr.total}
-          </Link>
-        );
-      })}
-    </div>
+        return <Link key={p.id} href="/plans" className="inline-flex min-h-11 items-center rounded-lg bg-surface-2 px-4 hover:text-accent">{p.title}: {pr.doneCount}/{pr.total}</Link>;
+      })}</p>}
+    />
     {book && !settings.simple && <UnitSlider units={bookUnits(book)} current={text.urlRef} navHref={navHref} />}
     <ChapterNotebook urlRef={text.urlRef} heRef={heRef} />
-    <div className="no-print mt-6 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm">
-      {text.prev ? (
-        <Link href={navHref(text.prev)} className="press rounded-2xl border border-line bg-surface px-4 py-2 font-medium">
-          → {heRefFromUrl(text.prev)}
-        </Link>
-      ) : (
-        <span />
-      )}
-      {text.next ? (
-        <Link href={navHref(text.next)} className="press group rounded-2xl bg-accent px-5 py-2.5 font-bold text-bg shadow-md transition">
-          ממשיכים ל{heRefFromUrl(text.next)} <span className="inline-block transition-transform group-hover:-translate-x-1">←</span>
-        </Link>
-      ) : (
-        <span />
-      )}
-    </div>
     </>
   );
 

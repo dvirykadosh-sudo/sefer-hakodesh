@@ -12,6 +12,7 @@ import { ogImage } from "@/lib/og";
 import { studyHref } from "@/lib/refs";
 import { getBook } from "@/lib/sifrei";
 import { essayHref, questionsOf, unitEssays } from "@/lib/sifrei-enrich";
+import { parashaCount } from "@/lib/parasha-count";
 import { weekReading } from "@/lib/week-parasha";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +86,7 @@ export default async function WeekPage() {
             </div>
           </header>
 
+          {(() => { const c = parashaCount(u.p.he); return c && <dl className="pc" data-parasha-count><div><dd>{c.verses}</dd><dt>פסוקים</dt></div><div><dd>{c.words.toLocaleString("he-IL")}</dd><dt>מילים</dt></div><div><dd>{c.long.n}</dd><dt>מילים בפסוק הארוך, <Link href={studyHref(c.long.ref)}>{c.long.he}</Link></dt></div><div><dd>{c.short.n}</dd><dt>מילים בפסוק הקצר, <Link href={studyHref(c.short.ref)}>{c.short.he}</Link></dt></div></dl>; })()}
           <div className="mt-16 grid gap-14 lg:grid-cols-2">
             <section aria-labelledby={`w-al-${k}`}>
               <h2 id={`w-al-${k}`} className={`${H2} mb-4`}>שבע העליות</h2>

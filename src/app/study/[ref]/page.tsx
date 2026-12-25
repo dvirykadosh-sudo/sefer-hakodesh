@@ -1,3 +1,4 @@
+import { firstVerse } from "@/lib/tanakh-local";
 import Icon from "@/components/ui/Icon";
 import { ogImage } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
@@ -92,6 +93,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
     initialSegment = Math.min(...disputes.map((d) => d.segment));
   }
 
+  const [nb, nc] = (text.next ?? "").split("."), nextVerse = parsed.book.corpus === "TANAKH" && nc ? firstVerse(nb.replace(/_/g, " "), Number(nc)) : null;
   const initialView = view === "daf" || view === "continuous" ? view : "clean";
   const jsonLd = {
     "@context": "https://schema.org",
@@ -109,7 +111,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {!parsed.focus.length && <span hidden data-open-at={initialSegment} />}
-      <StudyClient key={text.urlRef} base={text} commentary={commentary.first} late={commentary.late} disputes={disputes} initialSegment={initialSegment} initialView={initialView} />
+      <StudyClient key={text.urlRef} base={text} commentary={commentary.first} late={commentary.late} disputes={disputes} initialSegment={initialSegment} initialView={initialView} nextVerse={nextVerse} />
     </>
   );
 }

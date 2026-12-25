@@ -100,7 +100,7 @@ const MORE_PAGES = [
   { href: "/remembrance", label: "אזכרה ותפילה לחולה", icon: "candle" },
   { href: "/world/en", label: "English, Français, Español, Русский", icon: "globe" },
   { href: "/timeline", label: "ציר הזמן", icon: "history" },
-  { href: "/tehillim", label: "תהילים לפי שם", icon: "heart" },
+  { href: "/tehillim", label: "תהילים: חמשת הספרים ולפי שם", icon: "heart" },
   { href: "/families", label: "אילנות יוחסין", icon: "tree" },
   { href: "/bar-mitzvah", label: "בר ובת מצווה", icon: "award" },
   { href: "/teach", label: "למורים", icon: "clipboard" },

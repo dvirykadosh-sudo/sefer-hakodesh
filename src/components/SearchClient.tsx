@@ -51,6 +51,7 @@ const recentStore = createLocalStore<string[]>("sefer:recent-searches", []);
 /** מתי חיפשו כל ביטוי וכמה פעמים — לתאריכים ול"חיפושים פופולריים" */
 const searchMetaStore = createLocalStore<Record<string, { n: number; at: number }>>("sefer:search-meta", {}, (raw) => (raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, { n: number; at: number }>) : {}));
 const compactStore = createLocalStore<boolean>("sefer:search-compact", false, (raw) => raw === true);
+const TOPICS = [["שבת", "shabbat-window"], ["שלום", "olive"], ["תשובה", "path"], ["ירושלים", "kotel"], ["חסד", "harvest"], ["תפילה", "synagogue"], ["אמונה", "sunrise-scroll"], ["חכמה", "library"]];
 const EXAMPLES = ["הוו מתונים בדין", "נר חנוכה", "ואהבת לרעך כמוך", "אין מעמידין", "שלום גדול"];
 
 function corpusOfStudyRef(studyRef: string | null): Corpus | null {
@@ -235,10 +236,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           autoFocus={!initial.q && settingsStore.get().autoFocus !== false}
-          placeholder="למשל: הוו מתונים בדין, או באנגלית"
+          placeholder="מילה, פסוק או ביטוי"
           aria-label="מילות חיפוש"
           list="search-suggest"
-          className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 py-3 font-serif text-lg outline-none transition focus:border-accent"
+          className={`min-w-0 flex-1 rounded-2xl border border-line bg-surface px-5 font-serif outline-none transition focus:border-accent ${params.q ? "py-3 text-lg" : "py-5 text-2xl sm:text-3xl"}`}
         />
         <datalist id="search-suggest">
           {typeAhead.map((x) => (
@@ -310,7 +311,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
 
       <section aria-live="polite" className="mt-6">
         {!params.q && (
-          <div className="space-y-4">
+          <div className="space-y-8">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-search-topics>{TOPICS.map(([w, s]) => <button key={w} type="button" onClick={() => submit(w)} className="topic-b press">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/scenes/${s}-s.webp`} alt="" width={800} height={450} /><b>{w}</b></button>)}</div>
             <SearchAlertsList />
             {recent.length > 0 && (
               <div>

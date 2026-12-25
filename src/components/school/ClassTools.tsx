@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
+import LessonClock from "./LessonClock";
 import { burstConfetti } from "@/components/fun/confetti";
 
 const classStore = createLocalStore<{ names: string }>("sefer:class-names", { names: "" }, (r) => ({ names: typeof (r as { names?: unknown })?.names === "string" ? (r as { names: string }).names.slice(0, 4000) : "" }));
@@ -75,7 +76,7 @@ export default function ClassTools() {
   const { names } = classStore.use(), list = names.split(/[\n,]/).map((x) => x.trim()).filter(Boolean).slice(0, 60);
   return (
     <div className="mt-10 space-y-16" data-class-tools>
-      <Wheel names={list} /><Timer /><Score /><Groups names={list} />
+      <Wheel names={list} /><Timer /><LessonClock /><Score /><Groups names={list} />
       <section><label className="block"><span className="font-serif text-4xl font-bold">רשימת התלמידים</span><span className="mt-2 block text-muted">שם פרטי בכל שורה. נשמר רק במכשיר הזה.</span><textarea rows={6} value={names} onChange={(e) => classStore.set({ names: e.target.value.slice(0, 4000) })} className="mt-2 block w-full max-w-md rounded-lg border border-line bg-surface px-3 py-2 text-lg" /></label></section>
     </div>
   );

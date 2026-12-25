@@ -487,3 +487,4 @@
 - [x] `/timer` (שעון, סיכום ושאלות פתוחות), `/family/bless`, `SealedBackup` (`secret-box.ts`: PBKDF2 ו-AES-GCM בדפדפן), `MemorialCandle`, `Wayfinder` בדף שלא נמצא
 - [x] `ChapterEnd` בסוף כל פרק, `PsalmBooks` ב-`/tehillim`, `parashaCount` ב-`/week`, נושאים מצוירים בחיפוש. חלוקת התהילים לחודש עברה ל-`tehillim-month.ts` (הקובץ `plans.ts` הוא של הדפדפן בלבד)
 - [x] `/tefilot`, `/camp`, `/verse-cards`, `/tehillim/read` (`tanakh-sets.ts`: כל הפסוקים נחתכים מהתנ״ך השמור); `study-log.ts` משותף לשעון, לסוף הפרק (`ChapterTakeaway`) ולתזכורת ב-`/me`
+- [x] עשרים שינויים נוספים: `/forms` (12 דפים, `data/forms.ts`), `/moon` (`molad.ts`, נבדק מול ראש השנה של 300 שנה), `/tehillim/share`, `/mishlei`, `/alef-bet`, `/verse-diff`, `/teach/wait`, `LessonClock`

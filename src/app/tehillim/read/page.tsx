@@ -7,8 +7,10 @@ import PageScene from "@/components/ui/PageScene";
 import { hebNumeral } from "@/lib/story-labels";
 import { PSALM_SETS, psalm } from "@/lib/tanakh-sets";
 
-type P = { searchParams: Promise<{ s?: string | string[] }> };
-const find = async (q: P["searchParams"]) => { const { s } = await q; return PSALM_SETS.find((x) => x.id === (s ?? "klali")); };
+type P = { searchParams: Promise<{ s?: string | string[]; from?: string | string[]; to?: string | string[] }> };
+const find = async (q: P["searchParams"]) => { const { s, from, to } = await q, a = Number(from), b = Number(to);
+  if (from !== undefined) return Number.isInteger(a) && Number.isInteger(b) && a >= 1 && b <= 150 && a <= b ? { id: "part", t: a === b ? `מזמור ${hebNumeral(a)}` : `מזמורים ${hebNumeral(a)} עד ${hebNumeral(b)}`, s: "החלק שלכם בספר התהילים", p: Array.from({ length: b - a + 1 }, (_, i) => a + i) } : undefined;
+  return PSALM_SETS.find((x) => x.id === (s ?? "klali")); };
 export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
   const x = await find(searchParams), title = x ? `תהילים: ${x.t}` : "תהילים", description = x ? `${x.s}. המזמורים ברצף, באותיות גדולות.` : "";
   return { title, description, openGraph: { title, description } };

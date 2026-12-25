@@ -14,11 +14,11 @@ const F = "/holidays/fasts";
 const M: [string, string, string, string, Ev[]][] = [
   ["Tish", "תשרי", "מאזניים", "tishrei", [[1, "ראש השנה", "/holidays/rosh-hashana"], [3, "צום גדליה", F], [10, "יום הכיפורים", "/holidays/yom-kippur"], [15, "סוכות", "/holidays/sukkot"], [22, "שמיני עצרת ושמחת תורה", "/holidays/simchat-torah"]]],
   ["Hesh", "מרחשוון", "עקרב", "olive", []], ["Kis", "כסלו", "קשת", "chanukah", [[25, "חנוכה", "/holidays/chanukah"]]],
-  ["Tev", "טבת", "גדי", "desk", [[10, "צום עשרה בטבת", F]]], ["Shev", "שבט", "דלי", "species", [[15, "ט״ו בשבט", "/holidays/tu-bishvat"]]],
+  ["Tev", "טבת", "גדי", "asara", [[10, "צום עשרה בטבת", F]]], ["Shev", "שבט", "דלי", "tu-bishvat", [[15, "ט״ו בשבט", "/holidays/tu-bishvat"]]],
   ["Adar I", "אדר א׳", "דגים", "path", []], ["Adar", "אדר", "דגים", "purim", [[13, "תענית אסתר", F], [14, "פורים", "/holidays/purim"], [15, "שושן פורים", "/holidays/purim"]]],
-  ["Nis", "ניסן", "טלה", "seder", [[15, "פסח", "/holidays/pesach"], [21, "שביעי של פסח", "/holidays/pesach"]]], ["Iyar", "אייר", "שור", "lag-baomer", [[14, "פסח שני", "/study/Numbers.9.11"], [18, "ל״ג בעומר", "/holidays/lag-baomer"]]],
-  ["Siv", "סיוון", "תאומים", "sinai", [[6, "שבועות", "/holidays/shavuot"]]], ["Tam", "תמוז", "סרטן", "gate", [[17, "צום שבעה עשר בתמוז", F]]],
-  ["Av", "אב", "אריה", "kotel", [[9, "תשעה באב", "/holidays/tisha-beav"], [15, "ט״ו באב", "/study/Mishnah_Taanit.4.8"]]], ["Elul", "אלול", "בתולה", "two-ways", []],
+  ["Nis", "ניסן", "טלה", "seder", [[15, "פסח", "/holidays/pesach"], [21, "שביעי של פסח", "/holidays/pesach"]]], ["Iyar", "אייר", "שור", "jerusalem-day", [[14, "פסח שני", "/study/Numbers.9.11"], [18, "ל״ג בעומר", "/holidays/lag-baomer"]]],
+  ["Siv", "סיוון", "תאומים", "sinai", [[6, "שבועות", "/holidays/shavuot"]]], ["Tam", "תמוז", "סרטן", "broken-wall", [[17, "צום שבעה עשר בתמוז", F]]],
+  ["Av", "אב", "אריה", "kotel", [[9, "תשעה באב", "/holidays/tisha-beav"], [15, "ט״ו באב", "/study/Mishnah_Taanit.4.8"]]], ["Elul", "אלול", "בתולה", "elul-shofar", []],
 ];
 export default function YearPage() {
   const today = hdate(utc(todayIso())), start = roshHashana(today.y), months: YM[] = [], keys: string[] = [];

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageScene, { serviceScene } from "@/components/ui/PageScene";
 import RetryButton from "@/components/RetryButton";
 import PrayerPart from "@/components/siddur/PrayerPart";
 import SiddurReader from "@/components/siddur/SiddurReader";
@@ -32,9 +33,11 @@ export default async function MachzorServicePage({ params }: Props) {
   const parts = (await loadService(book, s)).map((p, i) => ({ id: `p${i + 1}`, he: p.he, start: b++, segs: p.segs.map((g) => ({ ...g, b: b++ })) }));
   const near = (i: number) => (book.services[i] ? { href: `/machzor/${book.id}/${book.services[i].id}`, he: book.services[i].g === s.g ? book.services[i].he : full(book.services[i]) } : undefined);
   const [prev, next] = [near(at - 1), near(at + 1)];
+  const scene = serviceScene(book.id, s.id);
   const missing = parts.filter((p) => !p.segs.length);
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      {scene && <PageScene name={scene} />}
       <div data-crumbs><Breadcrumbs items={[{ href: "/machzor", label: "מחזור" }, { href: `/machzor/${book.id}`, label: book.he }, { label: s.he }]} /></div>
       {s.g && <p className="text-center text-xl font-semibold text-muted">{s.g}</p>}
       <h1 className="text-balance text-center font-serif text-5xl font-bold sm:text-7xl">{s.he}</h1>

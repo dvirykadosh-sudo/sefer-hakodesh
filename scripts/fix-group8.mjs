@@ -57,3 +57,10 @@ await save(l, 'sunrise-scroll2.jpg');
 const k = await load('kabbalat.jpg');
 await clone(k, [[1414, 456], [1436, 456], [1436, 487], [1414, 487]], -32, 0);
 await save(k, 'kabbalat2.jpg');
+
+const j = await load('jerusalem-day.jpg');
+await clone(j, [[1569, 353], [1592, 353], [1592, 384], [1569, 384]], 26, 0);
+await clone(j, [[1318, 535], [1322, 524], [1332, 519], [1343, 524], [1348, 535]], 34, 2);
+await fill(j, [[1178, 568], [1184, 555], [1200, 552], [1202, 568]], 4);
+await fill(j, [[1633, 582], [1640, 570], [1652, 566], [1664, 570], [1671, 582]], 4);
+await save(j, 'jerusalem-day2.jpg');

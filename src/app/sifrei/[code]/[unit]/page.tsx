@@ -1,6 +1,7 @@
 import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
 import CoverZoom from "@/components/ui/CoverZoom";
+import PageScene, { PARASHA_SCENE } from "@/components/ui/PageScene";
 import { smallCover } from "@/lib/covers";
 import { ogImage } from "@/lib/og";
 import Link from "next/link";
@@ -65,6 +66,7 @@ export default async function SifrUnitPage({ params }: Props) {
   const cover = parasha?.cover ?? b.cover;
   return (
     <main data-chumash={torah ? b.code : undefined} className="mx-auto max-w-6xl px-4 py-8">
+      {parasha && PARASHA_SCENE[parasha.id] && <PageScene name={PARASHA_SCENE[parasha.id]} />}
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {cover && <img src={cover} alt="" className="ur-print" />}

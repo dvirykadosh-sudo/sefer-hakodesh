@@ -6,6 +6,7 @@ import CoverZoom from "@/components/ui/CoverZoom";
 import WeekActions from "@/components/week/WeekActions";
 import { aliyotOf } from "@/lib/aliyot";
 import { countOf } from "@/lib/count";
+import PageScene, { PARASHA_SCENE } from "@/components/ui/PageScene";
 import { smallCover } from "@/lib/covers";
 import { ogImage } from "@/lib/og";
 import { studyHref } from "@/lib/refs";
@@ -52,6 +53,7 @@ export default async function WeekPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      {PARASHA_SCENE[units[0].p.id] && <PageScene name={PARASHA_SCENE[units[0].p.id]} />}
       <div className="no-print"><Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: "השבוע" }]} /></div>
       {units.map((u, k) => (
         <article key={u.base} className="no-print" data-week={u.p.id}>

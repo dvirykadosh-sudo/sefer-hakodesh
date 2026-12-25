@@ -53,3 +53,7 @@ await save(g, 'rose-garden2.jpg');
 const l = await load('sunrise-scroll.jpg');
 await fill(l, [[1928, 1052], [1960, 1052], [1978, 1076], [1974, 1088], [1930, 1088]], 7);
 await save(l, 'sunrise-scroll2.jpg');
+
+const k = await load('kabbalat.jpg');
+await clone(k, [[1414, 456], [1436, 456], [1436, 487], [1414, 487]], -32, 0);
+await save(k, 'kabbalat2.jpg');

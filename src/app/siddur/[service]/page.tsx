@@ -1,4 +1,4 @@
-import PageScene, { PRAYER_SCENE } from "@/components/ui/PageScene";
+import PageScene, { PRAYER_SCENE, SCENE_Y } from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import RecordBox from "@/components/school/RecordBox";
 import Link from "next/link";
@@ -36,7 +36,7 @@ export default async function ServicePage({ params }: Props) {
   });
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      {PRAYER_SCENE[g.id] && <PageScene name={PRAYER_SCENE[g.id]} y={g.id === "havdalah" ? "14%" : "60%"} />}
+      {PRAYER_SCENE[g.id] && <PageScene name={PRAYER_SCENE[g.id]} y={g.id === "havdalah" ? "14%" : SCENE_Y[PRAYER_SCENE[g.id]] ?? "60%"} />}
       <div data-crumbs><Breadcrumbs items={[{ href: "/siddur", label: "סידור עדות המזרח" }, { label: g.he }]} /></div>
       <h1 className="text-center font-serif text-6xl font-bold sm:text-7xl">{g.he}</h1>
       <SiddurReader id={g.id} he={g.he} parts={parts.map(({ p, start }) => ({ id: p.id, he: p.he, b: start }))} prev={all[at - 1] && { href: `/siddur/${all[at - 1].id}`, he: all[at - 1].he }} next={all[at + 1] && { href: `/siddur/${all[at + 1].id}`, he: all[at + 1].he }}>

@@ -1,4 +1,4 @@
-import PageScene, { HOLIDAY_SCENE } from "@/components/ui/PageScene";
+import PageScene, { HOLIDAY_SCENE, SCENE_Y } from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,7 +30,7 @@ export default async function HolidayPage({ params }: Props) {
   const info = HOLIDAY_INFO[h.id], today = todayIso(), day = nextHoliday(h.id, today), story = getStory(h.story);
   return (
     <main className="mx-auto max-w-4xl px-4 py-8" data-holiday={h.id}>
-      {HOLIDAY_SCENE[h.id] && <PageScene name={HOLIDAY_SCENE[h.id]} y="55%" />}
+      {HOLIDAY_SCENE[h.id] && <PageScene name={HOLIDAY_SCENE[h.id]} y={SCENE_Y[HOLIDAY_SCENE[h.id]] ?? "55%"} />}
       <div className="no-print"><Breadcrumbs items={[{ href: "/holidays", label: "חגים ומועדים" }, { label: h.he }]} /></div>
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{h.he}</h1>
       <p className="mt-3 text-lg text-muted">{hebrewDate(day)}, {gregDate(day)}. {inDays(daysTo(day, today))}. נכנס בערב הקודם.</p>

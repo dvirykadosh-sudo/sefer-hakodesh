@@ -1,4 +1,4 @@
-import PageScene, { KID_SCENE } from "@/components/ui/PageScene";
+import PageScene, { KID_SCENE, SCENE_Y } from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -27,7 +27,7 @@ export default async function KidPage({ params }: Props) {
   const [b, c, v, x] = t.kid.v;
   return (
     <main className="mx-auto max-w-4xl px-4 py-8" data-kid={id}>
-      {KID_SCENE[id] && <PageScene name={KID_SCENE[id]} y="45%" />}
+      {KID_SCENE[id] && <PageScene name={KID_SCENE[id]} y={SCENE_Y[KID_SCENE[id]] ?? "45%"} />}
       <Breadcrumbs items={[{ href: "/kids", label: "סיפורי התורה" }, { label: t.title }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{t.title}</h1>
       <div className="mt-6" dangerouslySetInnerHTML={{ __html: scene(t.kid.mo) }} />

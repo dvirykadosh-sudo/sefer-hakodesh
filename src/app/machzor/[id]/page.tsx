@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageScene, { MACHZOR_SCENE } from "@/components/ui/PageScene";
 import BookCover from "@/components/ui/BookCover";
 import OfflineBookButton from "@/components/pwa/OfflineBookButton";
 import { MACHZORIM, getMachzor } from "@/lib/machzor-books";
@@ -26,6 +27,7 @@ export default async function MachzorPage({ params }: Props) {
   const link = (s: (typeof b.services)[number]) => [`/machzor/${b.id}/${s.id}`, s.he, s.parts.length] as const;
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">
+      {MACHZOR_SCENE[b.id] && <PageScene name={MACHZOR_SCENE[b.id]} />}
       <Breadcrumbs items={[{ href: "/siddur", label: "סידור" }, { href: "/machzor", label: "מחזור" }, { label: b.he }]} />
       <div className="mt-3 flex items-center gap-6 sm:gap-10">
         <BookCover en={b.cover} he={b.he} corpus="MACHSHAVA" group="נוסח עדות המזרח" size="large" className="!w-28 shrink-0 sm:!w-48" />

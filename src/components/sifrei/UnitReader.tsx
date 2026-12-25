@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import QuietReading from "./QuietReading";
 import Icon from "@/components/ui/Icon";
 import { toast } from "@/lib/toast";
 import { addToSheet } from "@/lib/reader";
@@ -156,6 +157,7 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, chil
         <button type="button" onClick={() => (speaking === null ? speak(cur >= 0 ? cur : 0) : stop())} aria-pressed={speaking !== null} className="press ur-btn"><Icon name={speaking === null ? "sound" : "close"} /> {speaking === null ? "הקראה" : "עצירת ההקראה"}</button>
         <button type="button" onClick={() => toggleMark({ code, unit, title, bookHe })} aria-pressed={marked} className="press ur-btn"><Icon name="bookmark" filled={marked} /> {marked ? "שמור בסימניות" : "סימנייה"}</button>
         <button type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} className="press ur-btn"><span aria-hidden className="font-serif font-bold">אא</span> תצוגת הטקסט</button>
+        <QuietReading />
         <button type="button" onClick={() => window.print()} className="press ur-btn"><Icon name="print" /> הדפסה</button>
         {resume !== null && (
           <button type="button" data-resume className="press ur-btn ur-resume" onClick={() => { const r = art.current!.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height * resume) / 100 - innerHeight * 0.6 }); setResume(null); }}>

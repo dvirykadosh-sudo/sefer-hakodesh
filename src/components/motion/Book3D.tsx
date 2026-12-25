@@ -64,9 +64,9 @@ export default function Book3D({ src, alt, words = 60000, title, back }: { src: 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={alt} width={260} height={368} className="book3d-cover" draggable={false} />
         <span className="book3d-shine" aria-hidden="true" />
-        <span className="book3d-spine" aria-hidden="true">{th > 24 && title}</span>
+        <span className="book3d-spine" aria-hidden="true">{th > 24 && <span data-text={title} />}</span>
         <span className="book3d-pages" aria-hidden="true" />
-        <span className="book3d-back" aria-hidden="true"><b>{title}</b>{back && <i>{back}</i>}</span>
+        <span className="book3d-back" aria-hidden="true"><b data-text={title} />{back && <i data-text={back} />}</span>
         <span className="book3d-ribbon" aria-hidden="true" />
       </div>
       <span className="book3d-shadow" aria-hidden="true" />

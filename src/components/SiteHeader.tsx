@@ -4,6 +4,7 @@ import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { markSeen, NEW_PAGES, seenPages } from "@/lib/new-pages";
 import { filterMenu } from "@/lib/search-utils";
 import QuickAsk from "./ask/QuickAsk";
 import ThemeSwitcher from "./ThemeSwitcher";
@@ -146,6 +147,8 @@ export default function SiteHeader() {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   useEffect(() => (setOpen(false), setMenuQ("")), [pathname]);
+  const seen = seenPages.use(), fresh = NEW_PAGES.filter((p) => !seen.includes(p));
+  useEffect(() => markSeen(pathname), [pathname]);
   const recent = recentPages.use().filter((r) => r.href !== pathname).slice(0, 5);
   useEffect(() => {
     // הכותרת של הדף מתעדכנת רגע אחרי המעבר
@@ -296,10 +299,10 @@ export default function SiteHeader() {
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="mobile-nav"
-              aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
-              className="press flex h-10 w-10 items-center justify-center rounded-lg text-xl hover:bg-surface-2"
+              aria-label={open ? "סגירת התפריט" : fresh.length ? "פתיחת התפריט, יש דפים חדשים" : "פתיחת התפריט"}
+              className="press relative flex h-10 w-10 items-center justify-center rounded-lg text-xl hover:bg-surface-2"
             >
-              <Icon name={open ? "close" : "menu"} />
+              <Icon name={open ? "close" : "menu"} />{fresh.length > 0 && !open && <span aria-hidden className="new-dot" data-new-dot />}
             </button>
           </div>
         </div>
@@ -349,7 +352,7 @@ export default function SiteHeader() {
                             aria-current={active ? "page" : undefined}
                             className={`flex min-h-12 items-center gap-3 border-b border-line px-1 text-base ${active ? "font-semibold text-accent" : ""}`}
                             data-menu-item
-                          >
+                          >{fresh.includes(n.href) && <small className="new-tag">חדש</small>}
                             <Icon name={n.icon} className="text-lg text-muted" />
                             {n.label}
                           </Link>

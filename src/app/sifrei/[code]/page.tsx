@@ -2,6 +2,7 @@ import { countOf } from "@/lib/count";
 import OfflineBookButton from "@/components/pwa/OfflineBookButton";
 import type { Metadata } from "next";
 import Link from "next/link";
+import PosterButton from "@/components/ui/PosterButton";
 import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import JsonLd from "@/components/ui/JsonLd";
@@ -42,11 +43,12 @@ export default async function SifrBookPage({ params }: Props) {
     <main data-chumash={torah ? b.code : undefined} className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { label: b.he }]} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Book", name: `ספר ${b.he}`, inLanguage: "he", url: `${siteUrl()}/sifrei/${b.code}`, ...(b.cover ? { image: `${siteUrl()}${b.cover}` } : {}) }} />
-      <header className="mt-6 grid items-center gap-12 md:grid-cols-[auto_1fr]">
+      <header className="book-hero mt-6 grid items-center gap-12 md:grid-cols-[auto_1fr]">
+        {b.cover && <div aria-hidden className="book-haze no-print" style={{ backgroundImage: `url(${smallCover(b.cover)})` }} />}
         {b.cover && <CoverZoom src={b.cover} he={`ספר ${b.he}`}><Book3D src={b.cover} alt="" title={b.he} words={meta?.words} back={verse} /></CoverZoom>}
         <div className="min-w-0">
           <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>
-          {verse && <p className="mt-6 max-w-xl font-serif text-2xl leading-loose">{verse}</p>}
+          {verse && <p className="mt-6 max-w-2xl font-serif text-2xl leading-relaxed sm:text-4xl sm:leading-relaxed">{verse}</p>}
           <p className="mt-4 text-muted">
             {torah ? `${b.parashot.length} פרשות` : b.chapters.length === 1 ? "פרק אחד" : `${b.chapters.length} פרקים`}, {countOf(essays.length, "מאמרים")}, כ-{Math.max(1, Math.round((meta?.words ?? 0) / 200 / 60))} שעות קריאה
           </p>
@@ -55,6 +57,7 @@ export default async function SifrBookPage({ params }: Props) {
             <Link href={`/sifrei/${b.code}/${units[0]}`} className="press rounded-lg bg-accent px-6 py-3 font-semibold text-bg">לקריאה מהתחלה</Link>
             <Link href={`/book/${b.en}`} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">הטקסט והמפרשים</Link>
             <Link href={`/sifrei/msarim?book=${b.code}`} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">המסרים של הספר</Link>
+            {b.cover && <PosterButton src={b.cover} />}
           </div>
           <PdfButtons code={b.code} he={b.he} />
           <p className="mt-4"><OfflineBookButton bookHe={`ספר ${b.he}`} pages={units.map((u, i): [string, string] => [`/sifrei/${b.code}/${u}`, `${b.he}, ${torah ? b.parashot[i].he : `פרק ${hebNum(Number(u))}`}`])} /></p>

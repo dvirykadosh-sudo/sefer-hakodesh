@@ -1,3 +1,4 @@
+import PageScene from "@/components/ui/PageScene";
 import Link from "next/link";
 import RefJumpBar from "@/components/RefJumpBar";
 import { itemOfDay } from "@/lib/extras";
@@ -19,6 +20,7 @@ export const metadata = { title: "הדף לא נמצא" };
 export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
+      <PageScene name="two-ways" y="60%" />
       <p className=" font-serif text-8xl font-bold text-accent" aria-hidden>
         ת״ד
       </p>

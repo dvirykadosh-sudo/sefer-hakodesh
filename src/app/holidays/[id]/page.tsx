@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PrintButton from "@/components/school/PrintButton";
+import HolidayPlay from "@/components/play/HolidayPlay";
 import Checklist from "@/components/school/Checklist";
 import { isoOf } from "@/lib/hebrew-year";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -34,6 +35,7 @@ export default async function HolidayPage({ params }: Props) {
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{h.he}</h1>
       <p className="mt-3 text-lg text-muted">{hebrewDate(day)}, {gregDate(day)}. {inDays(daysTo(day, today))}. נכנס בערב הקודם.</p>
       <div className="mt-6" dangerouslySetInnerHTML={{ __html: scene(h.kid.mo) }} />
+      <HolidayPlay id={h.id} />
       <section className="mt-12" aria-labelledby="h-e"><h2 id="h-e" className={H}>{h.essay.t}</h2>
         <div className="mt-4 space-y-4 text-xl leading-relaxed">{h.essay.ps.map((p) => <p key={p}>{p}</p>)}<p className="font-serif font-bold text-accent">{h.essay.m}</p></div></section>
       <section className="mt-12" aria-labelledby="h-s"><h2 id="h-s" className={H}>המקור</h2>

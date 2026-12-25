@@ -44,7 +44,7 @@ export default function ShabbatPage() {
           <p className="mt-3 text-xl leading-relaxed">{KID[p.id].d}</p>
           <h3 className="mt-5 text-lg font-bold">לשאול את הילדים</h3>
           <ul className="mt-1 text-lg">{KID[p.id].q.map(([q, a]) => <li key={q} className="py-1">{q} <span className="text-muted">({a})</span></li>)}</ul>
-          <p className="no-print mt-4 flex flex-wrap gap-x-8"><Link href={`/alon?p=${p.id}`} className={A}>עלון מאויר</Link><Link href={`/kids/${p.id}`} className={A}>הסיפור לילדים</Link><Link href={`/sifrei/${p.code}/${p.id}`} className={A}>לימוד הפרשה</Link></p>
+          <p className="no-print mt-4 flex flex-wrap gap-x-8"><Link href="/questions" className={A}>תיבת שאלות לשולחן</Link><Link href={`/alon?p=${p.id}`} className={A}>עלון מאויר</Link><Link href={`/kids/${p.id}`} className={A}>הסיפור לילדים</Link><Link href={`/sifrei/${p.code}/${p.id}`} className={A}>לימוד הפרשה</Link></p>
         </section>
       ))}
       <div className="no-print mt-12"><PrintButton label="הדפסה לפני שבת" /></div>

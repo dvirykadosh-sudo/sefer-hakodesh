@@ -82,6 +82,16 @@ const MORE_PAGES = [
   { href: "/daily", label: "לימוד לכל זמן ביום", icon: "clock" },
   { href: "/dvar", label: "דבר תורה מוכן", icon: "book" },
   { href: "/mitzvot", label: "תרי״ג מצוות", icon: "scroll" },
+  { href: "/bracha", label: "מה מברכים?", icon: "heart" },
+  { href: "/wall", label: "חומת התנ״ך", icon: "award" },
+  { href: "/sayings", label: "ניבים מהתנ״ך", icon: "note" },
+  { href: "/questions", label: "תיבת שאלות לשולחן", icon: "people" },
+  { href: "/play", label: "משחקים לילדים", icon: "dice" },
+  { href: "/choshen", label: "אבני החושן", icon: "star" },
+  { href: "/gallery", label: "גלריית הציורים", icon: "book" },
+  { href: "/card", label: "תמונה עם פסוק", icon: "share" },
+  { href: "/display", label: "מסך זמנים והודעות", icon: "clock" },
+  { href: "/year", label: "מעגל השנה", icon: "calendar" },
   { href: "/maps", label: "מפות התנ״ך", icon: "compass" },
   { href: "/sages", label: "חכמי ישראל", icon: "people" },
   { href: "/teamim", label: "טעמי המקרא", icon: "music" },
@@ -115,11 +125,11 @@ const MORE_PAGES = [
 ];
 
 const MENU_GROUPS: [string, string[]][] = [
-  ["שבת, חג ותפילה", ["/week", "/shabbat", "/holidays", "/tehillim", "/compass", "/remembrance", "/calendar", "/bar-mitzvah"]],
-  ["לילדים ולכיתה", ["/kids", "/learn", "/teach", "/alon", "/stories", "/maps", "/families", "/teamim"]],
-  ["לימוד יומי", ["/start", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/dvar", "/random"]],
-  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/gates", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
-  ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],
+  ["שבת, חג ותפילה", ["/week", "/shabbat", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/compass", "/remembrance", "/calendar", "/display", "/bar-mitzvah"]],
+  ["לילדים ולכיתה", ["/kids", "/play", "/choshen", "/learn", "/teach", "/alon", "/stories", "/maps", "/families", "/teamim"]],
+  ["לימוד יומי", ["/start", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
+  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
+  ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],
 ];
 
 /** הספרים שבראש תפריט ״כל האתר״ במחשב */

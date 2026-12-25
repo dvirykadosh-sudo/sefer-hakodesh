@@ -64,6 +64,8 @@ export const PLAN_TEMPLATES: PlanTemplate[] = [
     perDay: 1,
     units: [...firstUnits("Genesis", 10), ...firstUnits("Pirkei Avot", 6), ...firstUnits("Ruth", 4), ...firstUnits("Jonah", 4), ...firstUnits("Mishnah Berakhot", 6)],
   },
+  { id: "tanakh-year", title: "כל התנ״ך בשנה", emoji: "📜", description: "929 פרקים, שלושה ביום. מסיימים בתוך כעשרה חודשים, ונשאר זמן להשלמות.", books: tanakhRange("Genesis", "II Chronicles"), perDay: 3 },
+  { id: "trei-asar", title: "תרי עשר", emoji: "📜", description: "שנים עשר הנביאים, פרק ביום. 67 פרקים, מהושע ועד מלאכי.", books: tanakhRange("Hosea", "Malachi"), perDay: 1 },
   { id: "neviim-rishonim", title: "נביאים ראשונים", emoji: "⚔️", description: "יהושע, שופטים, שמואל ומלכים — שני פרקים ביום.", books: tanakhRange("Joshua", "II Kings"), perDay: 2 },
 ];
 

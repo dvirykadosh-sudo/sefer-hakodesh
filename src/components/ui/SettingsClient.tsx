@@ -86,6 +86,7 @@ export default function SettingsClient() {
         </h2>
         <ThemeCards />
         <Choice k="gilt" label="צבע ההדגשה במצב לילה" options={[["gold", "זהב"], ["silver", "כסף"], ["copper", "נחושת"], ["tekhelet", "תכלת"]]} />
+        <Choice k="accent" label="צבע הכפתורים והקישורים" options={[["blue", "כחול"], ["olive", "זית"], ["wine", "יין"], ["plum", "שזיף"], ["sea", "ים"]]} />
         <Toggle k="shabbatTheme" label="גוון תכלת בשבת" hint="בערב שבת ובשבת העיטורים הופכים לתכלת, אוטומטית (קירוב: שישי מ-16:00 עד מוצאי שבת 20:00)." />
         <Toggle k="hcTheme" label="ניגודיות גבוהה מלאה" hint="שחור ולבן עם הדגשות צהובות, בכל אחד מהמצבים." />
         <Toggle k="aaa" label="ניגודיות AAA (7:1)" hint="טקסט משני כהה יותר, לעמידה בתקן AAA." />

@@ -72,6 +72,10 @@ export default function GlobalPrefs() {
     html.classList.toggle("warm-eyes", s.warm);
     const shabbat = !!s.shabbatTheme && isShabbatNow(new Date());
     html.setAttribute("data-gilt", shabbat ? "tekhelet" : (s.gilt ?? "gold"));
+    html.setAttribute("data-accent", s.accent ?? "blue");
+    const hp = hebrewDateParts(new Date());
+    html.toggleAttribute("data-day", false);
+    if (hp && ((hp.monthEn === "Av" && hp.day === 9 && new Date().getDay() !== 6) || (hp.monthEn === "Av" && hp.day === 10 && new Date().getDay() === 0))) html.setAttribute("data-day", "av9");
     html.classList.toggle("hc-theme", !!s.hcTheme);
     html.classList.toggle("aaa-contrast", !!s.aaa);
     html.classList.toggle("pocket-mode", !!s.pocket);
@@ -82,7 +86,7 @@ export default function GlobalPrefs() {
     html.classList.toggle("big-targets", !!s.bigTargets);
     html.classList.toggle("minimal", !!s.minimal);
     html.classList.toggle("parchment-tex", !!s.parchment);
-  }, [s.motion, s.warm, s.gilt, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
+  }, [s.motion, s.warm, s.gilt, s.accent, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
   const parchmentCards = disputeParchmentStore.use();
   useEffect(() => {
     document.documentElement.classList.toggle("dispute-parchment", parchmentCards);

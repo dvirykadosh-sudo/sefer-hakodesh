@@ -23,6 +23,7 @@ import { getSiddur } from "@/lib/siddur";
 import PrayerNow from "@/components/home/PrayerNow";
 import SkyScene from "@/components/sky/SkyScene";
 import HomeBook, { type HomeBookItem } from "@/components/book3d/HomeBook";
+import SeasonBand from "@/components/home/SeasonBand";
 import TodayStrip from "@/components/home/TodayStrip";
 import VERSES from "@/data/cover-verses.json";
 import OPENINGS from "@/data/book-openings.json";
@@ -128,6 +129,8 @@ export default async function HomePage() {
         </section>
       )}
 
+      <SeasonBand />
+
       {verse && (
         <section aria-label="פסוק היום" className="klaf-strip" data-day-verse>
           <Link href={`/sifrei/${verse.code}`}>
@@ -221,6 +224,7 @@ export default async function HomePage() {
         <div className="relative z-[1] mx-auto max-w-2xl px-4 pb-72 pt-20 text-center">
           <h2 id="home-close" className="font-serif text-4xl font-bold sm:text-5xl">לסיום היום</h2>
           <p className="mt-4 text-lg leading-relaxed text-muted">סיפור קצר, קריאת שמע שעל המיטה, ומחר ממשיכים מאותו מקום.</p>
+          <p className="mx-auto mt-5 max-w-xl font-serif text-2xl leading-relaxed" data-close-line>{story.hal}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/siddur/bedtime-shema" className="press rounded-lg bg-accent px-6 py-3 font-semibold text-bg">קריאת שמע שעל המיטה</Link>
             <Link href={`/stories/${story.id}`} className="press rounded-lg border border-line bg-surface px-6 py-3 font-semibold hover:border-accent">סיפור היום</Link>

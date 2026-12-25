@@ -41,6 +41,10 @@ await check("מבקר חדש: צעדים ראשונים, ילדים ותפריט
   await p.locator("[data-doors]").getByRole("link", { name: "אני רק מתחיל" }).click();
   await p.waitForURL(/\/start$/);
   if ((await p.locator("[data-start-rashi] li").count()) !== 7) throw new Error("פסוק בכתב רש״י");
+  await p.locator("[data-start-first]").click();
+  await p.waitForURL(/\/study\/Genesis/);
+  await p.locator("[data-full-view]").click({ timeout: 20000 });
+  await p.getByRole("radiogroup", { name: "מצב תצוגה" }).first().waitFor();
   await p.goto(`${BASE}/kids`);
   await p.locator("[data-kids-week]").click();
   await p.waitForURL(/\/kids\/[a-z-]+$/);

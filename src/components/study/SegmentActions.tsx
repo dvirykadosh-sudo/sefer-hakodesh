@@ -121,10 +121,10 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
         <button className={btn} onClick={() => (setDraft(note?.note ?? ""), setEditing((e) => !e))}>
           <Icon name="note" /> {note?.note ? "עריכת הערה" : "הערה"}
         </button>
-        <button className={btn} onClick={share}>תמונה לשיתוף</button>
+        {!settings.simple && <button className={btn} onClick={share}>תמונה לשיתוף</button>}
         <button className={btn} onClick={copyLink}>קישור</button>
-        <button className={btn} onClick={() => setSending((v) => !v)} aria-expanded={sending} data-send-friend>שליחה לחבר</button>
-        <button className={btn} onClick={() => (sheet.items.length ? (setAt(sheet.items.length), setPlacing((v) => !v)) : toSheet())} aria-expanded={placing} data-to-sheet>לדף מקורות</button>
+        {!settings.simple && <button className={btn} onClick={() => setSending((v) => !v)} aria-expanded={sending} data-send-friend>שליחה לחבר</button>}
+        {!settings.simple && <button className={btn} onClick={() => (sheet.items.length ? (setAt(sheet.items.length), setPlacing((v) => !v)) : toSheet())} aria-expanded={placing} data-to-sheet>לדף מקורות</button>}
         {!settings.simple && (
           <Link className={btn} href={`/compare/${text.urlRef}#v-${segment.n}`} data-compare-segment>נוסחים</Link>
         )}

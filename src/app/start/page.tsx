@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import StartSimple from "@/components/study/StartSimple";
 
 const description = "למי שרק מתחיל ללמוד: פסוק ראשון עם פירוש, קריאה בכתב רש״י, מה יש בכל ספר, ואיך קוראים מראה מקום.";
 export const metadata: Metadata = { title: "צעדים ראשונים", description, openGraph: { title: "צעדים ראשונים", description } };
@@ -39,7 +40,8 @@ export default function StartPage() {
       <section className="mt-12" aria-labelledby="s1">
         <h2 id="s1" className={H}>1. פסוק אחד, ופירוש אחד</h2>
         <p className="mt-3 text-lg leading-relaxed">פותחים את הפרק הראשון בתורה, קוראים פסוק ולוחצים עליו. לידו ייפתחו הפירושים. בפעם הראשונה מספיק רש״י: הוא מסביר את המילים ואת מה שקשה בפסוק.</p>
-        <Link href="/study/Genesis.1.1" className="press mt-5 inline-flex min-h-12 items-center rounded-lg bg-accent px-6 font-semibold text-bg" data-start-first>לפסוק הראשון בתורה</Link>
+        <StartSimple href="/study/Genesis.1.1">לפסוק הראשון בתורה</StartSimple>
+        <p className="mt-2 text-muted">הדף ייפתח במצב פשוט, עם מעט כפתורים. משם אפשר לעבור בלחיצה לתצוגה המלאה.</p>
         <p className="mt-3"><Link href="/read" className={A}>עוד לא קוראים עברית בקלות? לומדים לקרוא</Link></p>
       </section>
 

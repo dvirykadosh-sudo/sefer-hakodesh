@@ -81,21 +81,27 @@ export default function ReaderToolbar(p: Props) {
 
   return (
     <div className="no-print flex flex-wrap items-center gap-1">
-      <div role="radiogroup" aria-label="מצב תצוגה" className="flex rounded-lg bg-surface-2 p-0.5 text-sm">
-        {VIEWS.map(([v, icon, label]) => (
-          <button
-            key={v}
-            role="radio"
-            aria-checked={p.view === v}
-            onClick={() => p.onView(v)}
-            title={`תצוגה ${label}`}
-            className={`press rounded-md px-3 py-1.5 ${p.view === v ? "bg-bg font-semibold text-accent shadow-[0_0_0_1px_var(--line)]" : "text-muted hover:text-ink"}`}
-          >
-            <span className="sm:hidden"><Icon name={icon} /></span>
-            <span className="hidden sm:inline">{label}</span>
-          </button>
-        ))}
-      </div>
+      {s.simple ? (
+        <button type="button" onClick={() => set({ simple: false })} className="press min-h-9 rounded-lg border border-line px-3 text-sm font-semibold hover:border-accent" data-full-view>
+          לתצוגה המלאה
+        </button>
+      ) : (
+        <div role="radiogroup" aria-label="מצב תצוגה" className="flex rounded-lg bg-surface-2 p-0.5 text-sm">
+          {VIEWS.map(([v, icon, label]) => (
+            <button
+              key={v}
+              role="radio"
+              aria-checked={p.view === v}
+              onClick={() => p.onView(v)}
+              title={`תצוגה ${label}`}
+              className={`press rounded-md px-3 py-1.5 ${p.view === v ? "bg-bg font-semibold text-accent shadow-[0_0_0_1px_var(--line)]" : "text-muted hover:text-ink"}`}
+            >
+              <span className="sm:hidden"><Icon name={icon} /></span>
+              <span className="hidden sm:inline">{label}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {searchOpen ? (
         <div className="animate-pop flex h-9 items-center gap-1 rounded-xl border border-accent bg-surface px-2">
@@ -136,21 +142,21 @@ export default function ReaderToolbar(p: Props) {
         </button>
       )}
 
-      <button className={iconBtn(s.dictionary)} onClick={() => set({ dictionary: !s.dictionary })} title="מצב מילון: לחיצה על מילה מציגה פירוש (או לחיצה כפולה בכל מצב)" aria-pressed={s.dictionary}>
+      {!s.simple && <button className={iconBtn(s.dictionary)} onClick={() => set({ dictionary: !s.dictionary })} title="מצב מילון: לחיצה על מילה מציגה פירוש (או לחיצה כפולה בכל מצב)" aria-pressed={s.dictionary}>
         <Icon name="books" />
-      </button>
+      </button>}
 
-      {p.hasEnglish && (
+      {p.hasEnglish && !s.simple && (
         <button className={iconBtn(s.english)} onClick={() => set({ english: !s.english })} title="תרגום לאנגלית" aria-pressed={s.english}>
           EN
         </button>
       )}
 
-      <button className={iconBtn(p.focus)} onClick={p.onToggleFocus} title="מצב ריכוז — רק הטקסט (z)" aria-pressed={p.focus}>
+      {!s.simple && <button className={iconBtn(p.focus)} onClick={p.onToggleFocus} title="מצב ריכוז — רק הטקסט (z)" aria-pressed={p.focus}>
         <Icon name="target" />
-      </button>
+      </button>}
 
-      <StudyTimers />
+      {!s.simple && <StudyTimers />}
 
       <div className="relative" ref={settingsRef}>
         <button className={iconBtn(settingsOpen)} onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} title="הגדרות קריאה">

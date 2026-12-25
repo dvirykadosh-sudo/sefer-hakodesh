@@ -719,7 +719,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
               </button>
             </>
           )}
-          <ChavrutaLauncher urlRef={text.urlRef} segment={segment} />
+          {!settings.simple && <ChavrutaLauncher urlRef={text.urlRef} segment={segment} />}
           {!settings.simple && <OfflineSaveButton urlRef={text.urlRef} />}
           {!settings.simple && <Link
             href={`/compare/${text.urlRef}`}

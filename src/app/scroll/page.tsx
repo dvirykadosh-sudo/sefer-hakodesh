@@ -1,3 +1,4 @@
+import ParashaPick from "@/components/kit/ParashaPick";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ export default async function ScrollPage({ searchParams }: { searchParams: Promi
       <div className="no-print"><Breadcrumbs items={[{ label: "כמו בספר תורה" }]} /></div>
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">כמו בספר תורה</h1>
       <p className="no-print mt-4 max-w-2xl text-lg leading-relaxed text-muted">{description}</p>
-      <form action="/scroll" className="no-print mt-8 flex flex-wrap items-end gap-3"><label className="text-lg">פרשה <select name="p" defaultValue={n} className="ms-2 min-h-12 rounded-lg border border-line bg-surface px-3 text-lg">{PARASHOT.map((p, i) => <option key={p.he} value={i + 1}>{p.he}</option>)}</select></label><button className="press min-h-12 rounded-lg bg-accent px-6 text-lg font-bold text-bg">פתיחה</button></form>
+      <form action="/scroll" className="no-print mt-8 flex flex-wrap items-end gap-3"><ParashaPick key={n} n={n} name="p" /><button className="press min-h-12 rounded-lg bg-accent px-6 text-lg font-bold text-bg">פתיחה</button></form>
       <nav aria-label="עליות" className="no-print mt-5 flex flex-wrap gap-2">{ORD.slice(0, aliyotCount(n) + 1).map((x, i) => <Link key={x} href={`/scroll?p=${n}&a=${i}`} scroll={false} aria-current={i === a ? "page" : undefined} className={P}>{x}</Link>)}</nav>
       <h2 className="mt-8 font-serif text-3xl font-bold">{bare.he}, {ORD[a]} <span className="text-xl font-normal text-muted">{at(bare.from)} עד {at(bare.to)}</span></h2>
       <ScrollView key={`${n}-${a}`} bare={bare.blocks} full={full.blocks} />

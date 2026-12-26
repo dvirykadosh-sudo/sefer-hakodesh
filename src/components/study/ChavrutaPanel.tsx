@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import Icon from "@/components/ui/Icon";
 import { isSignal, LEAD_OFF, LEAD_ON, markText, roomSignals, titleText } from "@/lib/room-signals";
 import { HIGHLIGHT_COLORS } from "@/lib/reader";
@@ -300,7 +301,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
           <button onClick={() => setExpanded(false)} aria-label="מזעור" className="rounded-lg px-2 py-0.5 hover:bg-white/20">
             ▁
           </button>
-          <button onClick={() => confirm("לצאת מהחדר? אפשר לחזור דרך קישור ההזמנה.") && leave()} aria-label="יציאה מהחדר" className="rounded-lg px-2 py-0.5 hover:bg-white/20">
+          <button onClick={async () => { if (await sure("לצאת מהחדר? אפשר לחזור דרך קישור ההזמנה.", "יציאה")) leave(); }} aria-label="יציאה מהחדר" className="rounded-lg px-2 py-0.5 hover:bg-white/20">
             ✕
           </button>
         </div>

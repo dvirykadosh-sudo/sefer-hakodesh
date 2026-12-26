@@ -1,3 +1,5 @@
+import Verified from "@/components/kit/Verified";
+import Terms from "@/components/kit/Terms";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -46,8 +48,8 @@ export default async function GatePage({ params }: Props) {
               <li key={it.t} id={`g${i}-${j}`} className="scroll-mt-24 flow-root break-inside-avoid border-b border-line py-7">
                 {(g.id === "melachot" || g.id === "mishkan") && gateSvg(it.t) && <div className="gate-art float-end mb-2 ms-5 w-28 sm:w-40"><div dangerouslySetInnerHTML={{ __html: gateSvg(it.t) }} /></div>}
                 <h3 className="font-serif text-2xl font-bold">{it.t}</h3>
-                {it.v && <blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote>}
-                <p className="mt-2 text-lg leading-relaxed">{it.x}</p>
+                {it.v && <><blockquote className="text-source mt-2 text-2xl">{it.v}</blockquote><Verified /></>}
+                <p className="mt-2 text-lg leading-relaxed"><Terms>{it.x}</Terms></p>
                 {it.b && <Link href={itemHref(it)} className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4">{itemRef(it)}</Link>}
                 {it.r && <Link href={studyHref(it.r)} className="mt-1 inline-flex min-h-11 items-center text-accent underline underline-offset-4">{heRefFromUrl(it.r)}</Link>}
               </li>

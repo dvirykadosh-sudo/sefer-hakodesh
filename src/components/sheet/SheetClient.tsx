@@ -3,6 +3,7 @@
 // דף מקורות: אוסף מקורות ופירושים שנאספו במסך הלימוד (כפתור "📄 לדף מקורות"), עם כותרות, הערות וטקסט חופשי.
 // סידור בגרירה או בחיצים, הדפסה נקייה, ושיתוף בקישור (התוכן דחוס בתוך הכתובת עצמה).
 
+import { sure } from "@/lib/sure";
 import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
 import NoteTools from "@/components/ui/NoteTools";
@@ -283,8 +284,8 @@ export default function SheetClient() {
       {sheet.items.length > 0 && (
         <div className="no-print mt-10 flex justify-center">
           <button
-            onClick={(e) => {
-              if (!confirm("לנקות את כל הדף? אי אפשר לבטל.")) return;
+            onClick={async (e) => {
+              if (!await sure("לנקות את כל הדף? אי אפשר לבטל.")) return;
               set(() => ({ title: "דף מקורות", author: "", items: [] }));
               burstConfetti(e.clientX, e.clientY, 12);
             }}
@@ -423,8 +424,8 @@ function SheetVersions({ sheet }: { sheet: SourceSheet }) {
     opened.current = true;
     sheetVersionsStore.set((l) => pushVersion(l, sheet, "אוטומטית — בפתיחת הדף"));
   }, [sheet]);
-  const restore = (v: SheetVersion) => {
-    if (!confirm(`לשחזר את הגרסה מ-${new Date(v.at).toLocaleString("he-IL")}? הדף הנוכחי יישמר כגרסה לפני כן.`)) return;
+  const restore = async (v: SheetVersion) => {
+    if (!await sure(`לשחזר את הגרסה מ-${new Date(v.at).toLocaleString("he-IL")}? הדף הנוכחי יישמר כגרסה לפני כן.`)) return;
     sheetVersionsStore.set((l) => pushVersion(l, sheet, "לפני שחזור"));
     sheetStore.set(() => structuredClone(v.sheet));
   };
@@ -483,8 +484,8 @@ function EmptyState() {
 
 function SharedPreview({ sheet, mine, onClose }: { sheet: SourceSheet; mine: SourceSheet; onClose: () => void }) {
   const [done, setDone] = useState<string | null>(null);
-  const take = (mode: "replace" | "append") => {
-    if (mode === "replace" && mine.items.length && !confirm(`להחליף את הדף שלכם (${mine.items.length} פריטים) בדף ששותף?`)) return;
+  const take = async (mode: "replace" | "append") => {
+    if (mode === "replace" && mine.items.length && !await sure(`להחליף את הדף שלכם (${mine.items.length} פריטים) בדף ששותף?`)) return;
     sheetStore.set((s) => (mode === "replace" ? { ...sheet } : { ...s, items: [...s.items, ...sheet.items.map((i) => ({ ...i, id: newId() + i.id }))] }));
     setDone(mode === "replace" ? "הדף נשמר כדף שלכם ✓" : "המקורות נוספו לדף שלכם ✓");
   };

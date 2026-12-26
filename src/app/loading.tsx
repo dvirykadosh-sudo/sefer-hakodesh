@@ -1,5 +1,5 @@
-import BookLoader from "@/components/ui/BookLoader";
+import Skeleton from "@/components/kit/Skeleton";
 
 export default function Loading() {
-  return <BookLoader text="טוענים…" />;
+  return <Skeleton kind="page" text="טוענים…" />;
 }

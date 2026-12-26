@@ -100,7 +100,7 @@ export default function CommentatorTimeline({ rows }: { rows: Row[] }) {
                 <span className="flex w-40 shrink-0 items-center gap-2 sm:w-56">
                   <Avatar name={c.nameHe} colorKey={c.slug} size="sm" />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold group-hover:text-accent">{c.nameHe}</span>
+                    <span className="mf block truncate group-hover:text-accent">{c.nameHe}</span>
                     <span className="block text-[11px] text-muted">
                       {y.approx && "~"}
                       {yr(y.from)}-{yr(y.to)}

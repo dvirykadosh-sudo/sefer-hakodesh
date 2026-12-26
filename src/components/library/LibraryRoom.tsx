@@ -25,7 +25,7 @@ export default function LibraryRoom({ cabs }: { cabs: Cab[] }) {
           {cabs.map((c, i) => (
             <section key={c.id} className="rm-cab" data-on={at === i || undefined} aria-label={`הארון של ${c.he}`} style={{ transform: `translate(-50%,-50%) translate3d(${side(i) * (W / 2)}px,20px,${cz(i)}px) rotateY(${-side(i) * 90}deg)`, ["--cb" as string]: c.color }} onClick={() => at !== i && go(i)}>
               <h2><button type="button" tabIndex={at === i ? -1 : 0} onClick={(e) => { e.stopPropagation(); go(i); }}>{c.he}</button></h2>
-              <ul inert={at !== i}>{c.books.map((b) => <li key={b.href} style={{ width: b.w }}><Link href={b.href} title={b.he}><span>{b.he}</span></Link></li>)}</ul>
+              <i className="rm-gl" aria-hidden /><i className="rm-gl rm-gl2" aria-hidden /><ul inert={at !== i}>{c.books.map((b) => <li key={b.href} style={{ width: b.w }}><Link href={b.href} title={b.he}><span>{b.he}</span></Link></li>)}</ul>
               <Link inert={at !== i} className="rm-more" href={`/library?corpus=${c.id}`}>{c.n > c.books.length ? `לכל ${c.n} הספרים` : "לרשימה המלאה"}</Link>
             </section>
           ))}

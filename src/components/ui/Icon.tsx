@@ -121,12 +121,13 @@ export default function Icon({ name, className = "", filled = false, label }: { 
       className={`icon ${className}`}
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
+      strokeWidth="1.15"
+      strokeLinecap="square"
       strokeLinejoin="round"
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
       <path d={P[key]} />
+      <path d={P[key]} transform="translate(-.42 .5)" />
     </svg>
   );
 }

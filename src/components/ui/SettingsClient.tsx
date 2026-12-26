@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import { useEffect, useState } from "react";
 import { applyTheme, THEMES, type Theme } from "@/components/ThemeSwitcher";
 import { DEFAULT_SETTINGS, HIGHLIGHT_COLORS, settingsStore, type ReaderSettings } from "@/lib/reader";
@@ -15,7 +16,7 @@ function Toggle({ k, label, hint }: { k: keyof ReaderSettings; label: string; hi
   const on = !!s[k];
   return (
     <label className="flex cursor-pointer items-start gap-3 py-1.5">
-      <input type="checkbox" checked={on} onChange={(e) => settingsStore.set((x) => ({ ...x, [k]: e.target.checked }))} className="mt-1 h-4 w-4 accent-[var(--color-accent)]" />
+      <input type="checkbox" checked={on} onChange={(e) => settingsStore.set((x) => ({ ...x, [k]: e.target.checked }))} role="switch" className="swt" />
       <span>
         <span className="font-semibold">{label}</span>
         {hint && <span className="block text-sm text-muted">{hint}</span>}
@@ -342,7 +343,7 @@ function StorageManager() {
             type="button"
             disabled={!info.caches.length}
             onClick={async () => {
-              if (!confirm("לפנות את מטמון הקריאה? ההתקדמות וההערות נשארות. דפים שנשמרו לקריאה בלי רשת יירדו שוב בפעם הבאה.")) return;
+              if (!await sure("לפנות את מטמון הקריאה? ההתקדמות וההערות נשארות. דפים שנשמרו לקריאה בלי רשת יירדו שוב בפעם הבאה.")) return;
               await Promise.all(info.caches.map((n) => caches.delete(n)));
               toast("המטמון פונה", "💾");
               load();

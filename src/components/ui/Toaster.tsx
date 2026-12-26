@@ -13,16 +13,17 @@ export default function Toaster() {
       onToast((m) => {
         setList((l) => [...l.slice(-1), m]);
         haptic(10);
-        setTimeout(() => setList((l) => l.filter((x) => x.id !== m.id)), settingsStore.get().toastLong ? 6000 : 2400);
+        setTimeout(() => setList((l) => l.filter((x) => x.id !== m.id)), m.undo ? 7000 : settingsStore.get().toastLong ? 6000 : 2400);
       }),
     [],
   );
   return (
-    <div role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 bottom-32 z-[80] flex flex-col items-center gap-2 lg:bottom-8">
+    <div role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 top-[calc(.8rem+env(safe-area-inset-top))] z-[80] flex flex-col items-center gap-2">
       {list.map((m) => (
-        <p key={m.id} className="animate-pop flex items-center gap-2 rounded-lg border border-gold/50 bg-surface px-4 py-2 text-sm font-semibold shadow-xl">
+        <p key={m.id} className="pill" data-toast>
           {m.icon && <Icon name={m.icon} />}
           {m.text}
+          {m.undo && <button type="button" onClick={() => { m.undo!(); setList((l) => l.filter((x) => x.id !== m.id)); }}>ביטול</button>}
         </p>
       ))}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import CityPick from "@/components/kit/CityPick";
 import { useEffect, useRef, useState } from "react";
 import { bearingTo, distanceKm, turn, windOf } from "@/lib/compass";
 import { CITIES } from "@/lib/zmanim";
@@ -96,6 +97,7 @@ export default function Compass() {
         <label className="flex items-center gap-2">עיר
           <select value={city.id} onChange={(e) => { setPos(null); cityPref.set((p) => ({ ...p, city: e.target.value })); }} className="min-h-12 rounded-lg border px-3">{CITIES.map((c) => <option key={c.id} value={c.id}>{c.he}</option>)}</select>
         </label>
+        <CityPick onPick={() => setPos(null)} />
       </div>
       {msg && <p className="mx-auto mt-4 max-w-md" role="alert">{msg}</p>}
     </div>

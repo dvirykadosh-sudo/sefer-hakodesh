@@ -1,5 +1,6 @@
 "use client";
 
+import HebDate from "@/components/kit/HebDate";
 import Link from "next/link";
 import { useState } from "react";
 import { hebrewDate } from "@/lib/browser-tools";
@@ -35,6 +36,7 @@ export default function BarMitzvah({ list }: { list: Par[] }) {
           <label className={radio}><input type="radio" name="who" checked={girl} onChange={() => setGirl(true)} /> בת מצווה</label>
         </fieldset>
         <label>תאריך לידה<input type="date" min="1920-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 block min-h-12 rounded-lg border border-line bg-bg px-3" data-bm-date /></label>
+        <HebDate value={date} onChange={setDate} />
         <label className={radio}><input type="checkbox" checked={eve} onChange={(e) => setEve(e.target.checked)} /> הלידה הייתה אחרי השקיעה</label>
       </form>
       <div role="status">

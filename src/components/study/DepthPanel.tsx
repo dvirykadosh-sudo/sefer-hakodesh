@@ -747,10 +747,10 @@ export function CommentaryList({
 
       <div className="space-y-5">
         {visible.map((g, gi) => (
-          <section key={g.en} className="animate-fade-up" style={{ ["--i" as string]: gi }}>
+          <section key={g.en} className="klaf-in" style={{ ["--i" as string]: gi }}>
             <h2 className="mb-2 flex items-center gap-2">
               <Avatar name={g.he} colorKey={g.en} />
-              <span className="font-serif text-lg font-bold">{g.he}</span>
+              <span className="mf text-xl">{g.he}</span>
               {FULL_NAME[g.en] && <span className="text-xs text-muted" data-full-name>{FULL_NAME[g.en]}</span>}
               {chapter && (
                 <button type="button" onClick={() => setRun(g.en)} title={`כל הפירוש של ${g.he} על הפרק, ברצף`} className="rounded-lg px-1 text-[11px] text-muted hover:text-ink" data-commentator-run>

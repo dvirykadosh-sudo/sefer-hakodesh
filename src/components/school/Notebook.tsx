@@ -1,5 +1,6 @@
 "use client";
 
+import { foldAway } from "@/lib/fold";
 import { useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
 import PrintButton from "./PrintButton";
@@ -36,7 +37,7 @@ export default function Notebook() {
         <li key={n.id} className="break-inside-avoid border-b border-line py-7"><h2 className="font-serif text-3xl font-bold">{n.t}</h2>
           {FIELDS.map(([k, l]) => n[k] && <div key={k} className="mt-3"><h3 className="font-bold text-accent">{l}</h3><p className="whitespace-pre-wrap text-lg leading-relaxed">{n[k]}</p></div>)}
           <div className="no-print mt-4 flex flex-wrap gap-3"><button type="button" className={btn} onClick={() => { setDraft(n); setMsg(""); scrollTo({ top: 0 }); }}>עריכה</button>
-            {ask === n.id ? <><button type="button" className={btn} onClick={() => { notebookStore.set((l) => l.filter((x) => x.id !== n.id)); setAsk(""); if (draft.id === n.id) setDraft(EMPTY); setMsg("הסיכום נמחק"); }}>כן, למחוק</button><button type="button" className={btn} onClick={() => setAsk("")}>להשאיר</button></> : <button type="button" className={btn} onClick={() => setAsk(n.id)}>מחיקה</button>}</div></li>
+            {ask === n.id ? <><button type="button" className={btn} onClick={(e) => foldAway(e.currentTarget, () => { notebookStore.set((l) => l.filter((x) => x.id !== n.id)); setAsk(""); if (draft.id === n.id) setDraft(EMPTY); }, () => notebookStore.set((l) => (l.some((x) => x.id === n.id) ? l : [n, ...l])), "הסיכום נמחק")}>כן, למחוק</button><button type="button" className={btn} onClick={() => setAsk("")}>להשאיר</button></> : <button type="button" className={btn} onClick={() => setAsk(n.id)}>מחיקה</button>}</div></li>
       ))}</ul>
       {!notes.length && <p className="no-print mt-6 text-lg text-muted">עוד אין סיכומים. הראשון יכול להיות קצר מאוד.</p>}
     </>

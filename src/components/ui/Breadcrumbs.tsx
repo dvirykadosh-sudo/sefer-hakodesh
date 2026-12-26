@@ -1,9 +1,13 @@
+import { coverOf } from "@/lib/covers";
 import Link from "next/link";
 import { SmartBack } from "@/components/ui/MenuNow";
 import JsonLd from "@/components/ui/JsonLd";
 import { siteUrl } from "@/lib/site";
 
 /** פירורי לחם — ניווט היררכי, עם נתונים מובנים (BreadcrumbList) */
+/** כריכה זעירה לספר שבנתיב */
+const tiny = (h?: string) => { const m = h && /^\/(?:book|study)\/([^.?#]+)/.exec(h); const k = m && coverOf(decodeURIComponent(m[1])); return k ? k.small : null; };
+
 export default function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
   const all = [{ href: "/", label: "ספרייה" }, ...items];
   return (
@@ -19,6 +23,7 @@ export default function Breadcrumbs({ items }: { items: { href?: string; label: 
             {i > 0 && <span aria-hidden>‹</span>}
             {it.href && i < all.length - 1 ? (
               <Link href={it.href} className="hover:text-accent hover:underline">
+                {tiny(it.href) && <img src={tiny(it.href)!} alt="" className="bc-c me-1.5" />}
                 {it.label}
               </Link>
             ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -268,11 +269,11 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
     );
   }
 
-  const applyTemplate = (id: string) => {
+  const applyTemplate = async (id: string) => {
     const t = DISPUTE_TEMPLATES.find((x) => x.id === id);
     if (!t) return;
     const filled = d.positions.some((p) => p.summary.trim() || p.holders.some((h) => h.quote.trim()));
-    if (filled && !window.confirm("להחליף את השיטות שכבר כתבתם בתבנית?")) return;
+    if (filled && !await sure("להחליף את השיטות שכבר כתבתם בתבנית?")) return;
     patch({ positions: t.positions.map((p) => ({ label: p.label, summary: "", holders: p.holders.map((slug) => ({ slug, quote: "" })) })) });
   };
   const movePos = (from: number, to: number) => patch({ positions: moveItem(d.positions, from, to) });

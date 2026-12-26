@@ -1,5 +1,6 @@
 "use client";
 
+import HebDate from "@/components/kit/HebDate";
 import { studyHref } from "@/lib/refs";
 import { useMemo, useState } from "react";
 import { albam, atbash, gematria, GEMATRIA_LABELS, hebrewDateParts, omerDay, omerSefira, omerText, textCounts, transliterate, type GematriaMethod } from "@/lib/lashon";
@@ -73,7 +74,7 @@ export default function LashonTools({ initialText = "" }: { initialText?: string
           תאריך לועזי
         </label>
         <div className="mt-1 flex gap-2">
-          <input id="lashon-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} />
+          <input id="lashon-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} /><HebDate value={date} onChange={setDate} />
           <button type="button" onClick={() => setDate(toInputDate(new Date()))} className="press shrink-0 rounded-2xl border border-line px-4 text-sm hover:border-accent">
             היום
           </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import VoiceSearch from "@/components/kit/VoiceSearch";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -92,6 +93,7 @@ const MORE_PAGES = [
   { href: "/shulchan-arukh", label: "ארון ההלכה", icon: "books" },
   { href: "/topics", label: "אנציקלופדיית נושאים", icon: "tag" },
   { href: "/siyum-together", label: "סיום משותף", icon: "people" },
+  { href: "/hold", label: "ספרים ביד", icon: "book" },
   { href: "/chok", label: "חק לישראל", icon: "book" },
   { href: "/cycles", label: "מחזורי הלימוד", icon: "repeat" },
   { href: "/daily", label: "לימוד לכל זמן ביום", icon: "clock" },
@@ -187,9 +189,12 @@ const MENU_GROUPS: [string, string[]][] = [
   ["שבת, חג ותפילה", ["/week", "/shabbat", "/family/bless", "/family-days", "/calendar/wall", "/gabbai", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/tehillim/share", "/tefilot", "/moon", "/compass", "/remembrance", "/mishnah/name", "/calendar", "/display", "/bar-mitzvah"]],
   ["לילדים ולכיתה", ["/kids", "/kids/world", "/play", "/bank", "/who", "/decks", "/choshen", "/learn", "/timer", "/teach", "/teach/class", "/teach/wait", "/alef-bet", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
   ["לימוד יומי", ["/start", "/daf-yomi", "/mishnah/day", "/find", "/lashon-quiz", "/pace", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
-  ["ספרים ועיון", ["/library", "/library/room", "/library/time", "/library/sizes", "/library/stars", "/scroll", "/mishnah", "/characters", "/said", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/chain", "/tribes", "/jerusalem", "/maps/works", "/models/mishkan", "/models/mikdash", "/models/land", "/models/sizes", "/numbers", "/places", "/names", "/parasha-numbers", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
+  ["ספרים ועיון", ["/library", "/library/room", "/library/time", "/library/sizes", "/hold", "/library/stars", "/scroll", "/mishnah", "/characters", "/said", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/chain", "/tribes", "/jerusalem", "/maps/works", "/models/mishkan", "/models/mikdash", "/models/land", "/models/sizes", "/numbers", "/places", "/names", "/parasha-numbers", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
   ["האתר ואני", ["/me/notes", "/flashcards", "/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/forms", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/status", "/about"]],
 ];
+
+/** ציור לכל תחום בתפריט */
+const MENU_SCENE: Record<string, string> = { "שבת, חג ותפילה": "shabbat-window", "לילדים ולכיתה": "garden", "לימוד יומי": "sunrise-scroll", "ספרים ועיון": "library", "האתר ואני": "desk" };
 
 /** הספרים שבראש תפריט ״כל האתר״ במחשב */
 const MENU_COVERS: [string, string, string][] = [
@@ -375,7 +380,7 @@ export default function SiteHeader() {
                 router.push(hits.length === 1 ? hits[0].href : `/ask?q=${encodeURIComponent(q)}`);
                 setOpen(false);
               }}
-              className="mb-3 min-[1180px]:mx-auto min-[1180px]:max-w-xl"
+              className="mb-3 flex items-center gap-2 min-[1180px]:mx-auto min-[1180px]:max-w-xl"
             >
               <input
                 type="search"
@@ -387,12 +392,13 @@ export default function SiteHeader() {
                 className="w-full rounded-xl border border-line bg-surface px-3 py-2"
                 data-menu-search
               />
+              <VoiceSearch onText={setMenuQ} />
             </form>
             {!menuQ.trim() && <MenuNow path={pathname} />}
             <nav id="mobile-nav" aria-label="כל האתר" className={menuQ.trim() ? "" : "min-[1180px]:mx-auto min-[1180px]:grid min-[1180px]:max-w-7xl min-[1180px]:grid-cols-3 min-[1180px]:gap-x-12 min-[1180px]:gap-y-4"}>
               {(menuQ.trim() ? [["", filterMenu([...NAV, ...MORE_PAGES], menuQ)] as const] : [["", NAV] as const, ...MENU_GROUPS.map(([h, l]) => [h, l.map((x) => MORE_PAGES.find((p) => p.href === x)!)] as const)]).map(([head, items]) => (
                 <div key={head || "main"} data-menu-group className={head || menuQ.trim() ? "" : "min-[1180px]:hidden"}>
-                  {head && <h2 className="mt-6 px-1 text-sm font-semibold text-muted">{head}</h2>}
+                  {head && <h2 className="mg-h">{MENU_SCENE[head] && <img src={`/scenes/${MENU_SCENE[head]}-s.webp`} alt="" loading="lazy" />}<b>{head}</b></h2>}
                   <ul className="grid sm:grid-cols-2 sm:gap-x-8">
                     {items.map((n) => {
                       const active = "match" in n && typeof n.match === "function" && (n.match as (p: string) => boolean)(pathname);

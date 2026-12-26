@@ -195,8 +195,8 @@
   --radius-2xl: 0.625rem;
   --radius-3xl: 0.75rem;
   --font-weight-black: 700;
-  --shadow-sm: none;
-  --shadow-md: none;
+  --shadow-sm: var(--shade);
+  --shadow-md: var(--shade);
   --shadow-lg: var(--pop-shadow);
   --shadow-xl: var(--pop-shadow);
   --shadow-2xl: var(--pop-shadow);
@@ -925,7 +925,7 @@ body:has([data-focus-bar]) main { padding-bottom: 5.5rem; }
 .pf-closed .pf-stack-r, .pf-cover-turn .pf-stack-r { display: none; }
 .pf-leaf { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; transform-style: preserve-3d; z-index: 3; filter: none; }
 .pf-single .pf-leaf { width: 100%; }
-.pf-strip { position: absolute; top: 0; bottom: 0; right: calc(100% - .6px); width: 100%; transform-origin: 100% 50%; transform-style: preserve-3d; transform: rotateY(var(--d)); }
+.pf-strip { position: absolute; top: 0; bottom: 0; right: calc(100% - .6px); width: 100%; transform-origin: 100% 50%; transform-style: preserve-3d; transform: rotateY(var(--d)) skewY(calc(var(--ty, 0) * var(--lift, 0) * 1.5deg)); }
 .pf-strip.pf-first { right: 0; transform: rotateY(var(--a)); }
 .pf-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--paper); color: var(--paper-ink); }
 .pf-back { transform: rotateY(180deg); }

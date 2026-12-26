@@ -1,5 +1,6 @@
 "use client";
 
+import { toHebrewNumeral } from "@/lib/refs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import PageFlip from "@/components/book3d/PageFlip";
@@ -182,7 +183,7 @@ export default function BookMode({ code, unit, title, bookHe, cover, toc, startA
       <div className="bk-page">
         <div className="bk-head"><span>{bookHe}</span><span>{title}</span></div>
         <div className="bk-text sifrei-prose" dangerouslySetInnerHTML={{ __html: leafs?.html[i - 1] ?? "" }} />
-        <div className="bk-num">{i}</div>
+        <div className="bk-num" aria-label={`עמוד ${i}`}><span aria-hidden>{toHebrewNumeral(i)}</span></div>
       </div>
     );
 
@@ -209,7 +210,7 @@ export default function BookMode({ code, unit, title, bookHe, cover, toc, startA
       )}
       <div className="bk-foot">
         <input type="range" min={0} max={Math.max(0, size?.single ? count - 1 : Math.ceil(count / 2) - 1)} value={spread} onChange={(e) => change(Number(e.target.value))} aria-label="מיקום בספר" aria-valuetext={`עמוד ${p0} מתוך ${count - 1}`} />
-        <p role="status">{p0 === 0 ? "פתיחה" : `עמוד ${p0}`} מתוך {count - 1}</p>
+        <p role="status">{p0 === 0 ? "פתיחה" : `עמוד ${toHebrewNumeral(p0)}`} מתוך {toHebrewNumeral(count - 1)}</p>
       </div>
     </div>
   );

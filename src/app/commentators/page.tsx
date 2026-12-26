@@ -62,7 +62,7 @@ export default async function CommentatorsPage() {
           <div className="flex flex-wrap gap-2">
             {undated.map((c) => (
               <Link key={c.slug} href={`/commentators/${encodeURIComponent(c.slug)}`} className="press flex items-center gap-2 rounded-full border border-line bg-surface py-1 pe-3 ps-1 text-sm">
-                <Avatar name={c.nameHe} colorKey={c.slug} size="sm" /> {c.nameHe}
+                <Avatar name={c.nameHe} colorKey={c.slug} size="sm" /> <span className="mf">{c.nameHe}</span>
               </Link>
             ))}
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import { useMemo } from "react";
 import { createLocalStore, useClientValue } from "@/lib/local-store";
 import { hdate, isoOf, parashaOf, plus, prayerNotes, utc } from "@/lib/hebrew-year";
@@ -25,7 +26,7 @@ export default function GabbaiSheet() {
   const week = useMemo(() => (iso ? { p: parashaOf(utc(iso)).map((n) => PARASHOT[n - 1].he).join(", "), he: hebrewDate(parseIso(iso)!) } : { p: "", he: "" }), [iso]);
   const row = (k: string, l: string) => <li key={k}><label><span>{l}</span><input value={s[k] ?? ""} maxLength={80} onChange={(e) => set(k, e.target.value)} /></label></li>;
   const move = (n: number) => { const d = isoOf(plus(utc(iso), n)); if (d >= first) set("date", d); };
-  const clear = () => { if (confirm("לנקות את שמות העולים ובעלי התפילה? הזמנים, האזכרות וההודעות יישארו.")) store.set((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !/^[al]\d/.test(k)))); };
+  const clear = async () => { if (await sure("לנקות את שמות העולים ובעלי התפילה? הזמנים, האזכרות וההודעות יישארו.")) store.set((x) => Object.fromEntries(Object.entries(x).filter(([k]) => !/^[al]\d/.test(k)))); };
   const B = "press min-h-12 rounded-lg border border-line bg-surface px-5 text-lg hover:border-accent disabled:opacity-50";
   return (
     <div className="mt-8" data-gabbai>

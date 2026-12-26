@@ -1,5 +1,6 @@
 "use client";
 
+import Ring from "@/components/kit/Ring";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -44,7 +45,7 @@ export function MultiSelectBar({ text, heRef, picked, onClear }: { text: StudyTe
   const segs = text.segments.filter((s) => picked.has(s.n));
   const range = segs.length ? (segs.length === 1 ? segs[0].label : `${segs[0].label}–${segs[segs.length - 1].label}`) : "";
   return (
-    <div role="region" aria-label="בחירה מרובה" className="no-print animate-pop fixed bottom-32 left-1/2 lg:bottom-20 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-accent bg-surface px-4 py-2 text-sm shadow-2xl lg:bottom-6" data-multi-bar>
+    <div role="region" aria-label="בחירה מרובה" className="no-print mbar fixed bottom-32 left-1/2 lg:bottom-20 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-accent bg-surface px-4 py-2 text-sm shadow-2xl lg:bottom-6" data-multi-bar>
       <span className="font-semibold" aria-live="polite">
         <Icon name="checkCircle" /> {segs.length === 1 ? "קטע אחד נבחר" : `${segs.length} קטעים נבחרו`}{range ? ` (${range})` : ""}
       </span>
@@ -100,15 +101,9 @@ export function GoalRing() {
       </button>
     );
   const frac = Math.min(1, today / goal);
-  const r = 13;
-  const c = 2 * Math.PI * r;
   return (
     <button type="button" onClick={set} className="press relative flex h-8 w-8 items-center justify-center" title={`היום: ${today} מתוך ${goal} דקות (לחיצה לשינוי היעד)`} aria-label={`יעד יומי: ${today} מתוך ${goal} דקות`} data-goal-ring>
-      <svg viewBox="0 0 32 32" className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx="16" cy="16" r={r} fill="none" stroke="var(--surface-2)" strokeWidth="4" />
-        <circle cx="16" cy="16" r={r} fill="none" stroke={frac >= 1 ? "var(--c-mishnah)" : "var(--gold)"} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} className="transition-all duration-700" />
-      </svg>
-      <span className="relative text-[10px] font-bold">{frac >= 1 ? "✓" : today}</span>
+      <Ring v={frac} size={34} label="היעד היומי"><b className="text-[.7rem]">{today}</b></Ring>
     </button>
   );
 }

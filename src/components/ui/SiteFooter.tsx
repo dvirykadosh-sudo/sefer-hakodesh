@@ -3,23 +3,31 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const COLS: { title: string; links: [string, string][] }[] = [
-  { title: "ספרייה", links: [["/library", "כל הספרים"], ["/sifrei", "ספרי הקודש"], ["/siddur", "סידור עדות המזרח"], ["/machzor", "מחזור וסליחות"], ["/random", "הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
-  { title: "לימוד", links: [["/disputes", "מפת המחלוקות"], ["/commentators", "המפרשים"], ["/halacha", "הלכה יומית"], ["/plans", "תוכניות לימוד"], ["/me", "הלימוד שלי"]] },
-  { title: "כלים", links: [["/dictionary", "מילון"], ["/compass", "מצפן לתפילה"], ["/tools", "גימטריה ותאריך עברי"], ["/sheet", "דף מקורות"], ["/offline", "תוכן שמור"]] },
-  { title: "האתר", links: [["/about", "אודות"], ["/help", "עזרה"], ["/guide", "מדריך מאויר"], ["/accessibility", "הצהרת נגישות"], ["/credits", "תודות"], ["/settings", "הגדרות"], ["/changelog", "מה חדש"]] },
+const COLS: { title: string; art: string; links: [string, string][] }[] = [
+  { title: "ספרייה", art: "book", links: [["/library", "כל הספרים"], ["/sifrei", "ספרי הקודש"], ["/siddur", "סידור עדות המזרח"], ["/machzor", "מחזור וסליחות"], ["/random", "הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
+  { title: "לימוד", art: "menorah", links: [["/disputes", "מפת המחלוקות"], ["/commentators", "המפרשים"], ["/halacha", "הלכה יומית"], ["/plans", "תוכניות לימוד"], ["/me", "הלימוד שלי"]] },
+  { title: "כלים", art: "scales", links: [["/dictionary", "מילון"], ["/compass", "מצפן לתפילה"], ["/tools", "גימטריה ותאריך עברי"], ["/sheet", "דף מקורות"], ["/offline", "תוכן שמור"]] },
+  { title: "האתר", art: "house", links: [["/about", "אודות"], ["/help", "עזרה"], ["/guide", "מדריך מאויר"], ["/accessibility", "הצהרת נגישות"], ["/credits", "תודות"], ["/settings", "הגדרות"], ["/changelog", "מה חדש"]] },
 ];
 
-export default function SiteFooter() {
+export default function SiteFooter({ art }: { art: Record<string, string> }) {
   // מסך הלימוד וההשוואה ממלאים את גובה המסך — בלי כותרת תחתונה
   const path = usePathname() ?? "";
   if (path.startsWith("/study") || path.startsWith("/compare")) return null;
   return (
-    <footer data-site-footer className="mt-24 bg-surface-2 print:hidden">
+    <footer data-site-footer className="fmap mt-24 overflow-hidden print:hidden">
+      <svg className="fmap-land" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 40q80-34 170-14t180-6 190 10 200-14 210 12 250-10v402H0z" className="fm-g" />
+        <path d="M0 40q80-34 170-14t180-6 190 10 200-14 210 12 250-10" className="fm-c" />
+        <path d="M676 22q-34 60-6 120t-10 130 16 150M668 22q-34 60-6 120t-10 130 16 150" className="fm-r" />
+        {[[330, 70], [900, 62], [330, 330], [905, 340], [60, 350], [1130, 330]].map(([x, y]) => <path key={`${x}${y}`} d={`M${x - 46} ${y + 26}l30-44 18 24 14-16 32 36M${x - 16} ${y - 18}l6 20`} className="fm-m" />)}
+      </svg>
+      <svg className="fmap-land fmap-w" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden><path className="fmap-way" d="M1125 74Q980 30 830 74T540 74 250 74" /></svg>
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 text-sm sm:grid-cols-4">
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <h2 className="font-semibold">{c.title}</h2>
+            <span className="fm-p" aria-hidden dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 100 100">${art[c.art]}</svg>` }} />
+            <h2 className="font-serif text-2xl font-bold">{c.title}</h2>
             <ul className="mt-3 space-y-2.5">
               {c.links.map(([href, label]) => (
                 <li key={href}>

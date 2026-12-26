@@ -6,14 +6,15 @@ export interface ToastMsg {
   id: number;
   text: string;
   icon?: string;
+  undo?: () => void;
 }
 
 const EVENT = "sefer:toast";
 let seq = 0;
 
-export function toast(text: string, icon = "✓"): void {
+export function toast(text: string, icon = "✓", undo?: () => void): void {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent<ToastMsg>(EVENT, { detail: { id: ++seq, text, icon } }));
+  window.dispatchEvent(new CustomEvent<ToastMsg>(EVENT, { detail: { id: ++seq, text, icon, undo } }));
 }
 
 export function onToast(cb: (m: ToastMsg) => void): () => void {

@@ -1,3 +1,5 @@
+import Verified from "@/components/kit/Verified";
+import Terms from "@/components/kit/Terms";
 import Icon from "@/components/ui/Icon";
 import JsonLd from "@/components/ui/JsonLd";
 import type { Metadata } from "next";
@@ -67,29 +69,27 @@ export default async function DisputePage({ params }: Props) {
       <div className="min-w-0">
       <p className="mt-4 font-semibold text-muted">מחלוקת ב{d.heRef}</p>
       <h1 className="mt-1 text-balance font-serif text-4xl font-bold leading-tight sm:text-5xl">{d.topic}</h1>
-      <p className="mt-3 text-xl leading-relaxed">{d.question}</p>
+      <p className="mt-3 text-xl leading-relaxed"><Terms>{d.question}</Terms></p>
       <p className="mt-2 text-muted">{d.positions.map((p) => p.holders.map((h) => h.nameHe).join(" ו")).join(" מול ")}</p>
       </div>
       <MiniCover urlRef={d.ref} className="mt-6 hidden !w-32 sm:block" />
       </div>
       <p className="mt-4 text-sm" data-verified>
         {d.origin === "SEED" ? (
-          <span className="rounded-lg border border-[var(--c-mishnah)] px-2.5 py-0.5 text-[var(--c-mishnah)]" title="כל ציטוט במחלוקת נבדק אות באות מול מראה המקום ב-Sefaria">
-            ✓ מאומת — הציטוטים נבדקו מול המקור
-          </span>
+          <Verified label="הציטוטים נבדקו מול המקור" />
         ) : (
           <span className="rounded-lg border border-gold px-2.5 py-0.5 text-gold" title="הוצעה בידי הקהילה ואושרה בידי עורך; העיגון נבדק בעת האישור">
-            ✓ אושר בעריכה — הצעת קהילה
+            אושר בעריכה, הצעת קהילה
           </span>
         )}
       </p>
-      <p className="mt-2 flex flex-wrap gap-1.5 text-xs" data-dispute-tags>
+      <p className="mt-4 flex flex-wrap items-center gap-2 text-base" data-dispute-tags>
         <Link href={`/disputes?domain=${encodeURIComponent(domain)}`} className="rounded-lg border border-line px-2.5 py-0.5 hover:text-gold">
           {domain}
         </Link>
         {tags.map((t) => (
-          <Link key={t} href={`/disputes?tag=${encodeURIComponent(t)}`} className="rounded-lg bg-surface-2 px-2.5 py-0.5 hover:text-gold">
-            #{t}
+          <Link key={t} href={`/disputes?tag=${encodeURIComponent(t)}`} className="rib">
+            {t}
           </Link>
         ))}
         {(domain === "הלכה" || tags.length > 0) && (

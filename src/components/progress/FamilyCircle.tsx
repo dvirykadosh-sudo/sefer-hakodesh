@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import { useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
 import { dayKey } from "@/lib/stats";
@@ -31,7 +32,7 @@ export default function FamilyCircle() {
                   <th scope="row" className="py-2 text-start font-semibold">{m.name}</th>
                   {days.map((d) => { const k = dayKey(d); return <td key={k}><input type="checkbox" checked={m.days.includes(k)} onChange={() => toggle(i, k)} aria-label={`${m.name}, ${d.toLocaleDateString("he-IL", { weekday: "long" })}`} className="h-6 w-6 accent-[var(--color-accent)]" /></td>; })}
                   <td className="font-semibold tabular-nums">{week(m)}/7</td>
-                  <td><button type="button" aria-label={`הסרת ${m.name}`} onClick={() => confirm(`להסיר את ${m.name} מהמעגל?`) && store.set((s) => ({ ...s, members: s.members.filter((_, j) => j !== i) }))} className="px-2 text-muted hover:text-ink">✕</button></td>
+                  <td><button type="button" aria-label={`הסרת ${m.name}`} onClick={async () => { if (await sure(`להסיר את ${m.name} מהמעגל?`)) store.set((s) => ({ ...s, members: s.members.filter((_, j) => j !== i) })); }} className="px-2 text-muted hover:text-ink">✕</button></td>
                 </tr>
               ))}
             </tbody>

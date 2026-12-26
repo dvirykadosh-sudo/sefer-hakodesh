@@ -1,5 +1,6 @@
 "use client";
 
+import { askSure, sure } from "@/lib/sure";
 import PageScene from "@/components/ui/PageScene";
 import { countOf } from "@/lib/count";
 import NoteText from "@/components/ui/NoteText";
@@ -173,8 +174,8 @@ export default function MeClient() {
                 CSV 
               </button>
               <button
-                onClick={() => {
-                  if (confirm("לאפס את הסטטיסטיקה (דקות, קטעים, פרקים שהושלמו)? הערות, סימניות, תוכניות ודף המקורות יישארו.")) {
+                onClick={async () => {
+                  if (await sure("לאפס את הסטטיסטיקה (דקות, קטעים, פרקים שהושלמו)? הערות, סימניות, תוכניות ודף המקורות יישארו.")) {
                     resetStats();
                     toast("הסטטיסטיקה אופסה", "↺");
                   }
@@ -566,8 +567,9 @@ export default function MeClient() {
                   try {
                     const j = JSON.parse(await f.text()) as { app?: string; data?: Record<string, unknown> };
                     if (j.app !== "sefer-hakodesh" || !j.data) throw new Error();
-                    const merge = confirm("למזג את הגיבוי עם הנתונים שכבר כאן?\n\nאישור = מיזוג (שום דבר לא נמחק)\nביטול = החלפה מלאה");
-                    if (!merge && !confirm("ההחלפה תמחק את הנתונים הנוכחיים בדפדפן זה. להמשיך?")) return;
+                    const merge = await askSure("למזג את הגיבוי עם הנתונים שכבר כאן?", { what: "במיזוג שום דבר לא נמחק. בהחלפה הנתונים שבדפדפן הזה יוחלפו במה שבגיבוי.", ok: "מיזוג", no: "החלפה מלאה" });
+                    if (merge === null) return;
+                    if (!merge && !await sure("ההחלפה תמחק את הנתונים הנוכחיים בדפדפן זה. להמשיך?")) return;
                     for (const [k, v] of Object.entries(j.data)) {
                       if (!k.startsWith("sefer:")) continue;
                       const cur = localStorage.getItem(k);

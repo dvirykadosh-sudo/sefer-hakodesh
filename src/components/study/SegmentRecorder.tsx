@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import { useEffect, useRef, useState } from "react";
 import { deleteClip, loadClip, saveClip } from "@/lib/recordings";
 
@@ -69,8 +70,8 @@ export default function SegmentRecorder({ refKey, className }: { refKey: string;
           <button
             type="button"
             className="text-xs text-muted underline hover:text-ink"
-            onClick={() => {
-              if (!confirm("למחוק את ההקלטה של הקטע?")) return;
+            onClick={async () => {
+              if (!await sure("למחוק את ההקלטה של הקטע?")) return;
               void deleteClip(refKey).then(() => setUrl(null));
             }}
           >

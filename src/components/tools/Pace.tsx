@@ -1,5 +1,6 @@
 "use client";
 
+import HebDate from "@/components/kit/HebDate";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BOOKS, bookUnits, CORPORA, CORPUS_LABELS, findBook, sectionNoun, sectionNounPlural } from "@/lib/catalog";

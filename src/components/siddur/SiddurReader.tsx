@@ -1,5 +1,7 @@
 "use client";
 
+import PrayerSky from "./PrayerSky";
+import HebDate from "@/components/kit/HebDate";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -133,11 +135,12 @@ export default function SiddurReader({ id, he, parts, children, daily = true, ka
 
   return (
     <div ref={root} data-siddur data-show={p.show} data-ins={p.ins ? "on" : "off"} data-kav={p.kav ? "" : undefined} data-bold={p.bold ? "" : undefined} data-name={p.name ? "" : undefined} onClick={(e) => { if (p.name && (e.target as Element).closest(".sd-name")) setKn(true); }} style={{ "--sd-scale": p.scale, "--sd-lead": p.lead } as React.CSSProperties}>
+      <PrayerSky />
       {day && daily && (
         <div className="sd-day" data-day>
           <p><b>{at?.night ? `ליל ${day.text}` : day.text}</b> {day.notices.join(" ")}</p>
           {omerJump && <p className="mt-1 font-serif text-xl font-bold">{omerText(day.omer!)}</p>}
-          <label>הצגה לפי תאריך אחר <input type="date" value={pick || iso(at!.date)} onChange={(e) => setPick(e.target.value)} className="min-h-10 rounded-lg border px-2" /></label>
+          <label>הצגה לפי תאריך אחר <input type="date" value={pick || iso(at!.date)} onChange={(e) => setPick(e.target.value)} className="min-h-10 rounded-lg border px-2" /></label> <HebDate value={pick || iso(at!.date)} onChange={setPick} />
           {pick && <button type="button" onClick={() => setPick("")} className="ms-3 font-semibold text-accent underline underline-offset-4">חזרה להיום</button>}
         </div>
       )}

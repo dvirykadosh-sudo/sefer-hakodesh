@@ -1,5 +1,6 @@
 "use client";
 
+import HebDate from "@/components/kit/HebDate";
 import { useMemo, useState } from "react";
 import { createLocalStore, useClientValue } from "@/lib/local-store";
 import { hdate, hebrewBirthday, isoOf, plus, utc } from "@/lib/hebrew-year";
@@ -46,6 +47,7 @@ export default function FamilyDays() {
         <label className="block text-lg">סוג<select className={FIELD} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as Kind })}>{Object.entries(KIND).map(([k, [t]]) => <option key={k} value={k}>{t}</option>)}</select></label>
         <label className="block text-lg">שם<input required maxLength={60} className={FIELD} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
         <label className="block text-lg">תאריך לועזי<input required type="date" min="1850-01-01" max={today || undefined} className={FIELD} value={f.iso} onChange={(e) => setF({ ...f, iso: e.target.value })} /></label>
+        <HebDate value={f.iso} max={today || undefined} onChange={(iso) => setF({ ...f, iso })} />
         <label className="flex min-h-11 items-center gap-3 text-lg"><input type="checkbox" className="h-5 w-5" checked={f.evening} onChange={(e) => setF({ ...f, evening: e.target.checked })} />היה אחרי השקיעה</label>
         {f.iso && <p className="font-serif text-xl">{he(isoOf(plus(utc(f.iso), f.evening ? 1 : 0)))}</p>}
         <button className="press min-h-12 w-full rounded-lg bg-accent text-lg font-bold text-bg">הוספה</button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import { useState } from "react";
 import { sheetStore, type SourceSheet } from "@/lib/reader";
 import { createLocalStore } from "@/lib/local-store";
@@ -76,8 +77,8 @@ export default function SheetLibrary({ sheet }: { sheet: SourceSheet }) {
               <span className="flex gap-2 text-xs">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (sheet.items.length && !confirm("לטעון את הדף? הדף הנוכחי יוחלף (שמרו אותו קודם אם צריך).")) return;
+                  onClick={async () => {
+                    if (sheet.items.length && !await sure("לטעון את הדף? הדף הנוכחי יוחלף (שמרו אותו קודם אם צריך).")) return;
                     sheetStore.set(x.sheet);
                     toast("הדף נטען", "📄");
                   }}
@@ -88,7 +89,7 @@ export default function SheetLibrary({ sheet }: { sheet: SourceSheet }) {
                 <button type="button" onClick={() => savedSheetsStore.set((l) => [{ ...x, id: Date.now().toString(36), savedAt: Date.now(), sheet: { ...x.sheet, title: `${x.sheet.title} (עותק)` } }, ...l])} className="underline">
                   שכפול
                 </button>
-                <button type="button" onClick={() => confirm("למחוק את הדף השמור?") && savedSheetsStore.set((l) => l.filter((y) => y.id !== x.id))} className="text-muted underline">
+                <button type="button" onClick={async () => { if (await sure("למחוק את הדף השמור?")) savedSheetsStore.set((l) => l.filter((y) => y.id !== x.id)); }} className="text-muted underline">
                   מחיקה
                 </button>
               </span>

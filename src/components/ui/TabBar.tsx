@@ -1,5 +1,6 @@
 "use client";
 
+import ThumbArc from "@/components/kit/ThumbArc";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
@@ -20,9 +21,10 @@ export default function TabBar() {
   if (!SHOW.test(p)) return null;
   return (
     <nav aria-label="ניווט מהיר" className="tabbar no-print" data-tabbar>
-      {TABS.map((t) => (
-        <Link key={t.href} href={t.href} className={"main" in t ? "tab-main" : undefined} aria-current={t.on(p) ? "page" : undefined}><Icon name={t.icon} /><span>{t.label}</span></Link>
-      ))}
+      {TABS.map((t) => {
+        const a = <Link key={t.href} href={t.href} className={"main" in t ? "tab-main" : undefined} aria-current={t.on(p) ? "page" : undefined}><Icon name={t.icon} /><span>{t.label}</span></Link>;
+        return "main" in t ? <ThumbArc key={t.href}>{a}</ThumbArc> : a;
+      })}
     </nav>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { foldAway } from "@/lib/fold";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -104,7 +105,7 @@ export default function BookmarksHistory() {
             {shown.map((b) => (
               <li
                 key={b.key}
-                className="flex items-start justify-between gap-2 rounded-xl bg-surface-2 p-2.5"
+                className="hov flex items-start justify-between gap-2 rounded-xl bg-surface-2 p-2.5"
               >
                 <Link
                   href={studyHref(`${b.urlRef}.${b.segment}`)}
@@ -128,7 +129,7 @@ export default function BookmarksHistory() {
                     if (v !== null) setBookmarkNote(b.key, v);
                   }}
                   aria-label={`${b.note ? "עריכת הערה" : "הוספת הערה"} לסימנייה ${b.heRef} ${b.label}`}
-                  className="shrink-0 px-1 text-muted hover:text-ink"
+                  className="hov-a min-h-11 min-w-8 shrink-0 px-1 text-muted hover:text-ink"
                   data-bookmark-note-edit
                 >
                   <Icon name="note" />
@@ -139,19 +140,15 @@ export default function BookmarksHistory() {
                     if (v !== null) setBookmarkFolder(b.key, v);
                   }}
                   aria-label={`תיקייה לסימנייה ${b.heRef} ${b.label}`}
-                  className="shrink-0 px-1 text-muted hover:text-ink"
+                  className="hov-a min-h-11 min-w-8 shrink-0 px-1 text-muted hover:text-ink"
                   data-bookmark-folder-edit
                 >
                   <Icon name="folder" />
                 </button>
                 <button
-                  onClick={() =>
-                    bookmarksStore.set((all) =>
-                      all.filter((x) => x.key !== b.key),
-                    )
-                  }
+                  onClick={(e) => foldAway(e.currentTarget, () => bookmarksStore.set((all) => all.filter((x) => x.key !== b.key)), () => bookmarksStore.set((all) => (all.some((x) => x.key === b.key) ? all : [...all, b].sort((p, q) => q.at - p.at))), "הסימנייה נמחקה")}
                   aria-label={`מחיקת הסימנייה ${b.heRef} ${b.label}`}
-                  className="shrink-0 px-1 text-muted hover:text-ink"
+                  className="hov-a min-h-11 min-w-8 shrink-0 px-1 text-muted hover:text-ink"
                 >
                   ✕
                 </button>

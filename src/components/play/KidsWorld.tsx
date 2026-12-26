@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { sure } from "@/lib/sure";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ART } from "@/data/kid-art";
@@ -121,7 +122,7 @@ export default function KidsWorld({ stops }: { stops: Stop[] }) {
   // זמן שההורים קבעו: נספר רק כשהדף פתוח
   useEffect(() => { const i = setInterval(() => { if (document.hidden) return; const d = todayIso(); kidsStore.set((s) => ({ ...s, used: { d, m: s.used.d === d ? s.used.m + 1 : 1 } })); }, 60000); return () => clearInterval(i); }, []);
   const over = k.limit > 0 && k.used.d === todayIso() && k.used.m >= k.limit, tab = TABS.find((x) => x[0] === t)!;
-  if (over) return <section className="kw kw-over" data-kids-over><Pic a="moon" label="ירח" /><h2>די להיום</h2><p>היה נעים ללמוד יחד. נתראה מחר!</p><button type="button" className="kw-l" onClick={() => { if (confirm("הורים: להוסיף היום עוד עשר דקות?")) kidsStore.set((s) => ({ ...s, used: { ...s.used, m: Math.max(0, s.limit - 10) } })); }}>להורים: עוד עשר דקות</button></section>;
+  if (over) return <section className="kw kw-over" data-kids-over><Pic a="moon" label="ירח" /><h2>די להיום</h2><p>היה נעים ללמוד יחד. נתראה מחר!</p><button type="button" className="kw-l" onClick={async () => { if (await sure("הורים: להוסיף היום עוד עשר דקות?")) kidsStore.set((s) => ({ ...s, used: { ...s.used, m: Math.max(0, s.limit - 10) } })); }}>להורים: עוד עשר דקות</button></section>;
   return <div className="kw" data-kids-world={t} data-pre={pre || undefined}>
     <nav aria-label="מה עושים"><ul>{TABS.map(([id, a, he]) => <li key={id}><button type="button" aria-pressed={t === id} aria-label={he} onClick={() => { setT(id); setTip(false); say(he); history.replaceState(null, "", `?t=${id}`); document.getElementById("kw-m")?.scrollIntoView({ block: "nearest" }); }}><Pic a={a} />{!pre && <span>{he}</span>}</button></li>)}</ul></nav>
     <div className="kw-top"><button type="button" className="kw-b" aria-expanded={tip} onClick={() => { setTip(!tip); if (!tip) say(tab[3]); }}>מה עושים כאן?</button><button type="button" className="kw-l" aria-pressed={pre} onClick={() => setPre(!pre)}>תפריט של ציורים בלבד</button><button type="button" className="kw-l" aria-expanded={open} onClick={() => setOpen(!open)}>להורים</button></div>

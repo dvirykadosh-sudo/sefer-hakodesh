@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import { useRef, useState } from "react";
 import { offlineMetaStore, offlineSupported, saveManyOffline } from "@/lib/offline";
 import { studyHref } from "@/lib/refs";
@@ -15,7 +16,7 @@ export default function OfflineBookButton({ urlRefs = [], pages, bookHe }: { url
   if (!supported || !paths.length) return null;
 
   const start = async () => {
-    if (paths.length > 60 && !window.confirm(`להוריד ${paths.length} פרקים/דפים? זה ייקח כמה דקות ויתפוס מקום במכשיר.`)) return;
+    if (paths.length > 60 && !await sure(`להוריד ${paths.length} פרקים/דפים? זה ייקח כמה דקות ויתפוס מקום במכשיר.`)) return;
     // רכיב מצב הספר נטען רק בלחיצה; טוענים אותו עכשיו כדי שיהיה במטמון גם בלי רשת
     if (pages) void import("@/components/sifrei/BookMode").catch(() => undefined);
     abort.current = new AbortController();

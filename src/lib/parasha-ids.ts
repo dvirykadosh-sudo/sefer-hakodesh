@@ -1,0 +1,2 @@
+/** מזהי הפרשות, לפי סדר PARASHOT */
+export const PARASHA_IDS = "bereshit noach lech-lecha vayera chayei-sara toldot vayetze vayishlach vayeshev miketz vayigash vayechi shemot vaera bo beshalach yitro mishpatim terumah tetzaveh ki-tisa vayakhel pekudei vayikra tzav shemini tazria metzora acharei-mot kedoshim emor behar bechukotai bamidbar naso behaalotcha shelach korach chukat balak pinchas matot masei devarim vaetchanan ekev reeh shoftim ki-tetze ki-tavo nitzavim vayelech haazinu vezot-haberacha".split(" ");

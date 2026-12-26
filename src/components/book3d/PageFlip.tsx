@@ -73,6 +73,7 @@ export default function PageFlip({
           const s = end === 1 ? from + 1 : from;
           shown.current = s;
           setLeaf(null);
+          root.current?.style.removeProperty("--ty");
           onSpread(s);
         }
       };
@@ -133,6 +134,8 @@ export default function PageFlip({
         return;
       }
       d.on = true;
+      const rb = root.current.getBoundingClientRect();
+      root.current.style.setProperty("--ty", String(((d.y - rb.top) / rb.height - 0.5) * 2 * (d.dir === 1 ? 1 : -1)));
       d.from = Math.min(shown.current, to);
       paint(d.dir === 1 ? 0 : 1, d.from === -1);
       setLeaf(d.from);

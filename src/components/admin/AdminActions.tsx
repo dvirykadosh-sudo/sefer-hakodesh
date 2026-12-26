@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import Icon from "@/components/ui/Icon";
 import { useState } from "react";
 
@@ -33,7 +34,7 @@ export function DeleteDisputeButton({ id, topic }: { id: string; topic: string }
   return (
     <button
       onClick={async () => {
-        if (!confirm(`להסתיר את המחלוקת "${topic}" מהאתר? אפשר לשחזר אותה מלוח העורך.`)) return;
+        if (!await sure(`להסתיר את המחלוקת "${topic}" מהאתר? אפשר לשחזר אותה מלוח העורך.`)) return;
         await fetch(`/api/admin/disputes?id=${encodeURIComponent(id)}`, { method: "DELETE" });
         window.location.reload();
       }}
@@ -61,7 +62,7 @@ export function RestoreDisputeButtons({ id, topic }: { id: string; topic: string
       </button>
       <button
         onClick={async () => {
-          if (!confirm(`למחוק את "${topic}" סופית? לא ניתן לבטל.`)) return;
+          if (!await sure(`למחוק את "${topic}" סופית? לא ניתן לבטל.`)) return;
           await fetch(`/api/admin/disputes?id=${encodeURIComponent(id)}&hard=1`, { method: "DELETE" });
           window.location.reload();
         }}
@@ -212,7 +213,7 @@ export function ImportDisputes() {
           <button type="button" disabled={busy} onClick={() => send(true)} className="press rounded-lg border border-line px-3 py-1 disabled:opacity-50">
             בדיקה בלבד
           </button>
-          <button type="button" disabled={busy} onClick={() => confirm(`לייבא ${file.length} מחלוקות?`) && send(false)} className="press rounded-lg bg-accent px-3 py-1 font-semibold text-bg disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={async () => { if (await sure(`לייבא ${file.length} מחלוקות?`)) send(false); }} className="press rounded-lg bg-accent px-3 py-1 font-semibold text-bg disabled:opacity-50">
             ייבוא
           </button>
         </span>

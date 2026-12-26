@@ -1,5 +1,6 @@
 "use client";
 
+import CityPick from "@/components/kit/CityPick";
 import { useEffect, useMemo, useState } from "react";
 import { cityPref as prefs } from "@/lib/city-pref";
 import { hebrewDateParts } from "@/lib/lashon";
@@ -43,6 +44,7 @@ export default function ShabbatTimes() {
             ))}
           </select>
         </label>
+        <CityPick />
         <label className="text-sm">
           <span className="block text-muted">הדלקת נרות — דקות לפני השקיעה</span>
           <select value={offset} onChange={(e) => prefs.set({ city: city.id, offset: Number(e.target.value) })} className="mt-1 rounded-xl border border-line bg-bg px-3 py-2 outline-none focus:border-accent">

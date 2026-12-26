@@ -1,3 +1,4 @@
+import { ART } from "@/data/kid-art";
 import type { Metadata, Viewport } from "next";
 import JsonLd from "@/components/ui/JsonLd";
 import { ogImage, SPLASH } from "@/lib/og";
@@ -12,6 +13,8 @@ import "./holiday.css";
 import "./world.css";
 import "./study2.css";
 import "./library2.css";
+import "./hold.css";
+import "./kit.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";
@@ -20,6 +23,9 @@ import PwaRegister from "@/components/pwa/PwaRegister";
 import { WebVitalsRecorder } from "@/components/pwa/WebVitals";
 import SuggestionFlusher from "@/components/pwa/SuggestionFlusher";
 import KeyboardHelp from "@/components/KeyboardHelp";
+import KitFx from "@/components/kit/KitFx";
+import SideMenu from "@/components/kit/SideMenu";
+import SureHost from "@/components/kit/SureHost";
 import Toaster from "@/components/ui/Toaster";
 import SiteFooter from "@/components/ui/SiteFooter";
 import ShortcutsHelp from "@/components/ui/ShortcutsHelp";
@@ -75,12 +81,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SiteHeader />
         <div id="content">{children}</div>
-        <SiteFooter />
+        <SiteFooter art={{ book: ART.book, menorah: ART.menorah, scales: ART.scales, house: ART.house }} />
         <TabBar />
         <ReminderWatcher />
         <SuggestionWatcher />
         <KeyboardHelp />
         <Toaster />
+        <SureHost />
+        <KitFx />
+        <SideMenu />
         <GlobalPrefs />
         <SiteFx />
         <FocusBar />

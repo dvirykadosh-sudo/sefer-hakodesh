@@ -1,5 +1,6 @@
 "use client";
 
+import { sure } from "@/lib/sure";
 import { useState } from "react";
 
 /** עריכה גורפת: בחירת כמה מחלוקות ופעולה אחת על כולן */
@@ -11,7 +12,7 @@ export default function BulkDisputes({ items }: { items: { id: string; topic: st
   const [busy, setBusy] = useState(false);
   const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n; });
   const run = async () => {
-    if (action === "hide" && !confirm(`להסתיר ${picked.size} מחלוקות מהאתר? אפשר לשחזר אותן מכאן.`)) return;
+    if (action === "hide" && !await sure(`להסתיר ${picked.size} מחלוקות מהאתר? אפשר לשחזר אותן מכאן.`)) return;
     if (action === "publish" && !value) return setMsg("חסר תאריך");
     setBusy(true);
     let ok = 0;

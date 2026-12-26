@@ -144,7 +144,7 @@ await check("ספרי הקודש: מצב ספר ודפדוף", async (p) => {
   await p.locator("[data-open-book]").click();
   await p.locator(".pf").waitFor();
   await p.keyboard.press("ArrowLeft");
-  await p.locator(".bk-foot").filter({ hasText: /עמוד \d/ }).waitFor();
+  await p.locator(".bk-foot").filter({ hasText: /עמוד [א-ת\d]/ }).waitFor();
 });
 await check("ספרי הקודש: סימון והערה נשמרים", async (p) => {
   await p.goto(`${BASE}/sifrei/ex/yitro`);

@@ -1,5 +1,6 @@
 "use client";
 
+import HebDate from "@/components/kit/HebDate";
 import Link from "next/link";
 import { useState } from "react";
 import DATA from "@/data/remembrance.json";
@@ -27,7 +28,7 @@ export default function Remembrance({ today }: { today: string }) {
         <fieldset className="flex flex-wrap gap-6"><legend className="sr-only">זכר או נקבה</legend><label className={radio}><input type="radio" name="sex" checked={!w} onChange={() => setW(false)} /> לאיש</label><label className={radio}><input type="radio" name="sex" checked={w} onChange={() => setW(true)} /> לאישה</label></fieldset>
         <label className="block text-lg">{heal ? "שם החולה ושם האם" : "שם הנפטר ושם ההורה"}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="off" className={F} data-name /></label>
         <label className="block text-lg">שם מי שנותן צדקה<input value={giver} onChange={(e) => setGiver(e.target.value)} maxLength={40} autoComplete="off" className={F} /></label>
-        {!heal && <><label className="block text-lg">תאריך הפטירה הלועזי<input type="date" value={died} max={today} onChange={(e) => setDied(e.target.value)} className={F} data-died /></label><label className={radio}><input type="checkbox" className="h-5 w-5" checked={eve} onChange={(e) => setEve(e.target.checked)} /> הפטירה הייתה אחרי השקיעה</label></>}
+        {!heal && <><label className="block text-lg">תאריך הפטירה הלועזי<input type="date" value={died} max={today} onChange={(e) => setDied(e.target.value)} className={F} data-died /></label><HebDate value={died} max={today} onChange={setDied} /><label className={radio}><input type="checkbox" className="h-5 w-5" checked={eve} onChange={(e) => setEve(e.target.checked)} /> הפטירה הייתה אחרי השקיעה</label></>}
       </form>
       {!heal && y && <section className="mt-8" aria-labelledby="r-y" data-yahrzeit><h2 id="r-y" className={H}>ימי הזיכרון הבאים</h2><ul className="mt-2 text-lg">{y.days.map((d) => <li key={d} className="border-b border-line py-2"><b>{hebrewDate(parseIso(d)!)}</b>, {day(d)}</li>)}</ul><p className="mt-2 text-muted">היום מתחיל בערב שלפני התאריך.{y.ask && " בתאריך הזה, באדר או בל׳ בחודש, המנהגים שונים. שאלו רב."}</p></section>}
       {heal ? <>

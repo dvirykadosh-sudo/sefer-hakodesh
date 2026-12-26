@@ -108,6 +108,7 @@ export default async function BookPage({ params }: Props) {
             {CORPUS_LABELS[book.corpus]} · {book.group}
           </p>
           <h1 className="font-serif text-5xl font-bold sm:text-7xl">{book.he}</h1>
+          <Link href={`/hold/${bookUrlTitle(book)}`} className="btn btn-3 no-print -ms-2" data-hold>להחזיק את הספר ביד</Link>
           <p className="mt-2 text-lg text-muted">
             {bookFact(book)}
             {disputes.length > 0 && ` · ${countOf(disputes.length, "מחלוקות ממופות")}`}

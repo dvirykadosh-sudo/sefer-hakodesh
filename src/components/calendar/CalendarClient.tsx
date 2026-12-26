@@ -1,5 +1,6 @@
 "use client";
 
+import TearDay from "./TearDay";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -133,13 +134,13 @@ export default function CalendarClient() {
                       type="button"
                       onClick={() => setSel(d)}
                       aria-pressed={!!isSel}
-                      aria-label={`${p ? toHebrewNumeral(p.day) + " " : ""}${d.getDate()} — ${p?.text ?? ""}${h ? ` — ${h.holiday.he}` : ""}${isToday ? " (היום)" : ""}`}
+                      aria-label={`${p ? toHebrewNumeral(p.day) + " " : ""}${d.getDate()} ${h ? `${h.holiday.he} ` : ""}— ${p?.text ?? ""}${isToday ? " (היום)" : ""}`}
                       data-day={d.getDate()}
                       data-holiday-day={h?.holiday.id}
                       className={`flex h-16 w-full flex-col items-center justify-center rounded-xl border text-sm transition sm:h-24 ${isSel ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent"} ${isToday ? "ring-2 ring-gold" : ""} ${j === 6 ? "font-semibold text-gold" : ""}`}
                     >
                       <span className="font-serif text-lg sm:text-2xl">{p ? toHebrewNumeral(p.day) : ""}</span>{" "}
-                      <span className="text-[11px] text-muted">{d.getDate()}</span>
+                      <span className="text-[11px] text-muted">{d.getDate()}</span>{" "}
                       {h && (
                         <span className="max-w-full text-xs text-gold" aria-hidden>
                           <span className="sm:hidden"><Icon name={HOLIDAY_ICONS[h.holiday.id] ?? "calendar"} /></span>
@@ -157,6 +158,7 @@ export default function CalendarClient() {
 
       {sel && (
         <section className="mt-6 rounded-2xl border border-line bg-surface p-5" aria-live="polite" data-calendar-day>
+          {selParts && <TearDay he={toHebrewNumeral(selParts.day)} month={selParts.monthHe} civil={new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long" }).format(sel)} onMove={(n) => { const d = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() + n), o = (d.getFullYear() - today.getFullYear()) * 12 + d.getMonth() - today.getMonth(); if (Math.abs(o) > 12) return; setSel(d); setOff(o); }} />}
           <h2 className="font-serif text-2xl font-bold">
             {selParts?.text}
             <span className="block text-sm font-normal text-muted">{new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(sel)}</span>

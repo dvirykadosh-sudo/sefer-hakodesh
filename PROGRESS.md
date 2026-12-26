@@ -513,3 +513,9 @@
 - [x] `/daf-yomi`, `MeasureArt.tsx` (11 שרטוטים; הציטוטים ב-`data/measures.json` נחתכו מהדף)
 - [x] ספרייה: `/library/room|time|sizes`, `/mishnah/seder/[s]`, `book-when.ts` (זמן, מקום, זמן קריאה משוער, ספרים קרובים), `shelves.ts` (`sefer:shelves`), `BookFlip`, `Peek`, `library2.css`
 - חסר: 174 (תרשימי רש״י המקוריים: דורש העתקה מן הדפוס)
+
+### 13ח: ספרים ביד, תפריטים ורכיבי עיצוב (26.12.2026)
+- [x] `/hold` ו-`/hold/[name]`: `HandBook` (סיבוב, סוגר, ex libris, שער), `TorahCase`, `MegillahRoll` (`hold.css`)
+- [x] `components/kit/*` ו-`kit.css`: `SureHost` עם `lib/sure.ts` (במקום `confirm`), `HebDate`, `ParashaPick`, `CityPick`, `Ring`, `CopyBox`, `ShareAll` (ב-`TopHead`), `Skeleton`, `Terms`, `Verified`, `SideMenu` (מ-1680 פיקסלים), `ThumbArc`, `VoiceSearch`, `KitFx` (התנהגויות לכל האתר)
+- [x] `foldAway` (`lib/fold.ts`): מחיקה עם ביטול. `toast(text, icon, undo)`. לוח: `TearDay`. סידור: `PrayerSky`. לימוד: `TorahInitial`
+- לא נבדק: חיפוש בדיבור והטיית טלפון במכשיר אמיתי. חסר: 198, 369, 71, 55, 195

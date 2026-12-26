@@ -535,7 +535,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   const bookmarkSegment = () => {
     if (!currentSeg) return;
     const added = toggleBookmark({ urlRef: text.urlRef, segment, heRef, label: currentSeg.label, excerpt: stripHtml(currentSeg.html).slice(0, 90) });
-    toast(added ? `נוספה סימנייה: ${heRef}, ${currentSeg.label}` : "הסימנייה הוסרה", added ? "🔖" : "🗑️");
+    toast(added ? `נוספה סימנייה: ${heRef}, ${currentSeg.label}` : "הסימנייה הוסרה", added ? "🔖" : "🗑️", () => toggleBookmark({ urlRef: text.urlRef, segment, heRef, label: currentSeg.label, excerpt: stripHtml(currentSeg.html).slice(0, 90) }));
   };
   const starred = starredStore.use();
   const isStarred = !!starred[starKey(text.urlRef, segment)];
@@ -920,7 +920,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   const reader = (
     <div ref={rootRef} style={{ ...readerStyle, ...modeStyle(settings) }} className={readerClass}>
       {!settings.simple && view !== "daf" && (
-        <ChapterOpen book={book} chapter={chapterNum} title={heRef} sub={[parasha && `פרשת ${parasha.he}`, countOf(text.segments.length, "קטעים"), `כ-${minutes} דקות קריאה`].filter(Boolean).join(" · ")} />
+        <ChapterOpen book={book} chapter={chapterNum} title={heRef} sub={[parasha && `פרשת ${parasha.he}`, `כ-${minutes} דקות קריאה`].filter(Boolean).join(" · ")} n={text.segments.length} />
       )}
       {brief && !settings.simple && !settings.hideBrief && view !== "daf" && <ChapterBrief b={brief} />}
       {warningBox}

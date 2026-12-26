@@ -1,5 +1,8 @@
 "use client";
 
+import Ring from "@/components/kit/Ring";
+import ParashaPick from "@/components/kit/ParashaPick";
+import { sure } from "@/lib/sure";
 import BookCover from "@/components/ui/BookCover";
 import { findBook } from "@/lib/catalog";
 import Icon from "@/components/ui/Icon";
@@ -153,16 +156,7 @@ export default function PlansClient() {
             <p className="text-3xl text-accent"><Icon name="scroll" /></p>
             <h3 className="mt-2 font-serif text-xl font-bold">חומש עם רש״י — לפי הפרשה</h3>
             <p className="mt-1 flex-1 text-sm text-muted">פרקי הפרשה, פרק ביום — מתאים גם ל״שניים מקרא ואחד תרגום״ (אונקלוס מופיע בחלונית המפרשים).</p>
-            <label htmlFor="plan-parasha" className="mt-2 text-xs font-semibold text-muted">
-              פרשה
-            </label>
-            <select id="plan-parasha" value={parasha} onChange={(e) => setParasha(+e.target.value)} className="mt-1 rounded-xl border border-line bg-bg px-2 py-1.5 text-sm">
-              {PARASHOT.map((p, i) => (
-                <option key={p.he} value={i}>
-                  {p.he}
-                </option>
-              ))}
-            </select>
+            <div className="mt-3"><ParashaPick n={parasha + 1} onPick={(n) => setParasha(n - 1)} /></div>
             <button
               onClick={(e) => start({ title: `פרשת ${PARASHOT[parasha].he} עם רש״י`, emoji: "📜", books: [], perDay: 1, units: parashaUnits(PARASHOT[parasha]) }, e)}
               className="press mt-3 rounded-lg bg-accent py-2 text-sm font-bold text-bg shadow"
@@ -313,14 +307,12 @@ function PlanCard({ plan, stats }: { plan: Plan; stats: StudyStats }) {
               </button>
             </>
           )}
-          <button onClick={() => confirm(`למחוק את התוכנית "${plan.title}"?`) && deletePlan(plan.id)} className="text-muted hover:text-[var(--c-bavli)]">
+          <button onClick={async () => { if (await sure(`למחוק את התוכנית "${plan.title}"?`)) deletePlan(plan.id); }} className="text-muted hover:text-[var(--c-bavli)]">
             מחיקה
           </button>
         </div>
       </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full bg-surface-2">
-        <div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${pr.percent}%` }} />
-      </div>
+      <div className="mt-4"><Ring v={pr.percent / 100} label={`התקדמות: ${plan.title}`} /></div>
       {pr.complete ? (
         <Link href={`/siyum?title=${encodeURIComponent(plan.title)}&detail=${encodeURIComponent(`${pr.total} יחידות לימוד`)}`} className="press mt-4 inline-block rounded-lg bg-accent px-5 py-2 font-bold text-bg shadow">
           לתעודת הסיום

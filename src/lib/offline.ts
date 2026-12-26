@@ -201,6 +201,7 @@ export async function offlineMaintenance(): Promise<void> {
   for (const p of stalePaths(meta, saved, prefs.cleanDays)) await removePageTracked(p);
   if (!navigator.onLine) return;
   await syncDafInBackground(prefs.autoDaf);
+  await import("./packs-client").then((m) => m.updatePacks()).catch(() => undefined);
   if (prefs.autoRefresh) for (const p of refreshPaths(meta, saved).slice(0, 5)) await savePageTracked(p).catch(() => undefined);
   if (prefs.autoDaf) {
     try {

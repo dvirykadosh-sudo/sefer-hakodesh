@@ -34,6 +34,8 @@
    |---|---|---|
    | `DATABASE_URL` | כתובת ה-PostgreSQL מצעד 1 | כן |
    | `ADMIN_PASSWORD` | סיסמה ארוכה לעורך (`/admin`) | כן, אחרת העריכה חסומה |
+   | `ADMIN_TOTP_SECRET` | מפתח לאימות דו־שלבי. `npm run totp` יוצר מפתח ומדפיס אותו במסך שלכם בלבד | מומלץ |
+   | `AUDIT_KEY` | מחרוזת ארוכה ואקראית לחתימת יומן הפעולות | לא |
    | `NEXT_PUBLIC_SITE_URL` | `https://your-domain.org` | מומלץ (מפת אתר ושיתוף); בלעדיו נעשה שימוש בכתובת של Vercel |
 
    **אין** צורך ב-`NODE_USE_ENV_PROXY` ב-Vercel — הוא נחוץ רק מאחורי פרוקסי.

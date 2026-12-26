@@ -551,3 +551,11 @@
 - [x] `/hapax` (`content/learn/hapax.json`, נחתך מאבן עזרא, רד״ק ורשב״ם), `/baal-kore` (`lib/reader-notes.ts`), `/haftarot`, `/parallels/verses`
 - [x] `/verse-index` (`lib/verse-uses.ts`, חי מ-Sefaria), `/torah-measures` (`data/verse-measures.ts`), `/tehillim/parts` (`data/psalm-parts.ts`, מספר הפסוקים נבדק), `data/masora-signs.ts` (49 סימנים שערכם נבדק)
 - הביאור הקצר ב-`/hapax` וכותרות המזמורים נכתבו כאן ולא נבדקו בידי תלמיד חכם
+
+### 13יד: בתוך הגמרא, ובלי רשת (27.12.2026)
+- [x] `/sugyot` (53 מהלכים, `data/sugyot.json`; מילות המפתח נבדקו מול הדף), `/aggadot` (108, `data/aggadot.json`, נבדקו מול הדף)
+- [x] `/disputes/hillel` (214 משניות מהמשנה השמורה), `/disputes/abaye-rava`, `/bracha/order`, `/bracha/game` (`data/brachot.ts`, 203 מאכלים)
+- [x] `/packs`: תנ״ך ומשנה במכשיר (`lib/packs.ts`, `lib/packs-client.ts`), עם בדיקת SHA-256 ועדכון של מה שהשתנה
+- [x] אימות דו־שלבי לעורך (`lib/totp.ts`, `ADMIN_TOTP_SECRET`), יומן בשרשרת חתימות (`lib/audit-chain.ts`; שדות `seq`, `hash` חדשים, `prisma db push`)
+- [x] `npm run test:speed`, `looks`, `db:restore-test`, `verify:quotes`; `.github/workflows/scheduled.yml` יתחיל לרוץ רק אחרי העלאה
+- הברכות והמהלכים נכתבו כאן ולא נבדקו בידי רב

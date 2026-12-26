@@ -30,3 +30,4 @@ dist-app/
 /art/scenes/*.png
 /art/items/*.jpg
 /art/foods/*.jpg
+/looks

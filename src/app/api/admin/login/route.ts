@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminMode, checkPassword, setAdminCookie } from "@/lib/admin-auth";
+import { checkTotp } from "@/lib/totp";
 import { logAction } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { clientIp } from "@/lib/client-ip";
@@ -30,11 +31,12 @@ export async function POST(req: Request) {
     // בלי מסד נתונים נשארת ההגבלה שבזיכרון
     console.error("[login] lock check failed", e);
   }
-  const body = await readJson<{ password?: unknown }>(req, 2000);
+  const body = await readJson<{ password?: unknown; code?: unknown }>(req, 2000);
   if (typeof body?.password !== "string") return badRequest();
-  if (!checkPassword(body.password)) {
-    await logAction("login-failed", "ניסיון כניסה עם סיסמה שגויה", who);
-    return NextResponse.json({ error: "סיסמה שגויה" }, { status: 401 });
+  // אותה תשובה לסיסמה שגויה ולקוד שגוי, כדי שלא ידעו מה מהם היה נכון
+  if (!checkPassword(body.password) || !checkTotp(typeof body.code === "string" ? body.code.trim() : "")) {
+    await logAction("login-failed", "ניסיון כניסה שנדחה", who);
+    return NextResponse.json({ error: "הפרטים אינם נכונים" }, { status: 401 });
   }
   await setAdminCookie();
   return NextResponse.json({ ok: true });

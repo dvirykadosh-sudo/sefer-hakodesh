@@ -48,6 +48,8 @@ jobs:
           npm run check:links -- http://localhost:3100
       - name: בדיקות אבטחה (קלט שבור, הרשאות, הגבלת קצב)
         run: BASE_URL=http://localhost:3100 npm run test:security
+      - name: מהירות ומשקל הדפים
+        run: BASE_URL=http://localhost:3100 npm run test:speed
       - name: בדיקת נגישות (axe) לדפים ולחלונות
         run: |
           npm i --no-save playwright axe-core

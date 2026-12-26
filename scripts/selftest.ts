@@ -1,3 +1,6 @@
+import { base32, checkTotp, codeAt } from "../src/lib/totp";
+import { rowHash, verifyRows, type Row as AuditRow } from "../src/lib/audit-chain";
+import { SUGYOT } from "../src/lib/sugyot";
 import { shabbatPhase, skyPhase, untilText, weekShare } from "../src/lib/today";
 import type { DayTimes, ShabbatTimes } from "../src/lib/zmanim";
 import { mergeCommentary } from "../src/lib/commentary-merge";
@@ -396,7 +399,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13יג");
+eq("changelog newest first", CHANGELOG[0].version, "13יד");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
@@ -1001,6 +1004,18 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   const bk = questionBank(), flat = Object.entries(bk).flatMap(([b, l]) => l.map((x) => ({ b, ...x })));
   eq("סבב 2: מאגר של אלף שאלות לפחות", flat.length >= 1000, true);
   eq("סבב 2: כל תשובה מופיעה בפסוק", flat.filter((x) => x.a !== "ה׳" && !characters(x.b).some((c) => c.name === x.a && c.ch[x.c - 1] > 0)).map((x) => `${x.b} ${x.c}:${x.v} ${x.a}`).slice(0, 5), []);
+}
+
+{
+  // RFC 6238, נספח ב
+  const key = base32("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
+  eq("קוד חד־פעמי לפי התקן", [codeAt(key, 1), codeAt(key, Math.floor(1111111109 / 30)), codeAt(key, Math.floor(20000000000 / 30))], ["287082", "081804", "353130"]);
+  process.env.ADMIN_TOTP_SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  eq("קוד נכון מתקבל פעם אחת בלבד", [checkTotp("287082", 59_000), checkTotp("287082", 59_000), checkTotp("000000", 59_000), checkTotp("", 59_000)], [true, false, false, false]);
+  delete process.env.ADMIN_TOTP_SECRET;
+  const k = Buffer.alloc(32, 7), rows = [1, 2, 3].reduce<AuditRow[]>((l, seq) => { const r = { seq, at: new Date(seq * 1000), action: "x", targetId: null, summary: `פעולה ${seq}` }; return [...l, { ...r, hash: rowHash(l[l.length - 1]?.hash ?? "", r, k) }]; }, []);
+  eq("יומן שלם, יומן ששונה ויומן שנמחקה ממנו שורה", [verifyRows(rows, k).ok, verifyRows(rows.map((r) => (r.seq === 2 ? { ...r, summary: "אחר" } : r)), k).bad, verifyRows([rows[0], rows[2]], k).bad], [true, 2, 2]);
+  eq("סוגיות: לכל מהלך יש מסקנה ומקום בדף", SUGYOT.filter((x) => !x.n || x.s[x.s.length - 1][0] !== "ס" || !parseUrlRef(x.r)?.book).map((x) => x.r), []);
 }
 
 if (fail) {

@@ -2,6 +2,8 @@ import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { totpOn } from "@/lib/totp";
+import { checkChain } from "@/lib/audit";
 import { adminMode, isAdmin } from "@/lib/admin-auth";
 import { getAllDisputesAdmin } from "@/lib/disputes-server";
 import { studyHref } from "@/lib/refs";
@@ -19,7 +21,7 @@ export default async function AdminPage() {
   if (!(await isAdmin())) {
     return (
       <main className="px-4 py-16">
-        <AdminLogin disabled={mode === "disabled"} />
+        <AdminLogin disabled={mode === "disabled"} code2={totpOn()} />
       </main>
     );
   }
@@ -28,8 +30,9 @@ export default async function AdminPage() {
     prisma.suggestion.findMany({ where: { status: { not: "PENDING" } }, orderBy: { reviewedAt: "desc" }, take: 8 }),
     getAllDisputesAdmin(),
     prisma.report.findMany({ where: { status: "OPEN" }, orderBy: { createdAt: "asc" } }),
-    prisma.auditLog.findMany({ orderBy: { at: "desc" }, take: 30 }),
+    prisma.auditLog.findMany({ orderBy: { at: "desc" }, take: 30, select: { id: true, at: true, summary: true } }),
   ]);
+  const chain = await checkChain();
   const disputes = allDisputes.filter((d) => !d.hidden);
   const hiddenOnes = allDisputes.filter((d) => d.hidden);
   const fmt = new Intl.DateTimeFormat("he-IL", { dateStyle: "medium", timeStyle: "short" });
@@ -187,6 +190,7 @@ export default async function AdminPage() {
 
       <section data-audit-log>
         <h2 className="mb-3 font-serif text-2xl font-bold">יומן פעולות</h2>
+        {chain && <p role="status" className={`mb-3 text-sm ${chain.ok ? "text-muted" : "font-bold"}`}>{chain.ok ? `כל ${chain.n} הרישומים החתומים שלמים.` : `רישום ${chain.bad} שונה או נמחק אחרי שנכתב. כדאי לבדוק מי ניגש למסד.`}</p>}
         {audit.length === 0 ? (
           <p className="text-sm text-muted">עדיין אין פעולות ביומן.</p>
         ) : (

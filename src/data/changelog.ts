@@ -8,6 +8,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13יד",
+    title: "בתוך הגמרא, ובלי רשת",
+    items: [
+      { text: "סוגיות יסוד: השאלה בשורה אחת, ואחריה כל צעד במהלך, עם מערך לשיעור", href: "/sugyot" },
+      { text: "משלים, מעשים ומאמרים מהתלמוד, לפי נושא", href: "/aggadot" },
+      { text: "כל המשניות שבהן נחלקו בית שמאי ובית הלל", href: "/disputes/hillel" },
+      { text: "אביי ורבא: שש המחלוקות שבהן נפסק כאביי", href: "/disputes/abaye-rava" },
+      { text: "מאתיים מאכלים וברכותיהם, סדר הקדימה בצלחת ומשחק", href: "/bracha/order" },
+      { text: "התנ״ך והמשנה במכשיר: קריאה וחיפוש בלי אינטרנט", href: "/packs" },
+    ],
+  },
+  {
     version: "13יג",
     title: "התנ״ך מבפנים",
     items: [

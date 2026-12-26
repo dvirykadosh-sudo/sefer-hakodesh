@@ -1,0 +1,13 @@
+.sg-flow { position: relative; display: grid; gap: 1.5rem; padding-inline-start: 1.75rem; }
+.sg-flow::before { content: ""; position: absolute; inset-block: .9rem; inset-inline-start: .4rem; width: 2px; background: var(--line); }
+.sg-flow li { position: relative; outline-offset: .5rem; }
+.sg-flow li::before { content: ""; position: absolute; inset-inline-start: -1.75rem; top: .45rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+.sg-flow li[data-k="ק"]::before { border-radius: 2px; rotate: 45deg; border-color: var(--gold); }
+.sg-flow li[data-k="ת"]::before, .sg-flow li[data-k="ס"]::before { background: var(--accent); }
+.sg-flow li[data-k="ד"]::before { border-radius: 2px; }
+.sg-flow p { font-size: 1.25rem; line-height: 1.75; max-width: 42rem; }
+.sg-flow li[data-k="ס"] p { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; }
+.sg-l { display: block; color: var(--muted); }
+.sg-flow li[data-k="ק"] .sg-l { color: var(--gold); font-weight: 600; }
+@media (min-width: 640px) { .sg-flow li[data-k="ק"], .sg-flow li[data-k="ת"], .sg-flow li[data-k="ר"] { margin-inline-start: 2.5rem; } .sg-flow li[data-k="ק"]::after, .sg-flow li[data-k="ת"]::after, .sg-flow li[data-k="ר"]::after { content: ""; position: absolute; inset-inline-start: -3.35rem; width: 1.6rem; height: 2px; top: .85rem; background: var(--line); } }
+@media print { .sg-flow li[hidden] { display: block !important; } }

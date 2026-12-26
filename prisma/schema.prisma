@@ -156,6 +156,9 @@ model AuditLog {
   action   String
   targetId String?
   summary  String
+  /// מספר סידורי וחתימה שתלויה בשורה הקודמת: שינוי או מחיקה של שורה מתגלים בבדיקה
+  seq      Int?
+  hash     String?
 
   @@index([at])
 }

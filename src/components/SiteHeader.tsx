@@ -120,6 +120,18 @@ const MORE_PAGES = [
   { href: "/calendar/wall", label: "לוח שנה מצויר לתלייה", icon: "calendar" },
   { href: "/gabbai", label: "דף לגבאי", icon: "clipboard" },
   { href: "/dvar/write", label: "לכתוב דבר תורה", icon: "pencil" },
+  { href: "/numbers", label: "מספרים בתנ״ך", icon: "search" },
+  { href: "/places", label: "מקומות במקרא", icon: "pin" },
+  { href: "/names", label: "שמות שהתנ״ך מסביר", icon: "scroll" },
+  { href: "/parasha-numbers", label: "הפרשות במספרים", icon: "scroll" },
+  { href: "/who", label: "מי אני: משחק דמויות", icon: "person" },
+  { href: "/lashon-quiz", label: "חידון לשון יומי", icon: "book" },
+  { href: "/decks", label: "חפיסות קלפים", icon: "cards" },
+  { href: "/find", label: "מה ללמוד עכשיו", icon: "compass" },
+  { href: "/pace", label: "קצב לסיום ספר", icon: "clock" },
+  { href: "/flashcards", label: "כרטיסיות מכל טקסט", icon: "cards" },
+  { href: "/me/notes", label: "ההערות והציטוטים שלי", icon: "note" },
+  { href: "/status", label: "מצב האתר ודיווח תקלה", icon: "info" },
   { href: "/forms", label: "דפים למילוי ויומנים", icon: "pencil" },
   { href: "/moon", label: "הירח והמולד", icon: "moon" },
   { href: "/mishlei", label: "משלי לפי מידות", icon: "book" },
@@ -151,10 +163,10 @@ const MORE_PAGES = [
 const QUICK_PAGES = [...NAV, ...MORE_PAGES];
 const MENU_GROUPS: [string, string[]][] = [
   ["שבת, חג ותפילה", ["/week", "/shabbat", "/family/bless", "/family-days", "/calendar/wall", "/gabbai", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/tehillim/share", "/tefilot", "/moon", "/compass", "/remembrance", "/calendar", "/display", "/bar-mitzvah"]],
-  ["לילדים ולכיתה", ["/kids", "/play", "/choshen", "/learn", "/timer", "/teach", "/teach/class", "/teach/wait", "/alef-bet", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
-  ["לימוד יומי", ["/start", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
-  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
-  ["האתר ואני", ["/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/forms", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/about"]],
+  ["לילדים ולכיתה", ["/kids", "/play", "/who", "/decks", "/choshen", "/learn", "/timer", "/teach", "/teach/class", "/teach/wait", "/alef-bet", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
+  ["לימוד יומי", ["/start", "/find", "/lashon-quiz", "/pace", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
+  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/numbers", "/places", "/names", "/parasha-numbers", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
+  ["האתר ואני", ["/me/notes", "/flashcards", "/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/forms", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/status", "/about"]],
 ];
 
 /** הספרים שבראש תפריט ״כל האתר״ במחשב */

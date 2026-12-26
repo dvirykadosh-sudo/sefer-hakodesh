@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const text = clean(body.text, 1000);
   const disputeId = clean(body.disputeId, 40);
   if (text.length < 5) return badRequest("נא לתאר את הטעות במשפט או שניים");
-  const d = disputeId === "a11y" ? { topic: "נגישות" } : disputeId ? await prisma.dispute.findUnique({ where: { id: disputeId }, select: { topic: true } }) : null;
+  const d = disputeId === "a11y" ? { topic: "נגישות" } : disputeId === "bug" ? { topic: "תקלה באתר" } : disputeId ? await prisma.dispute.findUnique({ where: { id: disputeId }, select: { topic: true } }) : null;
   if (!d) return badRequest(disputeId ? "המחלוקת לא נמצאה" : "חסר יעד לדיווח");
   const r = await prisma.report.create({ data: { disputeId, topic: d.topic, text, contact: clean(body.contact, 120) || null }, select: { id: true } });
   return NextResponse.json({ ok: true, id: r.id });

@@ -117,8 +117,8 @@ export default async function AdminPage() {
             {reports.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
                 <div className="min-w-0">
-                  {r.disputeId === "a11y" ? (
-                    <span className="font-semibold"><Icon name="access" /> {r.topic}</span>
+                  {r.disputeId === "a11y" || r.disputeId === "bug" ? (
+                    <span className="font-semibold"><Icon name={r.disputeId === "bug" ? "warning" : "access"} /> {r.topic}</span>
                   ) : (
                     <Link href={`/admin/disputes/${r.disputeId}`} className="font-semibold hover:underline">
                       {r.topic}

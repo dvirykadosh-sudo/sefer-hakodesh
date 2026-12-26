@@ -92,6 +92,14 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
     }
   };
 
+  const [citing, setCiting] = useState(false);
+  const cite = async (kind: "torah" | "academic") => {
+    const t = stripHtml(segment.html).replace(/\s+/g, " ").replace(/[\s׃:]+$/, "").trim(), at = `${text.heRef}, ${segment.label}`;
+    const s = kind === "torah" ? `״${t}״ (${at})` : `"${t}". ${at}. מתוך: ספר הקודש, ${location.origin}${studyHref(`${text.urlRef}.${segment.n}`)} (נצפה ב־${new Intl.DateTimeFormat("he-IL").format(new Date())}).`;
+    try { await navigator.clipboard.writeText(s); say("הציטוט הועתק"); } catch { say("ההעתקה לא הצליחה"); }
+    setCiting(false);
+  };
+
   const sheet = sheetStore.use();
   const [placing, setPlacing] = useState(false);
   const [at, setAt] = useState(-1);
@@ -130,6 +138,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
       </span>
       {more && <span className="animate-pop flex flex-wrap items-center gap-1.5">
         <button className={btn} onClick={copyLink}>קישור</button>
+        {citing ? <><button className={btn} onClick={() => void cite("torah")}>ציטוט תורני</button><button className={btn} onClick={() => void cite("academic")}>ציטוט אקדמי</button></> : <button className={btn} onClick={() => setCiting(true)} data-cite>ציטוט עם מקור</button>}
         {!settings.simple && <button className={btn} onClick={share}>תמונה לשיתוף</button>}
         {!settings.simple && <button className={btn} onClick={() => setSending((v) => !v)} aria-expanded={sending} data-send-friend>שליחה לחבר</button>}
         {!settings.simple && <button className={btn} onClick={() => (sheet.items.length ? (setAt(sheet.items.length), setPlacing((v) => !v)) : toSheet())} aria-expanded={placing} data-to-sheet>לדף מקורות</button>}

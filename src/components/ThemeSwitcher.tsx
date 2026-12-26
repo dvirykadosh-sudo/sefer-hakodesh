@@ -14,7 +14,7 @@ export const THEMES: { id: Theme; label: string; short: string; icon: string }[]
 export const THEME_STORAGE_KEY = "sefer:theme";
 
 /** סקריפט שרץ לפני ציור הדף כדי למנוע הבהוב של ערכת נושא שגויה */
-export const themeInitScript = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="day"&&t!=="sepia"&&t!=="night"){t="night"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;
+export const themeInitScript = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="day"&&t!=="sepia"&&t!=="night"){t="night"}document.documentElement.setAttribute("data-theme",t);var r=JSON.parse(localStorage.getItem("sefer:reader")||"{}");if(r&&r.dataSaver)document.documentElement.classList.add("data-saver")}catch(e){}})();`;
 
 const THEME_EVENT = "sefer:theme-change";
 

@@ -3,6 +3,7 @@
 import { syncThemeColor } from "@/components/ThemeSwitcher";
 import { recordError } from "@/lib/error-log";
 import SwitchScan from "./SwitchScan";
+import BreakNudge from "./BreakNudge";
 import { useEffect, useState } from "react";
 import { settingsStore } from "@/lib/reader";
 import { applyTheme } from "@/components/ThemeSwitcher";
@@ -85,9 +86,12 @@ export default function GlobalPrefs() {
     html.classList.toggle("colorblind", !!s.colorblind);
     html.classList.toggle("big-targets", !!s.bigTargets);
     html.classList.toggle("minimal", !!s.minimal);
+    html.classList.toggle("fab-right", s.floatSide === "right" || !!s.lefty);
+    html.classList.toggle("lefty", !!s.lefty);
+    html.classList.toggle("data-saver", !!s.dataSaver);
     html.classList.toggle("short-home", !!s.shortHome);
     html.classList.toggle("parchment-tex", !!s.parchment);
-  }, [s.motion, s.warm, s.gilt, s.accent, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.shortHome, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
+  }, [s.motion, s.warm, s.gilt, s.accent, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.floatSide, s.lefty, s.dataSaver, s.shortHome, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
   const parchmentCards = disputeParchmentStore.use();
   useEffect(() => {
     document.documentElement.classList.toggle("dispute-parchment", parchmentCards);
@@ -134,6 +138,7 @@ export default function GlobalPrefs() {
   return (
     <>
       {s.ruler && <ReadingRuler />}
+      {!!s.breakMin && <BreakNudge minutes={s.breakMin} />}
       {!!s.switchScan && <SwitchScan seconds={s.switchScan} />}
     </>
   );

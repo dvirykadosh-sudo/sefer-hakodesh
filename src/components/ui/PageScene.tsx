@@ -24,7 +24,7 @@ export default function PageScene({ name, y = SCENE_Y[name] ?? "50%" }: { name: 
   return (
     <div className="page-scene no-print" aria-hidden data-scene={name}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/scenes/${name}.webp`} srcSet={`/scenes/${name}-s.webp 800w, /scenes/${name}.webp 1600w`} sizes="100vw" alt="" width={1600} height={900} style={{ objectPosition: `50% ${y}` }} />
+      <img src={`/scenes/${name}.webp`} srcSet={`/scenes/${name}-s.webp 800w, /scenes/${name}.webp 1600w`} sizes="100vw" alt="" width={1600} height={900} loading="lazy" style={{ objectPosition: `50% ${y}` }} />
     </div>
   );
 }

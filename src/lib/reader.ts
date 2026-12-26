@@ -159,6 +159,14 @@ export interface ReaderSettings {
   minimal?: boolean;
   /** מצב פשוט: פחות כפתורים במסך הלימוד */
   simple?: boolean;
+  /** כפתורים צפים בצד ימין (לברירת המחדל: שמאל) */
+  floatSide?: "left" | "right";
+  /** מראה הפוך לשמאליים: גם הכותרת, הסרגל התחתון וחלונית המפרשים */
+  lefty?: boolean;
+  /** הצעה להפסקה אחרי כך וכך דקות קריאה; 0 = כבוי */
+  breakMin?: number;
+  /** חיסכון בגלישה: בלי ציורי הנוף בראש הדפים */
+  dataSaver?: boolean;
   /** מרקם קלף עתיק ברקע (בערכת הקלף) */
   parchment?: boolean;
   dropCap?: boolean;

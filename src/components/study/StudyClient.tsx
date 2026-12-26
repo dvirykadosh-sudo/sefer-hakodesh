@@ -1008,13 +1008,13 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           style={{
             gridTemplateColumns: focusMode
               ? "0 minmax(0,1fr) 0"
-              : settings.depthSide === "start"
+              : (settings.lefty ? "start" : settings.depthSide) === "start"
                 ? `${depthW}px minmax(0,1fr) ${navOpen ? navW : "44px"}`
                 : `${navOpen ? navW : "44px"} minmax(0,1fr) ${depthW}px`,
           }}
-          data-depth-side={settings.depthSide ?? "end"}
+          data-depth-side={(settings.lefty ? "start" : settings.depthSide ?? "end")}
         >
-          <aside aria-label="ניווט בספרייה" inert={focusMode} className="no-print relative overflow-hidden border-e border-line bg-bg" style={{ order: settings.depthSide === "start" ? 3 : 1 }}>
+          <aside aria-label="ניווט בספרייה" inert={focusMode} className="no-print relative overflow-hidden border-e border-line bg-bg" style={{ order: (settings.lefty ? "start" : settings.depthSide) === "start" ? 3 : 1 }}>
             <button
               onClick={() => setNavOpen((o) => !o)}
               aria-label={navOpen ? "קיפול הניווט" : "פתיחת הניווט"}
@@ -1038,8 +1038,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
               {reader}
             </div>
           </main>
-          <aside aria-label="מפרשים ומחלוקות" inert={focusMode} className="no-print relative overflow-hidden border-s border-line bg-bg" style={{ order: settings.depthSide === "start" ? 1 : 3 }}>
-            <DepthResizer side={settings.depthSide ?? "end"} width={depthW} onWidth={setDepthW} />
+          <aside aria-label="מפרשים ומחלוקות" inert={focusMode} className="no-print relative overflow-hidden border-s border-line bg-bg" style={{ order: (settings.lefty ? "start" : settings.depthSide) === "start" ? 1 : 3 }}>
+            <DepthResizer side={(settings.lefty ? "start" : settings.depthSide ?? "end")} width={depthW} onWidth={setDepthW} />
             {depth}
           </aside>
         </div>

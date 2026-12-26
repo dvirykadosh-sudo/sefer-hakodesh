@@ -8,6 +8,16 @@ import { studyHref } from "@/lib/refs";
 import { addDays, gregDate, hebrewDate, inRange, parseIso, todayIso } from "@/lib/halacha-days";
 import { readableHalachaRef } from "@/lib/ref-text";
 import { within } from "@/lib/within";
+import { seifText, siman } from "@/lib/shulchan-local";
+import { hebNumeral } from "@/lib/story-labels";
+
+/** הסעיפים של היום שיש בהם הגהת רמ״א, מהנוסח השמור */
+function glosses(url?: string | null) {
+  const m = /^Shulchan_Arukh,_Orach_Chayim\.(\d+)\.(\d+)(?:-(?:(\d+)\.)?(\d+))?$/.exec(decodeURIComponent(url ?? "")); if (!m) return null;
+  const [a, b] = [+m[1], +m[2]], c = m[3] ? +m[3] : a, d = m[4] ? +m[4] : b, out: { n: number; f: number; x: NonNullable<ReturnType<typeof seifText>> }[] = [];
+  for (let n = a; n <= c && n - a < 4; n++) for (const x of siman(n)?.seifim ?? []) if ((n > a || x.n >= b) && (n < c || x.n <= d) && x.bits.some((q) => q.rema)) out.push({ n, f: x.n, x });
+  return out;
+}
 
 type Props = { searchParams: Promise<{ date?: string }> };
 export const dynamic = "force-dynamic";
@@ -47,6 +57,7 @@ export default async function HalachaPage({ searchParams }: Props) {
   } catch {
     failed = true;
   }
+  const rema = glosses(item?.url);
   const prev = addDays(iso, -1);
   const next = addDays(iso, 1);
   return (
@@ -84,6 +95,9 @@ export default async function HalachaPage({ searchParams }: Props) {
           </div>
           <HalachaFloat title={readableHalachaRef(item.displayHe)} html={segments.map((s) => s.html)} href={`/halacha?date=${iso}`} />
           <DayTools prev={prev} next={next} textSelector="[data-halacha-text]" />
+          {rema && <section className="mt-10" aria-labelledby="h-rema" data-rulings={rema.length}><h2 id="h-rema" className="font-serif text-3xl font-bold">מחלוקת והכרעה</h2>
+            {rema.length === 0 ? <p className="mt-2 text-lg">הרמ״א לא הוסיף כאן הגהה, ואין בסעיפים האלה מחלוקת בינו ובין מרן.</p> : rema.map((r) => <div key={`${r.n}.${r.f}`} className="border-b border-line py-5"><h3 className="text-lg text-gold">סימן {hebNumeral(r.n)}, סעיף {hebNumeral(r.f)}</h3><dl className="mt-2 grid gap-x-10 gap-y-3 md:grid-cols-2">{[["מרן", false], ["הרמ״א", true]].map(([t, k]) => <div key={String(t)}><dt className="font-bold">{t}</dt><dd className="font-serif text-lg leading-loose">{r.x.bits.filter((q) => q.rema === k).map((q) => q.t).join(" ")}</dd></div>)}</dl></div>)}
+            <p className="mt-3 text-muted">בדרך כלל עדות המזרח נוהגות כמרן, והאשכנזים כרמ״א. לא כל הגהה היא מחלוקת: לפעמים היא רק מוסיפה או מסבירה. למעשה שואלים רב.</p></section>}
           {item.studyRef && (
             <p className="mt-4 text-center">
               <Link href={studyHref(item.studyRef)} className="press inline-block rounded-2xl border border-accent bg-accent-soft px-6 py-3 font-bold text-accent">ללימוד עם המפרשים והמחלוקות ›</Link>

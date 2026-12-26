@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const h = find((await params).id);
   return h ? { title: h.he, description: h.essay.m, openGraph: { title: h.he, description: h.essay.m, images: [ogPage("/holidays")] } } : {};
 }
+const MORE: Record<string, [string, string][]> = { pesach: [["/bedika", "מפת בדיקת חמץ"], ["/haggadah", "הגדה עם פירוש"], ["/haggadah/kids", "הסדר לילדים"], ["/haggadah/questions", "שאלות לפי גיל"]], sukkot: [["/minim", "בחירת ארבעת המינים"]] };
 const H = "font-serif text-3xl font-bold";
 const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 
@@ -45,6 +46,7 @@ export default async function HolidayPage({ params }: Props) {
         <ul className="mt-2 flex flex-wrap gap-x-8">{info.src.map((r) => <li key={r}><Link href={studyHref(r)} className={A}>{heRefFromUrl(r)}</Link></li>)}</ul></section>
       <section className="mt-12" aria-labelledby="h-p"><h2 id="h-p" className={H}>מתכוננים</h2>
         <Checklist id={`${h.id}:${isoOf(day)}`} items={info.prep} />
+        <p className="mt-3 flex flex-wrap gap-x-8"><Link href={`/holidays/${h.id}/prepare`} className={A}>הכנה בשלושים יום</Link>{(MORE[h.id] ?? []).map(([u, t]) => <Link key={u} href={u} className={A}>{t}</Link>)}</p>
         <p className="mt-4 text-muted">המנהגים שונים מקהילה לקהילה. במעשה שואלים רב.</p></section>
       {story && <section className="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-8" aria-labelledby="h-t"><h2 id="h-t" className={H}>{story.t}</h2><p className="mt-3 text-lg leading-relaxed">{story.tale}</p><p className="mt-3 font-serif text-xl font-semibold">{story.hal}</p><Link href={`/stories/${story.id}`} className={`${A} mt-2`}>הסיפור המלא וההלכה</Link></section>}
       <section className="no-print mt-12" aria-labelledby="h-l"><h2 id="h-l" className={H}>לתפילה וללימוד</h2>

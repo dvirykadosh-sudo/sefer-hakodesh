@@ -1,3 +1,7 @@
+import { gunzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+import { MINHAGIM } from "@/data/minhagim";
+import { HAGGADAH, PREP } from "@/data/moadim";
 import { base32, checkTotp, codeAt } from "../src/lib/totp";
 import { rowHash, verifyRows, type Row as AuditRow } from "../src/lib/audit-chain";
 import { SUGYOT } from "../src/lib/sugyot";
@@ -399,7 +403,14 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13יד");
+{
+  const oc = JSON.parse(gunzipSync(readFileSync("content/halacha/oc.json.gz")).toString("utf8")) as Record<string, string[]>;
+  eq("orach chayim simanim", Object.keys(oc).length, 697);
+  eq("minhagim have a source", MINHAGIM.filter((m) => !oc[m[4]]?.[m[5] - 1]).length, 0);
+  eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
+  eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
+}
+eq("changelog newest first", CHANGELOG[0].version, "13טו");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");

@@ -3,6 +3,7 @@ import type { SdSeg } from "@/lib/siddur";
 import { STORIES, storyRef } from "@/lib/stories";
 import { HavdalahIcon, KetoretTable, Menorah67 } from "./PrayerArt";
 import { AmidaMode, CandleLight, FoldButton } from "./PrayerExtras";
+import PrayerNames from "./PrayerNames";
 import TanaDvei from "./TanaDvei";
 
 const BRIEF = STORIES.map((s) => ({ id: s.id, t: s.t, ref: storyRef(s), tale: s.tale, hal: s.hal }));
@@ -31,6 +32,8 @@ export default function PrayerPart({ id, he, start, segs }: { id: string; he: st
             {/אלהים יחננו ויברכנו/.test(flat(s.html)) && s.kind === "text" && <Menorah67 />}
             {/קלופה שלשה/.test(flat(s.html)) && <KetoretTable />}
             {isTana(s.html) && <TanaDvei stories={BRIEF} />}
+            {s.kind === "text" && /^רפאנו יהוה ונרפא/.test(flat(s.html)) && <PrayerNames k="sick" />}
+            {s.kind === "text" && /^שמע קולנו/.test(flat(s.html)) && <PrayerNames k="other" />}
           </Fragment>
         ),
       )}

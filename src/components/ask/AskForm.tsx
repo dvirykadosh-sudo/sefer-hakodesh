@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
 import { parseHebrewRef, searchBooks, studyHref } from "@/lib/refs";
+import { VoiceWave } from "./AskPlus";
 import { knownCommentators } from "@/lib/commentators";
 import HebrewKeyboard, { applyVirtualKey } from "@/components/ui/HebrewKeyboard";
 
@@ -81,6 +82,8 @@ const SUGGEST = [
   "איבעיא להו",
 ];
 
+const KIND = { book: ["book", "ספר"], person: ["people", "מפרש"], place: ["target", "מראה מקום"], history: ["history", "שאלתם"], suggest: ["bulb", "הצעה"] } as const;
+
 export default function AskForm({ initial = "", autoFocus = false, compact = false, onDone, slashFocus = false, jump = false }: { jump?: boolean; initial?: string; autoFocus?: boolean; compact?: boolean; onDone?: () => void; slashFocus?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState(initial);
@@ -145,13 +148,15 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
     const t = q.trim();
     const has = (x: string) => !t || x.replace(/["״]/g, "").includes(t.replace(/["״]/g, ""));
     const seen = new Set<string>();
-    const out: { text: string; kind: "complete" | "history" | "suggest" }[] = [];
+    const out: { text: string; kind: "book" | "person" | "place" | "history" | "suggest" }[] = [];
     const add = (text: string, kind: (typeof out)[number]["kind"]) => {
       if (seen.has(text) || text === t) return;
       seen.add(text);
       out.push({ text, kind });
     };
-    for (const c of askCompletions(q)) add(c, "complete");
+    const ref = t.length > 2 ? parseHebrewRef(t) : null;
+    if (ref?.book && /\s/.test(t)) out.push({ text: ref.heRef ?? t, kind: "place" });
+    for (const c of askCompletions(q)) add(c, COMMENTATOR_NAMES.some((n) => c.endsWith(n)) ? "person" : "book");
     for (const h of history.filter(has)) add(h, "history");
     for (const x of SUGGEST.filter(has)) add(x, "suggest");
     return out.slice(0, 10);
@@ -218,9 +223,9 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
               onClick={() => go(o.text)}
               className={`flex cursor-pointer items-center gap-2 rounded-xl px-3 py-1.5 text-sm ${i === active ? "bg-accent-soft text-ink" : "hover:bg-surface-2"}`}
             >
-              <span aria-hidden className="w-5 text-center text-xs">{o.kind === "complete" ? <Icon name="book" /> : o.kind === "history" ? <Icon name="history" /> : <Icon name="bulb" />}</span>
+              <span aria-hidden className="w-5 text-center text-xs"><Icon name={KIND[o.kind][0]} /></span>
               <span className="min-w-0 flex-1 truncate">{o.text}</span>
-              <span className="text-[10px] text-muted">{o.kind === "complete" ? "השלמה" : o.kind === "history" ? "שאלתם" : "הצעה"}</span>
+              <span className="text-[10px] text-muted">{KIND[o.kind][1]}</span>
             </li>
           ))}
           <li role="presentation" className="px-3 pt-1 text-[10px] text-muted">↑↓ בחירה · Enter שאל · Tab השלמה · Esc סגירה</li>
@@ -256,6 +261,7 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
       </button>
     </form>
     {listening && <p role="status" className="mt-1 text-center text-xs text-accent">מקשיבים… אמרו את השאלה בעברית</p>}
+    {listening && <VoiceWave />}
     {voiceMsg && <p role="status" className="mt-1 text-center text-xs text-muted">{voiceMsg}</p>}
     {kbd && <HebrewKeyboard onKey={(k) => (setQ((v) => applyVirtualKey(v, k)), inputRef.current?.focus())} />}
     </div>

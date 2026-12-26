@@ -11,6 +11,7 @@ import {
   timeAgoHe,
   type LastPlace,
 } from "@/lib/progress";
+import MiniCover from "@/components/ui/MiniCover";
 import type { Bookmark } from "@/lib/bookmarks";
 import { downloadText } from "@/lib/browser-tools";
 import { studyHref } from "@/lib/refs";
@@ -105,8 +106,9 @@ export default function BookmarksHistory() {
             {shown.map((b) => (
               <li
                 key={b.key}
-                className="hov flex items-start justify-between gap-2 rounded-xl bg-surface-2 p-2.5"
+                className="hov flex items-start justify-between gap-3 border-b border-line py-3"
               >
+                <MiniCover urlRef={b.urlRef} className="!w-12 shrink-0" />
                 <Link
                   href={studyHref(`${b.urlRef}.${b.segment}`)}
                   className="min-w-0 flex-1 hover:text-gold"
@@ -114,7 +116,7 @@ export default function BookmarksHistory() {
                   <span className="text-sm font-semibold">
                     {b.heRef}, {b.label}
                   </span>
-                  <span className="block truncate font-serif text-sm text-muted">
+                  <span className="line-clamp-2 block font-serif text-lg leading-snug">
                     {b.excerpt}
                   </span>
                   {b.note && (

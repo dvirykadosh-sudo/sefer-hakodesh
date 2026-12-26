@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { studyHref } from "@/lib/refs";
 
-type Ctx = { heRef: string; base: string; focus: number; total: number; segments: { n: number; label: string; html: string }[] };
+export type Ctx = { heRef: string; base: string; focus: number; total: number; segments: { n: number; label: string; html: string }[] };
 const cache = new Map<string, Promise<Ctx>>();
-function loadContext(studyRef: string, n: number): Promise<Ctx> {
+export function loadContext(studyRef: string, n: number): Promise<Ctx> {
   const key = `${studyRef}|${n}`;
   let p = cache.get(key);
   if (!p) {
@@ -38,7 +38,7 @@ function Segments({ ctx }: { ctx: Ctx }) {
 }
 
 /** "ללימוד ←" עם תצוגה מקדימה של ההקשר בריחוף, וכפתור "הקשר רחב" שפותח את הקטעים שסביב התוצאה */
-export function HitStudyLink({ studyRef }: { studyRef: string }) {
+export function HitStudyLink({ studyRef, href }: { studyRef: string; href?: string }) {
   const [peek, setPeek] = useState<Ctx | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const enter = () => {
@@ -50,7 +50,7 @@ export function HitStudyLink({ studyRef }: { studyRef: string }) {
   };
   return (
     <span className="relative" onMouseEnter={enter} onMouseLeave={leave}>
-      <Link href={studyHref(studyRef)} onFocus={enter} onBlur={leave} className="font-semibold text-accent hover:underline">
+      <Link href={href ?? studyHref(studyRef)} onFocus={enter} onBlur={leave} className="font-semibold text-accent hover:underline">
         ללימוד ←
       </Link>
       {peek && (

@@ -357,12 +357,14 @@ export function formatDualDate(d: Date): string {
   return heb ? `${heb} · ${greg}` : greg;
 }
 
-export type CertDesign = "parchment" | "gold" | "techelet";
-export const CERT_DESIGN_LABELS: Record<CertDesign, string> = { parchment: "קלף", gold: "זהב על עור", techelet: "תכלת ולבן" };
+export type CertDesign = "parchment" | "gold" | "techelet" | "night" | "pomegranate";
+export const CERT_DESIGN_LABELS: Record<CertDesign, string> = { parchment: "קלף", gold: "זהב על עור", techelet: "תכלת ולבן", night: "לילה וכוכבים", pomegranate: "ארגמן ורימונים" };
 const CERT_DESIGNS: Record<CertDesign, { bg0: string; bg1: string; frame: string; soft: string; title: string; accent: string; text: string; name: string; work: string }> = {
   parchment: { bg0: "#FBF5E6", bg1: "#EAD9B0", frame: "#9C6B2F", soft: "#7a5a2c", title: "#6b3e12", accent: "#b5562b", text: "#4a3520", name: "#2b2118", work: "#8a3b12" },
   gold: { bg0: "#2a1f14", bg1: "#120d08", frame: "#E2B65C", soft: "#cdb27a", title: "#F0CE7A", accent: "#E2B65C", text: "#efe3c8", name: "#ffffff", work: "#F0CE7A" },
   techelet: { bg0: "#ffffff", bg1: "#e3eefb", frame: "#1f4e8c", soft: "#3a5f8f", title: "#16365f", accent: "#2f6fb8", text: "#1e2f45", name: "#0d1b2e", work: "#1f4e8c" },
+  night: { bg0: "#24386f", bg1: "#080f2a", frame: "#cfd9f2", soft: "#a9b8de", title: "#f3e6b8", accent: "#f0d27a", text: "#dfe6f7", name: "#ffffff", work: "#f0d27a" },
+  pomegranate: { bg0: "#fff6f1", bg1: "#f1cfc4", frame: "#8c2331", soft: "#8a4a4a", title: "#7a1626", accent: "#b23a3a", text: "#4a2222", name: "#2a0d10", work: "#8c2331" },
 };
 
 /** תעודת סיום מעוצבת (PNG 2000×1414, יחס A4 לרוחב) */
@@ -381,6 +383,33 @@ export async function renderCertificate(c: CertificateInput): Promise<Blob> {
   g.addColorStop(1, P.bg1);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
+  if (c.design === "night") {
+    for (let i = 0; i < 170; i++) {
+      ctx.fillStyle = `rgba(255,246,214,${0.25 + ((i * 53) % 60) / 100})`;
+      ctx.beginPath();
+      ctx.arc((i * 769) % W, (i * 433 + i * i * 7) % H, 1 + (i % 4), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  if (c.design === "pomegranate") {
+    for (let i = 0; i < 26; i++) {
+      if (i % 13 > 4 && i % 13 < 8) continue;
+      const top = i < 13;
+      const px = 170 + (i % 13) * 138.5;
+      const py = top ? 128 : H - 118;
+      ctx.fillStyle = "#a92f3a";
+      ctx.beginPath();
+      ctx.arc(px, py, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(px - 9, py - 13);
+      ctx.lineTo(px - 10, py - 28);
+      ctx.lineTo(px, py - 20);
+      ctx.lineTo(px + 10, py - 28);
+      ctx.lineTo(px + 9, py - 13);
+      ctx.fill();
+    }
+  }
   // מסגרות
   ctx.strokeStyle = P.frame;
   ctx.lineWidth = 10;

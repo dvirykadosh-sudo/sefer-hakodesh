@@ -21,6 +21,8 @@ import { downloadText } from "@/lib/browser-tools";
 import SearchExtras from "./search/SearchExtras";
 import WordSpread from "./search/WordSpread";
 import SearchOpsHelp from "./search/SearchOpsHelp";
+import { FingerWrite, HitColumns, HitPreview, TopicCloud, withWord } from "./search/SearchPlus";
+import MiniCover from "@/components/ui/MiniCover";
 import { describeOps, parseSearchOps } from "@/lib/search-ops";
 import { bookOfHit, hitsByBook, sortHitsByBookOrder } from "@/lib/search-utils";
 
@@ -51,6 +53,7 @@ const recentStore = createLocalStore<string[]>("sefer:recent-searches", []);
 /** מתי חיפשו כל ביטוי וכמה פעמים — לתאריכים ול"חיפושים פופולריים" */
 const searchMetaStore = createLocalStore<Record<string, { n: number; at: number }>>("sefer:search-meta", {}, (raw) => (raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, { n: number; at: number }>) : {}));
 const compactStore = createLocalStore<boolean>("sefer:search-compact", false, (raw) => raw === true);
+const columnsStore = createLocalStore<boolean>("sefer:search-columns", false, (raw) => raw === true);
 const TOPICS = [["שבת", "shabbat-window"], ["שלום", "olive"], ["תשובה", "path"], ["ירושלים", "kotel"], ["חסד", "harvest"], ["תפילה", "synagogue"], ["אמונה", "sunrise-scroll"], ["חכמה", "library"]];
 const EXAMPLES = ["הוו מתונים בדין", "נר חנוכה", "ואהבת לרעך כמוך", "אין מעמידין", "שלום גדול"];
 
@@ -89,10 +92,14 @@ export default function SearchClient({ initial }: { initial: Params }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [filterCorpus, setFilterCorpus] = useState<Corpus | null>(null);
   const [filterBook, setFilterBook] = useState("");
+  const [peek, setPeek] = useState<number | null>(null);
+  const columns = columnsStore.use();
+  const closePeek = useCallback(() => setPeek(null), []);
   const [order, setOrder] = useState<"relevance" | "books">("relevance");
   useEffect(() => {
     setFilterCorpus(null);
     setFilterBook("");
+    setPeek(null);
   }, [params]);
   /** פילוח התוצאות שנטענו לפי אוסף */
   const byCorpus = useMemo(() => {
@@ -219,7 +226,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
   const asRef = params.q ? parseHebrewRef(params.q) : null;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className={`srch mx-auto px-4 py-8 ${columns && params.q ? "max-w-6xl" : "max-w-4xl"}`}>
       <h1 className="font-serif text-5xl font-bold sm:text-6xl">חיפוש בספרייה</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש, רמב״ם, שולחן ערוך וספרי מוסר — מנוע החיפוש של Sefaria.</p>
 
@@ -251,7 +258,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
         </button>
       </form>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="סינון לפי תחום">
+      <div className="pills mt-3" role="group" aria-label="סינון לפי תחום">
         {([null, ...CORPORA] as (Corpus | null)[]).map((c) => {
           const on = params.corpus === c;
           return (
@@ -285,6 +292,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
           ניקוד מדויק
         </label>
       </div>
+      <FingerWrite onText={submit} />
       <SearchOpsHelp draft={draft} setDraft={setDraft} submit={submit} />
       {opsSummary.length > 0 && (
         <p className="mt-2 text-xs text-muted" data-search-understood>
@@ -315,6 +323,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-search-topics>{TOPICS.map(([w, s]) => <button key={w} type="button" onClick={() => submit(w)} className="topic-b press">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/scenes/${s}-s.webp`} alt="" width={800} height={450} /><b>{w}</b></button>)}</div>
+            <TopicCloud onPick={submit} />
             <SearchAlertsList />
             {recent.length > 0 && (
               <div>
@@ -383,18 +392,16 @@ export default function SearchClient({ initial }: { initial: Params }) {
         {params.q && total !== null && !error && (
           <p className="mb-3 text-sm text-muted" aria-live="polite">
             {total === 0 ? (
-              <span className="block rounded-2xl border border-line bg-surface p-3" data-no-results>
-                לא נמצאו תוצאות ל״{params.q}״{params.corpus ? ` ב${CORPUS_LABELS[params.corpus]}` : ""}. {params.exact ? "נסו בלי ״ביטוי מדויק״" : !params.commentary ? "נסו לסמן ״גם במפרשים״" : "נסו מילים אחרות"}.
-                <span className="mt-2 flex flex-wrap gap-3">
-                  <Link href={`/ask?q=${encodeURIComponent(params.q)}`} className="font-semibold text-gold underline">
-                    אולי זו שאלה? נסו בשאל — מזהה מפרשים, מושגים ומקומות
-                  </Link>
-                  <Link href={`/dictionary?q=${encodeURIComponent(params.q)}`} className="underline">
-                    במילון
-                  </Link>
-                  <a href={`https://www.google.com/search?tbm=bks&q=${encodeURIComponent(params.q)}`} target="_blank" rel="noopener noreferrer" className="underline">
-                    Google ספרים ↗
-                  </a>
+              <span className="nr" data-no-results>
+                <b className="block font-serif text-2xl text-ink">לא נמצאו תוצאות ל״{params.q}״{params.corpus ? ` ב${CORPUS_LABELS[params.corpus]}` : ""}</b>
+                <span className="nr-l">
+                  {params.exact || params.corpus || params.book ? (
+                    <button type="button" onClick={() => setParams((p) => ({ ...p, exact: false, corpus: null, book: undefined }))}><Icon name="search" /><b>להרחיב את החיפוש</b><span>בכל הספרייה, וגם בהטיות של המילים</span></button>
+                  ) : (
+                    <button type="button" onClick={() => setParams((p) => ({ ...p, commentary: true, spell: true }))}><Icon name="search" /><b>לחפש גם במפרשים</b><span>ובכתיב מלא וחסר</span></button>
+                  )}
+                  <Link href={`/ask?q=${encodeURIComponent(params.q)}`}><Icon name="chat" /><b>לשאול את זה כשאלה</b><span>זיהוי של מפרש, מושג או מקום</span></Link>
+                  <Link href={`/dictionary?q=${encodeURIComponent(params.q)}`}><Icon name="letters" /><b>לפתוח במילון</b><span>פירוש המילה וראשי תיבות</span></Link>
                 </span>
               </span>
             ) : (
@@ -414,7 +421,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
         {params.q && <WordSpread q={params.q} />}
         {params.q && <SearchExtras q={params.q} />}
         {hits.length > 0 && (
-          <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs" data-corpus-counts>
+          <div className="pills mb-3 text-xs" data-corpus-counts>
             {byCorpus.length > 1 &&
               byCorpus.map(([c, n]) =>
                 c ? (
@@ -454,7 +461,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
               הכול לדף ({Math.min(20, shown.length)})
             </button>
             <button type="button" onClick={() => compactStore.set(!compact)} aria-pressed={compact} className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent" data-compact-toggle>
-              {compact ? "☰ תצוגה מלאה" : "≡ תצוגה צפופה"}
+              {compact ? "תצוגה מלאה" : "תצוגה צפופה"}
+            </button>
+            <button type="button" onClick={() => (columnsStore.set(!columns), setPeek(null))} aria-pressed={columns} className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent" data-columns-toggle>
+              {columns ? "רשימה" : "עמודות לפי תחום"}
             </button>
             <button onClick={() => copyText(location.href, "הקישור לחיפוש הועתק")} className="press rounded-lg border border-line px-2.5 py-0.5 hover:border-accent">
               קישור לחיפוש
@@ -516,14 +526,17 @@ export default function SearchClient({ initial }: { initial: Params }) {
           </div>
         )}
 
-        <ol className="space-y-3">
+        {columns && shown.length > 0 && <HitColumns hits={shown} q={params.q} />}
+        {peek !== null && shown[peek] && <HitPreview hits={shown} at={peek} q={params.q} onAt={setPeek} onClose={closePeek} />}
+        <ol className="space-y-3" hidden={columns}>
           {shown.map((h, i) => {
             const corpus = corpusOfStudyRef(h.studyRef);
             const color = corpus ? CORPUS_STYLE[corpus].color : "var(--muted)";
             return (
-              <li key={h.ref} data-hit tabIndex={-1} className={`animate-fade-up rounded-e-lg border border-line bg-surface shadow-sm ${compact ? "px-3 py-1.5" : "p-4"} outline-none focus:ring-2 focus:ring-[var(--gold)]`} style={{ ["--i" as string]: Math.min(i, 10), borderInlineStartWidth: 4, borderInlineStartColor: color }}>
+              <li key={h.ref} data-hit data-now={peek === i || undefined} tabIndex={-1} className={`hit animate-fade-up rounded-e-lg border border-line bg-surface shadow-sm ${compact ? "px-3 py-1.5" : "p-4"} outline-none focus:ring-2 focus:ring-[var(--gold)]`} style={{ ["--i" as string]: Math.min(i, 10), borderInlineStartWidth: 4, borderInlineStartColor: color }}>
+                {h.studyRef && !compact && <MiniCover urlRef={h.studyRef} className="hit-c" />}
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-semibold">
+                  <p className="font-serif text-lg font-bold">
                     {h.heRef}
                     {h.isCommentary && <span className="ms-2 rounded-lg bg-surface-2 px-2 text-[11px] font-normal text-muted">מפרש</span>}
                     {h.score !== undefined && order === "relevance" && (
@@ -533,7 +546,8 @@ export default function SearchClient({ initial }: { initial: Params }) {
                     )}
                   </p>
                   <span className="flex gap-3 text-xs">
-                    {h.studyRef && <HitStudyLink studyRef={h.studyRef} />}
+                    {h.studyRef && <HitStudyLink studyRef={h.studyRef} href={withWord(h.studyRef, params.q)} />}
+                    {h.studyRef && <button type="button" onClick={() => setPeek(peek === i ? null : i)} aria-pressed={peek === i} className="text-muted hover:text-ink" data-peek-btn aria-label={`הצצה: ${h.heRef}`}>הצצה</button>}
                     <button
                       onClick={() => {
                         addToSheet({ kind: h.isCommentary ? "comment" : "source", ref: h.ref, heRef: h.heRef, html: h.snippet ?? "" });

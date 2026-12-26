@@ -97,12 +97,12 @@ export default function AchievementsCard() {
         </div>
         <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {list.map((a) => (
-            <li key={a.id} className={`rounded-2xl border p-3 text-center transition ${a.done ? "border-gold bg-accent-soft" : "border-line"}`}>
-              <p className={`text-3xl ${a.done ? "" : "opacity-50 grayscale"}`} aria-hidden>
+            <li key={a.id} className="p-3 text-center">
+              <p className="coin" data-off={!a.done || undefined} aria-hidden>
                 <Icon name={a.icon} />
               </p>
-              <p className="mt-1 text-sm font-bold">{a.title}</p>
-              <p className="text-[11px] text-muted">{a.desc}</p>
+              <p className="mt-3 font-serif text-lg font-bold">{a.title}</p>
+              <p className="text-sm text-muted">{a.desc}</p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(a.progress * 100)} aria-label={`${a.title}: ${Math.round(a.progress * 100)}%`}>
                 <div className="h-full bg-gold" style={{ width: `${Math.round(a.progress * 100)}%` }} />
               </div>

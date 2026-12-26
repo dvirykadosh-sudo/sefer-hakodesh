@@ -1,5 +1,6 @@
 "use client";
 
+import { Peaks } from "./MePlus";
 import Ring from "@/components/kit/Ring";
 import ParashaPick from "@/components/kit/ParashaPick";
 import { sure } from "@/lib/sure";
@@ -312,7 +313,7 @@ function PlanCard({ plan, stats }: { plan: Plan; stats: StudyStats }) {
           </button>
         </div>
       </div>
-      <div className="mt-4"><Ring v={pr.percent / 100} label={`התקדמות: ${plan.title}`} /></div>
+      <div className="mt-4 flex flex-wrap items-center gap-6"><Ring v={pr.percent / 100} label={`התקדמות: ${plan.title}`} />{!pr.complete && !plan.hebrewMonthDays && <Peaks percent={pr.percent} eta={fmtDate(pr.eta)} label={plan.title} />}</div>
       {pr.complete ? (
         <Link href={`/siyum?title=${encodeURIComponent(plan.title)}&detail=${encodeURIComponent(`${pr.total} יחידות לימוד`)}`} className="press mt-4 inline-block rounded-lg bg-accent px-5 py-2 font-bold text-bg shadow">
           לתעודת הסיום

@@ -89,7 +89,7 @@ export function hebrewDayOfMonth(d = new Date()): { day: number; monthLength: 29
 /** קבוצת יחידות ביום עם פסוקים (Psalms.119.1-96) נספרת כגמורה כשהפרק עצמו הושלם */
 const unitDone = (u: string, plan: Plan, stats: StudyStats) => {
   const base = u.replace(/\.\d+-\d+$/, "");
-  return !!(plan.manual[u] || stats.refs[u]?.completedAt || stats.refs[base]?.completedAt);
+  return !!(plan.manual?.[u] || stats.refs[u]?.completedAt || stats.refs[base]?.completedAt);
 };
 
 // ---------------------------------------------------------------------------

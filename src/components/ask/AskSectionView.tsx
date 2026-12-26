@@ -6,12 +6,13 @@ import { sefariaSiteUrl } from "@/lib/text-utils";
 import { posHe } from "@/lib/grammar";
 import MiniCover from "@/components/ui/MiniCover";
 import FullDispute from "./FullDispute";
+import { SheetHandle } from "./AskPlus";
 
 const studyLink = (urlRef: string, segment?: number | null) => studyHref(segment ? `${urlRef}.${segment}` : urlRef);
 
 export default function AskSectionView({ s }: { s: AskSection }) {
   return (
-    <div className="scroll-mt-24 outline-none" data-ask-section tabIndex={-1}>
+    <div className="scroll-mt-24 outline-none" data-ask-section={s.kind} tabIndex={-1}>
       <Section s={s} />
       <p className="no-print mt-1 px-2 text-xs text-muted" data-ask-why>
         למה זה כאן: {whyShown(s)}
@@ -48,10 +49,11 @@ function whyShown(s: AskSection): string {
 
 function Card({ title, icon, children, more }: { title: string; icon: string; children: React.ReactNode; more?: React.ReactNode }) {
   return (
-    <section className="flow-root rounded-2xl border border-line bg-surface p-5 shadow-sm">
-      <h2 className="mb-3 flex items-center gap-2 border-b border-gold/25 pb-2 font-serif text-xl font-bold">
+    <section className="aa-s flow-root">
+      <h2 className="aa-h">
         <Icon name={icon} />
-        {title}
+        <span className="min-w-0 flex-1">{title}</span>
+        <SheetHandle title={title} />
       </h2>
       {children}
       {more && <div className="mt-3 text-sm font-semibold text-accent">{more}</div>}
@@ -65,7 +67,7 @@ function Section({ s }: { s: AskSection }) {
       return (
         <Card title={s.segment ? `${s.heRef}, ${s.noun} ${toHebrewNumeral(s.segment, false)}` : s.heRef} icon="📜" more={<Link href={studyLink(s.urlRef, s.segment)}>ללימוד {s.heRef} עם המפרשים ←</Link>}>
           <MiniCover urlRef={s.urlRef} className="float-end mb-4 ms-5 hidden !w-20 sm:block" />
-          <div className="space-y-2">
+          <div className="aa-klaf space-y-2">
             {s.segments.map((x) => (
               <p key={x.n} className="text-source sefaria-html text-lg">
                 <span className="me-2 rounded-lg bg-surface-2 px-2 py-0.5 align-middle font-sans text-xs text-muted">{x.label}</span>
@@ -88,7 +90,7 @@ function Section({ s }: { s: AskSection }) {
                     {s.many && c.n && <Link href={studyLink(s.urlRef, c.n)} className="ms-2 font-normal text-muted hover:underline">{s.noun} {toHebrewNumeral(c.n, false)}</Link>}
                   </p>
                   {c.dibur && <p className="font-serif font-bold">{c.dibur}</p>}
-                  <div className="font-rashi sefaria-html leading-relaxed" dangerouslySetInnerHTML={{ __html: c.html }} />
+                  <div className="aa-klaf aa-klaf-s font-rashi sefaria-html leading-relaxed" dangerouslySetInnerHTML={{ __html: c.html }} />
                   <a href={sefariaSiteUrl(c.sourceRef)} target="_blank" rel="noreferrer" className="text-[11px] text-muted hover:underline">
                     {c.sourceHeRef || c.sourceRef}
                   </a>
@@ -133,7 +135,7 @@ function Section({ s }: { s: AskSection }) {
             {s.era}
             {s.years ? ` · ${s.years}` : ""} · {s.disputes} מחלוקות ממופות
           </p>
-          {s.bio && <p className="mt-2 leading-relaxed">{s.bio}</p>}
+          {s.bio && <p className={`mt-2 leading-relaxed ${s.bio.length > 160 ? "aa-cap" : ""}`}>{s.bio}</p>}
           <p className="mt-2 text-[11px] text-muted">הביוגרפיה מ-Sefaria</p>
         </Card>
       );
@@ -149,7 +151,7 @@ function Section({ s }: { s: AskSection }) {
           }
         >
           {s.topic.period && <p className="text-sm text-muted">{s.topic.period}</p>}
-          {s.topic.description && <p className="mt-1 leading-relaxed">{s.topic.description}</p>}
+          {s.topic.description && <p className={`mt-1 leading-relaxed ${s.topic.description.length > 160 ? "aa-cap" : ""}`}>{s.topic.description}</p>}
           {s.topic.sources.length > 0 && (
             <>
               <p className="mt-4 text-sm font-semibold text-gold">מקורות מרכזיים</p>
@@ -166,7 +168,7 @@ function Section({ s }: { s: AskSection }) {
                       </a>
                     )}
                     {src.title && <span className="text-muted"> — {src.title}</span>}
-                    {src.html && <div className="text-source sefaria-html mt-1 line-clamp-4 text-base" dangerouslySetInnerHTML={{ __html: src.html }} />}
+                    {src.html && <div className="aa-klaf aa-klaf-s text-source sefaria-html mt-1 line-clamp-4 text-base" dangerouslySetInnerHTML={{ __html: src.html }} />}
                   </li>
                 ))}
               </ul>
@@ -184,7 +186,7 @@ function Section({ s }: { s: AskSection }) {
       );
     case "fact":
       return (
-        <Card title={s.title} icon="search" more={s.href ? <Link href={s.href}>{s.hrefLabel ?? "עוד ←"}</Link> : undefined}>
+        <Card title={s.title} icon="bulb" more={s.href ? <Link href={s.href}>{s.hrefLabel ?? "עוד ←"}</Link> : undefined}>
           <dl className="space-y-1.5">
             {s.rows.map((r) => (
               <div key={r.label} className="flex flex-wrap items-baseline gap-x-3">

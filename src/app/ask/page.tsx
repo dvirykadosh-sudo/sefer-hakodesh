@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { startAnswer, type AskFeed } from "@/lib/ask-stream";
-import AskSectionView from "@/components/ask/AskSectionView";
+import { Part, SourceLadder } from "@/components/ask/AnswerParts";
 import PartRetry from "@/components/ask/PartRetry";
 import AskKeys from "@/components/ask/AskKeys";
 import { getAllDisputes } from "@/lib/disputes-server";
@@ -71,13 +71,15 @@ export default async function AskPage({ searchParams }: Props) {
           <p className="orn-rule text-sm">
             <span>למשל</span>
           </p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2" data-ask-groups>
+          <div className="fq" data-ask-groups>
             {examplesForToday().map(([title, list], g) => (
-              <div key={title} className="rounded-2xl border border-line bg-surface p-4">
-                <h2 className="mb-2 text-sm font-semibold text-muted">{title}</h2>
-                <div className="flex flex-wrap gap-2">
+              <div key={title} className="fq-c">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/scenes/${["sunrise-scroll", "beit-midrash", "chanukah", "library-shelf"][g] ?? "library"}-s.webp`} alt="" width={800} height={450} loading="lazy" />
+                <h2>{title}</h2>
+                <div className="fq-l">
                   {[...new Set(list)].map((e, i) => (
-                    <Link key={e} href={`/ask?q=${encodeURIComponent(e)}`} className="animate-pop press rounded-lg border border-line bg-bg px-3 py-1 text-sm hover:border-gold hover:text-gold" style={{ ["--i" as string]: g * 4 + i }}>
+                    <Link key={e} href={`/ask?q=${encodeURIComponent(e)}`} className="fq-a">
                       {e}
                     </Link>
                   ))}
@@ -127,20 +129,6 @@ async function Answer({ q }: { q: string }) {
   );
 }
 
-/** חלק אחד בתשובה, ואחריו הבא בתור */
-async function Part({ feed, i }: { feed: AskFeed; i: number }) {
-  const s = await feed.at(i);
-  if (!s) return null;
-  return (
-    <>
-      <AskSectionView s={s} />
-      <Suspense fallback={<div className="shimmer h-24 rounded-lg" aria-hidden />}>
-        <Part feed={feed} i={i + 1} />
-      </Suspense>
-    </>
-  );
-}
-
 async function AnswerHead({ feed, q }: { feed: AskFeed; q: string }) {
   const r = await feed.done;
   if (!r)
@@ -164,8 +152,7 @@ async function AnswerHead({ feed, q }: { feed: AskFeed; q: string }) {
         <AskAnswerTools q={q} brief={ans.brief} />
       </div>
       {ans.brief && (
-        <p className="animate-fade-up mx-auto max-w-2xl rounded-2xl border border-gold/40 bg-accent-soft px-4 py-2 text-center" data-ask-brief>
-          <b className="text-gold">בקצרה: </b>
+        <p className="aa-brief" data-ask-brief>
           {ans.brief}
         </p>
       )}
@@ -194,14 +181,15 @@ async function AnswerTail({ feed, q }: { feed: AskFeed; q: string }) {
   const { ans } = r;
   return (
     <div className="space-y-6">
+      <SourceLadder sections={ans.sections} />
       {ans.related.length > 0 && (
-        <nav aria-label="שאלות המשך" className="text-center">
+        <nav aria-label="שאלות המשך" className="lv no-print text-center">
           <p className="orn-rule text-sm">
             <span>אפשר לשאול גם</span>
           </p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
+          <div className="lv-b">
             {ans.related.map((r) => (
-              <Link key={r} href={`/ask?q=${encodeURIComponent(r)}`} className="press rounded-lg border border-line bg-surface px-3 py-1 text-sm hover:border-gold hover:text-gold">
+              <Link key={r} href={`/ask?q=${encodeURIComponent(r)}`} className="lv-l">
                 {r}
               </Link>
             ))}

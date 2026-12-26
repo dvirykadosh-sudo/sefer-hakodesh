@@ -519,3 +519,9 @@
 - [x] `components/kit/*` ו-`kit.css`: `SureHost` עם `lib/sure.ts` (במקום `confirm`), `HebDate`, `ParashaPick`, `CityPick`, `Ring`, `CopyBox`, `ShareAll` (ב-`TopHead`), `Skeleton`, `Terms`, `Verified`, `SideMenu` (מ-1680 פיקסלים), `ThumbArc`, `VoiceSearch`, `KitFx` (התנהגויות לכל האתר)
 - [x] `foldAway` (`lib/fold.ts`): מחיקה עם ביטול. `toast(text, icon, undo)`. לוח: `TearDay`. סידור: `PrayerSky`. לימוד: `TorahInitial`
 - לא נבדק: חיפוש בדיבור והטיית טלפון במכשיר אמיתי. חסר: 198, 369, 71, 55, 195
+
+### 13ט: חיפוש, תשובות והדף האישי (26.12.2026)
+- [x] `components/search/SearchPlus.tsx`: `HitColumns`, `HitPreview` (חיצים, מסך מלא), `TopicCloud` (`data/word-cloud.json`, נבנה ב-`scripts/gen-word-cloud.ts`), `FingerWrite` (זיהוי אות במכשיר מול תבניות גופן). `?hl=מילה` במסך הלימוד מדגיש את המילה
+- [x] `components/ask/AnswerParts.tsx` (`Part`, `SourceLadder`), `AskPlus.tsx` (`SheetHandle`, `VoiceWave`), `/ask/compare`. הדפסה של תשובה: עמוד אחד
+- [x] `components/progress/MePlus.tsx`: כרטיס וסמל (`sefer:profile`), מסך פתיחה, שולחן, עיגול תחומים, גל שעות, חודש מול חודש, הרים, חפיסת חזרה, השנה בתמונות, `/me/board` (`sefer:board`), `/plans/map`, מדף הזהב. סגנונות: `search2.css`
+- לא נבדק: גל הקול במיקרופון אמיתי, כתיבה באצבע על מסך מגע

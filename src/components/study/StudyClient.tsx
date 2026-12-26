@@ -355,10 +355,24 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   );
   const matchSet = useMemo(() => new Set(matchList), [matchList]);
   const rootRef = useRef<HTMLDivElement>(null);
+  // הגעה מחיפוש: ‎?hl=מילה מדגישה את המילה, והקטע שבכתובת נשאר הקטע הנבחר
+  const fromSearch = useRef(false);
   useEffect(() => {
-    setMatchIndex(0);
-    if (matchList.length) setSegment(matchList[0]);
-  }, [matchList]);
+    const w = new URLSearchParams(location.search).get("hl")?.trim().slice(0, 60) ?? "";
+    if (w.length < 2) return;
+    const words = w.split(/\s+/).filter((x) => x.length > 1).sort((a, b) => b.length - a.length);
+    const hit = [w, ...words].find((x) => text.segments.some((s) => textIncludes(s.html, x)));
+    if (hit) { fromSearch.current = true; setQuery(hit); }
+    // פעם אחת, בכניסה לדף
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!matchList.length) return setMatchIndex(0);
+    const keep = fromSearch.current ? matchList.indexOf(initialSegment) : -1;
+    fromSearch.current = false;
+    setMatchIndex(Math.max(0, keep));
+    if (keep < 0) setSegment(matchList[0]);
+  }, [matchList, initialSegment]);
   useEffect(() => {
     // אחרי כל רינדור רלוונטי — מסמנים מחדש (גם אחרי שהפירושים הגיעו)
     const id = requestAnimationFrame(() => highlightMatches(rootRef.current, query));

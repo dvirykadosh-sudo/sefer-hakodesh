@@ -1,5 +1,6 @@
 "use client";
 
+import { Desk, FieldRing, HourWave, MonthVs, Peaks, ProfileCard, ReviewDeck, YearReel } from "./MePlus";
 import { askSure, sure } from "@/lib/sure";
 import PageScene from "@/components/ui/PageScene";
 import { countOf } from "@/lib/count";
@@ -9,7 +10,7 @@ import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
 import TransferCard from "./TransferCard";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { hourProfile, monthlyReport, resetStats, statsStore, statsToCsv, studiedOnDay, summarize } from "@/lib/stats";
 import { toast } from "@/lib/toast";
 import { completedBooks, planProgress, plansStore } from "@/lib/plans";
@@ -46,7 +47,7 @@ function Stat({ icon, value, label }: { icon: string; value: string | number; la
 
 function Card({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="animate-fade-up rounded-3xl border border-line bg-surface p-5 shadow-sm">
+    <section className="animate-fade-up min-w-0 rounded-3xl border border-line bg-surface p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="font-serif text-xl font-bold">{title}</h2>
         {action}
@@ -56,7 +57,7 @@ function Card({ title, children, action }: { title: string; children: React.Reac
   );
 }
 
-export default function MeClient() {
+export default function MeClient({ art }: { art: [string, string, string][] }) {
   const stats = statsStore.use();
   const plans = plansStore.use();
   const notes = notesStore.use();
@@ -66,7 +67,8 @@ export default function MeClient() {
   const noteValues = Object.values(notes);
   const writtenNotes = noteValues.filter((n) => n.note).length;
   const highlights = noteValues.filter((n) => n.color).length;
-  const [heatWeeks, setHeatWeeks] = useState(12);
+  const [heatWeeks, setHeatWeeks] = useState(53);
+  const heat = useRef<HTMLDivElement>(null);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const dayItems = useMemo(() => (pickedDay ? studiedOnDay(stats, pickedDay) : []), [stats, pickedDay]);
   const hoursP = useMemo(() => hourProfile(stats), [stats]);
@@ -103,6 +105,9 @@ export default function MeClient() {
   const weeks: (typeof sum.heatmap)[] = [];
   for (let i = 0; i < sum.heatmap.length; i += 7) weeks.push(sum.heatmap.slice(i, i + 7));
 
+  // הימים האחרונים בקצה: מתחילים מהם
+  useEffect(() => { if (heat.current) heat.current.scrollLeft = 9999; }, [heatWeeks, fresh]);
+
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <PageScene name="desk" />
@@ -135,6 +140,9 @@ export default function MeClient() {
           הלימוד שלי כתמונת שיתוף
         </button>
       </header>
+      <div className="flex flex-wrap items-center justify-between gap-6"><ProfileCard art={art} /><YearReel /></div>
+      <Desk />
+      <ReviewDeck />
 
       {fresh ? (
         <EmptyState title="מתחילים ללמוד, והדף הזה יתמלא" steps={[
@@ -156,7 +164,8 @@ export default function MeClient() {
       )}
 
       {!fresh && (<>
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <Card title="החודש מול החודש הקודם"><MonthVs stats={stats} /></Card>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card
           title={heatWeeks === 12 ? "12 השבועות האחרונים" : "השנה האחרונה"}
           action={
@@ -187,7 +196,7 @@ export default function MeClient() {
             </span>
           }
         >
-          <div className="flex gap-1 overflow-x-auto pb-1" dir="ltr">
+          <div ref={heat} tabIndex={0} role="group" aria-label="ימי הלימוד" className={`heat flex gap-1 overflow-x-auto pb-1 ${heatWeeks > 12 ? "heat-y" : ""}`} dir="ltr">
             <div className="flex flex-col gap-1 pe-1 text-[10px] text-muted" dir="rtl">
               {WEEKDAYS.map((d) => (
                 <span key={d} className="h-4 leading-4">
@@ -208,7 +217,7 @@ export default function MeClient() {
                       title={`${d.day}: ${d.segments} קטעים${d.minutes ? `, ${d.minutes} דק׳` : ""}`}
                       aria-label={`${d.day}: ${d.segments} קטעים`}
                       className={`h-4 w-4 rounded-[4px] transition ${pickedDay === d.day ? "ring-2 ring-[var(--gold)]" : ""}`}
-                      style={{ background: level ? `color-mix(in oklab, var(--c-mishnah) ${25 + level * 18}%, var(--surface-2))` : "var(--surface-2)" }}
+                      style={{ background: level ? `color-mix(in oklab, #e0ab3e ${22 + level * 19}%, var(--surface-2))` : "var(--surface-2)" }}
                     />
                   );
                 })}
@@ -249,6 +258,7 @@ export default function MeClient() {
         </Card>
 
         <Card title="לפי תחום">
+          <FieldRing stats={stats} />
           {sum.byCorpus.length === 0 ? (
             <p className="text-sm text-muted">עוד לא למדתם — התחילו מהספרייה.</p>
           ) : (
@@ -279,11 +289,7 @@ export default function MeClient() {
             <p className="text-sm text-muted">השעות יימדדו מעכשיו — כל דקת לימוד נרשמת לפי השעה ביום.</p>
           ) : (
             <>
-              <div className="flex h-24 items-end gap-0.5" dir="ltr" role="img" aria-label={`דקות לימוד לפי שעה; הכי הרבה בשעה ${hoursP.peak}:00`} data-hours-chart>
-                {hoursP.hours.map((m, h) => (
-                  <div key={h} className="flex-1 rounded-t bg-[var(--c-mishnah)]" style={{ height: `${Math.max(2, (m / Math.max(...hoursP.hours)) * 100)}%`, opacity: m ? 1 : 0.25 }} title={`${h}:00 — ${m} דק׳`} />
-                ))}
-              </div>
+              <HourWave hours={hoursP.hours} peak={hoursP.peak} />
               <div className="mt-1 flex justify-between text-[10px] text-muted" dir="ltr">
                 <span>0</span>
                 <span>6</span>
@@ -354,6 +360,7 @@ export default function MeClient() {
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface">
                     <div className="h-full rounded-full bg-accent" style={{ width: `${pr.percent}%` }} />
                   </div>
+                  {!pr.complete && !p.hebrewMonthDays && <Peaks percent={pr.percent} eta={new Date(`${pr.eta}T12:00`).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" })} label={p.title} />}
                   {pr.complete ? (
                     <Link href={`/siyum?title=${encodeURIComponent(p.title)}&detail=${encodeURIComponent(`${pr.total} יחידות לימוד`)}`} className="mt-3 inline-block text-sm font-bold text-accent">
                       הושלם! לתעודת הסיום ←

@@ -23,6 +23,8 @@ import { getSiddur } from "@/lib/siddur";
 import PrayerNow from "@/components/home/PrayerNow";
 import SkyScene from "@/components/sky/SkyScene";
 import HomeBook, { type HomeBookItem } from "@/components/book3d/HomeBook";
+import { PersonalOpen } from "@/components/progress/MePlus";
+import { EMBLEMS } from "@/lib/emblems";
 import HomeLayout from "@/components/home/HomeLayout";
 import FlipNumber from "@/components/ui/FlipNumber";
 import HomeDesk from "@/components/home/HomeDesk";
@@ -229,6 +231,7 @@ export default async function HomePage() {
       </section>
 
       <HomeLayout />
+      <PersonalOpen art={EMBLEMS} />
       <section style={{ order: 91 }} data-theme="night" className="home-close" aria-labelledby="home-close">
         <SkyScene fixed="night" />
         <div className="relative z-[1] mx-auto max-w-2xl px-4 pb-72 pt-20 text-center">

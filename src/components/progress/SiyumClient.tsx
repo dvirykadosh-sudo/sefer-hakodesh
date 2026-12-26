@@ -9,6 +9,7 @@ import { createLocalStore } from "@/lib/local-store";
 import { completedBooks } from "@/lib/plans";
 import { BOOKS } from "@/lib/catalog";
 import { coverOf } from "@/lib/covers";
+import { GoldShelf } from "./MePlus";
 import { statsStore } from "@/lib/stats";
 import { NextSteps } from "@/components/ui/EmptyState";
 import { copyText } from "@/lib/toast";
@@ -108,7 +109,7 @@ export default function SiyumClient({ title, detail, at }: { title: string; deta
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 text-center">
-      <p className="animate-pop text-6xl"><Icon name="award" /></p>
+      {coverByTitle(title) ? <GoldShelf now={{ src: coverByTitle(title)!, he: title }} others={completedBooks(stats).filter((b) => b.book.he !== title.replace(/^ספר\s+/, "") && coverOf(b.book.en)).map((b) => ({ src: coverOf(b.book.en)!.large, he: b.book.he }))} /> : <p className="animate-pop text-6xl"><Icon name="award" /></p>}
       <h1 className="orn-h animate-fade-up mt-2 font-serif text-4xl font-bold">
         מזל טוב! <span className="text-gradient">הדרן עלך {title}</span>
       </h1>

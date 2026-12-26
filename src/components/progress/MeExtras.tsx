@@ -260,7 +260,7 @@ function Journal() {
           )}
         </div>
       </form>
-      <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+      <ul className={list.length ? "jr mt-4 max-h-[26rem] overflow-y-auto" : ""} tabIndex={list.length ? 0 : undefined}>
         {list.map((e) => (
           <li key={e.id} className="rounded-xl bg-surface-2 px-3 py-2 text-sm">
             <span className="flex justify-between text-xs text-muted">

@@ -73,6 +73,9 @@ export function AskAnswerTools({ q, brief }: { q: string; brief?: string | null 
       <button type="button" onClick={() => window.print()} className={tool}>
         הדפסה
       </button>
+      <Link href={`/ask/compare?a=${encodeURIComponent(q)}`} className={tool}>
+        השוואה לשאלה אחרת
+      </Link>
       <button type="button" onClick={() => void shareAnswerImage(q, brief)} className={tool} data-ask-image>
         תשובה כתמונה
       </button>
@@ -91,11 +94,11 @@ export function AskHistory() {
       <p className="orn-rule text-sm">
         <span>השאלות האחרונות שלך</span>
       </p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
+      <div className="nbk mt-4" data-ask-notebook>
         {history.slice(0, 12).map((h) => (
-          <span key={h} className="inline-flex items-center overflow-hidden rounded-full border border-gold/30 bg-accent-soft text-sm hover:border-gold">
-            <Link href={`/ask?q=${encodeURIComponent(h)}`} className="press py-1 ps-3 pe-1" title={meta[h] ? new Date(meta[h].at).toLocaleString("he-IL") : undefined}>
-              <Icon name="history" /> {h}
+          <span key={h} className="nbk-l">
+            <Link href={`/ask?q=${encodeURIComponent(h)}`} className="min-w-0 flex-1" title={meta[h] ? new Date(meta[h].at).toLocaleString("he-IL") : undefined}>
+              {h}
               {meta[h] && <span className="ms-1.5 text-[11px] text-muted">{timeAgoHe(meta[h].at)}</span>}
             </Link>
             <button type="button" onClick={() => askHistoryStore.set((l) => l.filter((x) => x !== h))} aria-label={`מחיקת "${h}" מההיסטוריה`} className="px-2 py-1 text-xs text-muted hover:text-ink">

@@ -59,3 +59,5 @@ html[data-tilt] .page-scene img { animation: none; scale: 1.09; translate: calc(
 .lay { position: fixed; z-index: 36; bottom: calc(.7rem + env(safe-area-inset-bottom)); inset-inline-end: 1rem; display: none; } @media (orientation: landscape) and (max-height: 540px) and (max-width: 1023px) { .lay { display: flex; } .st-fab { inset-inline-end: 14rem !important; } .bk-bar { padding-block: .1rem !important; } .bk-foot { display: none !important; } .bk { padding: 0 !important; } }
 /* תפריט סגור לא תופס מקום, כדי שהדף לא יזוז לצדדים בזמן הטעינה */
 details:not([open]) > .absolute { display: none; }
+/* מסך הלימוד בטלפון, לפני שהדף מתעורר: רק הטקסט, ברוחב מלא */
+@media screen and (max-width: 1023px) { .st-desk { display: block !important; height: auto !important; } .st-desk > :not(main) { display: none; } .st-desk > main { overflow: visible; } }

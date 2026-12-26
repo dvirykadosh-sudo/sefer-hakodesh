@@ -1076,7 +1076,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       {settings.magnify && isDesktop && <WordMagnifier rootRef={rootRef} />}
       {isDesktop ? (
         <div
-          className={`grid ${focusMode ? "h-screen" : "h-[calc(100vh-3.5rem)]"} print:block print:h-auto`}
+          className={`st-desk grid ${focusMode ? "h-screen" : "h-[calc(100vh-3.5rem)]"} print:block print:h-auto`}
           style={{
             gridTemplateColumns: focusMode
               ? "0 minmax(0,1fr) 0"

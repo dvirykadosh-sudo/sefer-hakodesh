@@ -79,6 +79,9 @@ export default function GlobalPrefs() {
     if (hp && ((hp.monthEn === "Av" && hp.day === 9 && new Date().getDay() !== 6) || (hp.monthEn === "Av" && hp.day === 10 && new Date().getDay() === 0))) html.setAttribute("data-day", "av9");
     html.classList.toggle("hc-theme", !!s.hcTheme);
     html.classList.toggle("aaa-contrast", !!s.aaa);
+    html.classList.toggle("hc-text", !!s.hcText);
+    html.classList.toggle("hc-side", !!s.hcSide);
+    html.classList.toggle("hc-menu", !!s.hcMenu);
     html.classList.toggle("pocket-mode", !!s.pocket);
     html.style.fontSize = s.uiScale && s.uiScale !== 1 ? `${Math.round(s.uiScale * 100)}%` : "";
     html.style.setProperty("--reader-ls", `${s.letterSpacing ?? 0}em`);
@@ -91,7 +94,7 @@ export default function GlobalPrefs() {
     html.classList.toggle("data-saver", !!s.dataSaver);
     html.classList.toggle("short-home", !!s.shortHome);
     html.classList.toggle("parchment-tex", !!s.parchment);
-  }, [s.motion, s.warm, s.gilt, s.accent, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.floatSide, s.lefty, s.dataSaver, s.shortHome, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.aaa, s.pocket, s.oled, s.eink]);
+  }, [s.motion, s.warm, s.gilt, s.accent, s.uiScale, s.letterSpacing, s.uiFont, s.colorblind, s.bigTargets, s.floatSide, s.lefty, s.dataSaver, s.shortHome, s.minimal, s.parchment, s.shabbatTheme, s.hcTheme, s.hcText, s.hcSide, s.hcMenu, s.aaa, s.pocket, s.oled, s.eink]);
   const parchmentCards = disputeParchmentStore.use();
   useEffect(() => {
     document.documentElement.classList.toggle("dispute-parchment", parchmentCards);

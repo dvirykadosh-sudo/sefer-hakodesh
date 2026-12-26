@@ -187,7 +187,7 @@ export default function ReaderToolbar(p: Props) {
                 <span>גודל גופן</span>
                 <span className="text-muted">{Math.round(s.scale * 100)}%</span>
               </span>
-              <input type="range" min={0.8} max={1.8} step={0.05} value={s.scale} onChange={(e) => set({ scale: +e.target.value })} className="mt-1 w-full accent-[var(--color-accent)]" />
+              <input type="range" min={0.8} max={3} step={0.05} value={s.scale} onChange={(e) => set({ scale: +e.target.value })} className="mt-1 w-full accent-[var(--color-accent)]" />
             </label>
             <label className="block">
               <span className="flex justify-between">

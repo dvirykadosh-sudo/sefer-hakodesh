@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS, type ReaderSettings } from "./reader";
 
 export type Look = Partial<ReaderSettings> & { theme?: "day" | "sepia" | "night" };
-const NUM: Partial<Record<keyof ReaderSettings, [number, number]>> = { scale: [0.8, 1.8], leading: [1.6, 2.6], letterSpacing: [0, 0.12], commentScale: [0.8, 1.5], uiScale: [0.85, 1.3] };
+const NUM: Partial<Record<keyof ReaderSettings, [number, number]>> = { scale: [0.8, 3], leading: [1.6, 2.6], letterSpacing: [0, 0.12], commentScale: [0.8, 3], uiScale: [0.85, 1.3] };
 const ONE: Partial<Record<keyof ReaderSettings, string[]>> = { font: ["serif", "sans", "noto", "david"], width: ["narrow", "normal", "wide"], gilt: ["gold", "silver", "copper", "tekhelet"], accent: ["blue", "olive", "wine", "plum", "sea"], uiFont: ["heebo", "serif", "system"], nikud: ["full", "no-teamim", "hard", "none"] };
 const YES: (keyof ReaderSettings)[] = ["justify", "warm", "compact", "parchment", "minimal", "oled", "pocket", "bigTargets", "shortHome", "dyslexia", "dropCap"];
 /** רק מראה: בלי הערות, קיצורים או כל דבר אישי */

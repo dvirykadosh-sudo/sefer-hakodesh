@@ -117,6 +117,9 @@ export default function SettingsClient() {
         <Choice k="accent" label="צבע הכפתורים והקישורים" options={[["blue", "כחול"], ["olive", "זית"], ["wine", "יין"], ["plum", "שזיף"], ["sea", "ים"]]} />
         <Toggle k="shabbatTheme" label="גוון תכלת בשבת" hint="בערב שבת ובשבת העיטורים הופכים לתכלת, אוטומטית (קירוב: שישי מ-16:00 עד מוצאי שבת 20:00)." />
         <Toggle k="hcTheme" label="ניגודיות גבוהה מלאה" hint="שחור ולבן עם הדגשות צהובות, בכל אחד מהמצבים." />
+        <Toggle k="hcText" label="ניגודיות גבוהה בטקסט בלבד" hint="שחור על לבן, או לבן על שחור, רק באזור הלימוד." />
+        <Toggle k="hcSide" label="ניגודיות גבוהה במפרשים" hint="רק בחלונית המפרשים." />
+        <Toggle k="hcMenu" label="ניגודיות גבוהה בתפריטים" hint="רק בכותרת, בתפריט ובסרגל התחתון." />
         <Toggle k="aaa" label="ניגודיות AAA (7:1)" hint="טקסט משני כהה יותר, לעמידה בתקן AAA." />
         <Toggle k="oled" label="שחור מלא" hint="במצב לילה הרקע שחור לגמרי. חוסך סוללה במסכי OLED." />
         <Toggle k="eink" label="מסך נייר אלקטרוני" hint="שחור על לבן, בלי צללים ובלי תנועה." />
@@ -139,6 +142,7 @@ export default function SettingsClient() {
           נגישות ונוחות
         </h2>
         <Toggle k="colorblind" label="צבעים לעיוורי צבעים" hint="צבעי השיטות במחלוקות בפלטה שמובחנת גם בעיוורון צבעים (כחול, כתום, ירוק-טורקיז, ורוד)." />
+        <Toggle k="noLimit" label="מבחנים בלי הגבלת זמן" hint="מבטל את השעון בכל מבחן וחידון." />
         <Toggle k="shortHome" label="דף בית קצר" hint="רק מה שצריך בכל יום: חיפוש, השולחן שלכם, הפרשה, התפילה והלימוד היומי." />
         <Toggle k="bigTargets" label="כפתורים גדולים" hint="אזורי לחיצה של 44 פיקסלים לפחות — נוח בטלפון ולמי שמתקשה לדייק." />
         <Toggle k="minimal" label="מצב מינימלי" hint="בלי צבע הדגשה משני ובלי התגית ״קטע חם״. רק הטקסט והצבע המוביל." />
@@ -173,7 +177,7 @@ export default function SettingsClient() {
         <h2 id="st-read" className="font-serif text-2xl font-bold">
           קריאה
         </h2>
-        <Slider k="scale" label="גודל טקסט המקור" min={0.8} max={1.8} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
+        <Slider k="scale" label="גודל טקסט המקור" min={0.8} max={3} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Slider k="leading" label="ריווח שורות" min={1.6} max={2.6} step={0.1} fmt={(v) => v.toFixed(1)} />
         <Slider k="letterSpacing" label="ריווח אותיות" min={0} max={0.12} step={0.01} fmt={(v) => (v ? `+${Math.round(v * 100)}` : "רגיל")} />
         <Slider k="commentScale" label="גודל הפירושים" min={0.8} max={1.5} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />

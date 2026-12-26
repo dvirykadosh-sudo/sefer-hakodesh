@@ -8,6 +8,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13יח",
+    title: "נגישות: ברייל, מדריך פשוט ועזרה בכל כלי",
+    items: [
+      { text: "ממיר לברייל עברי, עם קובץ למדפסת ברייל ולצג", href: "/braille" },
+      { text: "מדריך פשוט באותיות גדולות למי שלא רגיל למחשב", href: "/guide/simple" },
+      { text: "סימן שאלה בפינת הדף מסביר את הכלי הפתוח" },
+      { text: "אותיות גדולות פי שלוש במסך הלימוד", href: "/settings" },
+      { text: "ניגודיות גבוהה לטקסט, למפרשים או לתפריטים בנפרד", href: "/settings" },
+      { text: "מבחנים בלי הגבלת זמן", href: "/settings" },
+      { text: "רשימה גלויה: מה בנגישות נבדק ומה עוד לא", href: "/accessibility" },
+    ],
+  },
+  {
     version: "13יז",
     title: "נגן האזנה אחד, פרקי אבות והתנאים",
     items: [

@@ -46,6 +46,7 @@ import WeeklyDisputeNudge from "@/components/disputes/WeeklyDispute";
 import FocusTrap from "@/components/ui/FocusTrap";
 import BackToTop from "@/components/ui/BackToTop";
 import AudioBar from "@/components/ui/AudioBar";
+import PageHelp from "@/components/ui/PageHelp";
 import TabBar from "@/components/ui/TabBar";
 import OnlineStatus from "@/components/ui/OnlineStatus";
 import InstallPrompt from "@/components/ui/InstallPrompt";
@@ -114,6 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <FocusTrap />
         <BackToTop />
         <AudioBar />
+        <PageHelp />
         <OnlineStatus />
         <InstallPrompt />
         <PwaRegister />

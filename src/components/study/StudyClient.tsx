@@ -662,6 +662,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       else if (key === "e" && text.hasEnglish) settingsStore.set((s) => ({ ...s, english: !s.english }));
       else if (key === "[") setNavOpen((o) => !o);
       else if (key === "g") goToSegment();
+      else if (key === "d") { const a = document.querySelector<HTMLElement>('aside[aria-label="מפרשים ומחלוקות"]'); if (a) { a.tabIndex = -1; a.focus(); } }
       else if (key === "v") setCardMode((c) => !c);
       else if (e.key === "Escape" && multi) setMulti(null);
     };

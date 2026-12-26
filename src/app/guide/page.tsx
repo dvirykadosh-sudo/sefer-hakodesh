@@ -29,6 +29,7 @@ export default function GuidePage() {
       <InfoSection title="עוד עזרה">
         <p>קיצורי המקלדת והפירוט המלא נמצאים ב<Link href="/help" className="underline">דף העזרה</Link>.</p>
       </InfoSection>
+      <p className="mt-8 text-lg"><a href="/guide/simple" className="text-accent underline underline-offset-4">מדריך פשוט באותיות גדולות, למי שלא רגיל למחשב</a></p>
     </InfoPage>
   );
 }

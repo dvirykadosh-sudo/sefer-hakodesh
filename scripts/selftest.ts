@@ -156,6 +156,7 @@ import { sanitizeHtml, splitLong } from "../src/lib/text-utils";
 import { countOf } from "../src/lib/count";
 import { qa, sayText, sayWord, srcIndex } from "../src/lib/pronounce";
 import { AVOT } from "../src/data/avot";
+import { toBraille, toBrf } from "../src/lib/braille";
 
 let fail = 0;
 function eq(name: string, got: unknown, want: unknown) {
@@ -412,7 +413,11 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
   eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13יז");
+eq("changelog newest first", CHANGELOG[0].version, "13יח");
+eq("braille: letters, dagesh and sin", toBraille("שָׁלוֹם בְּ שׂ"), "⠩⠇⠺⠍ ⠃ ⠱");
+eq("braille: vowels", toBraille("שָׁלוֹם", true), "⠩⠣⠇⠕⠍");
+eq("braille: numbers", toBraille("613"), "⠼⠋⠁⠉");
+eq("braille: brf ascii", toBrf(toBraille("אבג")), "AVG\r\n");
 eq("say: Name and abbreviations", [sayWord("יְהוָה"), sayWord("הקב\"ה,"), sayWord("ולרש״י"), sayWord("שלום")], ["הַשֵּׁם", "הַקָּדוֹשׁ בָּרוּךְ הוּא,", "וְלְרָשִׁי", "שלום"]);
 { const t = "אמר ר׳ מאיר", x = sayText(t); eq("say: spoken place maps to source word", srcIndex(x.at, x.text.indexOf("מאיר")), t.indexOf("מאיר")); }
 eq("say: question and answer", qa("מאי טעמא? דכתיב כך. מנא לן?").map((p) => p.q), [true, false, true]);

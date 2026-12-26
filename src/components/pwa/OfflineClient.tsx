@@ -5,6 +5,7 @@ import { NextSteps } from "@/components/ui/EmptyState";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import OfflinePacks from "./OfflinePacks";
+import SavedShelf from "./SavedShelf";
 import { checkSavedIntegrity, listCachedPages, offlineMetaStore, offlinePrefsStore, offlineSupported, PAGES_CACHE, removePageTracked, RUNTIME_CACHE, savePageTracked, searchSaved } from "@/lib/offline";
 import { heRefFromUrl } from "@/lib/refs";
 
@@ -65,16 +66,15 @@ export default function OfflineClient({ packs }: { packs: { he: string; x: strin
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <div>
+      <div className="off-hero">
         <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">{!online && <Icon name="offline" />} {online ? "לימוד בלי רשת" : "אין חיבור לאינטרנט"}</h1>
-        <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">
+        <p className="mt-3 max-w-2xl text-xl leading-relaxed">
           {online
             ? "במסך הלימוד לחצו על ״בלי רשת״ כדי לשמור פרק או דף — הוא ייפתח גם בלי חיבור, עם הפירושים שנטענו בו."
             : "הדף שביקשתם לא נשמר במכשיר. אלה הדפים שזמינים עכשיו:"}
         </p>
       </div>
 
-      {online && offlineSupportedHere && <OfflinePacks packs={packs} onDone={() => listCachedPages(PAGES_CACHE).then(setSaved)} />}
       <section className="rounded-3xl border border-line bg-surface p-5">
         <h2 className="mb-3 font-serif text-xl font-bold">שמורים לקריאה בלי רשת</h2>
         {saved === null ? (
@@ -89,22 +89,11 @@ export default function OfflineClient({ packs }: { packs: { he: string; x: strin
             ]} />}
           </>
         ) : (
-          <ul className="space-y-1.5">
-            {saved.map((p) => (
-              <li key={p} className="flex items-center justify-between gap-2">
-                <a href={p} className="font-semibold hover:text-accent">
-                  {meta[p]?.title ?? label(p)}
-                  {meta[p] && <span className="ms-2 text-[11px] font-normal text-muted">נשמר {new Date(meta[p].savedAt).toLocaleDateString("he-IL")}</span>}
-                </a>
-                <button onClick={() => removePageTracked(p).then(() => setSaved((s) => s?.filter((x) => x !== p) ?? null))} className="text-xs text-muted hover:text-[var(--c-bavli)]">
-                  הסרה
-                </button>
-              </li>
-            ))}
-          </ul>
+          <SavedShelf saved={saved} name={(p) => meta[p]?.title ?? label(p)} date={(p) => (meta[p] ? new Date(meta[p].savedAt).toLocaleDateString("he-IL") : "")} onRemove={(p) => void removePageTracked(p).then(() => setSaved((l) => l?.filter((x) => x !== p) ?? null))} />
         )}
       </section>
 
+      {online && offlineSupportedHere && <OfflinePacks packs={packs} onDone={() => listCachedPages(PAGES_CACHE).then(setSaved)} />}
       <section className="rounded-3xl border border-line bg-surface p-5" data-offline-search>
         <h2 className="mb-2 font-serif text-xl font-bold">חיפוש בתוכן השמור</h2>
         <input

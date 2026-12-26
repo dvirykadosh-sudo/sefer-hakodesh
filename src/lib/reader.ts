@@ -215,12 +215,36 @@ export interface ReaderSettings {
   motionLevel?: "full" | "gentle";
   /** הבהירות יורדת בהדרגה בערב */
   dusk?: boolean;
+  /** יד אחת: הלשוניות וכלי הלימוד בתחתית המסך */
+  oneHand?: boolean;
+  /** החלקה שמאלה בטלפון: פתיחת המפרשים של הקטע, או מעבר לקטע הקודם */
+  swipe?: "comments" | "move";
+  /** צבע האייקון של האתר המותקן */
+  appIcon?: "blue" | "gold" | "olive" | "wine";
+  /** צלילים רכים: דפדוף וסיום פרק */
+  softSounds?: boolean;
+  /** זכוכית מגדלת עגולה שעוקבת אחרי הסמן או האצבע */
+  roundLens?: boolean;
+  /** סמן העכבר בצורת יד מצביעה */
+  handCursor?: boolean;
+  /** מצב טלוויזיה: ניווט בחיצים ובשלט בכל האתר */
+  tv?: boolean;
+  /** הציור שבראש הדף זז עם הטיית הטלפון */
+  tilt?: boolean;
+  /** כפתורים שגדלים כשמפספסים אותם */
+  adaptTap?: boolean;
+  /** סרגל תחתון שמצטמצם לנקודה בזמן קריאה */
+  dotBar?: boolean;
 }
 
 /** תווית הקטע לפי הגדרת המספור */
 export const segNumLabel = (s: { n: number; label: string }, st: Pick<ReaderSettings, "numerals">) => (st.numerals === "digits" ? String(s.n) : s.label);
 
-export const DEFAULT_SETTINGS: ReaderSettings = { scale: 1, leading: 1.9, nikud: "full", english: false, font: "serif", rashi: false, width: "normal", justify: true, numbers: true, badges: true, contrast: false, motion: true, commentScale: 1, dictionary: false, ttsRate: 0.9, godName: "plain", letterSpacing: 0, ruler: false, warm: false, autoNight: false, accent: "blue", gilt: "gold", uiScale: 1, celebrate: true, toastLong: false, uiFont: "heebo", colorblind: false, bigTargets: false, haptics: true, autoFocus: true, numerals: "hebrew", publicReading: false, compact: false, readDots: true, ttsVoice: "", ttsPause: 0, ttsAutoNext: false, ttsCommentRate: 1, talmudMarks: true, gloss: true, rashiPlain: true, sages: true, names: false, rare: false, ttsAshkenazi: false, steinsaltz: false,targumLine: false, eraOnly: "all", depthSide: "end", depthWidth: 440, memorize: false, verseWords: false, ttsCommentator: "", captions: false, dyslexia: false, magnify: false, minimal: false, simple: false, parchment: false, frame: false, clickSound: false, hourTint: false, seasonal: false, teamimColor: false, dropCap: false, shortHome: false, shabbatTheme: false, hcTheme: false, aaa: false, pocket: false, dafCenter: 1.7, mobileCommentScale: 1, margins: true, openBook: false, segHeadings: false, dafLines: false, englishSide: false, switchScan: 0 };
+export const DEFAULT_SETTINGS: ReaderSettings = { scale: 1, leading: 1.9, nikud: "full", english: false, font: "serif", rashi: false, width: "normal", justify: true, numbers: true, badges: true, contrast: false, motion: true, commentScale: 1, dictionary: false, ttsRate: 0.9, godName: "plain", letterSpacing: 0, ruler: false, warm: false, autoNight: false, accent: "blue", gilt: "gold", uiScale: 1, celebrate: true, toastLong: false, uiFont: "heebo", colorblind: false, bigTargets: false, haptics: true, autoFocus: true, numerals: "hebrew", publicReading: false, compact: false, readDots: true, ttsVoice: "", ttsPause: 0, ttsAutoNext: false, ttsCommentRate: 1, talmudMarks: true, gloss: true, rashiPlain: true, sages: true, names: false, rare: false, ttsAshkenazi: false, steinsaltz: false,targumLine: false, eraOnly: "all", depthSide: "end", depthWidth: 440, memorize: false, verseWords: false, ttsCommentator: "", captions: false, dyslexia: false, magnify: false, minimal: false, simple: false, parchment: false, frame: false, clickSound: false, hourTint: false, seasonal: false, teamimColor: false, dropCap: false, shortHome: false, shabbatTheme: false, hcTheme: false, aaa: false, pocket: false, dafCenter: 1.7, mobileCommentScale: 1, margins: true, openBook: false, segHeadings: false, dafLines: false, englishSide: false, switchScan: 0, swipe: "comments", appIcon: "blue", softSounds: true, adaptTap: true, dotBar: true, tilt: true };
+
+/** לכל אירוע רטט משלו: נגיעה קצרה, סימנייה כפולה, סיום עולה, וטעות ארוכה */
+export const BUZZ = { tap: 10, mark: [14, 50, 14], done: [20, 40, 30, 40, 70], bad: [90, 60, 90], off: 24 } as const;
+export const buzz = (k: keyof typeof BUZZ) => haptic(BUZZ[k] as number | number[]);
 
 /** רטט קצר (אם הופעל בהגדרות ונתמך במכשיר) */
 export function haptic(pattern: number | number[] = 15): void {

@@ -1,5 +1,5 @@
 // תהליך ראשי של Electron — עוטף את שרת ה-Next (פלט standalone) בחלון מחשב.
-const { app, BrowserWindow, Menu, net: webNet, session, shell, dialog } = require("electron");
+const { app, BrowserWindow, Menu, net: webNet, session, shell, dialog, ipcMain, nativeImage } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const net = require("node:net");
@@ -152,6 +152,9 @@ function createWindow() {
     title: "ספר הקודש",
     icon: path.join(__dirname, "..", "build", "icon.png"),
     autoHideMenuBar: true,
+    // בלי מסגרת של Windows: כותרת האתר היא שורת החלון, וכפתורי החלון יושבים עליה
+    titleBarStyle: "hidden",
+    ...(process.platform === "darwin" ? {} : { titleBarOverlay: { color: "#0f1b35", symbolColor: "#f4efe3", height: 55 } }),
     show: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
@@ -166,8 +169,27 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, "loading.html"));
   mainWindow.once("ready-to-show", () => mainWindow.show());
 
+  // בשורת המשימות: זמן התפילה לפני שם הדף
+  mainWindow.on("page-title-updated", (e, title) => { e.preventDefault(); pageTitle = title; showTitle(); });
   mainWindow.on("closed", () => { mainWindow = null; });
 }
+
+let pageTitle = "ספר הקודש", nextText = "";
+const showTitle = () => { if (mainWindow) mainWindow.setTitle(nextText ? `${nextText} · ${pageTitle}` : pageTitle); };
+/** הודעות מהאתר שבחלון הראשי בלבד, ורק בערכים שהצורה שלהם ידועה */
+function setupBar() {
+  const mine = (e) => mainWindow && e.sender === mainWindow.webContents && isOurs(e.senderFrame ? e.senderFrame.url : "");
+  ipcMain.on("sefer:bar", (e, color, symbol) => { if (mine(e) && process.platform !== "darwin" && /^#[0-9a-f]{6}$/i.test(color) && /^#[0-9a-f]{6}$/i.test(symbol)) mainWindow.setTitleBarOverlay({ color, symbolColor: symbol, height: 55 }); });
+  ipcMain.on("sefer:next", (e, kind, text) => {
+    if (!mine(e) || !/^(day|dusk|night|bed)$/.test(kind) || text.length > 60) return;
+    nextText = text.replace(/[^\u0590-\u05ff0-9:,\- ]/g, ""); showTitle();
+    if (process.platform === "win32") mainWindow.setOverlayIcon(nativeImage.createFromPath(path.join(__dirname, "badges", `${kind}.png`)), nextText);
+  });
+  // לחיצה ימנית על הסמל בשורת המשימות
+  if (process.platform === "win32") app.setUserTasks([["/siddur/now", "התפילה עכשיו"], ["/daf-yomi", "הדף היומי"], ["/halacha", "הלכה יומית"], ["/tehillim/sick", "תהילים לחולה"]].map(([go, title]) => ({ program: process.execPath, arguments: app.isPackaged ? `--go=${go}` : `"${app.getAppPath()}" --go=${go}`, title, description: title, iconPath: process.execPath, iconIndex: 0 })));
+}
+/** דף שביקשו לפתוח מתפריט שורת המשימות. רק מהרשימה */
+const goOf = (argv) => { const g = (argv.find((a) => a.startsWith("--go=")) || "").slice(5); return ["/siddur/now", "/daf-yomi", "/halacha", "/tehillim/sick"].includes(g) ? g : ""; };
 
 /** קובץ PDF של ספר מגיע מהאתר החי, ונשמר במקום שהמשתמש בוחר */
 function setupPdfDownloads() {
@@ -254,7 +276,9 @@ function buildMenu() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
+  app.on("second-instance", (_e, argv) => {
+    const go = goOf(argv);
+    if (mainWindow && go && chosenPort) void mainWindow.loadURL(new URL(go, process.env.ELECTRON_START_URL || `http://${HOST}:${chosenPort}`).href);
     if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); }
   });
 
@@ -262,10 +286,11 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu();
     guardWindows();
     setupPdfDownloads();
+    setupBar();
     createWindow();
     try {
       const url = await startServer();
-      if (mainWindow) await mainWindow.loadURL(url);
+      if (mainWindow) await mainWindow.loadURL(url.replace(/\/$/, "") + (goOf(process.argv) || "/"));
       console.log("[electron] loaded", url);
       if (process.env.SEFER_SMOKE) { console.log("[smoke] OK"); setTimeout(() => app.quit(), 1500); }
     } catch (err) {

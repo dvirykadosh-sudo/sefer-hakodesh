@@ -6,14 +6,20 @@ import { offlineMetaStore, offlineSupported, saveManyOffline } from "@/lib/offli
 import { studyHref } from "@/lib/refs";
 import { useClientValue } from "@/lib/local-store";
 import { toast } from "@/lib/toast";
+import BookCover from "@/components/ui/BookCover";
+import { findBook } from "@/lib/catalog";
 
 /** הורדת ספר שלם / מסכת שלמה לקריאה בלי רשת — פרק אחרי פרק, עם התקדמות ועצירה */
-export default function OfflineBookButton({ urlRefs = [], pages, bookHe }: { urlRefs?: string[]; /** דפים שאינם דפי לימוד: כתובת ושם */ pages?: [string, string][]; bookHe: string }) {
+export default function OfflineBookButton({ urlRefs = [], pages, bookHe, en }: { /** הספר שכריכתו מתמלאת בזמן ההורדה */ en?: string; urlRefs?: string[]; /** דפים שאינם דפי לימוד: כתובת ושם */ pages?: [string, string][]; bookHe: string }) {
   const paths = pages ? pages.map((p) => p[0]) : urlRefs.map(studyHref);
   const supported = useClientValue(offlineSupported, false);
   const [prog, setProg] = useState<{ done: number; total: number; failed: number } | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const [full, setFull] = useState(false);
   if (!supported || !paths.length) return null;
+  const b = en ? findBook(en) : undefined, cover = <BookCover en={en ?? "SIDDUR"} he={b?.he ?? "סידור עדות המזרח"} corpus={b?.corpus ?? "MACHSHAVA"} group={b?.group ?? "תפילה וברכות"} />;
+  const p = prog ? prog.done / prog.total : full ? 1 : 0;
+  const art = <span className={`dlc-c ${p === 1 ? "dlc-full" : ""}`} style={{ ["--p" as string]: `${Math.round(p * 100)}%` }} aria-hidden><span>{cover}</span><span>{cover}</span></span>;
 
   const start = async () => {
     if (paths.length > 60 && !await sure(`להוריד ${paths.length} פרקים/דפים? זה ייקח כמה דקות ויתפוס מקום במכשיר.`)) return;
@@ -26,6 +32,7 @@ export default function OfflineBookButton({ urlRefs = [], pages, bookHe }: { url
     const stopped = abort.current.signal.aborted;
     abort.current = null;
     setProg(null);
+    setFull(!stopped && !r.failed.length);
     toast(
       stopped
         ? `ההורדה נעצרה — נשמרו ${r.saved} חדשים`
@@ -37,16 +44,16 @@ export default function OfflineBookButton({ urlRefs = [], pages, bookHe }: { url
   };
 
   return prog ? (
-    <span className="inline-flex items-center gap-2 rounded-lg border border-accent px-3 py-1 text-sm" role="status" data-book-download-progress>
-      <span className="h-2 w-28 overflow-hidden rounded-full bg-surface-2">
-        <span className="block h-full bg-accent transition-all" style={{ width: `${(prog.done / prog.total) * 100}%` }} />
-      </span>
-      {prog.done}/{prog.total}
+    <span className="dlc" data-book-download-progress>
+      {art}
+      <span className="grid gap-1"><b role="status" className="text-lg">{prog.done} מתוך {prog.total}</b>
       {prog.failed > 0 && <span className="text-xs text-[var(--c-bavli)]">({prog.failed} נכשלו)</span>}
-      <button type="button" onClick={() => abort.current?.abort()} className="text-xs underline" data-book-download-stop>
+      <button type="button" onClick={() => abort.current?.abort()} className="min-h-11 text-start underline" data-book-download-stop>
         עצירה
-      </button>
+      </button></span>
     </span>
+  ) : full ? (
+    <span className="dlc" role="status" data-book-download-done>{art}<b className="text-lg">{bookHe} שמור במכשיר</b></span>
   ) : (
     <button type="button" onClick={start} className="press rounded-lg border border-line px-4 py-1.5 text-sm hover:border-accent" data-book-download>
       הורדת {bookHe} כולו לקריאה בלי רשת

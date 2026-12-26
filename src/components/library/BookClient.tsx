@@ -54,7 +54,7 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
           <Icon name="star" filled={fav} /> {fav ? "במועדפים" : "הוספה למועדפים"}
         </button>
         <AddToShelf en={bookEn} />
-        <OfflineBookButton urlRefs={items.map((i) => i.urlRef)} bookHe={bookHe} />
+        <OfflineBookButton urlRefs={items.map((i) => i.urlRef)} bookHe={bookHe} en={bookEn} />
         {next && progress.studied > 0 && (
           <Link href={studyHref(next.urlRef)} className="press rounded-lg border border-accent px-4 py-1.5 text-sm font-bold">
             להמשיך: {next.label} ←

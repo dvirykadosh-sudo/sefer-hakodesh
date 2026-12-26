@@ -19,6 +19,8 @@ export interface SiddurPrefs {
   kav: boolean;
   /** g: מזהה התפילה בסידור, או machzor/… למחזור; t: מתי */
   last: { g: string; p: string; he?: string; t?: number } | null;
+  /** המקום שסומן ביד: מספר השורה בתפילה */
+  stop?: { g: string; b: number; t: number } | null;
   favs: { g: string; p: string; he: string }[];
 }
 const base: SiddurPrefs = { scale: 1, ins: true, show: "all", speed: 3, lead: 1.95, bold: false, name: false, amber: false, kav: false, last: null, favs: [] };

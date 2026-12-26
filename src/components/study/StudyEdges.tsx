@@ -21,7 +21,7 @@ export function ChapterWheel({ book, current, href }: { book: Book; current: str
 }
 
 type Tab = { book: string; ref: string; he: string };
-const tabsStore = createLocalStore<Tab[]>("sefer:open-tabs", [], (raw) => (Array.isArray(raw) ? (raw as Tab[]).filter((x) => x && typeof x.ref === "string" && typeof x.he === "string").slice(0, 8) : []));
+export const tabsStore = createLocalStore<Tab[]>("sefer:open-tabs", [], (raw) => (Array.isArray(raw) ? (raw as Tab[]).filter((x) => x && typeof x.ref === "string" && typeof x.he === "string").slice(0, 8) : []));
 
 /** לשוניות לספרים הפתוחים: ספר אחד בכל לשונית, במקום האחרון שבו עצרתם */
 export function OpenTabs({ book, refUrl, he }: { book: string; refUrl: string; he: string }) {

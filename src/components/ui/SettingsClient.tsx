@@ -56,6 +56,20 @@ function Slider({ k, label, min, max, step, fmt }: { k: "uiScale" | "letterSpaci
   );
 }
 
+/** ארבעה צבעים לאייקון של האתר המותקן */
+function AppIconPick() {
+  const s = settingsStore.use(), cur = s.appIcon ?? "blue";
+  return (
+    <fieldset className="py-2">
+      <legend className="font-semibold">האייקון של האפליקציה</legend>
+      <p className="text-sm text-muted">בוחרים לפני ההתקנה במסך הבית. אם האתר כבר מותקן, מתקינים אותו שוב.</p>
+      <div className="mt-2 flex flex-wrap gap-4">{([["blue", "כחול"], ["gold", "זהב"], ["olive", "זית"], ["wine", "יין"]] as const).map(([c, t]) => <label key={c} className="grid cursor-pointer justify-items-center gap-1 text-sm"><input type="radio" name="appIcon" className="peer sr-only" checked={cur === c} onChange={() => settingsStore.set((x) => ({ ...x, appIcon: c }))} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/icons/app-${c}-192.png`} alt="" width={72} height={72} className="rounded-2xl outline-offset-4 peer-checked:outline-3 peer-checked:outline-accent peer-focus-visible:outline-3 peer-focus-visible:outline-gold" /><span>{t}</span></label>)}</div>
+    </fieldset>
+  );
+}
+
 function ThemeCards() {
   const [t, setT] = useState<Theme | null>(null);
   useEffect(() => {
@@ -92,7 +106,7 @@ function FontPairs() {
 export default function SettingsClient() {
   const s = settingsStore.use();
   return (
-    <div className="mt-6 grid gap-5 md:grid-cols-2">
+    <div className="mt-6 grid items-start gap-5 md:grid-cols-2">
       <section className={box} aria-labelledby="st-look">
         <h2 id="st-look" className="font-serif text-2xl font-bold">
           מראה
@@ -135,12 +149,22 @@ export default function SettingsClient() {
         <Toggle k="parchment" label="מרקם קלף עתיק" hint="גרעיניות וכתמים עדינים ברקע, כמו דף ישן (יפה במיוחד במצב קלף)." />
         <Toggle k="hourTint" label="רקע לפי שעות היום" hint="גוון עדין שמשתנה: שחר, יום, בין הערביים ולילה." />
         <Toggle k="seasonal" label="צבעי עונה" hint="פס צבע עדין בראש המסך לפי הלוח העברי: ימים נוראים, סוכות, חנוכה, פסח, שבועות ובין המצרים." />
+        <Toggle k="softSounds" label="צלילים רכים" hint="רשרוש נייר בדפדוף, וצליל עדין בסיום פרק." />
+        <Toggle k="tilt" label="ציור שזז עם הטלפון" hint="הציור שבראש הדף נע מעט כשמטים את המכשיר." />
+        <AppIconPick />
         <Toggle k="clickSound" label="צליל בלחיצה" hint="קליק שקט ועדין בלחיצה על כפתורים." />
         <Toggle k="dyslexia" label="קריאה נוחה לדיסלקציה" hint="ריווח אותיות ומילים, שורות מרווחות ובלי יישור לשני הצדדים." />
         <Toggle k="magnify" label="זכוכית מגדלת למילה" hint="במחשב: המילה שמתחת לעכבר מוצגת בגדול." />
         <Choice k="switchScan" label="שליטה במתג אחד או במקש אחד" options={[[0, "כבוי"], [1.5, "מהיר"], [2.5, "רגיל"], [4, "איטי"]]} />
         <Choice k="depthSide" label="צד חלונית המפרשים (במחשב)" options={[["end", "שמאל"], ["start", "ימין"]]} />
-        <Toggle k="haptics" label="רטט קל" hint="רטט קצר בטלפון בהודעות ובסיום פרק (אם המכשיר תומך)." />
+        <Toggle k="haptics" label="רטט קל" hint="רטט שונה לסימנייה, לסיום ולטעות (אם המכשיר תומך)." />
+        <Toggle k="oneHand" label="יד אחת" hint="בטלפון: הלשוניות, התפריט, החיפוש והחזרה יורדים לתחתית המסך." />
+        <Choice k="swipe" label="החלקה שמאלה על הטקסט בטלפון" options={[["comments", "פותחת את המפרשים"], ["move", "חוזרת לקטע הקודם"]]} />
+        <Toggle k="dotBar" label="סרגל שמצטמצם" hint="בטלפון: בגלילה למטה הסרגל התחתון הופך לנקודה אחת." />
+        <Toggle k="adaptTap" label="כפתורים שלומדים את היד" hint="אם מפספסים כפתורים לעיתים קרובות, הם גדלים מעט. הכול נשאר במכשיר." />
+        <Toggle k="roundLens" label="זכוכית מגדלת עגולה" hint="עדשה שעוקבת אחרי הסמן או האצבע ומגדילה את הדף כולו." />
+        <Toggle k="handCursor" label="סמן בצורת יד" hint="במחשב: הסמן הופך ליד מצביעה, כמו זו שקוראים בה בתורה." />
+        <Toggle k="tv" label="מצב טלוויזיה" hint="ניווט בכל האתר בחיצים ובשלט, עם אותיות גדולות ומסגרת ברורה." />
         <Toggle k="autoFocus" label="מיקוד אוטומטי" hint="הסמן קופץ לתיבת החיפוש או השאלה בכניסה לדף. כבו אם זה מפריע לקורא מסך או פותח מקלדת בטלפון." />
       </section>
 

@@ -3,7 +3,7 @@
 import Icon from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { onToast, type ToastMsg } from "@/lib/toast";
-import { haptic, settingsStore } from "@/lib/reader";
+import { buzz, settingsStore } from "@/lib/reader";
 
 /** מציג הודעות קופצות (toast) — אחת או שתיים בכל פעם, נעלמות אחרי 2.4 שניות */
 export default function Toaster() {
@@ -12,7 +12,7 @@ export default function Toaster() {
     () =>
       onToast((m) => {
         setList((l) => [...l.slice(-1), m]);
-        haptic(10);
+        buzz(/^(🔖|⭐)$/.test(m.icon ?? "") ? "mark" : /^(⚠|❌)/.test(m.icon ?? "") ? "bad" : /^(🎉|🏆)/.test(m.icon ?? "") ? "done" : /^(🗑|☆)/.test(m.icon ?? "") ? "off" : "tap");
         setTimeout(() => setList((l) => l.filter((x) => x.id !== m.id)), m.undo ? 7000 : settingsStore.get().toastLong ? 6000 : 2400);
       }),
     [],

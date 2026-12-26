@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motionOk } from "@/lib/motion";
 import { settingsStore } from "@/lib/reader";
-import { pageRustle } from "./rustle";
+import { pageTurn } from "@/lib/soft-sound";
 
 const STRIPS = 9;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -63,7 +63,7 @@ export default function PageFlip({
       const t0 = performance.now();
       cancelAnimationFrame(raf.current);
       busy.current = true;
-      if (settingsStore.get().clickSound) pageRustle();
+      if (settingsStore.get().clickSound || settingsStore.get().softSounds) pageTurn();
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / dur);
         paint(start + (end - start) * ease(k), hard);

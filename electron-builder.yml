@@ -35,6 +35,11 @@ win:
   artifactName: SeferHaKodesh-Setup-${version}.${ext}
 
 nsis:
+  # ציורי האתר באשף ההתקנה: scripts/gen-installer-art.mjs
+  installerSidebar: build/installer-sidebar.bmp
+  uninstallerSidebar: build/installer-sidebar.bmp
+  installerHeader: build/installer-header.bmp
+  installerHeaderIcon: build/icon.ico
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true

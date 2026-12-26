@@ -1,5 +1,9 @@
 import { ART } from "@/data/kid-art";
 import type { Metadata, Viewport } from "next";
+import DeskFx, { AppTabs } from "@/components/desk/DeskFx";
+import DesktopBar from "@/components/desk/DesktopBar";
+import Tour from "@/components/desk/Tour";
+import MobileFx from "@/components/mobile/MobileFx";
 import JsonLd from "@/components/ui/JsonLd";
 import { ogImage, SPLASH } from "@/lib/og";
 import "./fonts.css";
@@ -18,6 +22,8 @@ import "./kit.css";
 import "./search2.css";
 import "./disputes.css";
 import "./teach.css";
+import "./mobile.css";
+import "./desk.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";
@@ -83,6 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           דילוג לתוכן
         </a>
         <SiteHeader />
+        <AppTabs />
         <div id="content">{children}</div>
         <SiteFooter art={{ book: ART.book, menorah: ART.menorah, scales: ART.scales, house: ART.house }} />
         <TabBar />
@@ -95,6 +102,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SideMenu />
         <GlobalPrefs />
         <SiteFx />
+        <MobileFx />
+        <DeskFx />
+        <DesktopBar />
+        <Tour />
         <FocusBar />
         <ShortcutsHelp />
         <WeeklyDisputeNudge />

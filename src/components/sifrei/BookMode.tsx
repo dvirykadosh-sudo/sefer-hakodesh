@@ -98,11 +98,13 @@ export default function BookMode({ code, unit, title, bookHe, cover, toc, startA
 
   useEffect(() => {
     const on = () => {
-      const single = innerWidth < 820;
-      const H = innerHeight - (single ? 150 : 176);
-      const maxW = single ? innerWidth - 40 : Math.min(innerWidth - 150, 1500) / 2;
-      const h = Math.max(360, H);
-      const w = Math.min(maxW, single ? 620 : h * 0.86);
+      // טלפון שוכב: ספר פתוח, עמוד בכל צד
+      const flat = innerHeight < 540 && innerWidth > innerHeight * 1.35;
+      const single = innerWidth < 820 && !flat;
+      const H = innerHeight - (flat ? 58 : single ? 150 : 176);
+      const maxW = single ? innerWidth - 40 : Math.min(innerWidth - (flat ? 24 : 150), 1500) / 2;
+      const h = Math.max(flat ? 240 : 360, H);
+      const w = Math.min(maxW, single ? 620 : h * (flat ? 1.35 : 0.86));
       setSize({ w: Math.round(w), h: Math.round(single ? h : Math.min(h, w * 1.5)), single });
     };
     on();

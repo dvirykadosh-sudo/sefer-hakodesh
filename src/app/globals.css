@@ -1227,7 +1227,7 @@ html[data-theme="day"] .seg-badges { --muted: #465871; --gold: #7a4f08; }
 
 /* האפליקציה המותקנת במחשב: הכותרת משתלבת בשורת החלון */
 @media (display-mode: window-controls-overlay) {
-  body > header, [data-site-header] { app-region: drag; -webkit-app-region: drag; padding-inline-end: calc(100vw - env(titlebar-area-width, 100vw)); }
+  body > header, [data-site-header] { app-region: drag; -webkit-app-region: drag; padding-left: env(titlebar-area-x, 0px); padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
   body > header :is(a, button, input, summary, select), [data-site-header] :is(a, button, input, summary, select) { app-region: no-drag; -webkit-app-region: no-drag; }
 }
 

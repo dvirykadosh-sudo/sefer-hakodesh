@@ -12,6 +12,7 @@ import { stripHtml } from "@/lib/text-utils";
 import { textCounts } from "@/lib/lashon";
 import { copyText, toast } from "@/lib/toast";
 import { downloadText } from "@/lib/browser-tools";
+import { openSynced } from "./SyncWindow";
 import OutsideLinks from "./OutsideLinks";
 import type { StudyText } from "@/lib/sefaria";
 import dynamic from "next/dynamic";
@@ -30,7 +31,7 @@ const SugyaDialog = dynamic(() => import("./StudyMapDialogs").then((m) => m.Sugy
 const TimelineDialog = dynamic(() => import("./StudyMapDialogs").then((m) => m.TimelineDialog), { ssr: false });
 const ScanDialog = dynamic(() => import("./ScanDialog"), { ssr: false });
 
-export default function StudyMore({ onSplit, onBook, onVoice, text, segments, urlRef, heRef, segment, segLabel, onSegment }: { onSplit: () => void; onBook: () => void; onVoice: () => void; text: StudyText; segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
+export default function StudyMore({ onSplit, onBook, onVoice, onInk, text, segments, urlRef, heRef, segment, segLabel, onSegment }: { onSplit: () => void; onBook: () => void; onVoice: () => void; onInk: () => void; text: StudyText; segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
   const dedications = dedicationsStore.use();
   const dedication = dedications[urlRef];
   const counts = useMemo(() => textCounts(segments.map((s) => stripHtml(s.html)).join(" ")), [segments]);
@@ -147,6 +148,18 @@ export default function StudyMore({ onSplit, onBook, onVoice, text, segments, ur
           <button type="button" className={item} onClick={(e) => { e.currentTarget.closest("details")!.open = false; onSplit(); }} data-open-split>
             מסך מפוצל: סידור, מילון או ספר אחר
           </button>
+          <button type="button" className={item} onClick={(e) => { e.currentTarget.closest("details")!.open = false; onInk(); }} data-open-ink>
+            כתיבה וסימון על הדף, בעט או בעכבר
+          </button>
+          <button type="button" className={`${item} hidden lg:block`} onClick={() => openSynced(urlRef, segment)} data-open-sync>
+            חלון שני שנע יחד עם זה
+          </button>
+          <button type="button" className={item} onClick={() => window.dispatchEvent(new Event("sefer:present"))}>
+            מצגת מהפרק (m)
+          </button>
+          <Link href={`/desk?add=${encodeURIComponent(`${urlRef}.${segment}`)}`} className={item}>
+            לשולחן הסוגיה
+          </Link>
           <Link href={`/screen/${urlRef}${segment > 1 ? `.${segment}` : ""}`} className={item} data-open-screen>
             מסך גדול לבית כנסת או לכיתה
           </Link>

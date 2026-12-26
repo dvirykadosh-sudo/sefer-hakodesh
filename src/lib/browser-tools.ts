@@ -131,9 +131,24 @@ export function speakSequence(items: { id: number; text: string }[], rate: numbe
     u.lang = "he-IL";
     if (voice) u.voice = voice;
     u.rate = rate;
-    u.onstart = () => onSegment(items[i].id);
-    u.onboundary = (e) => { if (!stopped && (!e.name || e.name === "word")) opts.onWord?.(items[i].id, items[i].text, e.charIndex); };
+    // קול שאינו מדווח על מילים: מעריכים את המקום לפי אורך המילים, כדי שההדגשה תתקדם בכל מכשיר
+    let guess: ReturnType<typeof setTimeout> | undefined;
+    const estimate = () => {
+      const words = [...items[i].text.matchAll(/\S+/g)], k = 72 / rate;
+      let w = 0;
+      const tick = () => {
+        if (stopped || w >= words.length) return;
+        opts.onWord?.(items[i].id, items[i].text, words[w].index);
+        const len = words[w][0].replace(/[\u0591-\u05c7]/g, "").length;
+        w++;
+        guess = setTimeout(tick, (len + 1.6) * k);
+      };
+      tick();
+    };
+    u.onstart = () => { onSegment(items[i].id); if (opts.onWord) guess = setTimeout(estimate, 700); };
+    u.onboundary = (e) => { clearTimeout(guess); if (!stopped && (!e.name || e.name === "word")) opts.onWord?.(items[i].id, items[i].text, e.charIndex); };
     const after = () => {
+      clearTimeout(guess);
       if (opts.pauseMs) timer = setTimeout(() => next(i + 1), opts.pauseMs);
       else next(i + 1);
     };

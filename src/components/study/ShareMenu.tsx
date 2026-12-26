@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { renderShareImage, shareOrDownload, type ShareDesign } from "@/lib/browser-tools";
 import { DEDICATIONS, GREETING_CARDS, mailHref, shareMessage, telegramHref, whatsappHref } from "@/lib/share-links";
 import { stripHtml } from "@/lib/text-utils";
@@ -28,12 +28,16 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
   const plain = shareMessage(parts, false);
   const link = "press inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-3 py-1 text-xs font-semibold transition hover:border-accent hover:text-accent";
 
+  const paint = () => renderShareImage({ html, heRef, subtitle, theme: document.documentElement.dataset.theme ?? "day", banner: GREETING_CARDS.find((g) => g.id === card)?.banner, dedication: dedication.trim() || undefined, design, extra: withExtra ? extra : undefined });
+  // התמונה כמו שתישלח, מתעדכנת עם כל בחירה
+  const [shot, setShot] = useState("");
+  useEffect(() => { let on = true; const t = setTimeout(() => { paint().then((b) => { if (on) setShot((o) => { if (o) URL.revokeObjectURL(o); return URL.createObjectURL(b); }); }, () => undefined); }, 250); return () => { on = false; clearTimeout(t); }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [html, heRef, subtitle, card, dedication, design, withExtra]);
+
   const makeCard = async () => {
     setBusy(true);
     try {
       const c = GREETING_CARDS.find((g) => g.id === card);
-      const theme = document.documentElement.dataset.theme ?? "day";
-      const blob = await renderShareImage({ html, heRef, subtitle, theme, banner: c?.banner, dedication: dedication.trim() || undefined, design, extra: withExtra ? extra : undefined });
+      const blob = await paint();
       const r = await shareOrDownload(blob, `card-${card || "verse"}.png`, c?.banner ?? heRef);
       onDone?.(r === "shared" ? "הכרטיס נשלח" : "הכרטיס ירד למחשב");
     } catch {
@@ -45,6 +49,8 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
 
   return (
     <span className="animate-pop mt-2 block space-y-2 rounded-2xl border border-line bg-bg/60 p-3 text-sm" data-share-menu>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <span className="mx-auto block w-48 overflow-hidden rounded-xl border border-line bg-surface-2 sm:float-end sm:ms-4" style={{ aspectRatio: "1080 / 1350" }}>{shot && <img src={shot} alt={`התמונה שתישלח: ${heRef}`} className="h-full w-full object-cover" data-share-shot />}</span>
       <span className="grid gap-2 sm:grid-cols-2">
         <label className="block">
           <span className="text-xs text-muted">שורת פתיחה (לא חובה)</span>
@@ -97,7 +103,7 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
           </label>
         )}
         <button type="button" onClick={makeCard} disabled={busy} className={link} data-share-card-make>
-          {busy ? "מכינים…" : "יצירת כרטיס"}
+          {busy ? "מכינים…" : "שליחת התמונה"}
         </button>
       </span>
       <details className="text-xs text-muted">

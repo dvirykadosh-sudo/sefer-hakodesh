@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HalachaFloat from "@/components/desk/HalachaFloat";
 import DayTools from "@/components/halacha/DayTools";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getDailyLearning, getRawText, buildSegments } from "@/lib/sefaria";
@@ -81,6 +82,7 @@ export default async function HalachaPage({ searchParams }: Props) {
               </p>
             ))}
           </div>
+          <HalachaFloat title={readableHalachaRef(item.displayHe)} html={segments.map((s) => s.html)} href={`/halacha?date=${iso}`} />
           <DayTools prev={prev} next={next} textSelector="[data-halacha-text]" />
           {item.studyRef && (
             <p className="mt-4 text-center">

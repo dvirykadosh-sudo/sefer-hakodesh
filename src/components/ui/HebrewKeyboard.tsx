@@ -20,7 +20,15 @@ export default function HebrewKeyboard({ onKey }: { onKey: (k: string) => void }
           ))}
         </div>
       ))}
-      <div className="flex justify-center gap-1">
+      <div className="flex flex-wrap justify-center gap-1" role="group" aria-label="מספר דף או פרק">
+        {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].map((k) => <button key={k} type="button" className={key} onClick={() => onKey(k)}>{k}</button>)}
+      </div>
+      <div className="flex flex-wrap justify-center gap-1">
+        <button type="button" className={`${key} px-3 text-sm`} onClick={() => onKey(" דף ")} data-key-daf>דף</button>
+        <button type="button" className={`${key} px-3 text-sm`} onClick={() => onKey(" ע״א")}>ע״א</button>
+        <button type="button" className={`${key} px-3 text-sm`} onClick={() => onKey(" ע״ב")}>ע״ב</button>
+        <button type="button" className={`${key} px-3 text-sm`} onClick={() => onKey(" פרק ")}>פרק</button>
+        <button type="button" className={`${key} px-3 text-sm`} onClick={() => onKey("׳")} aria-label="גרש">׳</button>
         <button type="button" className={`${key} px-3 text-sm`} onClick={() => onKey("״")} aria-label="גרשיים">
           ״
         </button>
@@ -37,5 +45,5 @@ export default function HebrewKeyboard({ onKey }: { onKey: (k: string) => void }
 
 /** מחיל לחיצת מקש וירטואלי על מחרוזת ("\b" מוחק אות אחרונה) */
 export function applyVirtualKey(value: string, k: string): string {
-  return k === "\b" ? value.slice(0, -1) : value + k;
+  return k === "\b" ? value.slice(0, -1) : k.length > 1 ? `${value.replace(/\s+$/, "")}${k}`.replace(/^\s+/, "") : value + k;
 }

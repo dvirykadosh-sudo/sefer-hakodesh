@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import type { StudyText } from "@/lib/sefaria";
 import { heatLevels } from "@/lib/reading-tools";
 import { stripHtml } from "@/lib/text-utils";
-import { addToSheet } from "@/lib/reader";
+import { addToSheet, haptic } from "@/lib/reader";
+import { useWakeLock } from "@/lib/wake-lock";
 import { copyText, toast } from "@/lib/toast";
 import { dayKey, statsStore } from "@/lib/stats";
 import { createLocalStore } from "@/lib/local-store";
@@ -151,7 +152,24 @@ export function Captions({ html }: { html: string }) {
 }
 
 /** "שמע בלבד": מסך כהה עם עצירה בלבד (חוסך סוללה ומסיח פחות) */
+/** מצב כיס: מסך שחור לגמרי שלא מגיב לנגיעות בטעות. ההקראה ממשיכה, המסך לא ננעל, ויוצאים בלחיצה ארוכה */
+export function PocketMode({ label, onExit }: { label: string; onExit: () => void }) {
+  const [hold, setHold] = useState(false), [seen, setSeen] = useState(true), t = useRef(0), h = useRef(0), box = useRef<HTMLButtonElement>(null);
+  useWakeLock(true);
+  useEffect(() => { box.current?.focus(); void document.documentElement.requestFullscreen?.().catch(() => undefined); h.current = window.setTimeout(() => setSeen(false), 3500); return () => { clearTimeout(t.current); clearTimeout(h.current); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); }; }, []);
+  const down = () => { clearTimeout(h.current); setSeen(true); setHold(true); clearTimeout(t.current); t.current = window.setTimeout(() => { haptic(24); onExit(); }, 1100); };
+  const up = () => { setHold(false); clearTimeout(t.current); clearTimeout(h.current); h.current = window.setTimeout(() => setSeen(false), 2500); };
+  return (
+    <div role="dialog" aria-modal="true" aria-label="מצב כיס" className="pocket-m" data-pocket-mode onContextMenu={(e) => e.preventDefault()}>
+      <button ref={box} type="button" onPointerDown={down} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => { if (e.key === "Escape" || e.key === "Enter") { e.stopPropagation(); onExit(); } }} data-hold={hold || undefined}>
+        <span data-seen={seen || undefined}><i aria-hidden /><b>{label}</b>ההקראה ממשיכה. ליציאה: לחיצה ארוכה</span>
+      </button>
+    </div>
+  );
+}
+
 export function AudioOnly({ label, onStop, onExit }: { label: string; onStop: () => void; onExit: () => void }) {
+  const [pocket, setPocket] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
@@ -160,7 +178,9 @@ export function AudioOnly({ label, onStop, onExit }: { label: string; onStop: ()
       <button ref={ref} type="button" onClick={onStop} className="press rounded-lg border border-neutral-600 px-8 py-4 text-2xl text-neutral-200">
         ■ עצירה
       </button>
-      <button type="button" onClick={onExit} className="text-sm underline">
+      <button type="button" onClick={() => setPocket(true)} className="press min-h-12 rounded-lg border border-neutral-600 px-6 text-lg text-neutral-200" data-pocket>מצב כיס: מסך שחור ונעול</button>
+      {pocket && <PocketMode label={label} onExit={() => setPocket(false)} />}
+      <button type="button" onClick={onExit} className="min-h-11 text-sm underline">
         חזרה למסך
       </button>
     </div>

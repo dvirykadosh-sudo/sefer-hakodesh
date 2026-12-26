@@ -25,7 +25,8 @@ import { saveLastPlace } from "@/lib/progress";
 import { markCompleted, recordStudy, statsStore, tickStudyMinute, unmarkCompleted } from "@/lib/stats";
 import { createPlan, planProgress, plansStore } from "@/lib/plans";
 import { lastSegmentStore, scaleByViewStore } from "@/lib/study-extras";
-import { applyNikud, haptic, notesStore, settingsStore, type ViewMode } from "@/lib/reader";
+import { chapterChime } from "@/lib/soft-sound";
+import { applyNikud, buzz, haptic, notesStore, settingsStore, type ViewMode } from "@/lib/reader";
 import { ashkenazi, highlightMatches, speakSequence, textIncludes } from "@/lib/browser-tools";
 import { stripHtml } from "@/lib/text-utils";
 import { addVisit, chapterNotesStore, starKey, starredStore, studyToolsStore, toggleStar, viewByCorpusStore, visitsStore } from "@/lib/study-extras";
@@ -51,6 +52,9 @@ import type { VoiceCommand } from "@/lib/voice-commands";
 import DiburLink from "./DiburLink";
 import NotebookDrop from "./NotebookDrop";
 import Radial from "./Radial";
+import Ink from "@/components/desk/Ink";
+import VerseMenu from "./VerseMenu";
+import SyncWindow from "./SyncWindow";
 import { ChapterWheel, OpenTabs, SplitPane } from "./StudyEdges";
 import SageCard from "./SageCard";
 import Marker from "./Marker";
@@ -168,6 +172,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   const headRef = useQuietHeader();
   const inRoom = !!chavrutaStore.use().roomId;
   const [bookMode, setBookMode] = useState(false);
+  const [ink, setInk] = useState(false), inkRoot = useCallback(() => document.querySelector<HTMLElement>("[data-ink-host]"), []);
   const [split, setSplit] = useState(false);
   const [voice, setVoice] = useState(false);
   // טאבלט: שתי עמודות (הניווט מקופל). מסך גדול מאוד: שלוש עמודות רחבות
@@ -504,7 +509,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       markCompleted({ urlRef: text.urlRef, heRef, corpus: text.corpus, total: text.segments.length });
       setCelebrate(true);
       burstConfetti(window.innerWidth / 2, window.innerHeight / 3, 60);
-      haptic([30, 60, 30]);
+      buzz("done");
+      if (settingsStore.get().softSounds) chapterChime();
       const t = setTimeout(() => setCelebrate(false), 4200);
       return () => clearTimeout(t);
     }
@@ -592,6 +598,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
     const end = (e: TouchEvent) => {
       const dx = e.changedTouches[0].clientX - x0;
       const dy = e.changedTouches[0].clientY - y0;
+      if ((e.target as Element).closest?.(".scrollbar-thin, input, [data-no-swipe], .sheet-in")) return;
       if (Date.now() - t0 > 600 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
       if (window.getSelection()?.toString()) return;
       // החלקה ארוכה במיוחד = פרק/עמוד הבא או הקודם
@@ -602,6 +609,15 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           router.push(navHref(target));
           return;
         }
+      }
+      // שמאלה: המפרשים של הקטע נפתחים (אפשר להחליף בהגדרות)
+      if (dx < 0 && (settingsStore.get().swipe ?? "comments") === "comments") {
+        const n = Number((e.target as Element).closest?.<HTMLElement>("[data-seg]")?.dataset.seg);
+        if (n) setSegment(n);
+        haptic(12);
+        setDepthTab("all");
+        setSheetOpen(true);
+        return;
       }
       setSegment((s) => (dx > 0 ? Math.min(text.segments.length, s + 1) : Math.max(1, s - 1)));
     };
@@ -660,6 +676,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   useEffect(() => setDepthWState(screen === "huge" && (settings.depthWidth ?? 440) === 440 ? 600 : (settings.depthWidth ?? 440)), [settings.depthWidth, screen]);
   const depthW = screen === "tablet" ? Math.min(depthPick, 380) : depthPick;
   const navW = screen === "huge" ? "360px" : "280px";
+  const three = split && screen === "huge" && !focusMode;
   const setDepthW = (w: number, save = false) => {
     setDepthWState(w);
     if (save) settingsStore.set((x) => ({ ...x, depthWidth: w }));
@@ -740,7 +757,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
               כלים
             </button>
           )}
-          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onSplit={() => setSplit((x) => !x)} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
+          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onSplit={() => setSplit((x) => !x)} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} onInk={() => setInk((x) => !x)} />
           <div id="study-tools" className={toolsOpen && !settings.simple ? "order-last flex basis-full flex-wrap items-center gap-1" : "hidden"} data-study-tools>
           {!settings.simple && (
             <>
@@ -873,6 +890,13 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
     { t: "תמונה", icon: "share", go: (n: number) => evt("sefer:share-segment", n) },
   ];
 
+  const verseItems = [
+    { t: "כל המפרשים", icon: "books", go: (n: number) => window.dispatchEvent(new CustomEvent<OpenDepthDetail>(OPEN_DEPTH_EVENT, { detail: { n, tab: "all" } })) },
+    { t: "העתקת קישור", icon: "link", go: (n: number) => void copyText(`${location.origin}${studyHref(`${text.urlRef}.${n}`)}`, "הקישור הועתק") },
+    { t: "לשולחן הסוגיה", icon: "columns", go: (n: number) => router.push(`/desk?add=${encodeURIComponent(`${text.urlRef}.${n}`)}`) },
+    { t: "למסך גדול", icon: "eye", go: (n: number) => router.push(`/screen/${encodeURIComponent(`${text.urlRef}.${n}`)}`) },
+  ];
+
   const footerNav = (
     <>
     <ChapterEnd
@@ -977,7 +1001,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
         </label>
       )}
       <PairBar urlRef={text.urlRef} segment={segment} />
-      <SideBySide text={text}>{settings.openBook && isDesktop && view !== "daf" ? <OpenBook next={text.next} settings={settings}>{body}</OpenBook> : body}</SideBySide>
+      <div className="ink-host" data-ink-host>{ink && <Ink root={inkRoot} id={text.urlRef} keep onClose={() => setInk(false)} />}
+      <SideBySide text={text}>{settings.openBook && isDesktop && view !== "daf" ? <OpenBook next={text.next} settings={settings}>{body}</OpenBook> : body}</SideBySide></div>
       {footerNav}
     </div>
   );
@@ -995,6 +1020,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       <DiburLink />
       <NotebookDrop urlRef={text.urlRef} />
       <Radial items={radial} />
+      <VerseMenu items={[...radial, ...verseItems]} verse={(n) => { const x = segAt(n); return x ? { text: stripHtml(x.html), ref: `${heRef}, ${x.label}`, href: studyHref(`${text.urlRef}.${n}`) } : null; }} />
+      <SyncWindow urlRef={text.urlRef} segment={segment} onSegment={setSegment} />
       {!isDesktop && split && <div className="sp-m"><SplitPane onClose={() => setSplit(false)} /></div>}
       <Marker />
       <WordPaint names={!!settings.names && text.corpus === "TANAKH"} rare={!!settings.rare && text.corpus === "TANAKH"} deps={`${text.urlRef}|${view}|${settings.nikud}|${settings.godName}|${text.segments.length}`} />
@@ -1056,8 +1083,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
               : livingOn && !split
                 ? `${navOpen ? navW : "44px"} minmax(0,1fr) 0`
               : (settings.lefty ? "start" : settings.depthSide) === "start"
-                ? `${depthW}px minmax(0,1fr) ${navOpen ? navW : "44px"}`
-                : `${navOpen ? navW : "44px"} minmax(0,1fr) ${depthW}px`,
+                ? `${depthW}px minmax(0,1fr) ${three ? "minmax(0,.8fr) 44px" : navOpen ? navW : "44px"}`
+                : `${three ? "44px" : navOpen ? navW : "44px"} minmax(0,1fr) ${three ? "minmax(0,.8fr) " : ""}${depthW}px`,
           }}
           data-depth-side={(settings.lefty ? "start" : settings.depthSide ?? "end")}
         >
@@ -1069,7 +1096,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
             >
               {navOpen ? "⟩" : "⟨"}
             </button>
-            {navOpen ? (
+            {navOpen && !three ? (
               <div className="h-full pt-8">
                 <NavPanel currentBook={book} />
               </div>
@@ -1086,14 +1113,15 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
               {reader}
             </div>
           </main>
+          {three && <section aria-label="טור שלישי" className="no-print overflow-hidden border-s border-line bg-bg" style={{ order: 2 }} data-third-column><SplitPane onClose={() => setSplit(false)} /></section>}
           <aside aria-label="מפרשים ומחלוקות" inert={focusMode || (livingOn && !split)} className="no-print relative overflow-hidden border-s border-line bg-bg" style={{ order: (settings.lefty ? "start" : settings.depthSide) === "start" ? 1 : 3 }}>
             <DepthResizer side={(settings.lefty ? "start" : settings.depthSide ?? "end")} width={depthW} onWidth={setDepthW} />
-            {split ? <SplitPane onClose={() => setSplit(false)} /> : depth}
+            {split && !three ? <SplitPane onClose={() => setSplit(false)} /> : depth}
           </aside>
         </div>
       ) : (
         <main>
-          <div className="no-print sticky z-20 border-b border-line bg-bg transition-[top] duration-300" style={{ top: "var(--hdr, 3.5rem)" }}>
+          <div className="st-tabs no-print sticky z-20 border-b border-line bg-bg transition-[top] duration-300" style={{ top: "var(--hdr, 3.5rem)" }}>
           <div role="tablist" aria-label="מסך הלימוד" className="grid grid-cols-3 text-sm">
             {(
               [
@@ -1128,7 +1156,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
             <div>
               {header}
               {book && !settings.simple && <ChapterWheel book={book} current={text.urlRef} href={navHref} />}
-              <div className="px-3 py-4 pb-28">{reader}</div>
+              <div className="px-3 py-4 pb-28" data-study-text>{reader}</div>
+              {!bookMode && <button type="button" className="lay btn btn-1 no-print" onClick={() => setBookMode(true)} data-landscape-book><Icon name="book" /> ספר פתוח</button>}
               {focusMode && <p className="sr-only" role="status">מצב ריכוז פעיל</p>}
               <button
                 onClick={() => {
@@ -1137,7 +1166,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
                 }}
                 aria-haspopup="dialog"
                 aria-expanded={sheetOpen}
-                className={`no-print press animate-pop fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 ${focusMode ? "!hidden" : ""} flex items-center justify-between rounded-3xl bg-accent px-4 py-3 text-bg shadow-xl`}
+                className={`st-fab no-print press animate-pop fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 ${focusMode ? "!hidden" : ""} flex items-center justify-between rounded-3xl bg-accent px-4 py-3 text-bg shadow-xl`}
               >
                 <span className="text-sm">קטע {text.segments.find((s) => s.n === segment)?.label ?? segment}</span>
                 <span className="flex items-center gap-3 text-sm font-semibold">

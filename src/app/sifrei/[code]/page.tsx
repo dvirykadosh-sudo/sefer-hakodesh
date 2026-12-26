@@ -62,7 +62,7 @@ export default async function SifrBookPage({ params }: Props) {
             {b.cover && <PosterButton src={b.cover} />}
           </div>
           <PdfButtons code={b.code} he={b.he} />
-          <p className="mt-4"><OfflineBookButton bookHe={`ספר ${b.he}`} pages={units.map((u, i): [string, string] => [`/sifrei/${b.code}/${u}`, `${b.he}, ${torah ? b.parashot[i].he : `פרק ${hebNum(Number(u))}`}`])} /></p>
+          <p className="mt-4"><OfflineBookButton en={b.en} bookHe={`ספר ${b.he}`} pages={units.map((u, i): [string, string] => [`/sifrei/${b.code}/${u}`, `${b.he}, ${torah ? b.parashot[i].he : `פרק ${hebNum(Number(u))}`}`])} /></p>
         </div>
       </header>
       {top.length > 0 && (

@@ -537,3 +537,11 @@
 - [x] `/print` ו-`/print/[kind]` (`lib/prints.ts`), `/print/text/[ref]?k=large|scroll`, `/alon/fold`, ערכות ושער ב-`/alon?t=&c=1`, `components/print/Preview.tsx` (נפתח מכל `school/PrintButton`)
 - [x] `/verse-video` (MediaRecorder בדפדפן), `TodayCard`, עימוד ספר בדף מקורות (`columns: 3`), תמונת שיתוף לכל דף: `ogPage` ו-`scripts/gen-og-pages.mjs` (להריץ אחרי הוספת דף)
 - לא נבדק: הדפסה, קיפול וגזירה על נייר אמיתי
+
+### 13יב: טלפון, מסך גדול ותוכנת מחשב (27.12.2026)
+- [x] `mobile.css` ו-`components/mobile/`: `MobileFx` (יד אחת, כפתורים שגדלים, הטיה, מסך פתיחה, אייקון), `DayStory` ‏(`/daily/story`). `lib/app-manifest.ts` ו-`/app-manifest/[c]`. אייקונים: `scripts/gen-app-icons.mjs`
+- [x] `desk.css` ו-`components/desk/`: `DeskFx` (קיצורים בהחזקת Ctrl, עדשה, שלט, לשוניות), `Present` (מקש m), `Ink` (`sefer:ink`), `SugyaDesk` (`sefer:desk`), `Wallpaper`, `HalachaFloat`, `Demo`, `Tour`, `AboutStory`, `DesktopBar`
+- [x] לימוד: `VerseMenu` (לחצן ימני וגרירה), `SyncWindow` ‏(`?sync=1`), טור שלישי מ-1800 פיקסלים, ספר פתוח בטלפון שוכב, גיליון מפרשים בשלושה גבהים
+- [x] סידור: `/siddur/now`, `PrayerStatus`, סימון ״עצרתי כאן״ (`siddurPrefs.stop`). `/tehillim/sick`, `/calendar/parashot`
+- [x] תוכנת Windows: שורת חלון של האתר (`titleBarOverlay`), זמן התפילה בשורת המשימות, מסך טעינה עם נר, ציורי התקנה (`scripts/gen-installer-art.mjs`)
+- לא נבדק במכשיר אמיתי: רטט, הטיה, התקנת האייקון במסך הבית, עט, טלפון מתקפל (נבדק בהדמיה בלבד) ושלט של טלוויזיה

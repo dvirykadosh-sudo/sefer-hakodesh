@@ -18,6 +18,8 @@ const KEYS: [string, string][] = [
   ["e", "תרגום אנגלי"],
   ["t", "ערכת נושא"],
   ["/", "חיפוש בדף"],
+  ["m", "מצגת מהדף הפתוח"],
+  ["להחזיק Ctrl", "הקיצורים של הדף"],
   ["?", "כל הקיצורים"],
   ["Ctrl+K", "שאל"],
   ["בחיפוש: j / k, Enter", "מעבר בין תוצאות / פתיחה (Ctrl+Enter — בלשונית חדשה)"],
@@ -26,6 +28,7 @@ const KEYS: [string, string][] = [
 export default function HelpPage() {
   return (
     <InfoPage title="עזרה" icon="🧭" lead="כל מה שצריך כדי להתחיל ללמוד — בחמש דקות.">
+      <InfoSection title="רואים איך זה עובד"><p><Link href="/demos" className="underline">עשר הדגמות נעות קצרות</Link>, וסיור מודרך בדף הבית ובמסך הלימוד.</p></InfoSection>
             <InfoSection title="מוצאים מקום">
         <p>
           בדף הבית כותבים מראה מקום (<code>ברכות ב עמוד א</code>, <code>בראשית א ג</code>, <code>רמב״ם הלכות שבת א</code>), בוחרים מהמדפים, או נכנסים ל

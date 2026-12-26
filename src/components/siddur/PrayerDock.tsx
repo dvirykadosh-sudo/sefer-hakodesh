@@ -20,12 +20,13 @@ interface Props {
   openBook: () => void;
   fav: boolean;
   toggleFav: () => void;
+  onStop: () => void;
   prev?: { href: string; he: string };
   next?: { href: string; he: string };
 }
 
 /** סרגל התפילה בטלפון (וגם במצב תפילה במחשב): תוכן, גלילה, גודל האות ומצב תפילה, הכול בהישג האגודל */
-export default function PrayerDock({ parts, cur, curHe, daily, kavanot, auto, setAuto, pray, setPray, awake, setAwake, openBook, fav, toggleFav, prev, next }: Props) {
+export default function PrayerDock({ parts, cur, curHe, daily, kavanot, auto, setAuto, pray, setPray, awake, setAwake, openBook, fav, toggleFav, onStop, prev, next }: Props) {
   const p = siddurPrefs.use();
   const toc = useRef<HTMLDialogElement>(null);
   const opts = useRef<HTMLDialogElement>(null);
@@ -102,6 +103,7 @@ export default function PrayerDock({ parts, cur, curHe, daily, kavanot, auto, se
           <label>תפילה בחושך: ענבר על שחור <input type="checkbox" checked={p.amber} onChange={(e) => set({ amber: e.target.checked })} /></label>
           {setAwake && <label>להשאיר את המסך דולק <input type="checkbox" checked={awake} onChange={(e) => setAwake(e.target.checked)} /></label>}
           <label>מהירות הגלילה <input type="range" min={1} max={10} value={p.speed} onChange={(e) => set({ speed: Number(e.target.value) })} /></label>
+          <button type="button" onClick={() => { opts.current?.close(); setTimeout(onStop, 60); }} data-mark-stop>עצרתי כאן: לסמן את המקום</button>
           <button type="button" aria-pressed={fav} onClick={toggleFav}>{fav ? `הסרת ״${curHe}״ מהמועדפים` : `הוספת ״${curHe}״ למועדפים`}</button>
           <button type="button" onClick={() => { opts.current?.close(); openBook(); }}>קריאה כמו בספר, עם דפדוף</button>
           <button type="button" onClick={() => { opts.current?.close(); print(); }}>הדפסה</button>

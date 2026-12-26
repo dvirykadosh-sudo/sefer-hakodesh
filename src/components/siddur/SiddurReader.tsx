@@ -6,6 +6,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AfterPrayer, JerusalemDir, ProgressMenorah } from "@/components/siddur/PrayerExtras";
+import PrayerStatus from "./PrayerStatus";
+import { toast } from "@/lib/toast";
 import PrayerDock from "@/components/siddur/PrayerDock";
 import Icon from "@/components/ui/Icon";
 import { siddurPrefs } from "@/lib/siddur-prefs";
@@ -131,6 +133,25 @@ export default function SiddurReader({ id, he, parts, children, daily = true, ka
   const curHe = parts.find((x) => x.id === cur)?.he ?? he;
   const toggleFav = () => siddurPrefs.set((s) => ({ ...s, favs: fav ? s.favs.filter((f) => !(f.g === id && f.p === cur)) : [...s.favs, { g: id, p: cur, he: curHe }] }));
   const close = useCallback(() => setBook(false), []);
+  // סימון המקום המדויק: סרט ליד השורה שבראש המסך, וחזרה אליו בכל כניסה עד שמסירים
+  const markStop = () => {
+    const l = [...(root.current?.querySelectorAll<HTMLElement>(".sd-text p[data-b]") ?? [])], el = l.find((x) => x.offsetParent && x.getBoundingClientRect().top > 70) ?? l[0];
+    if (!el) return;
+    siddurPrefs.set((s) => ({ ...s, stop: { g: id, b: Number(el.dataset.b), t: Date.now() } }));
+    toast("סימנו את המקום. תחזרו לכאן בכניסה הבאה", "🔖");
+  };
+  const stop = p.stop?.g === id ? p.stop : null;
+  useEffect(() => {
+    const el = stop ? root.current?.querySelector<HTMLElement>(`.sd-text p[data-b="${stop.b}"]`) : null;
+    el?.classList.add("sd-stop");
+    return () => el?.classList.remove("sd-stop");
+  }, [stop]);
+  useEffect(() => {
+    const s = siddurPrefs.get().stop;
+    if (location.hash || s?.g !== id || Date.now() - s.t > 43_200_000) return;
+    const t = setTimeout(() => { const el = root.current?.querySelector<HTMLElement>(`.sd-text p[data-b="${s.b}"]`); if (!el) return; scrollBy({ top: el.getBoundingClientRect().top - 90, behavior: "instant" }); setBack(true); }, 260);
+    return () => clearTimeout(t);
+  }, [id]);
   const omerJump = day?.omer && id === "counting-of-the-omer";
 
   return (
@@ -170,14 +191,15 @@ export default function SiddurReader({ id, he, parts, children, daily = true, ka
         </details>
         <span role="status" className="text-sm text-muted">{msg}</span>
       </div>
+      <PrayerStatus id={id} parts={parts} cur={cur} />
       <div className="ur-grid">
         <aside className="ur-side no-print"><nav aria-label="חלקי התפילה"><ProgressMenorah n={lit} /><ul className="ur-toc">{parts.map((x) => <li key={x.id}><a href={`#${x.id}`} aria-current={x.id === cur ? "location" : undefined}>{x.he}</a></li>)}</ul></nav></aside>
         <div className="sd-text" data-unit-article>{children}</div>
       </div>
       <AfterPrayer he={he} />
       {kn && <p className="sd-nk no-print" role="status">בקריאת השם מכוונים שהוא אדון הכול, ובכתיבתו שהיה, הווה ויהיה. (שולחן ערוך אורח חיים, סימן ה׳)</p>}
-      <PrayerDock parts={parts} cur={cur} curHe={curHe} daily={daily} kavanot={kavanot} auto={auto} setAuto={setAuto} pray={pray} setPray={setPray} awake={awake} setAwake={canWake ? setAwake : null} openBook={() => setBook(true)} fav={fav} toggleFav={toggleFav} prev={prev} next={next} />
-      {back && <p className="sd-back no-print" role="status">חזרנו למקום שבו עצרתם <button type="button" onClick={() => { scrollTo({ top: 0 }); setBack(false); }}>להתחלה</button></p>}
+      <PrayerDock parts={parts} cur={cur} curHe={curHe} daily={daily} kavanot={kavanot} auto={auto} setAuto={setAuto} pray={pray} setPray={setPray} awake={awake} setAwake={canWake ? setAwake : null} openBook={() => setBook(true)} fav={fav} toggleFav={toggleFav} onStop={markStop} prev={prev} next={next} />
+      {back && <p className="sd-back no-print" role="status">חזרנו למקום שבו עצרתם <button type="button" onClick={() => { scrollTo({ top: 0 }); setBack(false); siddurPrefs.set((s) => ({ ...s, stop: null })); }}>להתחלה</button></p>}
       {book && <BookMode track={false} code={id} unit={id} bookHe={bookHe} title={he} cover={null} toc={parts.map((x) => ({ i: x.b, t: x.he }))} startAt={parts.find((x) => x.id === cur)?.b ?? 0} onClose={close} />}
     </div>
   );

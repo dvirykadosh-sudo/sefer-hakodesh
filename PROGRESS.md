@@ -525,3 +525,9 @@
 - [x] `components/ask/AnswerParts.tsx` (`Part`, `SourceLadder`), `AskPlus.tsx` (`SheetHandle`, `VoiceWave`), `/ask/compare`. הדפסה של תשובה: עמוד אחד
 - [x] `components/progress/MePlus.tsx`: כרטיס וסמל (`sefer:profile`), מסך פתיחה, שולחן, עיגול תחומים, גל שעות, חודש מול חודש, הרים, חפיסת חזרה, השנה בתמונות, `/me/board` (`sefer:board`), `/plans/map`, מדף הזהב. סגנונות: `search2.css`
 - לא נבדק: גל הקול במיקרופון אמיתי, כתיבה באצבע על מסך מגע
+
+### 13י: מחלוקות ומפרשים (26.12.2026)
+- [x] `components/disputes/DisputeArt.tsx` (שולחן, עץ, סיפור, חותם, קווי צבע, `SageBook`), `DisputePlay.tsx` (רמות, מאזניים, השוואה, כרטיס לשיתוף), `lib/mark-phrase.ts` (סימון הביטוי בתוך הפסוק), חשיפה בשלבים ב-`DisputePresent`
+- [x] `/disputes/map`, `/disputes/paper`, חידון בקלפים. ציורים לכל מחלוקת: `data/dispute-scenes.ts`
+- [x] `data/sage-lives.ts` (33 מפרשים), `components/commentators/SageLife.tsx`, `SageWall.tsx`. סגנונות: `disputes.css`
+- תחנות החיים, הרבנים והתלמידים נכתבו מן הידוע והמקובל, ולא נבדקו בידי תלמיד חכם

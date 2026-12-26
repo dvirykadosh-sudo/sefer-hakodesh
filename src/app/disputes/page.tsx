@@ -41,6 +41,8 @@ export default async function DisputesPage({ searchParams }: { searchParams: Pro
               ["/disputes/quiz", "help", "חידון: מי אמר?", "מזהים את בעל השיטה"],
               ["/disputes/cards", "cards", "כרטיסיות", "לחזרה ולזיכרון"],
               ["/disputes/stats", "chart", "במספרים", "מי חולק על מי"],
+              ["/disputes/map", "compass", "ארץ המחלוקות", "מפת אזורים לפי נושא"],
+              ["/disputes/paper", "doc", "מחלוקת השבוע", "עמוד שער של עיתון"],
             ] as const).map(([href, icon, title, text]) => (
               <li key={href} className="border-t border-line">
                 <Link href={href} className="group flex items-start gap-3 py-4">

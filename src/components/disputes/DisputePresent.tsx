@@ -19,25 +19,31 @@ export function disputeSlides(d: DisputeDTO): Slide[] {
 export default function DisputePresent({ dispute }: { dispute: DisputeDTO }) {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
+  // בשקופית של שיטה רואים קודם את השם, ורק אחר כך את הדברים
+  const [shown, setShown] = useState(false);
   const slides = disputeSlides(dispute);
+  const veil = slides[i].kind !== "open" && !shown;
+  const fwd = () => { if (veil) setShown(true); else if (i < slides.length - 1) { setI(i + 1); setShown(false); } };
+  const back = () => { if (shown && slides[i].kind !== "open") setShown(false); else if (i > 0) { setI(i - 1); setShown(true); } };
   useEffect(() => {
     if (!open) return;
     const on = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
-      else if (e.key === "ArrowLeft" || e.key === " " || e.key === "PageDown") setI((x) => Math.min(slides.length - 1, x + 1));
-      else if (e.key === "ArrowRight" || e.key === "PageUp") setI((x) => Math.max(0, x - 1));
+      else if (e.key === "ArrowLeft" || e.key === " " || e.key === "PageDown") fwd();
+      else if (e.key === "ArrowRight" || e.key === "PageUp") back();
     };
     window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  });
+  useEffect(() => {
+    if (!open) return;
     document.documentElement.requestFullscreen?.().catch(() => {});
-    return () => {
-      window.removeEventListener("keydown", on);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    };
-  }, [open, slides.length]);
+    return () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  }, [open]);
   const s = slides[i];
   return (
     <>
-      <button type="button" onClick={() => (setI(0), setOpen(true))} className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent">
+      <button type="button" onClick={() => (setI(0), setShown(false), setOpen(true))} className="press rounded-lg border border-line px-3 py-1.5 text-sm hover:border-accent">
         מצב הצגה
       </button>
       {open && (
@@ -55,14 +61,14 @@ export default function DisputePresent({ dispute }: { dispute: DisputeDTO }) {
               {s.title}
             </h2>
             {s.sub && <p className="mt-2 text-2xl text-gold">{s.sub}</p>}
-            <p className="mt-8 font-serif text-2xl leading-relaxed sm:text-4xl">{s.body}</p>
+            {veil ? <p className="mt-8 text-2xl text-muted" data-veil>מה לדעתכם? חושבים רגע, ואז חושפים.</p> : <p key={i} className="animate-fade-up mt-8 font-serif text-2xl leading-relaxed sm:text-4xl">{s.body}</p>}
           </div>
           <div className="flex justify-center gap-3">
-            <button type="button" onClick={() => setI((x) => Math.max(0, x - 1))} disabled={i === 0} className="press rounded-lg border border-line px-6 py-2 text-lg disabled:opacity-60">
+            <button type="button" onClick={back} disabled={i === 0} className="press rounded-lg border border-line px-6 py-2 text-lg disabled:opacity-60">
               → הקודמת
             </button>
-            <button type="button" onClick={() => setI((x) => Math.min(slides.length - 1, x + 1))} disabled={i === slides.length - 1} className="press rounded-lg bg-accent px-6 py-2 text-lg font-bold text-bg disabled:opacity-60">
-              הבאה ←
+            <button type="button" onClick={fwd} disabled={i === slides.length - 1 && !veil} className="press rounded-lg bg-accent px-6 py-2 text-lg font-bold text-bg disabled:opacity-60">
+              {veil ? "לחשוף" : "הבאה ←"}
             </button>
           </div>
         </div>

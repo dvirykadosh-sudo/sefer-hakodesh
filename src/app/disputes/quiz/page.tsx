@@ -3,6 +3,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import QuizClient from "@/components/disputes/QuizClient";
 import { getAllDisputes } from "@/lib/disputes-server";
+import { SageBook } from "@/components/disputes/DisputeArt";
 import { parseUrlRef } from "@/lib/refs";
 
 export const metadata: Metadata = { title: "חידון: מי אמר?", description: "חידון ממפת המחלוקות — שיטה אחת, ארבעה מפרשים: מי אמר אותה?" };
@@ -34,7 +35,7 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
           </Link>
         ))}
       </nav>
-      <QuizClient key={chosen ?? "all"} disputes={pool} />
+      <QuizClient key={chosen ?? "all"} disputes={pool} books={Object.fromEntries(all.flatMap((d) => d.positions.flatMap((p) => p.holders)).map((h) => [h.slug, <SageBook key={h.slug} slug={h.slug} name={h.nameHe} mini />]))} />
       <p className="mt-6 text-center text-sm">
         <Link href="/disputes/cards" className="text-accent underline">
           כרטיסיות זיכרון מהמחלוקות ←

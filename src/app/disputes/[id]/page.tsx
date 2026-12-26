@@ -18,6 +18,12 @@ import { positionColor } from "@/lib/disputes";
 import { studyHref, safeDecode } from "@/lib/refs";
 import { siteUrl } from "@/lib/site";
 import { ogImage } from "@/lib/og";
+import { DisputeStory, DisputeTable, HalakhaSeal, PositionLines, VerseTree } from "@/components/disputes/DisputeArt";
+import { CompareTwo, DisputeCardButton, DisputeScales, Levels } from "@/components/disputes/DisputePlay";
+import { disputeScenes } from "@/data/dispute-scenes";
+import { getPageSegments } from "@/lib/sefaria";
+import { within } from "@/lib/within";
+import { markPhrase } from "@/lib/mark-phrase";
 import MiniCover from "@/components/ui/MiniCover";
 
 const HISTORY_LABEL: Record<string, string> = { create: "נוספה למפה", edit: "נערכה", approve: "הצעה שאושרה", restore: "שוחזרה" };
@@ -51,8 +57,11 @@ export default async function DisputePage({ params }: Props) {
   const domain = disputeDomain(d);
   const tags = disputeTags(d);
   const history = await disputeHistory(d.id);
+  const seg = await within(getPageSegments(d.ref), 3500).then((l) => l.find((x) => x.n === d.segment)?.html ?? null).catch(() => null);
+  const verse = seg && d.anchorText ? markPhrase(seg, d.anchorText) : null;
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="dpg mx-auto max-w-4xl px-4 py-8">
+      <PositionLines d={d} />
       <JsonLd data={{
             "@context": "https://schema.org",
             "@type": "Article",
@@ -74,6 +83,7 @@ export default async function DisputePage({ params }: Props) {
       </div>
       <MiniCover urlRef={d.ref} className="mt-6 hidden !w-32 sm:block" />
       </div>
+      {verse && <blockquote className="dv" data-verse><p>{verse[0]}<mark>{verse[1]}</mark>{verse[2]}</p><cite>{d.heRef}</cite></blockquote>}
       <p className="mt-4 text-sm" data-verified>
         {d.origin === "SEED" ? (
           <Verified label="הציטוטים נבדקו מול המקור" />
@@ -102,15 +112,21 @@ export default async function DisputePage({ params }: Props) {
         <Link href={studyHref(`${d.ref}.${d.segment}`)} className="press rounded-lg bg-accent px-6 py-2.5 font-bold text-bg">
           ללמוד במקור: {d.heRef}
         </Link>
+        <DisputeCardButton d={d} />
         <DisputeTools dispute={d} url={url} />
       </div>
-      <div className="mt-5">
+      <Levels />
+      <DisputeTable d={d} />
+      <DisputeStory d={d} />
+      <div className="lv2 dg2"><DisputeScales d={d} /><VerseTree d={d} /></div>
+      <div className="lv2 mt-5">
         <DisputeCard dispute={d} bare />
       </div>
-      <DisputePersonal dispute={d} />
-      <DisputeCase dispute={d} />
+      <div className="lv3"><CompareTwo d={d} /></div>
+      <DisputeCase dispute={d} scene={disputeScenes(d.topic)[4]} />
+      <div className="lv2"><DisputePersonal dispute={d} /></div>
       {(d.nafkaMina || d.halakha || sources.length > 0) && (
-        <section className="mt-5 grid gap-3 sm:grid-cols-2" aria-label="נפקא מינה והלכה">
+        <section className="lv2 mt-5 grid gap-3 sm:grid-cols-2" aria-label="נפקא מינה והלכה">
           {d.nafkaMina && (
             <div className="relative overflow-hidden rounded-3xl border border-accent/60 bg-surface p-4 shadow-md" data-nafka-mina>
               <span aria-hidden className="absolute -end-2 -top-3 text-6xl opacity-10">
@@ -165,7 +181,7 @@ export default async function DisputePage({ params }: Props) {
         </div>
       </section>
       {history.length > 0 && (
-        <details className="mt-6 rounded-2xl border border-line bg-surface p-4 text-sm" data-dispute-history>
+        <details className="lv3 mt-6 rounded-2xl border border-line bg-surface p-4 text-sm" data-dispute-history>
           <summary className="cursor-pointer font-semibold">היסטוריית שינויים ({history.length})</summary>
           <ul className="mt-2 space-y-1">
             {history.map((h) => (
@@ -176,7 +192,7 @@ export default async function DisputePage({ params }: Props) {
           </ul>
         </details>
       )}
-      <section aria-labelledby="dera" className="mt-6 rounded-3xl border border-line bg-surface p-5">
+      <section aria-labelledby="dera" className="lv3 mt-6 rounded-3xl border border-line bg-surface p-5">
         <h2 id="dera" className="font-serif text-2xl font-bold">
           לפי הדורות
         </h2>
@@ -195,7 +211,7 @@ export default async function DisputePage({ params }: Props) {
           ))}
         </ol>
       </section>
-      <section aria-labelledby="dq" className="mt-6 rounded-3xl border border-line bg-surface p-5">
+      <section aria-labelledby="dq" className="lv3 mt-6 rounded-3xl border border-line bg-surface p-5">
         <h2 id="dq" className="font-serif text-2xl font-bold">
           שאלות לדיון בחברותא
         </h2>
@@ -232,6 +248,7 @@ export default async function DisputePage({ params }: Props) {
           </Link>
         </p>
       )}
+      {d.halakha && <HalakhaSeal text={d.halakha} />}
       <nav aria-label="מחלוקת קודמת והבאה" className="mt-8 flex justify-between gap-2 text-sm">
         {prev ? (
           <Link href={`/disputes/${encodeURIComponent(prev.id)}`} className="press rounded-lg border border-line px-4 py-1.5 hover:border-accent">

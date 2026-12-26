@@ -7,7 +7,7 @@ import { guideFor } from "@/data/dispute-guides";
 const names = (d: DisputeDTO, i: number) => `${d.positions[i].label} · ${d.positions[i].holders.map((h) => h.nameHe).join(", ")}`;
 
 /** נפקא מינה כמקרה מבחן: שואלים מה הדין, ורואים מה תענה כל שיטה. ומתחתיו הסבר לילדים */
-export default function DisputeCase({ dispute }: { dispute: DisputeDTO }) {
+export default function DisputeCase({ dispute, scene }: { dispute: DisputeDTO; scene?: string }) {
   const g = guideFor(dispute.topic);
   const [pick, setPick] = useState<number | null>(null);
   if (!g) return null;
@@ -16,6 +16,8 @@ export default function DisputeCase({ dispute }: { dispute: DisputeDTO }) {
     <section className="mt-5 grid gap-3 md:grid-cols-2" aria-label="מקרה מבחן והסבר לילדים">
       {answers.length > 0 && (
         <div className="rounded-xl border border-line bg-surface p-5" data-case>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {scene && <img src={`/scenes/${scene}-s.webp`} alt="" width={800} height={450} loading="lazy" className="case-img" />}
           <h2 className="font-serif text-2xl font-bold">מה הייתם עונים?</h2>
           <p className="mt-1 leading-relaxed">{g.ask}</p>
           <div className="mt-3 space-y-2">

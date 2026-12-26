@@ -12,6 +12,10 @@ import CommentatorEntries, { StartWith, type EntryItem } from "@/components/comm
 import { BOOKS } from "@/lib/catalog";
 import { placeOf } from "@/data/author-places";
 import { within } from "@/lib/within";
+import { SageBook } from "@/components/disputes/DisputeArt";
+import { lifeOf } from "@/data/sage-lives";
+import { LifeLines, LifeStations, StudyFamily, WorksShelf } from "@/components/commentators/SageLife";
+import { knownYears } from "@/lib/commentator-profiles";
 
 // נבנה בביקור הראשון ונשמר לעשר דקות; נתוני Sefaria נשמרים ליממה
 export const revalidate = 600;
@@ -57,6 +61,9 @@ export default async function CommentatorPage({ params }: Params) {
     };
   });
 
+  // ציטוט מייצג: הקצר שבין הציטוטים שנבדקו מול המקור
+  const say = c.entries.flatMap(({ dispute: d, position }) => { const q = d.positions[position].holders.find((h) => h.slug === c.slug)?.quote ?? ""; return [...q.matchAll(/"([^"]{24,150})"/g)].map((m) => ({ x: m[1].replace(/^[\s.…]+|[\s…]+$/g, ""), d })); }).sort((a, b) => Math.abs(a.x.length - 70) - Math.abs(b.x.length - 70))[0];
+  const spans = c.years ? await within(knownYears(), 4000).catch(() => []) : [];
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
       <Breadcrumbs items={[{ href: "/commentators", label: "המפרשים" }, { label: c.nameHe }]} />
@@ -64,6 +71,8 @@ export default async function CommentatorPage({ params }: Params) {
         {p?.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image} alt="" className="h-32 w-32 shrink-0 rounded-3xl object-cover shadow" />
+        ) : lifeOf(c.slug) ? (
+          <SageBook slug={c.slug} name={c.nameHe} />
         ) : (
           <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-3xl bg-surface-2 text-5xl">
             <Avatar name={c.nameHe} colorKey={c.slug} />
@@ -96,13 +105,19 @@ export default async function CommentatorPage({ params }: Params) {
         {COVER[c.slug] && <BookCover en={COVER[c.slug]} he={c.slug === "Or HaChaim" ? "אור החיים" : c.nameHe} corpus="TANAKH" group="מפרשי התורה" size="large" className="!w-36 shrink-0 self-center sm:ms-auto sm:!w-44" />}
       </header>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
+      {say && <figure className="say" data-say><blockquote>{say.x}</blockquote><figcaption>{c.nameHe}, <Link href={`/disputes/${encodeURIComponent(say.d.id)}`}>{say.d.heRef}</Link></figcaption></figure>}
+      <LifeStations slug={c.slug} name={c.nameHe} />
+      <StudyFamily slug={c.slug} name={c.nameHe} />
+      {c.years && <LifeLines me={{ slug: c.slug, he: c.nameHe, from: c.years.from, to: c.years.to }} all={spans} />}
+
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section>
           <h2 className="mb-3 font-serif text-2xl font-bold">השיטות של {c.nameHe} ({c.entries.length})</h2>
           <CommentatorEntries items={items} nameHe={c.nameHe} />
           {works.length > 0 && (
             <div className="mt-8" data-author-works>
               <h2 className="mb-3 font-serif text-2xl font-bold">החיבורים ב-Sefaria ({works.length})</h2>
+              <WorksShelf slug={c.slug} works={works} />
               <ul className="divide-y divide-line border-y border-line">
                 {works.map((w) => (
                   <li key={w.en || w.he} className="py-2">

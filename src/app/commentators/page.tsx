@@ -5,6 +5,9 @@ import Link from "next/link";
 import { getCommentatorProfiles} from "@/lib/commentator-profiles";
 import { ERA_LABELS, type Era } from "@/lib/commentators";
 import PlacesMap from "@/components/commentators/PlacesMap";
+import SageWall from "@/components/commentators/SageWall";
+import { SageBook } from "@/components/disputes/DisputeArt";
+import { lifeOf } from "@/data/sage-lives";
 import { placeOf } from "@/data/author-places";
 import Avatar from "@/components/fun/Avatar";
 import CommentatorTimeline from "@/components/commentators/CommentatorTimeline";
@@ -51,6 +54,8 @@ export default async function CommentatorsPage() {
             ))}
         </div>
       </header>
+
+      <SageWall items={all.map((c) => ({ slug: c.slug, he: c.nameHe, century: c.years ? Math.max(1, Math.ceil(((c.years.from + c.years.to) / 2) / 100)) : null, land: lifeOf(c.slug)?.land ?? "ארץ אחרת", years: c.years ? `${c.years.approx ? "בערך " : ""}${c.years.from < 0 ? `${-c.years.from} לפנה״ס` : c.years.from} עד ${c.years.to}` : "", book: <SageBook slug={c.slug} name={c.nameHe} mini /> }))} />
 
       <CommentatorTimeline rows={dated.map(({ slug, nameHe, era, disputes, years }) => ({ slug, nameHe, era, disputes, years }))} />
 

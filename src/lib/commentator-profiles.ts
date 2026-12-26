@@ -56,6 +56,9 @@ export async function getCommentatorProfiles(): Promise<CommentatorProfile[]> {
   });
 }
 
+/** שנות החיים של כל המפרשים, לציר בני הדור */
+export const knownYears = unstable_cache(async () => (await getCommentatorProfiles()).flatMap((c) => (c.years ? [{ slug: c.slug, he: c.nameHe, from: c.years.from, to: c.years.to }] : [])), ["sage-years-v1"], { revalidate: 86_400 });
+
 export interface Relation {
   slug: string;
   nameHe: string;

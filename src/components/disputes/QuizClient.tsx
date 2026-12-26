@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createLocalStore } from "@/lib/local-store";
 import { quizQuestion, type QuizQuestion } from "@/lib/dispute-extras";
 import type { DisputeDTO } from "@/lib/disputes";
 
 const scoreStore = createLocalStore<{ right: number; total: number; best: number }>("sefer:quiz", { right: 0, total: 0, best: 0 });
 
-export default function QuizClient({ disputes }: { disputes: DisputeDTO[] }) {
+export default function QuizClient({ disputes, books = {} }: { disputes: DisputeDTO[]; books?: Record<string, ReactNode> }) {
   const [q, setQ] = useState<QuizQuestion | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
@@ -40,7 +40,7 @@ export default function QuizClient({ disputes }: { disputes: DisputeDTO[] }) {
   const ok = picked === q.answer;
   return (
     <div className="mt-6 space-y-4">
-      <section className="rounded-2xl border border-line bg-surface p-6 sm:p-9" aria-labelledby="quiz-q" data-quiz>
+      <section className="rounded-2xl border border-line bg-surface p-6 sm:p-9" aria-labelledby="quiz-q" data-quiz data-board>
         <p className="text-sm text-muted">
           {q.heRef} · {q.topic}
         </p>
@@ -49,12 +49,12 @@ export default function QuizClient({ disputes }: { disputes: DisputeDTO[] }) {
           ״{q.summary}״
         </h2>
         <p className="mt-1 text-sm text-muted">({q.positionLabel}) — מי אמר?</p>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2" role="group" aria-label="אפשרויות">
+        <div className="gc" role="group" aria-label="אפשרויות">
           {q.options.map((o) => {
             const state = !picked ? "" : o.slug === q.answer ? "border-[var(--pos-c)] bg-[color-mix(in_oklab,var(--pos-c)_15%,var(--surface))] font-bold" : o.slug === picked ? "border-[var(--pos-b)] line-through" : "opacity-70";
             return (
-              <button key={o.slug} type="button" onClick={() => choose(o.slug)} disabled={!!picked} aria-pressed={picked === o.slug} className={`press rounded-2xl border border-line px-4 py-3 text-start text-lg transition hover:border-accent disabled:cursor-default ${state}`}>
-                {o.nameHe}
+              <button key={o.slug} type="button" onClick={() => choose(o.slug)} disabled={!!picked} aria-pressed={picked === o.slug} className={`press gc-c border border-line text-lg transition hover:border-accent disabled:cursor-default ${state}`}>
+                <span className="gc-b">{books[o.slug]}</span><span>{o.nameHe}</span>
               </button>
             );
           })}

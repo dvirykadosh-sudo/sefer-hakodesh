@@ -8,6 +8,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13ו",
+    title: "מפות, דגמים ואילנות",
+    items: [
+      { text: "המפות צוירו מחדש: שיירה שמתקדמת עם הגלילה, הפסוק, הגובה והמרחק בכל תחנה, ומה נמצא שם היום", href: "/maps/abraham" },
+      { text: "המשכן ובית המקדש בתלת־ממד: מסתובבים, נכנסים פנימה ולוחצים על כל כלי", href: "/models/mishkan" },
+      { text: "ארץ ישראל בתבליט, וגודלה של תיבת נח ליד אוטובוס ובניין", href: "/models/land" },
+      { text: "ירושלים בשכבות, מבית שני ועד היום", href: "/jerusalem" },
+      { text: "שנים עשר השבטים: דגל, סמל, נחלה וברכה", href: "/tribes" },
+      { text: "אילן היוחסין כעץ זית, וציר זמן רחב עם מלכים, נביאים ואומות", href: "/families" },
+      { text: "שלשלת הקבלה, מפות הישיבות ומסע הספרים", href: "/chain" },
+      { text: "בכל פרשה: מה מחבר אותה להפטרה", href: "/parasha/1?v=haftara" },
+    ],
+  },
+  {
     version: "13ה",
     title: "עולם הילדים ודפי החגים",
     items: [

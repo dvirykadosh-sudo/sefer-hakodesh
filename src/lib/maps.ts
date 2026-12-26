@@ -1,6 +1,6 @@
 import MAPS from "@/data/maps.json";
 
-export interface MapPlace { n: string; at: [number, number]; u: string; x: string }
+export interface MapPlace { n: string; at: [number, number]; u?: string; x: string }
 export interface MapDef { id: string; t: string; f: string; x: string; way: boolean; p: MapPlace[] }
 export const ALL_MAPS = MAPS as unknown as MapDef[];
 export const getMap = (id: string) => ALL_MAPS.find((m) => m.id === id);
@@ -19,11 +19,16 @@ const RIVERS = [
   pts("40.2,37.9 42.2,37.2 43.1,36.3 43.7,35 44.4,33.3 45.8,32.6 46.3,31.9 47.4,31"),
 ];
 export const isTall = (f: string) => f === "i" || f === "e";
-const FRAME: Record<string, [number, number, number, number]> = { r: [29.5, 28.3, 49.6, 38.3], s: [30.7, 27.6, 36.3, 32.2], i: [34, 30.95, 36.45, 33.5], e: [33.2, 28.1, 36.9, 33.9], j: [34.5, 31.25, 35.7, 31.95], z: [34.1, 31, 36.1, 32.5] };
-const NAMES: [string, number, number, string][] = [["הים הגדול", 33, 33.6, "r"], ["הים הגדול", 34.35, 32.6, "i"], ["הים הגדול", 32.6, 31.65, "s"], ["הים הגדול", 34, 32.6, "e"], ["פרת", 40.6, 34.4, "r"], ["חידקל", 44.6, 34.3, "r"], ["ים סוף", 34.1, 27.75, "s"], ["ים המלח", 35.5, 31.2, "i"], ["כינרת", 35.6, 32.98, "i"], ["ים המלח", 35.5, 31.62, "j"], ["ים המלח", 35.5, 31.35, "z"], ["הים הגדול", 34.4, 32.25, "z"]];
+const FRAME: Record<string, [number, number, number, number]> = { r: [29.5, 28.3, 49.6, 38.3], s: [30.7, 27.6, 36.3, 32.2], i: [34, 30.95, 36.45, 33.5], e: [33.2, 28.1, 36.9, 33.9], j: [34.5, 31.25, 35.7, 31.95], z: [34.1, 31, 36.1, 32.5], b: [42.6, 31.2, 45.9, 33.9] };
+const NAMES: [string, number, number, string][] = [["הים הגדול", 33, 33.6, "r"], ["הים הגדול", 34.35, 32.6, "i"], ["הים הגדול", 32.6, 31.65, "s"], ["הים הגדול", 34, 32.6, "e"], ["פרת", 40.6, 34.4, "r"], ["חידקל", 44.6, 34.3, "r"], ["ים סוף", 34.1, 27.75, "s"], ["ים המלח", 35.5, 31.2, "i"], ["כינרת", 35.6, 32.98, "i"], ["ים המלח", 35.5, 31.62, "j"], ["ים המלח", 35.5, 31.35, "z"], ["הים הגדול", 34.4, 32.25, "z"], ["פרת", 43.6, 32.75, "b"], ["חידקל", 45.35, 32.95, "b"]];
 
 export interface Drawn { w: number; h: number; sea: string[]; rivers: string[]; names: { t: string; x: number; y: number }[]; way: string; marks: { x: number; y: number; n: number; t: string; lx: number; ly: number; a: "start" | "middle" | "end" }[] }
 /** f אחר מהמפה עצמה: הגדלה של אזור אחד. המספרים נשארים כמו במפה השלמה */
+/** כל נקודה אל מקומה במפה, או null מחוץ למסגרת */
+export function spot(f: string, at: [number, number], pad = 0): [number, number] | null {
+  const [x0, y0, x1, y1] = FRAME[f], k = (isTall(f) ? 620 : 900) / (x1 - x0), ky = k / Math.cos((((y0 + y1) / 2) * Math.PI) / 180), x = (at[0] - x0) * k, y = (y1 - at[1]) * ky;
+  return x > pad && y > pad && x < (x1 - x0) * k - pad && y < (y1 - y0) * ky - pad ? [Math.round(x), Math.round(y)] : null;
+}
 export function drawMap(m: MapDef, f = m.f): Drawn {
   const [x0, y0, x1, y1] = FRAME[f], tall = isTall(f), k = (tall ? 620 : 900) / (x1 - x0), ky = k / Math.cos((((y0 + y1) / 2) * Math.PI) / 180);
   const to = ([x, y]: [number, number]): [number, number] => [Math.round((x - x0) * k * 10) / 10, Math.round((y1 - y) * ky * 10) / 10];

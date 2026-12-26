@@ -17,8 +17,12 @@ const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypas
 // PW_CHANNEL=chrome / msedge: שימוש בדפדפן שכבר מותקן במחשב, בלי הורדה
 const browser = await chromium.launch({ ...(proxy ? { proxy } : {}), ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
 const results = [];
+// SHARD=1/2: רק חלק מהבדיקות, כדי להריץ שני חלקים במקביל
+const [PART, PARTS] = (process.env.SHARD ?? "1/1").split("/").map(Number);
+let turn = 0;
 
 async function check(name, fn) {
+  if (turn++ % PARTS !== PART - 1) return;
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -511,8 +515,8 @@ await check("שפות, מפות, חכמים, אזכרה ותעודות", async (
   await p.goto(`${BASE}/world/fr`);
   await p.locator('main[lang="fr"][dir="ltr"] [data-world-all] li').nth(53).waitFor();
   await p.goto(`${BASE}/maps/exodus`);
-  await p.locator(".map svg a").nth(5).click();
-  await p.locator("#p6:target").waitFor();
+  await p.locator(".mj-stop").nth(5).click();
+  await p.locator("#p6[data-on]").waitFor();
   await p.goto(`${BASE}/sages`);
   await p.locator("[data-sages] input").fill("בני ברק");
   await p.locator("[data-sages] h3").getByText("רבי עקיבא").waitFor();

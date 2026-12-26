@@ -503,3 +503,7 @@
 ### 13ה: עולם הילדים ודפי החגים (26.12.2026)
 - [x] `/kids/world` (`KidsWorld.tsx`, `kids-store.ts` במפתח `sefer:kids`, `kids.css`), סיפור כספר (`KidStory.tsx`, `kid-words.ts`: מילה ← ציור)
 - [x] חגים: `HolidayMore.tsx` (פסוקים מהטקסט השמור), `HolidayLive.tsx`, `holiday.css`; `LiveTable` ב-`/shabbat/table`; `/parasha/N?v=path|poster`
+
+### 13ו: מפות, דגמים ואילנות (26.12.2026)
+- [x] `components/world`: `Solid` (מנוע WebGL קטן, הדגמים ב-`data/solids.ts`), `MapJourney`, `JerusalemLayers`, `Tribes`, `Olive` (`tree-layout.ts`), `WideTime` (`data/eras.ts`), `WorksMap`; עיצוב ב-`world.css`
+- [x] `/models/[id]`, `/jerusalem`, `/tribes`, `/chain`, `/maps/works`, `/maps/yeshivot|batei-din|bavel`, `/parasha/N?v=haftara` (`data/haftarot.ts`)

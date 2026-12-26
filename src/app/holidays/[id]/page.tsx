@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene, { HOLIDAY_SCENE, SCENE_Y } from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,7 +21,7 @@ export const dynamic = "force-dynamic";
 const find = (id: string) => HOLIDAYS.find((h) => h.id === id);
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const h = find((await params).id);
-  return h ? { title: h.he, description: h.essay.m, openGraph: { title: h.he, description: h.essay.m } } : {};
+  return h ? { title: h.he, description: h.essay.m, openGraph: { title: h.he, description: h.essay.m, images: [ogPage("/holidays")] } } : {};
 }
 const H = "font-serif text-3xl font-bold";
 const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";

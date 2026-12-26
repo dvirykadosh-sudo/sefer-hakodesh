@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Practice from "@/components/school/Practice";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { todayIso } from "@/lib/halacha-days";
 
 export const dynamic = "force-dynamic";
 const description = "הכנה למבחן בחומש: לוח חזרה עד יום המבחן, סיכום לכל פרשה ושאלות עם תשובות.";
-export const metadata: Metadata = { title: "הכנה למבחן", description, openGraph: { title: "הכנה למבחן", description } };
+export const metadata: Metadata = { title: "הכנה למבחן", description, openGraph: { title: "הכנה למבחן", description, images: [ogPage("/teach/practice")] } };
 
 export default function PracticePage() {
   const list = parashot().map((p) => ({ id: p.id, he: p.he, book: p.book, s: `${KID[p.id].a} ${KID[p.id].b}`, q: KID[p.id].q, d: KID[p.id].d }));

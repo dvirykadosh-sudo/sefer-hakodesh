@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import VerseTools from "@/components/tools/VerseTools";
 
 const description = "מוצאים פסוק מתוך זיכרון חלקי, לפי ראשי תיבות, שם או גימטריה, בודקים ציטוט ורואים איפה מילה מופיעה בכל התנ״ך.";
-export const metadata: Metadata = { title: "כלי פסוקים", description, openGraph: { title: "כלי פסוקים", description } };
+export const metadata: Metadata = { title: "כלי פסוקים", description, openGraph: { title: "כלי פסוקים", description, images: [ogPage("/pesukim")] } };
 type Props = { searchParams: Promise<{ m?: string; q?: string }> };
 export default async function PesukimPage({ searchParams }: Props) {
   const { m, q } = await searchParams;

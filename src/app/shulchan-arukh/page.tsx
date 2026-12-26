@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import SaTopics from "@/components/school/SaTopics";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 const description = "כל השולחן ערוך לפי נושאים. מוצאים הלכה גם בלי לדעת את הסימן, ומסמנים מה למדתם.";
-export const metadata: Metadata = { title: "ארון ההלכה", description, openGraph: { title: "ארון ההלכה", description } };
+export const metadata: Metadata = { title: "ארון ההלכה", description, openGraph: { title: "ארון ההלכה", description, images: [ogPage("/shulchan-arukh")] } };
 
 export default function Page() {
   return (

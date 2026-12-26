@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import Icon from "@/components/ui/Icon";
 import { creditedEditions } from "@/lib/comment-store";
 import type { Metadata } from "next";
@@ -6,7 +7,7 @@ import { getAllDisputes } from "@/lib/disputes-server";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = { title: "תודות", description: "תודה למקורות, לכלים ולתורמים שבזכותם האתר קיים." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/credits")] }, title: "תודות", description: "תודה למקורות, לכלים ולתורמים שבזכותם האתר קיים." };
 
 export default async function CreditsPage() {
   const disputes = await getAllDisputes();

@@ -1,8 +1,9 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 
-export const metadata: Metadata = { title: "מדריך מאויר", description: "איך משתמשים באתר, צעד אחר צעד, עם תמונות." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/guide")] }, title: "מדריך מאויר", description: "איך משתמשים באתר, צעד אחר צעד, עם תמונות." };
 
 const STEPS: { id: string; title: string; text: string; alt: string; href: string; link: string; more: string[] }[] = [
   { id: "study", title: "מסך הלימוד", text: "הטקסט באמצע, הספרים בצד אחד והמפרשים בצד השני. לוחצים על פסוק, והמפרשים שלו נפתחים.", alt: "מסך הלימוד: בראשית פרק א׳ ולצידו המפרשים", href: "/study/Genesis.1", link: "פתיחת בראשית א׳", more: ["לחיצה כפולה על מילה פותחת מילון, עם מה שהמפרשים אומרים עליה במקום הזה.", "בתפריט \"עוד\" יש מצב ספר עם דפדוף, מסך גדול לכיתה ופקודות קוליות.", "בהגדרות הקריאה (Aא) משנים גודל, ניקוד, כתב רש״י ורקע."] },

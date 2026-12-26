@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +20,7 @@ const find = async (params: Props["params"]) => {
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = await find(params);
-  return { title: f ? `${f.part[2] ? `${f.part[2]}, ` : ""}${f.part[1]} · ${f.book.he}` : "ספר" };
+  return { openGraph: { images: [ogPage("/texts")] }, title: f ? `${f.part[2] ? `${f.part[2]}, ` : ""}${f.part[1]} · ${f.book.he}` : "ספר" };
 }
 
 export default async function LivePartPage({ params }: Props) {

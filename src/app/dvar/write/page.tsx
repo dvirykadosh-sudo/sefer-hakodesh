@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DvarWriter from "@/components/tools/DvarWriter";
 
 const description = "כתיבת דבר תורה בחמישה שלבים: פסוק, שאלה, תשובות, רעיון ומה לוקחים הביתה.";
-export const metadata: Metadata = { title: "לכתוב דבר תורה", description, openGraph: { title: "לכתוב דבר תורה", description } };
+export const metadata: Metadata = { title: "לכתוב דבר תורה", description, openGraph: { title: "לכתוב דבר תורה", description, images: [ogPage("/dvar/write")] } };
 export default function Page() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

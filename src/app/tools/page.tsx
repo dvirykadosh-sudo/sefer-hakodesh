@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
 import LashonTools from "@/components/tools/LashonTools";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [ogPage("/tools")] },
   title: "כלי לשון — גימטריה, אתב״ש, תאריך עברי, ספירת העומר, זמני שבת וזמני היום",
   description: "מחשבון גימטריה (הכרחי, קטן, סידורי), אתב״ש ואלב״ם, תעתיק לטיני, ספירת מילים ואותיות, המרת תאריך עברי וספירת העומר.",
 };

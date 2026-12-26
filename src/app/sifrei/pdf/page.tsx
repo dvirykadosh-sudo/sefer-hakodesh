@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import { smallCover } from "@/lib/covers";
@@ -5,7 +6,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getBook, getIndex, getPdfs, pdfLabel } from "@/lib/sifrei";
 
-export const metadata: Metadata = { title: "הורדת ספרי הקודש כ-PDF", description: "כל ספרי הקודש לקריאה והדפסה: ספרים שלמים וכרכים, ופרשות השבוע לכל חומש." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei/pdf")] }, title: "הורדת ספרי הקודש כ-PDF", description: "כל ספרי הקודש לקריאה והדפסה: ספרים שלמים וכרכים, ופרשות השבוע לכל חומש." };
 
 export default function PdfIndexPage() {
   const idx = getIndex();

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,7 +16,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => ALL_MAPS.map((m) => ({ id: m.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = getMap((await params).id);
-  return m ? { title: `מפה: ${m.t}`, description: m.x, openGraph: { title: `מפה: ${m.t}`, description: m.x } } : {};
+  return m ? { title: `מפה: ${m.t}`, description: m.x, openGraph: { title: `מפה: ${m.t}`, description: m.x, images: [ogPage("/maps")] } } : {};
 }
 const refHe = (u: string) => { const [b, c, v] = u.split("."); return v ? `${heRefFromUrl(`${b}.${c}`)}, ${toHebrewNumeral(Number(v))}` : heRefFromUrl(u); };
 const text = (u?: string) => { const [b, c, v] = (u ?? "").split("."); return v ? plainText(localBook(b.replace(/_/g, " "))?.[Number(c) - 1]?.[Number(v) - 1] ?? "").replace(/[\u0591-\u05af\u05bd]/g, "").replace(/\{[פס]\}/g, "").trim() : ""; };

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import MyAlon from "@/components/alon/MyAlon";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -7,7 +8,7 @@ import { parashaOf, utc } from "@/lib/hebrew-year";
 import { nextFriday } from "@/lib/zmanim";
 
 const description = "בונים עלון משלכם: בוחרים מאמרים, מוסיפים הודעות וזמני תפילות, ומדפיסים.";
-export const metadata: Metadata = { title: "עלון אישי", description, openGraph: { title: "עלון אישי", description } };
+export const metadata: Metadata = { title: "עלון אישי", description, openGraph: { title: "עלון אישי", description, images: [ogPage("/alon/mine")] } };
 
 export default async function MinePage({ searchParams }: { searchParams: Promise<{ p?: string | string[] }> }) {
   const want = (await searchParams).p, list = parashot(), sat = addDays(toIso(nextFriday(parseIso(todayIso())!)), 1);

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { HOLIDAYS, KID, parashot } from "@/lib/alon";
 import { weekParasha } from "@/lib/week-parasha";
 
 const description = "סיפורי התורה לילדים: סיפור קצר ומצויר לכל פרשה ולכל חג, עם הקראה, שאלה ודף צביעה.";
-export const metadata: Metadata = { title: "סיפורי התורה לילדים", description, openGraph: { title: "סיפורי התורה לילדים", description } };
+export const metadata: Metadata = { title: "סיפורי התורה לילדים", description, openGraph: { title: "סיפורי התורה לילדים", description, images: [ogPage("/kids")] } };
 
 export const revalidate = 3600;
 

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import { CITIES, fmtTime, nextFriday, shabbatTimes } from "@/lib/zmanim";
 
 export const dynamic = "force-dynamic";
 const description = "שבת בדף אחד: זמני כניסה ויציאה, הפרשה, הכנות, קידוש והבדלה, ושאלות לשולחן.";
-export const metadata: Metadata = { title: "מרכז השבת", description, openGraph: { title: "מרכז השבת", description } };
+export const metadata: Metadata = { title: "מרכז השבת", description, openGraph: { title: "מרכז השבת", description, images: [ogPage("/shabbat")] } };
 const H = "font-serif text-3xl font-bold";
 const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 const STEPS: [string, string, [string, string][]][] = [

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { getAllDisputes } from "@/lib/disputes-server";
 import { SageBook } from "@/components/disputes/DisputeArt";
 import { parseUrlRef } from "@/lib/refs";
 
-export const metadata: Metadata = { title: "חידון: מי אמר?", description: "חידון ממפת המחלוקות — שיטה אחת, ארבעה מפרשים: מי אמר אותה?" };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/quiz")] }, title: "חידון: מי אמר?", description: "חידון ממפת המחלוקות — שיטה אחת, ארבעה מפרשים: מי אמר אותה?" };
 
 export default async function QuizPage({ searchParams }: { searchParams: Promise<{ book?: string }> }) {
   const { book } = await searchParams;

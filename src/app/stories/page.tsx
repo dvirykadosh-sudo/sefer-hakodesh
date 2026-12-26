@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { STORIES, storyOfDay, storyRef, TOPICS } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 const description = "סיפורים מהתנ״ך וההלכה שחכמים למדו מהם: הפסוקים, הגמרא, הפסק ושאלות לדיון.";
-export const metadata: Metadata = { title: "סיפור והלכה", description, openGraph: { title: "סיפור והלכה", description } };
+export const metadata: Metadata = { title: "סיפור והלכה", description, openGraph: { title: "סיפור והלכה", description, images: [ogPage("/stories")] } };
 
 export default async function StoriesPage({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   const { topic } = await searchParams;

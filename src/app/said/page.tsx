@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
@@ -5,7 +6,7 @@ import { countOf } from "@/lib/count";
 import { whoSaid } from "@/lib/people";
 
 const description = "בוחרים מי דיבר ואל מי, ומקבלים את הפסוקים.";
-export const metadata: Metadata = { title: "מי אמר למי", description, openGraph: { title: "מי אמר למי", description } };
+export const metadata: Metadata = { title: "מי אמר למי", description, openGraph: { title: "מי אמר למי", description, images: [ogPage("/said")] } };
 const top = (l: string[]) => [...l.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
 export default async function SaidPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const q = await searchParams, all = whoSaid(), froms = top(all.map((x) => x.from)), from = froms.some(([n]) => n === q.from) ? q.from! : "";

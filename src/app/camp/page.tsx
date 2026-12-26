@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Camp from "@/components/school/Camp";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -5,7 +6,7 @@ import PageScene from "@/components/ui/PageScene";
 import { passage } from "@/lib/tanakh-sets";
 
 const description = "ארבעת הדגלים סביב המשכן, מי חנה בכל רוח, כמה היו בכל שבט וסדר המסע, לפי ספר במדבר.";
-export const metadata: Metadata = { title: "מחנה ישראל", description, openGraph: { title: "מחנה ישראל", description } };
+export const metadata: Metadata = { title: "מחנה ישראל", description, openGraph: { title: "מחנה ישראל", description, images: [ogPage("/camp")] } };
 export default function CampPage() {
   const R: Record<string, [number, number, number]> = { e: [2, 3, 9], s: [2, 10, 16], w: [2, 18, 24], n: [2, 25, 31], le: [3, 38, 38], ls: [3, 27, 29], lw: [3, 21, 23], ln: [3, 33, 35], m: [2, 17, 17] };
   return (

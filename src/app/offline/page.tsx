@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import OfflineClient from "@/components/pwa/OfflineClient";
 import { HOLIDAYS, parashot } from "@/lib/alon";
 import { STORIES } from "@/lib/stories";
 
-export const metadata: Metadata = { title: "בלי רשת", description: "דפים שנשמרו לקריאה בלי חיבור לאינטרנט." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/offline")] }, title: "בלי רשת", description: "דפים שנשמרו לקריאה בלי חיבור לאינטרנט." };
 const DAILY = ["weekday-shacharit", "weekday-mincha", "weekday-arvit", "post-meal-blessing", "al-hamihya", "blessings-on-enjoyments", "bedtime-shema"];
 const SHABBAT = ["shabbat-candle-lighting", "kabbalat-shabbat", "shabbat-evening", "shabbat-shacharit", "daytime-meal", "shabbat-mincha", "third-meal", "havdalah"];
 

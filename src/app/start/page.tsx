@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import StartSimple from "@/components/study/StartSimple";
 
 const description = "למי שרק מתחיל ללמוד: פסוק ראשון עם פירוש, קריאה בכתב רש״י, מה יש בכל ספר, ואיך קוראים מראה מקום.";
-export const metadata: Metadata = { title: "צעדים ראשונים", description, openGraph: { title: "צעדים ראשונים", description } };
+export const metadata: Metadata = { title: "צעדים ראשונים", description, openGraph: { title: "צעדים ראשונים", description, images: [ogPage("/start")] } };
 
 const A = "inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4";
 const H = "font-serif text-3xl font-bold sm:text-4xl";

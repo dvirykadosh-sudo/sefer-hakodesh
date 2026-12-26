@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/school/PrintButton";
@@ -7,7 +8,7 @@ import { softName } from "@/lib/puzzles";
 import { passage } from "@/lib/tanakh-sets";
 
 const description = "עשרים ושתיים אותיות, ולכל אות פסוק מתהילים שמתחיל בה. גם להדפסה ולתלייה.";
-export const metadata: Metadata = { title: "פסוק לכל אות", description, openGraph: { title: "פסוק לכל אות", description } };
+export const metadata: Metadata = { title: "פסוק לכל אות", description, openGraph: { title: "פסוק לכל אות", description, images: [ogPage("/alef-bet")] } };
 export default function AlefBetPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

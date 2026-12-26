@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
@@ -7,7 +8,7 @@ import { parashaCount } from "@/lib/parasha-count";
 import { verseRef } from "@/lib/tanakh-local";
 
 const description = "כמה פסוקים, כמה מילים וכמה מצוות יש בכל פרשה.";
-export const metadata: Metadata = { title: "הפרשות במספרים", description, openGraph: { title: "הפרשות במספרים", description } };
+export const metadata: Metadata = { title: "הפרשות במספרים", description, openGraph: { title: "הפרשות במספרים", description, images: [ogPage("/parasha-numbers")] } };
 const BOOKS = [["Genesis", "בראשית"], ["Exodus", "שמות"], ["Leviticus", "ויקרא"], ["Numbers", "במדבר"], ["Deuteronomy", "דברים"]];
 export default function ParashaNumbersPage() {
   const l = PARASHOT.map((p) => ({ p, c: parashaCount(p.he)!, m: MITZVOT.filter((m) => m.b === p.book && m.c && m.v && (m.c > p.start[0] || (m.c === p.start[0] && m.v >= p.start[1])) && (m.c < p.end[0] || (m.c === p.end[0] && m.v <= p.end[1]))).length })).filter((x) => x.c), top = Math.max(...l.map((x) => x.c.verses)), by = [...l].sort((a, b) => b.c.verses - a.c.verses), tm = [...l].sort((a, b) => b.m - a.m)[0], N = (n: number) => n.toLocaleString("he-IL");

@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 
 const description = "איך נבדקות המילים באתר, מה כבר נבדק ומה עדיין מחכה לעין של רב.";
-export const metadata: Metadata = { title: "אמון ודיוק", description, openGraph: { title: "אמון ודיוק", description } };
+export const metadata: Metadata = { title: "אמון ודיוק", description, openGraph: { title: "אמון ודיוק", description, images: [ogPage("/trust")] } };
 const A = "underline underline-offset-4";
 
 export default function TrustPage() {

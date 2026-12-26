@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Bless from "@/components/school/Bless";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { softName } from "@/lib/puzzles";
 import { localBook, plainText } from "@/lib/tanakh-local";
 
 const description = "ברכת הבנים והבנות לליל שבת, עם שמות הילדים בתוך הנוסח, על המסך או מודפסת.";
-export const metadata: Metadata = { title: "ברכת הבנים", description, openGraph: { title: "ברכת הבנים", description } };
+export const metadata: Metadata = { title: "ברכת הבנים", description, openGraph: { title: "ברכת הבנים", description, images: [ogPage("/family/bless")] } };
 const verse = (b: string, c: number, v: number) => softName(plainText(localBook(b)?.[c - 1]?.[v - 1] ?? "").replace(/[\u0591-\u05af\u05bd\u05c0]/g, "").replace(/׃$/, ""));
 export default function BlessPage() {
   // הפסוקים נחתכים מהתנ״ך השמור: ״ישימך אלהים...״ הוא חלק מפסוק. הדף מודפס, ולכן השם נכתב ה׳

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +14,7 @@ import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 
 export const dynamic = "force-dynamic";
 const description = "סדר לימוד קבוע לכל יום לפי פרשת השבוע: תורה, נביאים, כתובים ומשנה.";
-export const metadata: Metadata = { title: "חק לישראל", description, alternates: { canonical: "/chok" }, openGraph: { title: "חק לישראל", description } };
+export const metadata: Metadata = { title: "חק לישראל", description, alternates: { canonical: "/chok" }, openGraph: { title: "חק לישראל", description, images: [ogPage("/chok")] } };
 const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 
 function Verses({ x }: { x: ChokVerses }) {

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import MeasureArt from "@/components/study/MeasureArt";
@@ -14,7 +15,7 @@ import { within } from "@/lib/within";
 
 export const dynamic = "force-dynamic";
 const description = "הדף של היום: באיזה פרק הוא, איך הוא נפתח, ומה מהלך הסוגיה.";
-export const metadata: Metadata = { title: "הדף היומי", description, openGraph: { title: "הדף היומי", description } };
+export const metadata: Metadata = { title: "הדף היומי", description, openGraph: { title: "הדף היומי", description, images: [ogPage("/daf-yomi")] } };
 
 export default async function DafYomiPage() {
   const item = await within(getDailyLearning(), 12_000).then((d) => d.items.find((i) => i.titleEn === "Daf Yomi") ?? null).catch(() => null);

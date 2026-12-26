@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import WallCalendar from "@/components/calendar/WallCalendar";
 
 const description = "לוח שנה עברי מצויר להדפסה: עמוד וציור לכל חודש, עם הפרשות, החגים והימים של המשפחה.";
-export const metadata: Metadata = { title: "לוח שנה לתלייה", description, openGraph: { title: "לוח שנה לתלייה", description } };
+export const metadata: Metadata = { title: "לוח שנה לתלייה", description, openGraph: { title: "לוח שנה לתלייה", description, images: [ogPage("/calendar/wall")] } };
 export default function Page() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

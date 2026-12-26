@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BookCover from "@/components/ui/BookCover";
@@ -8,7 +9,7 @@ import { BOOKS, bookUrlTitle, CORPUS_LABELS, type Book } from "@/lib/catalog";
 import { countOf } from "@/lib/count";
 
 const description = "כל ספרי הספרייה לפי הזמן שבו נכתבו או נחתמו.";
-export const metadata: Metadata = { title: "ציר הזמן של הספרים", description, openGraph: { title: "ציר הזמן של הספרים", description } };
+export const metadata: Metadata = { title: "ציר הזמן של הספרים", description, openGraph: { title: "ציר הזמן של הספרים", description, images: [ogPage("/library/time")] } };
 export default function BooksTimePage() {
   const m = new Map<string, { at: number; label: string; sets: Map<string, Book[]> }>();
   for (const b of BOOKS) { const w = bookWhen(b), k = `${w.at}${w.label}`, a = bookAuthor(b), e = m.get(k) ?? { ...w, sets: new Map() }, g = b.corpus === "TANAKH" ? b.en : `${b.corpus}|${a.author}`; e.sets.set(g, [...(e.sets.get(g) ?? []), b]); m.set(k, e); }

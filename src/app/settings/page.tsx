@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import LookTools from "@/components/ui/LookTools";
 import { cardVerse } from "@/lib/tanakh-sets";
 import SettingsClient from "@/components/ui/SettingsClient";
 
-export const metadata: Metadata = { title: "הגדרות תצוגה וקריאה", description: "גודל הממשק, צבע העיטורים, לילה אוטומטי, עיניים עייפות, ריווח אותיות, סרגל קריאה, שם ה׳ ועוד." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/settings")] }, title: "הגדרות תצוגה וקריאה", description: "גודל הממשק, צבע העיטורים, לילה אוטומטי, עיניים עייפות, ריווח אותיות, סרגל קריאה, שם ה׳ ועוד." };
 
 export default function SettingsPage() {
   const v = cardVerse(["Psalms", 119, 105]);

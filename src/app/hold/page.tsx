@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
 import { coverOf } from "@/lib/covers";
 
 const description = "ספרים שמחזיקים ביד: מסובבים ופותחים. ספר תורה בתיק, מגילות וחמישה חומשים בקופסה.";
-export const metadata: Metadata = { title: "ספרים ביד", description, openGraph: { title: "ספרים ביד", description: "מסובבים, פותחים ומעיינים." } };
+export const metadata: Metadata = { title: "ספרים ביד", description, openGraph: { title: "ספרים ביד", description: "מסובבים, פותחים ומעיינים.", images: [ogPage("/hold")] } };
 const TORAH = [["Genesis", "בראשית"], ["Exodus", "שמות"], ["Leviticus", "ויקרא"], ["Numbers", "במדבר"], ["Deuteronomy", "דברים"]], MEG = [["Song_of_Songs", "שיר השירים"], ["Ruth", "רות"], ["Lamentations", "איכה"], ["Ecclesiastes", "קהלת"], ["Esther", "אסתר"]];
 const MORE = [["siddur", "סידור בקטיפה"], ["machzor", "מחזור בקטיפה"], ["silver-Esther", "אסתר בכריכת כסף"], ["haggadah", "הגדה בכריכת כסף"], ["Psalms", "תהילים"], ["Berakhot", "ברכות, עם סוגר נחושת"], ["Shulchan_Arukh,_Orach_Chayim", "שולחן ערוך"], ["Mesillat_Yesharim", "מסילת ישרים, ספר כיס"]];
 export default function HoldPage() {

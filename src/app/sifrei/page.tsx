@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import { smallCover } from "@/lib/covers";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import { bookMeta, essayHref, getEssays, unitTitle } from "@/lib/sifrei-enrich";
 import { itemOfDay } from "@/lib/extras";
 import { weekParasha } from "@/lib/week-parasha";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei")] },
   title: "ספרי הקודש: כל התנ״ך בעיון",
   description: "ספרי עיון על כל התנ״ך: פתיחה, מאמרים על פי חז״ל והמפרשים, ״המסר״ וסיכום לכל פרק; חומשי התורה לפי פרשות.",
 };

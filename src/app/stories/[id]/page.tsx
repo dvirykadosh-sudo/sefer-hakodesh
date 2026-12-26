@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +14,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => STORIES.map((s) => ({ id: s.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = getStory((await params).id);
-  return s ? { title: s.t, description: s.hal, openGraph: { title: s.t, description: s.hal } } : {};
+  return s ? { title: s.t, description: s.hal, openGraph: { title: s.t, description: s.hal, images: [ogPage("/stories")] } } : {};
 }
 const H = "font-serif text-2xl font-bold sm:text-3xl";
 

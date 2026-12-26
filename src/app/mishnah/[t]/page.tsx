@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,7 @@ import { toHebrewNumeral } from "@/lib/refs";
 import { mishnahText, slugOf, tractate, tractateNotes, TRACTATES } from "@/lib/mishnah-local";
 
 type P = { params: Promise<{ t: string }> };
-export async function generateMetadata({ params }: P): Promise<Metadata> { const b = tractate((await params).t); return b ? { title: `מסכת ${b.he.replace(/^משנה /, "")}`, description: tractateNotes(b)?.i } : { title: "מסכת לא נמצאה" }; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const b = tractate((await params).t); return b ? { openGraph: { images: [ogPage("/mishnah")] }, title: `מסכת ${b.he.replace(/^משנה /, "")}`, description: tractateNotes(b)?.i } : { title: "מסכת לא נמצאה" }; }
 export default async function TractatePage({ params }: P) {
   const b = tractate((await params).t); if (!b) notFound();
   const n = tractateNotes(b), t = mishnahText(b), he = b.he.replace(/^משנה /, ""), i = TRACTATES.indexOf(b), next = TRACTATES[i + 1];

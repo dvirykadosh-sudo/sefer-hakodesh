@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import NamePsalm from "@/components/school/NamePsalm";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 const description = "חמשת ספרי התהילים, המזמורים של היום, ותהילים לפי אותיות השם, לרפואת חולה או לעילוי נשמה. השם נשאר במכשיר שלכם.";
-export const metadata: Metadata = { title: "תהילים", description, openGraph: { title: "תהילים", description } };
+export const metadata: Metadata = { title: "תהילים", description, openGraph: { title: "תהילים", description, images: [ogPage("/tehillim")] } };
 
 export const dynamic = "force-dynamic";
 export default function TehillimPage() {

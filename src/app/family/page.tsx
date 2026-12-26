@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/school/PrintButton";
@@ -8,7 +9,7 @@ import { parashaOf, utc } from "@/lib/hebrew-year";
 import { nextFriday } from "@/lib/zmanim";
 
 const description = "עשר דקות של לימוד להורה ולילד, לפי הפרשה: מספרים, שואלים, עושים.";
-export const metadata: Metadata = { title: "לימוד הורים וילדים", description, openGraph: { title: "לימוד הורים וילדים", description } };
+export const metadata: Metadata = { title: "לימוד הורים וילדים", description, openGraph: { title: "לימוד הורים וילדים", description, images: [ogPage("/family")] } };
 const TIPS = ["קובעים זמן קבוע, קצר ונעים. עדיף חמש דקות בכל שבוע מאשר שעה פעם בחודש.", "נותנים לילד לשאול ראשון. לא יודעים? כותבים את השאלה ומחפשים יחד.", "לא מתקנים כל טעות. קודם מקשיבים עד הסוף.", "מסיימים במילה טובה אחת על משהו שהילד אמר."];
 
 export default async function FamilyPage({ searchParams }: { searchParams: Promise<{ p?: string | string[] }> }) {

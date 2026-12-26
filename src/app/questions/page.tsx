@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import QuestionBox, { type Q } from "@/components/play/QuestionBox";
 import PrintButton from "@/components/school/PrintButton";
@@ -6,7 +7,7 @@ import PageScene from "@/components/ui/PageScene";
 import { HOLIDAYS, KID, parashot } from "@/lib/alon";
 import { weekParasha } from "@/lib/week-parasha";
 const description = "תיבת שאלות לשולחן שבת: שאלות ותשובות מכל פרשה ומכל חג, קלף אחר קלף או להדפסה ולגזירה.";
-export const metadata: Metadata = { title: "תיבת שאלות לשולחן", description, openGraph: { title: "תיבת שאלות לשולחן", description } };
+export const metadata: Metadata = { title: "תיבת שאלות לשולחן", description, openGraph: { title: "תיבת שאלות לשולחן", description, images: [ogPage("/questions")] } };
 export const revalidate = 3600;
 export default async function QuestionsPage() {
   const all: Q[] = [...parashot().flatMap((p) => KID[p.id].q.map(([q, a]) => ({ q, a, g: p.he }))), ...HOLIDAYS.flatMap((h) => h.kid.q.map(([q, a]) => ({ q, a, g: h.he })))];

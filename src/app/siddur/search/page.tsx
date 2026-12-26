@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { searchMachzor } from "@/lib/machzor";
 import { searchSiddur } from "@/lib/siddur";
 
-export const metadata: Metadata = { title: "חיפוש בסידור ובמחזור" };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/siddur/search")] }, title: "חיפוש בסידור ובמחזור" };
 
 export default async function SiddurSearch({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").slice(0, 60);

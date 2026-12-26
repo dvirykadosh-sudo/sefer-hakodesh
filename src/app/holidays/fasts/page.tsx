@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -7,7 +8,7 @@ import { heRefFromUrl, studyHref } from "@/lib/refs";
 
 export const dynamic = "force-dynamic";
 const description = "ימי הצום בשנה: מתי, למה, מה המקור ושאלה אחת לחשוב עליה.";
-export const metadata: Metadata = { title: "ימי צום וזיכרון", description, openGraph: { title: "ימי צום וזיכרון", description } };
+export const metadata: Metadata = { title: "ימי צום וזיכרון", description, openGraph: { title: "ימי צום וזיכרון", description, images: [ogPage("/holidays/fasts")] } };
 
 export default function FastsPage() {
   const today = todayIso();

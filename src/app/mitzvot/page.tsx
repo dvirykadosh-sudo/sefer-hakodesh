@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { hebNumeral } from "@/lib/story-labels";
 
 export const dynamic = "force-dynamic";
 const description = "תרי״ג המצוות לפי מניין הרמב״ם, עם קישור לפסוק, חיפוש ומצווה ליום.";
-export const metadata: Metadata = { title: "תרי״ג מצוות", description, openGraph: { title: "תרי״ג מצוות", description } };
+export const metadata: Metadata = { title: "תרי״ג מצוות", description, openGraph: { title: "תרי״ג מצוות", description, images: [ogPage("/mitzvot")] } };
 
 export default function MitzvotPage() {
   const m = mitzvaOfDay(todayIso());

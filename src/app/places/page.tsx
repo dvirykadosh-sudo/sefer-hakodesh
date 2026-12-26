@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
@@ -5,7 +6,7 @@ import { PLACES_AZ } from "@/data/places";
 import { cardVerse } from "@/lib/tanakh-sets";
 
 const description = "מקומות התנ״ך לפי הא״ב: מה המקום, ופסוק שבו הוא נזכר.";
-export const metadata: Metadata = { title: "מקומות במקרא", description, openGraph: { title: "מקומות במקרא", description } };
+export const metadata: Metadata = { title: "מקומות במקרא", description, openGraph: { title: "מקומות במקרא", description, images: [ogPage("/places")] } };
 export default function PlacesPage() {
   const key = (s: string) => s.replace(/^ה(?=ירדן)/, ""), l = [...PLACES_AZ].sort((a, b) => key(a[0]).localeCompare(key(b[0]), "he")), abc = [...new Set(l.map((x) => key(x[0])[0]))];
   return (

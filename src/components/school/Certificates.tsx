@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import PrintButton from "./PrintButton";
+import { FramePicker, SchoolHead } from "@/components/teach/Handmade";
 
 const FOR = ["התמדה בלימוד", "קריאה יפה בתורה", "ידיעת פרשות השבוע", "לימוד משנה בעל פה", "סיום חומש", "מידות טובות ועזרה לחברים"];
 const F = "mt-1 block min-h-12 w-full rounded-lg border border-line bg-surface px-3 text-lg";
 
 /** תעודות הצטיינות לכיתה: שם בכל שורה, תעודה לכל שם. השמות נשארים בדף ואינם נשמרים */
 export default function Certificates({ date }: { date: string }) {
-  const [names, setNames] = useState(""), [why, setWhy] = useState(FOR[0]), [by, setBy] = useState(""), [place, setPlace] = useState("");
+  const [names, setNames] = useState(""), [why, setWhy] = useState(FOR[0]), [by, setBy] = useState(""), [place, setPlace] = useState(""), [frame, setFrame] = useState("gold");
   const list = names.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 60);
   return (
     <>
@@ -20,10 +21,12 @@ export default function Certificates({ date }: { date: string }) {
         <label className="block text-lg">בית הספר או הכיתה<input value={place} onChange={(e) => setPlace(e.target.value)} maxLength={50} autoComplete="off" className={F} /></label>
       </form>
       <p role="status" className="no-print mt-4 text-muted">{list.length ? `${list.length} תעודות מוכנות להדפסה` : "זו דוגמה. כתבו שמות כדי להכין תעודות."}</p>
-      <div className="no-print mt-3"><PrintButton label="הדפסת התעודות" primary /></div>
+      <div className="no-print mt-6"><FramePicker value={frame} on={setFrame} /></div>
+      <div className="no-print mt-6"><PrintButton label="הדפסת התעודות" primary /></div>
       <div className="mt-8 space-y-8" data-certs>
         {(list.length ? list : ["ישראל ישראלי"]).map((n, i) => (
-          <article key={i} className="award" aria-label={`תעודה: ${n}`}>
+          <article key={i} className={`award cf cf-${frame}`} aria-label={`תעודה: ${n}`}>
+            <SchoolHead />
             <p className="text-lg">בס״ד</p>
             <h2 className="font-serif text-4xl font-bold sm:text-6xl">תעודת הצטיינות</h2>
             <p className="mt-4 text-xl">התעודה ניתנת בשמחה ל</p>

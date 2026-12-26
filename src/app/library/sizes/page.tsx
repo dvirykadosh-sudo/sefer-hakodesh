@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import BookSizes from "@/components/library/BookSizes";
 import TopHead from "@/components/ui/TopHead";
@@ -6,7 +7,7 @@ import { BOOKS, bookSections, bookUrlTitle, CORPUS_DEEP, sectionNounPlural } fro
 import { countOf } from "@/lib/count";
 
 const description = "מניחים ספרים זה על זה ורואים מי ארוך ממי.";
-export const metadata: Metadata = { title: "עובי הספרים", description, openGraph: { title: "עובי הספרים", description } };
+export const metadata: Metadata = { title: "עובי הספרים", description, openGraph: { title: "עובי הספרים", description, images: [ogPage("/library/sizes")] } };
 const LAB: Record<string, string> = { MISHNAH: "משנה ", YERUSHALMI: "ירושלמי " };
 export default function SizesPage() {
   return (

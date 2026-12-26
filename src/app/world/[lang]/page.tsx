@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const { ui } = ALL[lang];
-  return { title: { absolute: `${ui.title} · Sefer HaKodesh` }, description: ui.desc, alternates: { canonical: `/world/${lang}`, languages: { he: "/", ...Object.fromEntries(Object.keys(ALL).map((l) => [l, `/world/${l}`])) } }, openGraph: { title: ui.title, description: ui.desc } };
+  return { title: { absolute: `${ui.title} · Sefer HaKodesh` }, description: ui.desc, alternates: { canonical: `/world/${lang}`, languages: { he: "/", ...Object.fromEntries(Object.keys(ALL).map((l) => [l, `/world/${l}`])) } }, openGraph: { title: ui.title, description: ui.desc, images: [ogPage("/world")] } };
 }
 
 export default async function WorldPage({ params }: Props) {

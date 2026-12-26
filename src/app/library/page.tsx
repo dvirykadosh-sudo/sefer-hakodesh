@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { BOOKS, CORPORA, type Corpus } from "@/lib/catalog";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [ogPage("/library")] },
   title: "כל הספרים — אינדקס הספרייה",
   description: "כל ספרי הספרייה: תנ״ך, משנה, תלמוד בבלי וירושלמי, תוספתא, מדרש, משנה תורה, שולחן ערוך וספרי מוסר ומחשבה — לפי סדר מסורתי או אלפביתי, עם חיפוש ומועדפים.",
 };

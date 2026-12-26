@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import FormSheet from "@/components/tools/FormSheet";
@@ -10,7 +11,7 @@ type P = { params: Promise<{ id: string }> };
 export const generateStaticParams = () => FORMS.map((f) => ({ id: f.id }));
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params, f = FORMS.find((x) => x.id === id);
-  return f ? { title: f.t, description: f.d, openGraph: { title: f.t, description: f.d } } : {};
+  return f ? { title: f.t, description: f.d, openGraph: { title: f.t, description: f.d, images: [ogPage("/forms")] } } : {};
 }
 export default async function FormPage({ params }: P) {
   const { id } = await params, f = FORMS.find((x) => x.id === id);

@@ -17,6 +17,7 @@ import "./hold.css";
 import "./kit.css";
 import "./search2.css";
 import "./disputes.css";
+import "./teach.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";

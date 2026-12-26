@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,7 +11,7 @@ import { disputeScenes } from "@/data/dispute-scenes";
 import { guideFor } from "@/data/dispute-guides";
 import { positionColor } from "@/lib/disputes";
 
-export const metadata: Metadata = { title: "מחלוקת השבוע", description: "מחלוקת אחת בכל שבוע, בעמוד שער של עיתון. אפשר להדפיס ולהביא לשולחן השבת." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/paper")] }, title: "מחלוקת השבוע", description: "מחלוקת אחת בכל שבוע, בעמוד שער של עיתון. אפשר להדפיס ולהביא לשולחן השבת." };
 export const dynamic = "force-dynamic";
 
 export default async function DisputePaper() {

@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
 import { DECKS } from "@/data/decks";
 
 const description = "שולפים קלף על המסך, או מדפיסים וגוזרים: חסד, שאלות לשולחן, משחקים וכיתה.";
-export const metadata: Metadata = { title: "חפיסות קלפים", description, openGraph: { title: "חפיסות קלפים", description } };
+export const metadata: Metadata = { title: "חפיסות קלפים", description, openGraph: { title: "חפיסות קלפים", description, images: [ogPage("/decks")] } };
 export default function DecksPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">

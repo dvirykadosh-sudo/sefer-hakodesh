@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Compass from "@/components/siddur/Compass";
 
-export const metadata: Metadata = { title: "מצפן לתפילה", description: "לאיזה כיוון מתפללים: מצפן אל מקום המקדש, לפי המקום שלכם או לפי עיר." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/compass")] }, title: "מצפן לתפילה", description: "לאיזה כיוון מתפללים: מצפן אל מקום המקדש, לפי המקום שלכם או לפי עיר." };
 
 export default function CompassPage() {
   return (

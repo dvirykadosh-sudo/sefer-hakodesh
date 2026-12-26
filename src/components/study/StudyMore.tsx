@@ -115,6 +115,8 @@ export default function StudyMore({ onSplit, onBook, onVoice, text, segments, ur
           >
             הדפסה כחוברת A5
           </button>
+          <Link href={`/print/text/${urlRef}?k=large`} className={item} data-print-large>הדפסה באותיות גדולות</Link>
+          <Link href={`/print/text/${urlRef}?k=scroll`} className={item}>הדפסה כמגילה</Link>
           <button type="button" className={item} onClick={printDesigned} data-print-designed>
             PDF מעוצב (עם עמוד שער)
           </button>

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PickQuiz from "@/components/school/PickQuiz";
@@ -7,7 +8,7 @@ import LIST from "@/data/sayings.json";
 import { softName } from "@/lib/puzzles";
 import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 const description = "ניבים מהתנ״ך שאנחנו אומרים בכל יום: מה הם אומרים היום, והפסוק המלא שממנו באו.";
-export const metadata: Metadata = { title: "ניבים מהתנ״ך", description, openGraph: { title: "ניבים מהתנ״ך", description } };
+export const metadata: Metadata = { title: "ניבים מהתנ״ך", description, openGraph: { title: "ניבים מהתנ״ך", description, images: [ogPage("/sayings")] } };
 const refOf = (r: string) => { const [b, c, v] = r.split("."); return `${heRefFromUrl(`${b}.${c}`)}, ${toHebrewNumeral(Number(v))}`; };
 export default function SayingsPage() {
   return (

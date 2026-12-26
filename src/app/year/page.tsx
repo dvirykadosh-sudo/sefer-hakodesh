@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import YearCircle, { type YM } from "@/components/play/YearCircle";
@@ -8,7 +9,7 @@ import { toHebrewNumeral } from "@/lib/refs";
 
 export const dynamic = "force-dynamic";
 const description = "מעגל השנה העברית: כל החודשים, החגים והצומות בציור אחד, והמקום שבו אנחנו היום.";
-export const metadata: Metadata = { title: "מעגל השנה", description, openGraph: { title: "מעגל השנה", description } };
+export const metadata: Metadata = { title: "מעגל השנה", description, openGraph: { title: "מעגל השנה", description, images: [ogPage("/year")] } };
 type Ev = [number, string, string];
 const F = "/holidays/fasts";
 const M: [string, string, string, string, Ev[]][] = [

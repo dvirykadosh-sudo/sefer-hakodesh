@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Chidon from "@/components/school/Chidon";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { quizData } from "@/lib/quiz-data";
 
 const description = "משחק תנ״ך לכיתה: שתי קבוצות, עשר שאלות, על מסך אחד.";
-export const metadata: Metadata = { title: "משחק קבוצות לכיתה", description, openGraph: { title: "משחק קבוצות לכיתה", description } };
+export const metadata: Metadata = { title: "משחק קבוצות לכיתה", description, openGraph: { title: "משחק קבוצות לכיתה", description, images: [ogPage("/teach/game")] } };
 
 export default function GamePage() {
   const { pool, facts } = quizData();

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ const find = async (params: Props["params"]) => {
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = await find(params);
-  return f ? { title: `${full(f.s)}, ${f.book.he}`, description: `${full(f.s)} מתוך ${f.book.he}, נוסח עדות המזרח.` } : {};
+  return f ? { openGraph: { images: [ogPage("/machzor")] }, title: `${full(f.s)}, ${f.book.he}`, description: `${full(f.s)} מתוך ${f.book.he}, נוסח עדות המזרח.` } : {};
 }
 
 export default async function MachzorServicePage({ params }: Props) {

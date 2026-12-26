@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
@@ -5,7 +6,7 @@ import { getAllDisputes } from "@/lib/disputes-server";
 import { commentatorStats, DISPUTE_DOMAINS, disputeDomain, pairStats } from "@/lib/dispute-extras";
 import { countOf } from "@/lib/count";
 
-export const metadata: Metadata = { title: "ארץ המחלוקות", description: "כל המחלוקות כמפת אזורים לפי נושא, ומעגל אחד שמראה מי מסכים עם מי." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/map")] }, title: "ארץ המחלוקות", description: "כל המחלוקות כמפת אזורים לפי נושא, ומעגל אחד שמראה מי מסכים עם מי." };
 export const revalidate = 600;
 
 const LAND: Record<string, { d: string; c: string; at: [number, number]; pins: [number, number][] }> = {

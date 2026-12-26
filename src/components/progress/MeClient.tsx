@@ -9,6 +9,7 @@ import BookCover from "@/components/ui/BookCover";
 import Icon from "@/components/ui/Icon";
 import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
+import TodayCard from "./TodayCard";
 import TransferCard from "./TransferCard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hourProfile, monthlyReport, resetStats, statsStore, statsToCsv, studiedOnDay, summarize } from "@/lib/stats";
@@ -141,6 +142,7 @@ export default function MeClient({ art }: { art: [string, string, string][] }) {
         </button>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-6"><ProfileCard art={art} /><YearReel /></div>
+      <TodayCard />
       <Desk />
       <ReviewDeck />
 

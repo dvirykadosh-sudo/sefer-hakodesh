@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ import { localBook, plainText, verseRef } from "@/lib/tanakh-local";
 
 type P = { params: Promise<{ n: string }>; searchParams: Promise<{ v?: string }> };
 const of = async (p: P["params"]) => { const n = Number((await p).n); return Number.isInteger(n) && PARASHOT[n - 1] ? { n, p: PARASHOT[n - 1] } : null; };
-export async function generateMetadata({ params }: P): Promise<Metadata> { const x = await of(params); return x ? { title: `פרשת ${x.p.he} לשולחן ולכיתה`, description: `חמש שאלות רש״י, דבר תורה לילד, נושא אחד לעומק ומערך שיעור לפרשת ${x.p.he}.` } : { title: "פרשה לא נמצאה" }; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const x = await of(params); return x ? { openGraph: { images: [ogPage("/parasha")] }, title: `פרשת ${x.p.he} לשולחן ולכיתה`, description: `חמש שאלות רש״י, דבר תורה לילד, נושא אחד לעומק ומערך שיעור לפרשת ${x.p.he}.` } : { title: "פרשה לא נמצאה" }; }
 const VIEWS = [["rashi", "חמש שאלות רש״י"], ["child", "דבר תורה לילד"], ["topic", "נושא אחד"], ["lesson", "מערך שיעור"], ["path", "מהלך הפרשה"], ["haftara", "הגשר להפטרה"], ["info", "הפרשה במספרים"], ["poster", "פסוק למקרר"]] as const;
 export default async function ParashaPage({ params, searchParams }: P) {
   const x = await of(params), k = x && parashaPack(x.n); if (!x || !k) notFound();

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Certificates from "@/components/school/Certificates";
@@ -5,7 +6,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { hebrewDate, parseIso, todayIso } from "@/lib/halacha-days";
 
 const description = "תעודות הצטיינות לכל הכיתה: כותבים שמות, בוחרים על מה, ומדפיסים.";
-export const metadata: Metadata = { title: "תעודות לתלמידים", description, openGraph: { title: "תעודות לתלמידים", description } };
+export const metadata: Metadata = { title: "תעודות לתלמידים", description, openGraph: { title: "תעודות לתלמידים", description, images: [ogPage("/teach/certificate")] } };
 export const dynamic = "force-dynamic";
 
 export default function CertificatePage() {

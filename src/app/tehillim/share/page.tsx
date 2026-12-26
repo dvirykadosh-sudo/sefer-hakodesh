@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import PsalmShare from "@/components/tools/PsalmShare";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { localBook } from "@/lib/tanakh-local";
 
 const description = "מחלקים את ספר התהילים בין משתתפים, כל אחד מקבל קישור לחלק שלו.";
-export const metadata: Metadata = { title: "חלוקת תהילים", description, openGraph: { title: "חלוקת תהילים", description } };
+export const metadata: Metadata = { title: "חלוקת תהילים", description, openGraph: { title: "חלוקת תהילים", description, images: [ogPage("/tehillim/share")] } };
 export default function SharePage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">

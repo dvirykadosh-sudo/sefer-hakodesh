@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import DeckPlay from "@/components/play/DeckPlay";
@@ -8,7 +9,7 @@ type P = { params: Promise<{ id: string }> };
 export const generateStaticParams = () => DECKS.map((d) => ({ id: d.id }));
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params, d = DECKS.find((x) => x.id === id);
-  return d ? { title: d.t, description: d.d, openGraph: { title: d.t, description: d.d } } : {};
+  return d ? { title: d.t, description: d.d, openGraph: { title: d.t, description: d.d, images: [ogPage("/decks")] } } : {};
 }
 export default async function DeckPage({ params }: P) {
   const { id } = await params, d = DECKS.find((x) => x.id === id);

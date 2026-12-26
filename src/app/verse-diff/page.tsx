@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { parseHebrewRef } from "@/lib/refs";
 import { localBook, verseRef } from "@/lib/tanakh-local";
 
 const description = "כותבים שני מקומות בתנ״ך ורואים מילה מול מילה מה שווה ומה שונה.";
-export const metadata: Metadata = { title: "השוואת שני פסוקים", description, openGraph: { title: "השוואת שני פסוקים", description } };
+export const metadata: Metadata = { title: "השוואת שני פסוקים", description, openGraph: { title: "השוואת שני פסוקים", description, images: [ogPage("/verse-diff")] } };
 type Spot = [string, number, number, number, number];
 function spot(q: string): Spot | null {
   const r = parseHebrewRef(q), [, c, v] = (r?.urlRef ?? "").split(".").map(Number);

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LessonPlan from "@/components/school/LessonPlan";
@@ -10,7 +11,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => STORIES.map((s) => ({ id: s.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = getStory((await params).id);
-  return s ? { title: `מערך שיעור: ${s.t}`, description: `מערך שיעור מוכן להדפסה: ${s.t}`, openGraph: { title: `מערך שיעור: ${s.t}` } } : {};
+  return s ? { title: `מערך שיעור: ${s.t}`, description: `מערך שיעור מוכן להדפסה: ${s.t}`, openGraph: { title: `מערך שיעור: ${s.t}`, images: [ogPage("/stories")] } } : {};
 }
 
 export default async function LessonPage({ params }: Props) {

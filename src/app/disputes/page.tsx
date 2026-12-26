@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
@@ -11,7 +12,7 @@ import { disputesInParasha } from "@/lib/dispute-extras";
 import { within } from "@/lib/within";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "מפת מחלוקות", description: "מחלוקות המפרשים על התנ״ך, המשנה והתלמוד — מי אומר מה, מה ההבדל המעשי, וכיצד נפסקה ההלכה." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes")] }, title: "מפת מחלוקות", description: "מחלוקות המפרשים על התנ״ך, המשנה והתלמוד — מי אומר מה, מה ההבדל המעשי, וכיצד נפסקה ההלכה." };
 
 export default async function DisputesPage({ searchParams }: { searchParams: Promise<{ a?: string; b?: string; corpus?: string; domain?: string; tag?: string }> }) {
   const sp = await searchParams;

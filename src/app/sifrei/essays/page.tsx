@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { THEME_SCENE } from "@/data/scenes-list";
 import { getIndex, stripNikud } from "@/lib/sifrei";
 import { bookMeta, essayHref, getEssays, unitTitle } from "@/lib/sifrei-enrich";
 
-export const metadata: Metadata = { title: "מפתח המאמרים", description: "כל המאמרים בספרי הקודש לפי נושא, ספר ומילה בכותרת." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei/essays")] }, title: "מפתח המאמרים", description: "כל המאמרים בספרי הקודש לפי נושא, ספר ומילה בכותרת." };
 type Props = { searchParams: Promise<{ theme?: string; book?: string; q?: string; page?: string }> };
 const PER = 60;
 

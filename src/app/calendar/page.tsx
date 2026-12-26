@@ -1,8 +1,9 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import CalendarClient from "@/components/calendar/CalendarClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [ogPage("/calendar")] },
   title: "לוח שנה עברי",
   description: "לוח חודשי עם תאריך עברי לכל יום, חגים ומועדים, וקישורים למקורות ולימוד היום.",
 };

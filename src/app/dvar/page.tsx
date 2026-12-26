@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { parashaOf, utc } from "@/lib/hebrew-year";
 import { nextFriday } from "@/lib/zmanim";
 
 const description = "דבר תורה לפי פרשה ולפי אורך: מחצי דקה ועד דרשה שלמה.";
-export const metadata: Metadata = { title: "דבר תורה מוכן", description, openGraph: { title: "דבר תורה מוכן", description } };
+export const metadata: Metadata = { title: "דבר תורה מוכן", description, openGraph: { title: "דבר תורה מוכן", description, images: [ogPage("/dvar")] } };
 const LEN: [string, string, number, number][] = [["", "כל האורכים", 0, 999], ["s", "עד 3 דקות", 0, 3], ["m", "4 עד 6 דקות", 4, 6], ["l", "7 דקות ומעלה", 7, 999]];
 const EVENTS: [string, string, string][] = [["ברית ופדיון", "/gates/life", "מקורות מתוך מעגל החיים"], ["בר ובת מצווה", "/bar-mitzvah", "הפרשה, ההכנה והדרשה"], ["חתונה ושבע ברכות", "/gates/life", "הפסוקים של החופה והמשתה"], ["אזכרה", "/tehillim", "פסוקים לפי אותיות השם"], ["חג", "/holidays", "מאמר ושאלות לכל חג"]];
 

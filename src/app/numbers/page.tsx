@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import { NUMBERS, numberHits } from "@/lib/tanakh-numbers";
 import { findBook } from "@/lib/catalog";
 
 const description = "שבע, ארבעים, שבעים: כל הפסוקים שהמספר כתוב בהם, לפי ספרים.";
-export const metadata: Metadata = { title: "מספרים בתנ״ך", description, openGraph: { title: "מספרים בתנ״ך", description } };
+export const metadata: Metadata = { title: "מספרים בתנ״ך", description, openGraph: { title: "מספרים בתנ״ך", description, images: [ogPage("/numbers")] } };
 export default async function NumbersPage({ searchParams }: { searchParams: Promise<{ n?: string; b?: string }> }) {
   const q = await searchParams, n = Number(q.n ?? 7), d = NUMBERS.find((x) => x.n === n), b = q.b && findBook(q.b) ? q.b : undefined, r = numberHits(n, b);
   if (!d || !r) notFound();

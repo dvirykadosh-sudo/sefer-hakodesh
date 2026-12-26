@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { ALL_MAPS } from "@/lib/maps";
 
 const description = "מפות ללימוד התנ״ך: מסעות האבות, יציאת מצרים, נחלות השבטים, דוד, אליהו והגלות. לכל מקום יש פסוק.";
-export const metadata: Metadata = { title: "מפות התנ״ך", description, openGraph: { title: "מפות התנ״ך", description } };
+export const metadata: Metadata = { title: "מפות התנ״ך", description, openGraph: { title: "מפות התנ״ך", description, images: [ogPage("/maps")] } };
 
 const MORE = [["/models/land", "ארץ ישראל בתבליט", "הרים, עמקים ובקעת הירדן"], ["/models/mishkan", "המשכן", "נכנסים לחצר, לקודש ולקודש הקודשים"], ["/models/mikdash", "בית המקדש", "לפי משנה מידות"], ["/jerusalem", "ירושלים בשכבות", "מבית שני ועד היום"], ["/tribes", "שנים עשר השבטים", "דגלים, סמלים ונחלות"], ["/models/sizes", "גודל התיבה", "ליד אוטובוס ובניין"], ["/maps/works", "מסע הספרים", "איפה נכתב כל חיבור"]];
 export default function MapsPage() {

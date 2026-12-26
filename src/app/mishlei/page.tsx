@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -9,7 +10,7 @@ import { passage } from "@/lib/tanakh-sets";
 
 export const dynamic = "force-dynamic";
 const description = "פסוק ממשלי לכל יום, ופסוקים לפי מידה: דיבור, סבלנות, חריצות, ענווה, נתינה ועוד.";
-export const metadata: Metadata = { title: "משלי לפי מידות", description, openGraph: { title: "משלי לפי מידות", description } };
+export const metadata: Metadata = { title: "משלי לפי מידות", description, openGraph: { title: "משלי לפי מידות", description, images: [ogPage("/mishlei")] } };
 export default function MishleiPage() {
   const all = MISHLEI.flatMap((m) => m.v.map((v) => ({ m: m.t, v }))), h = hebrewDateParts(parseIso(todayIso())!), at = Math.floor(parseIso(todayIso())!.getTime() / 86_400_000) % all.length, today = all[at], tp = passage("Proverbs", today.v[0], today.v[1], today.v[1]);
   return (

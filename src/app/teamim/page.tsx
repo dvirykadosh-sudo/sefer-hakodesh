@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PickQuiz from "@/components/school/PickQuiz";
@@ -13,7 +14,7 @@ import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 import { ALL_TEAMIM, readVerse } from "@/lib/teamim";
 
 const description = "לומדים את טעמי המקרא: שם הטעם, מה תפקידו, דוגמאות מהתורה ותרגול על פסוק מפרשת השבוע.";
-export const metadata: Metadata = { title: "טעמי המקרא", description, openGraph: { title: "טעמי המקרא", description } };
+export const metadata: Metadata = { title: "טעמי המקרא", description, openGraph: { title: "טעמי המקרא", description, images: [ogPage("/teamim")] } };
 export const dynamic = "force-dynamic";
 const refOf = (r: string) => { const [b, c, v] = r.split("."); return `${heRefFromUrl(`${b}.${c}`)}, ${toHebrewNumeral(Number(v))}`; };
 

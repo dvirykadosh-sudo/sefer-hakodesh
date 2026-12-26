@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import QuizBank from "@/components/play/QuizBank";
@@ -7,7 +8,7 @@ import { TANAKH } from "@/lib/tanakh-local";
 import { toHebrewNumeral } from "@/lib/refs";
 
 const description = "שאלות על כל ספרי התנ״ך, בשלוש רמות. לכל תשובה יש פסוק.";
-export const metadata: Metadata = { title: "מאגר שאלות בתנ״ך", description, openGraph: { title: "מאגר שאלות בתנ״ך", description } };
+export const metadata: Metadata = { title: "מאגר שאלות בתנ״ך", description, openGraph: { title: "מאגר שאלות בתנ״ך", description, images: [ogPage("/bank")] } };
 export default async function BankPage({ searchParams }: { searchParams: Promise<{ b?: string }> }) {
   const all = questionBank(), books = TANAKH.filter((b) => all[b.en]?.length), q = (await searchParams).b, cur = books.find((b) => b.en === q);
   const total = Object.values(all).reduce((n, l) => n + l.length, 0);

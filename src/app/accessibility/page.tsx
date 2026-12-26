@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ReportError from "@/components/disputes/ReportError";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 
-export const metadata: Metadata = { title: "הצהרת נגישות", description: "מה נעשה כדי שהאתר יהיה נגיש, אילו התאמות יש, ואיך מדווחים על בעיה." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/accessibility")] }, title: "הצהרת נגישות", description: "מה נעשה כדי שהאתר יהיה נגיש, אילו התאמות יש, ואיך מדווחים על בעיה." };
 
 export default function AccessibilityPage() {
   return (

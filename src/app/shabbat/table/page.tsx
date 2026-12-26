@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LiveTable } from "@/components/play/HolidayLive";
@@ -10,7 +11,7 @@ import { parashaOf, utc } from "@/lib/hebrew-year";
 import { nextFriday } from "@/lib/zmanim";
 
 const description = "מה אומרים בכל סעודה: דבר תורה, סיפור והלכה, ושאלות לילדים. דף להדפסה לפני שבת.";
-export const metadata: Metadata = { title: "דף לשולחן שבת", description, openGraph: { title: "דף לשולחן שבת", description } };
+export const metadata: Metadata = { title: "דף לשולחן שבת", description, openGraph: { title: "דף לשולחן שבת", description, images: [ogPage("/shabbat/table")] } };
 const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 const MEALS = ["shabbat-evening", "daytime-meal", "third-meal"];
 

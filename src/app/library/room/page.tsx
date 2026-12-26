@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import LibraryRoom from "@/components/library/LibraryRoom";
 import TopHead from "@/components/ui/TopHead";
 import { BOOKS, bookSize, bookUrlTitle, CORPORA, CORPUS_DEEP, CORPUS_LABELS } from "@/lib/catalog";
 
 const description = "הולכים בין הארונות, פונים לתחום ושולפים ספר.";
-export const metadata: Metadata = { title: "חדר הספרייה", description, openGraph: { title: "חדר הספרייה", description } };
+export const metadata: Metadata = { title: "חדר הספרייה", description, openGraph: { title: "חדר הספרייה", description, images: [ogPage("/library/room")] } };
 export default function RoomPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

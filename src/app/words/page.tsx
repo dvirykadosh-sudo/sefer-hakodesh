@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import PupilWords from "@/components/school/PupilWords";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 import { softName } from "@/lib/puzzles";
 
 const description = "מילים קשות מהתורה, הסבר פשוט ופסוק לדוגמה. חיפוש, כרטיסיות ורשימה להדפסה.";
-export const metadata: Metadata = { title: "מילון לתלמיד", description, openGraph: { title: "מילון לתלמיד", description } };
+export const metadata: Metadata = { title: "מילון לתלמיד", description, openGraph: { title: "מילון לתלמיד", description, images: [ogPage("/words")] } };
 
 export default function WordsPage() {
   const list = (WORDS as [string, string, string, string, number, number][]).map(([w, x, v, b, c, n]) => ({ w, x, v: softName(v), u: `/study/${b}.${c}.${n}`, r: `${heRefFromUrl(`${b}.${c}`)}, ${toHebrewNumeral(n)}` }));

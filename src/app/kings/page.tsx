@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { ISRAEL, JUDAH, king, UNITED, type King } from "@/lib/kings";
 import { studyHref } from "@/lib/refs";
 
 const description = "כל מלכי יהודה וישראל בשני טורים, לפי הסדר: כמה זמן מלכו, מה הכתוב אומר עליהם, והפסוק.";
-export const metadata: Metadata = { title: "מלכי יהודה וישראל", description, openGraph: { title: "מלכי יהודה וישראל", description } };
+export const metadata: Metadata = { title: "מלכי יהודה וישראל", description, openGraph: { title: "מלכי יהודה וישראל", description, images: [ogPage("/kings")] } };
 function Card({ k }: { k: King }) {
   return (
     <li className="king" data-king={k.good === undefined ? "" : k.good ? "good" : "bad"}>

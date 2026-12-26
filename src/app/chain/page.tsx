@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -5,7 +6,7 @@ import { CHAIN } from "@/data/eras";
 import { toHebrewNumeral } from "@/lib/refs";
 
 const description = "ארבעים דורות של מסירה, ממשה רבנו ועד רב אשי, לפי הקדמת הרמב״ם למשנה תורה.";
-export const metadata: Metadata = { title: "שלשלת הקבלה", description, openGraph: { title: "שלשלת הקבלה", description } };
+export const metadata: Metadata = { title: "שלשלת הקבלה", description, openGraph: { title: "שלשלת הקבלה", description, images: [ogPage("/chain")] } };
 const A = "inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4";
 export default function ChainPage() {
   let n = 0;

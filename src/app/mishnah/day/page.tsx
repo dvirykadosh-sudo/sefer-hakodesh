@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -6,7 +7,7 @@ import { allMishnayot, dayMishnah, mishnahHe, mishnahHref } from "@/lib/mishnah-
 import { stripHtml } from "@/lib/text-utils";
 
 const description = "שתי משניות בכל יום, מברכות עד עוקצים. כולם באותו מקום.";
-export const metadata: Metadata = { title: "שתי משניות ביום", description, openGraph: { title: "שתי משניות ביום", description } };
+export const metadata: Metadata = { title: "שתי משניות ביום", description, openGraph: { title: "שתי משניות ביום", description, images: [ogPage("/mishnah/day")] } };
 export default async function DayPage({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   await connection();
   const q = (await searchParams).d, today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" }), d = q && /^\d{4}-\d\d-\d\d$/.test(q) && !Number.isNaN(Date.parse(q)) ? q : today;

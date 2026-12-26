@@ -5,11 +5,11 @@ import { distractors, isChoice, shuffle } from "@/lib/puzzles";
 import { createLocalStore } from "@/lib/local-store";
 
 export interface PoolVerse { x: string; book: string; ref: string; par?: string }
-interface Q { ask: string; verse: string; ok: string; opts: string[]; ref: string }
+export interface Q { ask: string; verse: string; ok: string; opts: string[]; ref: string }
 const best = createLocalStore<number>("sefer:chidon-best", 0);
 const LEN = 10;
 
-function make(pool: PoolVerse[], facts: [string, string, string][]): Q[] {
+export function make(pool: PoolVerse[], facts: [string, string, string][]): Q[] {
   const r = Math.random;
   const books = [...new Set(pool.map((p) => p.book))], pars = [...new Set(pool.flatMap((p) => p.par ?? []))];
   const vs = shuffle(pool, r);

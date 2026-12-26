@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SearchClient from "@/components/SearchClient";
@@ -7,7 +8,7 @@ type Props = { searchParams: Promise<{ q?: string; corpus?: string; commentary?:
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = await searchParams;
-  return { title: q ? `חיפוש: ${q.slice(0, 40)}` : "חיפוש בספרייה", description: "חיפוש מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש, רמב״ם ושולחן ערוך.", robots: { index: !q } };
+  return { openGraph: { images: [ogPage("/search")] }, title: q ? `חיפוש: ${q.slice(0, 40)}` : "חיפוש בספרייה", description: "חיפוש מילים וביטויים בתנ״ך, משנה, תלמוד, תוספתא, מדרש, רמב״ם ושולחן ערוך.", robots: { index: !q } };
 }
 
 export default async function SearchPage({ searchParams }: Props) {

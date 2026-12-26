@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import StudyClock from "@/components/tools/StudyClock";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 const description = "שעון לימוד עם הפסקות, סיכום קצר אחרי כל פרק זמן, ורשימת השאלות שנשארו פתוחות.";
-export const metadata: Metadata = { title: "שעון לימוד", description, openGraph: { title: "שעון לימוד", description } };
+export const metadata: Metadata = { title: "שעון לימוד", description, openGraph: { title: "שעון לימוד", description, images: [ogPage("/timer")] } };
 export default function TimerPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">

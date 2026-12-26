@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import ParashaPick from "@/components/kit/ParashaPick";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { toHebrewNumeral } from "@/lib/refs";
 import { aliyotCount, scrollPart } from "@/lib/torah-scroll";
 
 const description = "קריאה בטורים בלי ניקוד, עם פרשיות פתוחות וסתומות, שירת הים והאזינו בצורתן, אותיות גדולות וקטנות ונקודות.";
-export const metadata: Metadata = { title: "כמו בספר תורה", description, openGraph: { title: "כמו בספר תורה", description } };
+export const metadata: Metadata = { title: "כמו בספר תורה", description, openGraph: { title: "כמו בספר תורה", description, images: [ogPage("/scroll")] } };
 const ORD = ["כל הפרשה", "ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שביעי"];
 export default async function ScrollPage({ searchParams }: { searchParams: Promise<{ p?: string; a?: string }> }) {
   const q = await searchParams, n = Number(q.p ?? 1), a = Number(q.a ?? 1);

@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getIndex, stripNikud } from "@/lib/sifrei";
 import { searchEssays } from "@/lib/sifrei-enrich";
 
-export const metadata: Metadata = { title: "חיפוש בספרי הקודש" };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei/search")] }, title: "חיפוש בספרי הקודש" };
 type Props = { searchParams: Promise<{ q?: string; section?: string; book?: string }> };
 
 function mark(text: string, q: string) {

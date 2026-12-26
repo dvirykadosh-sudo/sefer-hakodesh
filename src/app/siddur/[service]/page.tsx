@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene, { PRAYER_SCENE, SCENE_Y } from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import RecordBox from "@/components/school/RecordBox";
@@ -15,7 +16,7 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = getService((await params).service);
-  return g ? { title: `${g.he}, סידור עדות המזרח`, description: `${g.he} בנוסח עדות המזרח, מנוקד, עם סימון התוספות של היום.` } : {};
+  return g ? { openGraph: { images: [ogPage("/siddur")] }, title: `${g.he}, סידור עדות המזרח`, description: `${g.he} בנוסח עדות המזרח, מנוקד, עם סימון התוספות של היום.` } : {};
 }
 
 export default async function ServicePage({ params }: Props) {

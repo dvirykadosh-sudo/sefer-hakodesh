@@ -50,6 +50,7 @@ export default function SheetLibrary({ sheet }: { sheet: SourceSheet }) {
           <input type="checkbox" checked={sheet.columns === 2} onChange={(e) => sheetStore.set((s) => ({ ...s, columns: e.target.checked ? 2 : 1 }))} className="accent-[var(--color-accent)]" />
           שני טורים
         </label>
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={sheet.columns === 3} onChange={(e) => sheetStore.set((s) => ({ ...s, columns: e.target.checked ? 3 : 1 }))} className="accent-[var(--color-accent)]" data-sheet-book /> עימוד ספר</label>
         <button type="button" className={btn} disabled={!sheet.items.length} onClick={() => downloadText(sheetToWordHtml(sheet, stripHtml), "source-sheet.doc", "application/msword")}>
           Word
         </button>

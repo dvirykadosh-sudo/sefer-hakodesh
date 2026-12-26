@@ -1,8 +1,9 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MarksList from "@/components/sifrei/MarksList";
 
-export const metadata: Metadata = { title: "הסימונים וההערות שלי" };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei/marks")] }, title: "הסימונים וההערות שלי" };
 export default function MarksPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">

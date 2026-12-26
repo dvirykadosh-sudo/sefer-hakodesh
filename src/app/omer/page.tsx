@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { daysTo, inDays, nextHoliday } from "@/lib/holidays";
 
 export const dynamic = "force-dynamic";
 const description = "ספירת העומר: מה סופרים הערב, לוח של 49 הימים בנוסח עדות המזרח ומידה לכל יום.";
-export const metadata: Metadata = { title: "ספירת העומר", description, openGraph: { title: "ספירת העומר", description } };
+export const metadata: Metadata = { title: "ספירת העומר", description, openGraph: { title: "ספירת העומר", description, images: [ogPage("/omer")] } };
 const heb = (s: string) => s.replace(/"/g, "״").replace(/^([א-ת]) /, "$1׳ ");
 
 export default function OmerPage() {

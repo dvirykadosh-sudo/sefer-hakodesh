@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
@@ -25,7 +26,7 @@ type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const slug = safeDecode((await params).slug);
-  return { title: `${slug} — מפרש`, description: `השיטות של ${slug} במפת המחלוקות, עם ביוגרפיה מ-Sefaria.` };
+  return { openGraph: { images: [ogPage("/commentators")] }, title: `${slug} — מפרש`, description: `השיטות של ${slug} במפת המחלוקות, עם ביוגרפיה מ-Sefaria.` };
 }
 
 /** למפרשים שציירנו להם כריכה (SEDER ב-gen-covers.mjs) */

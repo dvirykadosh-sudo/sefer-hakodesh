@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
@@ -5,7 +6,7 @@ import { NAME_REASONS, PLACE_REASONS } from "@/data/name-reasons";
 import { cardVerse } from "@/lib/tanakh-sets";
 
 const description = "למה קראו לו כך? שמות של אנשים ומקומות שהתנ״ך עצמו מסביר, עם הפסוק.";
-export const metadata: Metadata = { title: "שמות שהתנ״ך מסביר", description, openGraph: { title: "שמות שהתנ״ך מסביר", description } };
+export const metadata: Metadata = { title: "שמות שהתנ״ך מסביר", description, openGraph: { title: "שמות שהתנ״ך מסביר", description, images: [ogPage("/names")] } };
 export default function NamesPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8">

@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ClassTools from "@/components/school/ClassTools";
 
 const description = "גלגל הגרלה, שעון שיעור, לוח ניקוד וחלוקה לקבוצות, למסך הכיתה.";
-export const metadata: Metadata = { title: "כלי כיתה", description, openGraph: { title: "כלי כיתה", description } };
+export const metadata: Metadata = { title: "כלי כיתה", description, openGraph: { title: "כלי כיתה", description, images: [ogPage("/teach/class")] } };
 export default function Page() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

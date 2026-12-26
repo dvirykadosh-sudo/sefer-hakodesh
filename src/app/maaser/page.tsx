@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Maaser from "@/components/tools/Maaser";
 
 const description = "מחשבון ורישום של מעשר כספים, חודש אחר חודש.";
-export const metadata: Metadata = { title: "מעשר כספים", description, openGraph: { title: "מעשר כספים", description } };
+export const metadata: Metadata = { title: "מעשר כספים", description, openGraph: { title: "מעשר כספים", description, images: [ogPage("/maaser")] } };
 export default function Page() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

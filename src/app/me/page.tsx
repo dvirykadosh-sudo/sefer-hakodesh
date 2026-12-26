@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import OpenQuestions from "@/components/progress/OpenQuestions";
 import { EMBLEMS } from "@/lib/emblems";
 import MeClient from "@/components/progress/MeClient";
 
-export const metadata: Metadata = { title: "הלימוד שלי", description: "רצף לימוד, סטטיסטיקה, תוכניות, סיומים והערות — הכול במקום אחד." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/me")] }, title: "הלימוד שלי", description: "רצף לימוד, סטטיסטיקה, תוכניות, סיומים והערות — הכול במקום אחד." };
 
 export default function MePage() {
   return <>

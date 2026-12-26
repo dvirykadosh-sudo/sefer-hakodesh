@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import WorksMap from "@/components/world/WorksMap";
 
 const description = "איפה נכתב כל ספר: מהגליל ומבבל, דרך ספרד, צרפת ומצרים, ועד צפת, פראג וראדין.";
-export const metadata: Metadata = { title: "מסע הספרים", description, openGraph: { title: "מסע הספרים", description } };
+export const metadata: Metadata = { title: "מסע הספרים", description, openGraph: { title: "מסע הספרים", description, images: [ogPage("/maps/works")] } };
 export default function WorksPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

@@ -20,6 +20,18 @@ function Head({ d, age, small = false }: { d: PageData; age: string; small?: boo
     </div>
   );
 }
+/** שער: ציור על כל העמוד, שם הפרשה, הפסוק וזמני השבת */
+function Cover({ d, scene: s }: { d: PageData; scene: string }) {
+  const t = d.times?.[0];
+  return (
+    <section className="al-page al-cover" data-alon-cover>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/scenes/${s}.webp`} alt="" />
+      <p className="al-cv-b"><span data-al-place hidden /></p>
+      <div><p>{d.holiday ? "עלון לחג" : "עלון לשבת"}{d.date ? `, ${d.date}` : ""}</p><h2>{d.title}</h2><blockquote>{softName(d.k.v[3])}</blockquote>{t && <p>{t.city}: כניסת השבת {t.in}, יציאתה {t.out}</p>}<p data-al-ded hidden /></div>
+    </section>
+  );
+}
 const Foot = () => <footer className="al-foot"><span data-al-ded hidden /><span>ספר הקודש. יש בדף דברי תורה, נא לשמור על קדושתו.</span></footer>;
 
 function Search({ d, size, words, diagonal }: { d: PageData; size: number; words: string[]; diagonal?: boolean }) {
@@ -181,7 +193,7 @@ function Adult({ d }: { d: PageData }) {
   );
 }
 
-export default function AlonPages({ age, d }: { age: string; d: PageData }) {
+export default function AlonPages({ age, d, kit = "classic", cover }: { age: string; d: PageData; kit?: string; /** ציור לשער */ cover?: string }) {
   const P = { "4-6": Tiny, "6-9": Young, "9-12": Middle, "12-16": Teen, adults: Adult }[age] ?? Young;
-  return <div className="al" data-alon={age}><P d={d} /></div>;
+  return <div className="al" data-alon={age} data-kit={kit}>{cover && <Cover d={d} scene={cover} />}<P d={d} /></div>;
 }

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import PassageText from "@/components/study/PassageText";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -5,7 +6,7 @@ import PageScene from "@/components/ui/PageScene";
 import { TEFILOT, passage } from "@/lib/tanakh-sets";
 
 const description = "חנה, דוד, שלמה, יונה ועוד: התפילות האישיות שבתנ״ך, כלשונן, עם הרגע שבו נאמרו.";
-export const metadata: Metadata = { title: "תפילות מן התנ״ך", description, openGraph: { title: "תפילות מן התנ״ך", description } };
+export const metadata: Metadata = { title: "תפילות מן התנ״ך", description, openGraph: { title: "תפילות מן התנ״ך", description, images: [ogPage("/tefilot")] } };
 export default function TefilotPage() {
   const l = TEFILOT.flatMap(([who, when, b, c, a, z], i) => { const p = passage(b, c, a, z); return p ? [{ who, when, p, id: `t${i + 1}` }] : []; });
   return (

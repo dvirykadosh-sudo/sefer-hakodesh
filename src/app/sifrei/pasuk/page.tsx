@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getIndex } from "@/lib/sifrei";
 import { bookMeta, essayHref, essaysOnVerse, unitTitle, verseLink } from "@/lib/sifrei-enrich";
 
-export const metadata: Metadata = { title: "מאמרים על פסוק" };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei/pasuk")] }, title: "מאמרים על פסוק" };
 type Props = { searchParams: Promise<{ ref?: string; b?: string; c?: string; v?: string }> };
 
 /** כל המאמרים, מכל הספרים, שמצטטים פסוק אחד */

@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getIndex } from "@/lib/sifrei";
 import { bookMeta, getMefarshim, unitTitle } from "@/lib/sifrei-enrich";
 
-export const metadata: Metadata = { title: "מפתח המפרשים", description: "באילו פרקים בספרי הקודש מובא כל מפרש ומדרש." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei/mefarshim")] }, title: "מפתח המפרשים", description: "באילו פרקים בספרי הקודש מובא כל מפרש ומדרש." };
 type Props = { searchParams: Promise<{ name?: string }> };
 
 const order = (b: { parashot?: { id: string }[] }, u: string) => (b.parashot ? b.parashot.findIndex((p) => p.id === u) : Number(u));

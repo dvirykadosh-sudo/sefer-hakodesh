@@ -1,8 +1,9 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 
-export const metadata: Metadata = { title: "עזרה — איך משתמשים", description: "מדריך קצר: מסך הלימוד, צורת הדף, המפרשים, מפת המחלוקות, שאל, חיפוש, קיצורי מקלדת ולימוד בלי אינטרנט." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/help")] }, title: "עזרה — איך משתמשים", description: "מדריך קצר: מסך הלימוד, צורת הדף, המפרשים, מפת המחלוקות, שאל, חיפוש, קיצורי מקלדת ולימוד בלי אינטרנט." };
 
 const KEYS: [string, string][] = [
   ["j / k או חיצים", "קטע הבא / קודם"],

@@ -1,8 +1,9 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SiyumClient from "@/components/progress/SiyumClient";
 
-export const metadata: Metadata = { title: "תעודת סיום", description: "תעודת סיום אישית לשיתוף ולהדפסה — הדרן עלך!" };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/siyum")] }, title: "תעודת סיום", description: "תעודת סיום אישית לשיתוף ולהדפסה — הדרן עלך!" };
 
 export default async function SiyumPage({ searchParams }: { searchParams: Promise<{ title?: string; detail?: string; at?: string }> }) {
   const sp = await searchParams;

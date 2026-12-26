@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import ReadHebrew from "@/components/school/ReadHebrew";
 import RecordBox from "@/components/school/RecordBox";
@@ -6,7 +7,7 @@ import { KID } from "@/lib/alon";
 import { bareWord } from "@/lib/puzzles";
 
 const description = "לומדים לקרוא בלשון הקודש: אותיות, תנועות, הברות, מילים מהתורה וכתב רש״י.";
-export const metadata: Metadata = { title: "לומדים לקרוא", description, openGraph: { title: "לומדים לקרוא", description } };
+export const metadata: Metadata = { title: "לומדים לקרוא", description, openGraph: { title: "לומדים לקרוא", description, images: [ogPage("/read")] } };
 
 export default function ReadPage() {
   const words = [...new Set(Object.values(KID).flatMap((k) => String(k.v[3]).split(/[\s־]+/)).map((w) => w.replace(/[׃׀,.:]/g, "")))].filter((w) => { const b = bareWord(w); return b.length > 1 && b.length < 7 && !/^[ולבכמש]?(יהוה|אלה.*|אל|אדני)$/.test(b); });

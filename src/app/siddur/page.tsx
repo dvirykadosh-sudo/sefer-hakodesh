@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -7,7 +8,7 @@ import SiddurNow from "@/components/siddur/SiddurNow";
 import { MACHZORIM } from "@/lib/machzor-books";
 import { getSiddur } from "@/lib/siddur";
 
-export const metadata: Metadata = { title: "סידור עדות המזרח", description: "סידור מלא ומנוקד בנוסח עדות המזרח: התפילה שזמנה עכשיו, תוספות לפי היום, זמני היום, ברכות ומצפן." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/siddur")] }, title: "סידור עדות המזרח", description: "סידור מלא ומנוקד בנוסח עדות המזרח: התפילה שזמנה עכשיו, תוספות לפי היום, זמני היום, ברכות ומצפן." };
 
 const SETS: [string, string[]][] = [
   ["יום חול", ["preparatory-prayers", "the-midnight-rite", "weekday-shacharit", "additions-for-shacharit", "weekday-mincha", "weekday-arvit", "bedtime-shema"]],

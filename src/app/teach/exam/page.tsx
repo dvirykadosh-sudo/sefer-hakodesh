@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/school/PrintButton";
@@ -8,7 +9,7 @@ import { quizData } from "@/lib/quiz-data";
 
 export const dynamic = "force-dynamic";
 const description = "מבחן מוכן להדפסה על חומש שלם, עם ניקוד ודף תשובות למורה.";
-export const metadata: Metadata = { title: "מבחן על חומש", description, openGraph: { title: "מבחן על חומש", description } };
+export const metadata: Metadata = { title: "מבחן על חומש", description, openGraph: { title: "מבחן על חומש", description, images: [ogPage("/teach/exam")] } };
 const LETTERS = ["א", "ב", "ג", "ד"];
 
 export default async function ExamPage({ searchParams }: { searchParams: Promise<{ b?: string; n?: string }> }) {

@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getIndex } from "@/lib/sifrei";
 import { bookMeta, essayHref, getEssays, unitTitle } from "@/lib/sifrei-enrich";
 
-export const metadata: Metadata = { title: "המסרים של כל התנ״ך", description: "המסר של כל מאמר בספרי הקודש, פרק אחר פרק." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei/msarim")] }, title: "המסרים של כל התנ״ך", description: "המסר של כל מאמר בספרי הקודש, פרק אחר פרק." };
 type Props = { searchParams: Promise<{ book?: string }> };
 
 export default async function MessagesPage({ searchParams }: Props) {

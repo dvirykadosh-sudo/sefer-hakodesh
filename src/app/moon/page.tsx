@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import MoonDisc from "@/components/calendar/MoonDisc";
@@ -10,7 +11,7 @@ import { hebNumeral } from "@/lib/story-labels";
 
 export const dynamic = "force-dynamic";
 const description = "הירח של הלילה, המולד, ראש חודש הבא, והזמנים לברכת הלבנה.";
-export const metadata: Metadata = { title: "הירח והמולד", description, openGraph: { title: "הירח והמולד", description } };
+export const metadata: Metadata = { title: "הירח והמולד", description, openGraph: { title: "הירח והמולד", description, images: [ogPage("/moon")] } };
 export default function MoonPage() {
   const iso = todayIso(), x = moonFor(iso), rosh = parseIso(x.nextRosh)!, nm = hebrewMonthName(hdate(utc(x.nextRosh)));
   const rows = [["אחרי שלושה ימים מהמולד", "מנהג רבים מהאשכנזים להתחיל", x.times.three], ["אחרי שבעה ימים מהמולד", "דעת השולחן ערוך, ומנהג הספרדים", x.times.seven], ["חצי החודש מהמולד", "סוף הזמן לפי הרמ״א", x.times.rema], ["חמישה עשר יום מהמולד", "סוף הזמן לפי השולחן ערוך", x.times.sa]];

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Listen from "@/components/school/Listen";
@@ -10,7 +11,7 @@ import { GROWN, storyHref, storyOfDay, storyRef } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 const description = "לימוד קצר לכל זמן ביום: שאלה לבוקר, שלוש דקות אחרי התפילה ועשר דקות בין מנחה לערבית.";
-export const metadata: Metadata = { title: "לימוד לכל זמן ביום", description, openGraph: { title: "לימוד לכל זמן ביום", description } };
+export const metadata: Metadata = { title: "לימוד לכל זמן ביום", description, openGraph: { title: "לימוד לכל זמן ביום", description, images: [ogPage("/daily")] } };
 const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 
 export default function DailyPage() {

@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import KidsWorld from "@/components/play/KidsWorld";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { KID, parashot } from "@/lib/alon";
 
 const description = "עולם הילדים: לוח מסע של כל הפרשות, אלבום מדבקות, תיבת נח, בניית המשכן, צביעה, חיפוש בציור ואותיות.";
-export const metadata: Metadata = { title: "עולם הילדים", description, openGraph: { title: "עולם הילדים", description } };
+export const metadata: Metadata = { title: "עולם הילדים", description, openGraph: { title: "עולם הילדים", description, images: [ogPage("/kids/world")] } };
 export default function Page() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

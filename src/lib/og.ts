@@ -1,10 +1,18 @@
 import list from "@/data/og.json";
+import pages from "@/data/og-pages.json";
 
 /** תמונת שיתוף מוכנה (public/og). אם אין תמונה בשם הזה, התמונה הכללית. נבנה ב-scripts/gen-og.mjs */
 export function ogImage(name: string, fallback = "home") {
   const key = name.replace(/[^\w.-]/g, "_");
   const file = (list as string[]).includes(key) ? key : fallback;
   return { url: `/og/${file}.${file.startsWith("cov-") ? "jpg" : "png"}`, width: 1200, height: 630 };
+}
+
+/** תמונת השיתוף של דף: הציור והכותרת שלו. לדף עם משתנה בכתובת, התמונה של הדף שמעליו. נבנה ב-scripts/gen-og-pages.mjs */
+export function ogPage(path: string) {
+  const parts = path.split("/").filter(Boolean);
+  for (; parts.length; parts.pop()) if ((pages as string[]).includes(parts.join("-"))) return { url: `/og/pg-${parts.join("-")}.jpg`, width: 1200, height: 630 };
+  return ogImage("home");
 }
 
 /** מסכי פתיחה לאייפון ולאייפד: רוחב, גובה (בנקודות) וצפיפות */

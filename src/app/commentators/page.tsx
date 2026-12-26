@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -13,7 +14,7 @@ import Avatar from "@/components/fun/Avatar";
 import CommentatorTimeline from "@/components/commentators/CommentatorTimeline";
 
 export const revalidate = 600;
-export const metadata: Metadata = { title: "המפרשים — ציר זמן", description: "ציר הזמן של המפרשים במפת המחלוקות: מתי חיו, היכן, ובכמה מחלוקות הם משתתפים." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/commentators")] }, title: "המפרשים — ציר זמן", description: "ציר הזמן של המפרשים במפת המחלוקות: מתי חיו, היכן, ובכמה מחלוקות הם משתתפים." };
 
 const ERA_COLOR: Record<Era, string> = {
   TANNAIM_AMORAIM: "var(--c-mishnah)",

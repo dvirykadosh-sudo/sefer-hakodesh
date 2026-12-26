@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,7 +12,7 @@ const SEDARIM: [string, string, string][] = [["zeraim", "סדר זרעים", "מ
 type P = { params: Promise<{ s: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => SEDARIM.map(([s]) => ({ s }));
-export async function generateMetadata({ params }: P): Promise<Metadata> { const s = (await params).s, y = SEDARIM.find((q) => q[0] === s); return y ? { title: y[1], description: y[2] } : {}; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const s = (await params).s, y = SEDARIM.find((q) => q[0] === s); return y ? { openGraph: { images: [ogPage("/mishnah/seder")] }, title: y[1], description: y[2] } : {}; }
 export default async function SederPage({ params }: P) {
   const s = (await params).s, i = SEDARIM.findIndex((q) => q[0] === s); if (i < 0) notFound();
   const [, he, d] = SEDARIM[i], l = TRACTATES.filter((b) => b.group === he), texts = l.map(mishnahText);

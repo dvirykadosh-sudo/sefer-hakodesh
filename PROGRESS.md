@@ -531,3 +531,9 @@
 - [x] `/disputes/map`, `/disputes/paper`, חידון בקלפים. ציורים לכל מחלוקת: `data/dispute-scenes.ts`
 - [x] `data/sage-lives.ts` (33 מפרשים), `components/commentators/SageLife.tsx`, `SageWall.tsx`. סגנונות: `disputes.css`
 - תחנות החיים, הרבנים והתלמידים נכתבו מן הידוע והמקובל, ולא נבדקו בידי תלמיד חכם
+
+### 13יא: מורים, הדפסה ושיתוף (26.12.2026)
+- [x] `/teach/print/[kind]` (11 דפים, `lib/teach-prints.ts`, `components/teach/Sheets.tsx`, `Nets.tsx`), `/teach/lesson|score|race|board|slides/[id]`, פרטי בית הספר ב-`sefer:school`. תצוגות: `scripts/gen-teach-previews.mjs`
+- [x] `/print` ו-`/print/[kind]` (`lib/prints.ts`), `/print/text/[ref]?k=large|scroll`, `/alon/fold`, ערכות ושער ב-`/alon?t=&c=1`, `components/print/Preview.tsx` (נפתח מכל `school/PrintButton`)
+- [x] `/verse-video` (MediaRecorder בדפדפן), `TodayCard`, עימוד ספר בדף מקורות (`columns: 3`), תמונת שיתוף לכל דף: `ogPage` ו-`scripts/gen-og-pages.mjs` (להריץ אחרי הוספת דף)
+- לא נבדק: הדפסה, קיפול וגזירה על נייר אמיתי

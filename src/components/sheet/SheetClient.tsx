@@ -238,11 +238,13 @@ export default function SheetClient() {
       {sheet.items.length === 0 ? (
         <EmptyState />
       ) : (
-        <ol className={sheet.columns === 2 ? "gap-6 md:columns-2 print:columns-2 [&>li]:mb-4 [&>li]:break-inside-avoid" : "space-y-4"} data-columns={sheet.columns ?? 1}>
+        <ol className={sheet.columns === 3 ? "sheet-book" : sheet.columns === 2 ? "gap-6 md:columns-2 print:columns-2 [&>li]:mb-4 [&>li]:break-inside-avoid" : "space-y-4"} data-columns={sheet.columns ?? 1}>
           {sheet.items.map((it, i) => (
             <li
               key={it.id}
               data-sheet-item={it.id}
+              data-kind={it.kind}
+              style={sheet.columns === 3 && it.kind === "source" ? { gridRow: `span ${Math.max(1, sheet.items.slice(i + 1).findIndex((x) => x.kind !== "comment") + 1 ? sheet.items.slice(i + 1).findIndex((x) => x.kind !== "comment") : sheet.items.length - i - 1)}` } : undefined}
               draggable={dragId === it.id}
               onDragOver={(e) => {
                 if (!dragId) return;

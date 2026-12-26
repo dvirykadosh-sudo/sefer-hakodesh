@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ export const generateStaticParams = () => MACHZORIM.map((b) => ({ id: b.id }));
 export const dynamicParams = false;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = getMachzor((await params).id);
-  return b ? { title: `${b.he}, נוסח עדות המזרח`, description: b.about } : {};
+  return b ? { openGraph: { images: [ogPage("/machzor")] }, title: `${b.he}, נוסח עדות המזרח`, description: b.about } : {};
 }
 
 export default async function MachzorPage({ params }: Props) {

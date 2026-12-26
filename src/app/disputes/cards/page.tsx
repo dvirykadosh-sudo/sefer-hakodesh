@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DisputeCards from "@/components/disputes/DisputeCards";
 import { getAllDisputes } from "@/lib/disputes-server";
 
 export const revalidate = 600;
-export const metadata: Metadata = { title: "כרטיסיות מחלוקות", description: "כרטיסיות זיכרון ממפת המחלוקות: השאלה בצד אחד, מי אמר מה בצד השני." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/cards")] }, title: "כרטיסיות מחלוקות", description: "כרטיסיות זיכרון ממפת המחלוקות: השאלה בצד אחד, מי אמר מה בצד השני." };
 
 export default async function CardsPage() {
   const all = await getAllDisputes();

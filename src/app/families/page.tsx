@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { localBook, plainText } from "@/lib/tanakh-local";
 import { FAMILIES, personHref, personRef, tree, type Node } from "@/lib/families";
 
 const description = "אילנות יוחסין מהתנ״ך: מאדם עד אברהם, שנים עשר השבטים, משפחת לוי, בית שאול ובית דוד. ליד כל שם הפסוק שלו.";
-export const metadata: Metadata = { title: "אילנות יוחסין", description, openGraph: { title: "אילנות יוחסין", description } };
+export const metadata: Metadata = { title: "אילנות יוחסין", description, openGraph: { title: "אילנות יוחסין", description, images: [ogPage("/families")] } };
 
 const INFO: Record<string, OliveInfo> = Object.fromEntries(FAMILIES.flatMap((f) => f.people).flatMap((p) => p.r ? [[p.r.join("."), { href: personHref(p.r), ref: personRef(p.r), v: plainText(localBook(p.r[0])?.[p.r[1] - 1]?.[p.r[2] - 1] ?? "").replace(/[\u0591-\u05af\u05bd]/g, "").replace(/\{[פס]\}/g, "").trim() }]] : []));
 /** שושלת של ילד אחד נכתבת ברצף, בלי להזיח כל דור */

@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import GabbaiSheet from "@/components/calendar/GabbaiSheet";
 
 const description = "דף שבועי לבית הכנסת: עליות לתורה, בעלי תפילה, זמנים, אזכרות והודעות, מוכן להדפסה.";
-export const metadata: Metadata = { title: "דף לגבאי", description, openGraph: { title: "דף לגבאי", description } };
+export const metadata: Metadata = { title: "דף לגבאי", description, openGraph: { title: "דף לגבאי", description, images: [ogPage("/gabbai")] } };
 export default function Page() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 import { siteUrl } from "@/lib/site";
 
 const description = "מציגים פרשה, מצווה או סיפור מהאתר בתוך האתר של הקהילה או בית הספר, בלי עלות.";
-export const metadata: Metadata = { title: "לאתרים ולמוסדות", description, openGraph: { title: "לאתרים ולמוסדות", description } };
+export const metadata: Metadata = { title: "לאתרים ולמוסדות", description, openGraph: { title: "לאתרים ולמוסדות", description, images: [ogPage("/partners")] } };
 const SHOW: [string, string][] = [["parasha", "פרשת השבוע"], ["mitzva", "מצווה ליום"], ["story", "סיפור והלכה"]];
 
 export default function PartnersPage() {

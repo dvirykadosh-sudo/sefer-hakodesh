@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Notebook from "@/components/school/Notebook";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 const description = "סיכומים, שאלות וציטוטים במקום אחד. הכול נשמר במכשיר שלכם, ואפשר להדפיס או להעתיק למורה.";
-export const metadata: Metadata = { title: "מחברת התלמיד", description, openGraph: { title: "מחברת התלמיד", description } };
+export const metadata: Metadata = { title: "מחברת התלמיד", description, openGraph: { title: "מחברת התלמיד", description, images: [ogPage("/notebook")] } };
 
 export default function Page() {
   return (

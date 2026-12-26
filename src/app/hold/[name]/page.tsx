@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HandBook, { type Held } from "@/components/book3d/HandBook";
@@ -25,7 +26,7 @@ function held(raw: string): Held | null {
   const c = coverOf(b.en), s = bookSize(b);
   return { he: silver ? `מגילת ${b.he}` : b.he, cover: silver ? null : (c?.large ?? null), color: silver ? "#b9bec6" : (c?.color ?? CORPUS_DEEP[b.corpus]), thick: Math.round(18 + Math.min(52, Math.sqrt(s) * 4)), stuff: silver ? "silver" : c ? "paint" : "leather", clasp: !silver && s > 90, by: bookAuthor(b).author.replace(/ \(.*/, ""), place: bookPlace(b) ?? "", when: bookWhen(b).label, href: `/book/${bookUrlTitle(b)}`, start: studyHref(makeUrlRef(b, firstSection(b))), key: bookUrlTitle(b), small: b.group === "מוסר" };
 }
-export async function generateMetadata({ params }: P): Promise<Metadata> { const n = (await params).name, t = n === "torah" ? "ספר תורה בתיק" : n.startsWith("roll-") ? `מגילת ${findBook(safeDecode(n.slice(5)))?.he ?? ""}` : held(n)?.he; return t ? { title: `${t} ביד`, robots: { index: !n.startsWith("silver") } } : {}; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const n = (await params).name, t = n === "torah" ? "ספר תורה בתיק" : n.startsWith("roll-") ? `מגילת ${findBook(safeDecode(n.slice(5)))?.he ?? ""}` : held(n)?.he; return t ? { openGraph: { images: [ogPage("/hold")] }, title: `${t} ביד`, robots: { index: !n.startsWith("silver") } } : {}; }
 export default async function HoldBook({ params }: P) {
   const n = (await params).name;
   if (n === "torah") { const g = localBook("Genesis")!; return <main className="mx-auto max-w-5xl px-4 py-8"><TopHead t="ספר תורה בתיק" d="הקישו על התיק. הוא נפתח לשניים, והקלף עומד זקוף." up={up} /><div className="mt-8"><TorahCase he="בראשית" href="/scroll" text={[g[0].slice(0, 13).map(bare).join(" "), g[0].slice(13, 27).map(bare).join(" ")]} /></div></main>; }

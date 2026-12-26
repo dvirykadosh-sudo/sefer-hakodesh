@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
@@ -6,7 +7,7 @@ import { toHebrewNumeral } from "@/lib/refs";
 import { byLetters, slugOf } from "@/lib/mishnah-local";
 
 const description = "פרקי משנה שמתחילים באותיות השם, ללימוד לעילוי נשמה.";
-export const metadata: Metadata = { title: "משניות לפי אותיות השם", description, openGraph: { title: "משניות לפי אותיות השם", description }, robots: { index: true } };
+export const metadata: Metadata = { title: "משניות לפי אותיות השם", description, openGraph: { title: "משניות לפי אותיות השם", description, images: [ogPage("/mishnah/name")] }, robots: { index: true } };
 export default async function NamePage({ searchParams }: { searchParams: Promise<{ n?: string }> }) {
   const n = ((await searchParams).n ?? "").slice(0, 60), l = n ? byLetters(n) : [], soul = byLetters("נשמה");
   const List = ({ l }: { l: ReturnType<typeof byLetters> }) => <ol className="mt-3 divide-y divide-line">{l.map((x, i) => <li key={i}><Link href={`/study/${slugOf(x.x.b)}.${x.x.c}`} className="grid grid-cols-[3.5rem_1fr] items-center gap-3 py-4 hover:text-accent"><span className="font-serif text-5xl font-bold text-gold">{x.letter}</span><span><b className="block font-serif text-xl">{x.x.b.he.replace(/^משנה /, "")}, פרק {toHebrewNumeral(x.x.c)}</b><span className="text-lg text-muted">{x.x.t.replace(/<[^>]*>/g, "").split(" ").slice(0, 7).join(" ")}… {countOf(x.n, "משניות")}</span></span></Link></li>)}</ol>;

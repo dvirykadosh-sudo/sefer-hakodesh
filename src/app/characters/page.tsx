@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +9,7 @@ import { toHebrewNumeral } from "@/lib/refs";
 import { TANAKH } from "@/lib/tanakh-local";
 
 const description = "מי מופיע בכל ספר, ובאיזה פרק.";
-export const metadata: Metadata = { title: "האישים בספרי התנ״ך", description, openGraph: { title: "האישים בספרי התנ״ך", description } };
+export const metadata: Metadata = { title: "האישים בספרי התנ״ך", description, openGraph: { title: "האישים בספרי התנ״ך", description, images: [ogPage("/characters")] } };
 export default async function CharactersPage({ searchParams }: { searchParams: Promise<{ b?: string }> }) {
   const en = (await searchParams).b ?? "Genesis", b = TANAKH.find((x) => x.en === en);
   if (!b) notFound();

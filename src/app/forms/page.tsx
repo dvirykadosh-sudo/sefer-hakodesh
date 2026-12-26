@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -5,7 +6,7 @@ import PageScene from "@/components/ui/PageScene";
 import { FORMS } from "@/data/forms";
 
 const description = "יומנים, רשימות ודפי עבודה: ממלאים על המסך או מדפיסים. מה שנכתב נשאר במכשיר.";
-export const metadata: Metadata = { title: "דפים למילוי", description, openGraph: { title: "דפים למילוי", description } };
+export const metadata: Metadata = { title: "דפים למילוי", description, openGraph: { title: "דפים למילוי", description, images: [ogPage("/forms")] } };
 export default function FormsPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">

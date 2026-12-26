@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import TopHead from "@/components/ui/TopHead";
@@ -6,7 +7,7 @@ import { countOf } from "@/lib/count";
 import { mishnahText, slugOf, TRACTATES, tractateNotes } from "@/lib/mishnah-local";
 
 const description = "שישה סדרים, שישים ושלוש מסכתות: על מה כל מסכת, ומה יש בכל פרק.";
-export const metadata: Metadata = { title: "מבוא למשנה", description, openGraph: { title: "מבוא למשנה", description } };
+export const metadata: Metadata = { title: "מבוא למשנה", description, openGraph: { title: "מבוא למשנה", description, images: [ogPage("/mishnah")] } };
 export default function MishnahPage() {
   const sedarim = [...new Set(TRACTATES.map((b) => b.group))];
   return (

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PrintButton from "@/components/school/PrintButton";
@@ -10,7 +11,7 @@ import { hebNumeral } from "@/lib/story-labels";
 
 export const dynamic = "force-dynamic";
 const description = "לוח שנת לימודים: כל השבתות, הפרשות והחגים בארץ ישראל, עם עלון לכל שבוע.";
-export const metadata: Metadata = { title: "לוח שנת לימודים", description, openGraph: { title: "לוח שנת לימודים", description } };
+export const metadata: Metadata = { title: "לוח שנת לימודים", description, openGraph: { title: "לוח שנת לימודים", description, images: [ogPage("/teach/year")] } };
 
 export default async function YearPage({ searchParams }: { searchParams: Promise<{ y?: string }> }) {
   const now = hdate(utc(todayIso())).y;

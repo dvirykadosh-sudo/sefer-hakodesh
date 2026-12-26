@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import LIST from "@/data/sages-list.json";
 import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 
 const description = "התנאים, האמוראים, הגאונים, הראשונים והאחרונים: מתי ואיפה חיו, ממי למדו ואת מי לימדו.";
-export const metadata: Metadata = { title: "חכמי ישראל", description, openGraph: { title: "חכמי ישראל", description } };
+export const metadata: Metadata = { title: "חכמי ישראל", description, openGraph: { title: "חכמי ישראל", description, images: [ogPage("/sages")] } };
 const GROUPS: [string, string][] = [["תנא", "הזוגות והתנאים"], ["אמורא", "האמוראים"], ["גאון", "הגאונים"], ["ראשון", "הראשונים"], ["אחרון", "האחרונים"]];
 const refOf = (r: string) => { const [b, c, v] = r.split("."); return v ? `${heRefFromUrl(`${b}.${c}`)}, ${toHebrewNumeral(Number(v))}` : heRefFromUrl(r); };
 

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -9,7 +10,7 @@ import { toHebrewNumeral } from "@/lib/refs";
 import { within } from "@/lib/within";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "הלכה יומית — לוח החודש" };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/halacha/month")] }, title: "הלכה יומית — לוח החודש" };
 
 type Props = { searchParams: Promise<{ date?: string }> };
 

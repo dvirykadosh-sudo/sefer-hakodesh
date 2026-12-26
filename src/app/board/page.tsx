@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import AutoRefresh from "@/components/school/AutoRefresh";
 import PrintButton from "@/components/school/PrintButton";
@@ -12,7 +13,7 @@ import { CITIES, DAY_TIME_LABELS, dayTimes, fmtTime, nextFriday, shabbatTimes } 
 
 export const dynamic = "force-dynamic";
 const description = "לוח קיר לבית הכנסת: זמני היום, הפרשה, תוספות בתפילה, הילולות ומצווה ליום. למסך או להדפסה.";
-export const metadata: Metadata = { title: "לוח קיר לבית הכנסת", description, openGraph: { title: "לוח קיר לבית הכנסת", description } };
+export const metadata: Metadata = { title: "לוח קיר לבית הכנסת", description, openGraph: { title: "לוח קיר לבית הכנסת", description, images: [ogPage("/board")] } };
 
 export default async function BoardPage({ searchParams }: { searchParams: Promise<{ c?: string | string[] }> }) {
   const want = (await searchParams).c, city = CITIES.find((c) => c.id === want) ?? CITIES[0];

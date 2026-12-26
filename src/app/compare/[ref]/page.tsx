@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ref } = await params;
   const p = parseUrlRef(ref);
   const he = p?.book ? heRefFromUrl(p.base) : "השוואת נוסחים";
-  return { title: `השוואת נוסחים — ${he}`, description: `השוואה מילה במילה בין מהדורות ${he}: כתבי יד, דפוסים ומהדורות מודרניות` };
+  return { openGraph: { images: [ogPage("/compare")] }, title: `השוואת נוסחים — ${he}`, description: `השוואה מילה במילה בין מהדורות ${he}: כתבי יד, דפוסים ומהדורות מודרניות` };
 }
 
 /** מהדורות ש"מעניין" להשוות אליהן כברירת מחדל, לפי סדר עדיפות: כתבי יד, דפוסים ראשונים, ואחר כך מהדורות אחרות */

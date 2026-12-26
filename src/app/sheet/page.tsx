@@ -1,8 +1,9 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import SheetClient from "@/components/sheet/SheetClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { openGraph: { images: [ogPage("/sheet")] },
   title: "דף מקורות",
   description: "בונים דף מקורות מהפסוקים, המשניות, הסוגיות והמפרשים — מסדרים, מוסיפים הערות, מדפיסים ומשתפים בקישור.",
 };

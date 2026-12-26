@@ -329,7 +329,7 @@ export interface SourceSheet {
   author: string;
   items: SheetItem[];
   /** תצוגה בשני טורים (גם בהדפסה) */
-  columns?: 1 | 2;
+  columns?: 1 | 2 | 3;
   /** מספור המקורות: 1,2,3 / א,ב,ג / בלי */
   numbering?: "num" | "he" | "none";
 }

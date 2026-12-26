@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Choshen } from "@/components/play/games";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 
 const description = "שתים עשרה אבני החושן: השבט של כל אבן, צבע הדגל והסמל שלו לפי המדרש.";
-export const metadata: Metadata = { title: "אבני החושן ודגלי השבטים", description, openGraph: { title: "אבני החושן ודגלי השבטים", description } };
+export const metadata: Metadata = { title: "אבני החושן ודגלי השבטים", description, openGraph: { title: "אבני החושן ודגלי השבטים", description, images: [ogPage("/choshen")] } };
 export default function ChoshenPage() {
   const A = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
   return (

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import TopicsIndex, { type Topic } from "@/components/school/TopicsIndex";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { GATES } from "@/lib/gates";
 import { STORIES } from "@/lib/stories";
 
 const description = "אנציקלופדיה של נושאים מהאתר: אישים, מקומות, מצוות, מידות ומושגים, מא׳ ועד ת׳.";
-export const metadata: Metadata = { title: "אנציקלופדיית נושאים", description, openGraph: { title: "אנציקלופדיית נושאים", description } };
+export const metadata: Metadata = { title: "אנציקלופדיית נושאים", description, openGraph: { title: "אנציקלופדיית נושאים", description, images: [ogPage("/topics")] } };
 
 export default function TopicsPage() {
   const list: Topic[] = [

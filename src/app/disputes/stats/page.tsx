@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { agreementChains, commentatorStats, DISPUTE_DOMAINS, disputeDomain, pair
 import DisputeNetwork from "@/components/disputes/DisputeNetwork";
 import { CORPUS_LABELS, type Corpus } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "מספרים במפת המחלוקות", description: "מי חולק על מי: מטריצת הסכמה בין מפרשים, המפרשים החולקים ביותר, והתפלגות המחלוקות לפי תחום." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/stats")] }, title: "מספרים במפת המחלוקות", description: "מי חולק על מי: מטריצת הסכמה בין מפרשים, המפרשים החולקים ביותר, והתפלגות המחלוקות לפי תחום." };
 export const revalidate = 600;
 
 export default async function DisputeStatsPage() {

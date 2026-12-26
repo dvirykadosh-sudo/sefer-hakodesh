@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 import { BOOKS, CORPORA, CORPUS_LABELS, booksByCorpus } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "אודות ומקורות הנתונים", description: "מה זה ספר הקודש, מאיפה מגיעים הטקסטים, ואיך נבנית מפת המחלוקות." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/about")] }, title: "אודות ומקורות הנתונים", description: "מה זה ספר הקודש, מאיפה מגיעים הטקסטים, ואיך נבנית מפת המחלוקות." };
 
 export default function AboutPage() {
   return (

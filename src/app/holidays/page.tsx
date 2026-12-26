@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { daysTo, inDays, nextHoliday } from "@/lib/holidays";
 
 export const dynamic = "force-dynamic";
 const description = "כל חג בדף אחד: התאריך, המקור, מאמר, סיפור והלכה, תפילות, הכנות ועלונים לפי גיל.";
-export const metadata: Metadata = { title: "חגים ומועדים", description, openGraph: { title: "חגים ומועדים", description } };
+export const metadata: Metadata = { title: "חגים ומועדים", description, openGraph: { title: "חגים ומועדים", description, images: [ogPage("/holidays")] } };
 
 export default function HolidaysPage() {
   const today = todayIso();

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -8,7 +9,7 @@ import { daysTo, inDays } from "@/lib/holidays";
 
 export const dynamic = "force-dynamic";
 const description = "לוח ימי הפטירה של גדולי ישראל: מי הבא בתור, מי היה ומה לומדים לזכרו.";
-export const metadata: Metadata = { title: "הילולות צדיקים", description, openGraph: { title: "הילולות צדיקים", description } };
+export const metadata: Metadata = { title: "הילולות צדיקים", description, openGraph: { title: "הילולות צדיקים", description, images: [ogPage("/hilulot")] } };
 
 export default function HilulotPage() {
   const today = todayIso(), from = utc(today), y = hdate(from).y;

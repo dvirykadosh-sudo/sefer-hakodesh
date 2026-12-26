@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -8,7 +9,7 @@ import { within } from "@/lib/within";
 
 export const dynamic = "force-dynamic";
 const description = "כל מחזורי הלימוד היומיים בדף אחד: דף יומי, משנה, הלכה, רמב״ם, תנ״ך וירושלמי.";
-export const metadata: Metadata = { title: "מחזורי הלימוד", description, openGraph: { title: "מחזורי הלימוד", description } };
+export const metadata: Metadata = { title: "מחזורי הלימוד", description, openGraph: { title: "מחזורי הלימוד", description, images: [ogPage("/cycles")] } };
 const HE: Record<string, [string, string]> = { "Daf Yomi": ["דף יומי", "דף גמרא ביום, מחזור של כשבע שנים וחצי"], "Daily Mishnah": ["משנה יומית", "שתי משניות ביום"], "Halakhah Yomit": ["הלכה יומית", "קטע מהשולחן ערוך"], "Daily Rambam": ["רמב״ם, פרק ביום", "משנה תורה, מחזור של כשלוש שנים"], "Daily Rambam (3 Chapters)": ["רמב״ם, שלושה פרקים", "משנה תורה בפחות משנה"], "Tanakh Yomi": ["תנ״ך יומי", "קטע מנביאים ומכתובים"], "Yerushalmi Yomi": ["ירושלמי יומי", "דף תלמוד ירושלמי"], "Daf a Week": ["דף שבועי", "דף גמרא אחד לכל השבוע"], "Parashat Hashavua": ["פרשת השבוע", "הפרשה של השבת הקרובה"] };
 
 export default async function CyclesPage({ searchParams }: { searchParams: Promise<{ date?: string | string[] }> }) {

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import BookCover from "@/components/ui/BookCover";
 import { MACHZORIM } from "@/lib/machzor-books";
 
-export const metadata: Metadata = { title: "מחזור, סליחות וקינות", description: "מחזור לראש השנה, ליום הכיפורים ולשלוש רגלים, סדר סליחות וסדר תשעה באב בנוסח עדות המזרח, מותאם לטלפון." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/machzor")] }, title: "מחזור, סליחות וקינות", description: "מחזור לראש השנה, ליום הכיפורים ולשלוש רגלים, סדר סליחות וסדר תשעה באב בנוסח עדות המזרח, מותאם לטלפון." };
 
 export default function MachzorimPage() {
   const all = [...MACHZORIM.map((b) => ({ href: `/machzor/${b.id}`, he: b.he, about: b.about, cover: b.cover })), { href: "/texts/haggadah", he: "הגדה של פסח", about: "מקדש ועד נרצה, עם ההוראות לכל שלב.", cover: "HAGGADAH" }];

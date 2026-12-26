@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import GateList from "@/components/school/GateList";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { gateScene } from "@/data/scenes-list";
 import { gateGroups } from "@/lib/gates";
 
 const description = "שערי לימוד לפי נושא: תנ״ך, מידות, אמונה, תפילה, הלכה, חגים, משפחה, תלמוד, מפרשים, לשון והיסטוריה. בכל שער מקורות, הסבר קצר ובוחן.";
-export const metadata: Metadata = { title: "שערי לימוד", description, openGraph: { title: "שערי לימוד", description } };
+export const metadata: Metadata = { title: "שערי לימוד", description, openGraph: { title: "שערי לימוד", description, images: [ogPage("/gates")] } };
 
 export default function GatesPage() {
   const groups = gateGroups().map(([k, l]) => [k, l.map((g) => ({ h: `/gates/${g.id}`, t: g.t, x: g.sub, s: gateScene(g.id, k) }))] as const).map(([k, l]) => ({ k, l: k === "הלכה" ? [...l, { h: "/stories", t: "סיפור והלכה", x: "סיפור מהתנ״ך וההלכה שחכמים למדו ממנו", s: "p-mishpatim" }] : l }));

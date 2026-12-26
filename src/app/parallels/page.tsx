@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -10,7 +11,7 @@ type Props = { searchParams: Promise<{ p?: string }> };
 const find = async (sp: Props["searchParams"]) => { const { p } = await sp; return PARALLELS.find((x) => x.id === p) ?? PARALLELS[0]; };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const p = await find(searchParams), title = `${p.he}, פעמיים בתנ״ך`;
-  return { title, description, openGraph: { title, description } };
+  return { title, description, openGraph: { title, description, images: [ogPage("/parallels")] } };
 }
 const Words = ({ w }: { w: Word[] }) => <>{w.map(([t, d], i) => <span key={i}>{d === 2 ? <mark className="par-diff">{t}</mark> : d === 1 ? <span className="par-spell">{t}</span> : t}{t.endsWith("־") ? "" : " "}</span>)}</>;
 const Side = ({ v }: { v?: PRow["a"] }) => (v ? <p className="text-source text-xl sm:text-2xl"><Link href={studyHref(v.ref)} className="me-2 font-sans text-sm font-semibold text-accent hover:underline">{v.he}</Link><Words w={v.words} /></p> : <p className="self-center text-center text-muted">אין כאן פסוק מקביל</p>);

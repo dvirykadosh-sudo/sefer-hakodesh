@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import BarMitzvah from "@/components/school/BarMitzvah";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -5,7 +6,7 @@ import { KID, parashot } from "@/lib/alon";
 import { softName } from "@/lib/puzzles";
 
 const description = "הכנה לבר ולבת מצווה: התאריך העברי, השבת, הפרשה שלי ורשימת הכנות. החישוב נעשה במכשיר שלכם.";
-export const metadata: Metadata = { title: "הכנה לבר ולבת מצווה", description, openGraph: { title: "הכנה לבר ולבת מצווה", description } };
+export const metadata: Metadata = { title: "הכנה לבר ולבת מצווה", description, openGraph: { title: "הכנה לבר ולבת מצווה", description, images: [ogPage("/bar-mitzvah")] } };
 
 export default function BarMitzvahPage() {
   const list = parashot().map((p) => ({ id: p.id, he: p.he, code: p.code, verse: softName(String(KID[p.id].v[3])), ask: KID[p.id].d }));

@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import ShareSiyum from "@/components/school/ShareSiyum";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { booksByCorpus } from "@/lib/catalog";
 
 const description = "מחלקים תנ״ך, תהילים או משניות בין אנשי הקהילה ומסיימים יחד. רשימה מוכנה לשליחה ולהדפסה.";
-export const metadata: Metadata = { title: "סיום משותף", description, openGraph: { title: "סיום משותף", description } };
+export const metadata: Metadata = { title: "סיום משותף", description, openGraph: { title: "סיום משותף", description, images: [ogPage("/siyum-together")] } };
 
 export default function SiyumTogetherPage() {
   const flat = (c: "TANAKH" | "MISHNAH") => booksByCorpus(c).map((b) => ({ he: b.he, n: b.chapters ?? 0, g: b.group ?? "" })).filter((b) => b.n);

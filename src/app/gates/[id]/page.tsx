@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import Verified from "@/components/kit/Verified";
 import Terms from "@/components/kit/Terms";
 import type { Metadata } from "next";
@@ -19,7 +20,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => GATES.map((g) => ({ id: g.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = getGate((await params).id);
-  return g ? { title: g.t, description: g.intro, openGraph: { title: g.t, description: g.intro } } : {};
+  return g ? { title: g.t, description: g.intro, openGraph: { title: g.t, description: g.intro, images: [ogPage("/gates")] } } : {};
 }
 
 export default async function GatePage({ params }: Props) {

@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DisputeEditor from "@/components/disputes/DisputeEditor";
@@ -6,7 +7,7 @@ import { parseUrlRef } from "@/lib/refs";
 import type { SeedDispute } from "@/data/disputes-seed";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "הצעת מחלוקת", description: "הוסיפו מחלוקת חדשה למפת המחלוקות לפי מפרש — עם אימות אוטומטי של המקורות מול Sefaria." };
+export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/new")] }, title: "הצעת מחלוקת", description: "הוסיפו מחלוקת חדשה למפת המחלוקות לפי מפרש — עם אימות אוטומטי של המקורות מול Sefaria." };
 
 type Search = { searchParams: Promise<{ ref?: string; segment?: string; correct?: string }> };
 

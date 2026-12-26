@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Jigsaw, Maze, OrderGame } from "@/components/play/games";
@@ -8,7 +9,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import PageScene from "@/components/ui/PageScene";
 
 const description = "משחקים מהתורה: פאזל מהציורים, מבוך אל ים סוף, ומה קודם למה.";
-export const metadata: Metadata = { title: "משחקים לילדים", description, openGraph: { title: "משחקים לילדים", description } };
+export const metadata: Metadata = { title: "משחקים לילדים", description, openGraph: { title: "משחקים לילדים", description, images: [ogPage("/play")] } };
 export default function PlayPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">

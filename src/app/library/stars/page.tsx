@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import StarMap from "@/components/library/StarMap";
@@ -6,7 +7,7 @@ import { bookSections, sectionNounPlural, bookSize, BOOKS, bookUrlTitle, CORPORA
 import { countOf } from "@/lib/count";
 
 const description = "כל כוכב הוא ספר. מתקרבים, נוגעים ונכנסים.";
-export const metadata: Metadata = { title: "מפת הכוכבים של הספרייה", description, openGraph: { title: "מפת הכוכבים של הספרייה", description } };
+export const metadata: Metadata = { title: "מפת הכוכבים של הספרייה", description, openGraph: { title: "מפת הכוכבים של הספרייה", description, images: [ogPage("/library/stars")] } };
 export default function StarsPage() {
   const max = Math.max(...BOOKS.map((b) => Math.sqrt(bookSize(b))));
   return (

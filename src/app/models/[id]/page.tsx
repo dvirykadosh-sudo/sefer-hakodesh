@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +15,7 @@ const M: Record<string, { t: string; x: string; note: string; d: { boxes: Box[];
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => Object.keys(M).map((id) => ({ id }));
-export async function generateMetadata({ params }: Props): Promise<Metadata> { const m = M[(await params).id]; return m ? { title: m.t, description: m.x, openGraph: { title: m.t, description: m.x } } : {}; }
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const m = M[(await params).id]; return m ? { title: m.t, description: m.x, openGraph: { title: m.t, description: m.x, images: [ogPage("/models")] } } : {}; }
 export default async function ModelPage({ params }: Props) {
   const id = (await params).id, m = M[id];
   if (!m) notFound();

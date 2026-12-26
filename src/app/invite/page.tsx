@@ -1,9 +1,10 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Invite from "@/components/tools/Invite";
 
 const description = "הזמנות, מודעות ושלטים מעוצבים: סיום מסכת, חנוכת בית, הכנסת ספר תורה, שיעור וזמני תפילה.";
-export const metadata: Metadata = { title: "בית הדפוס", description, openGraph: { title: "בית הדפוס", description } };
+export const metadata: Metadata = { title: "בית הדפוס", description, openGraph: { title: "בית הדפוס", description, images: [ogPage("/invite")] } };
 export default function Page() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

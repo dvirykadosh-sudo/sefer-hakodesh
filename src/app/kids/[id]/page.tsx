@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene, { KID_SCENE, SCENE_Y } from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => ids().map((id) => ({ id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = kidTopic((await params).id);
-  return t ? { title: `${t.title} לילדים`, description: t.kid.a, openGraph: { title: `${t.title} לילדים`, description: t.kid.a } } : {};
+  return t ? { title: `${t.title} לילדים`, description: t.kid.a, openGraph: { title: `${t.title} לילדים`, description: t.kid.a, images: [ogPage("/kids")] } } : {};
 }
 
 export default async function KidPage({ params }: Props) {

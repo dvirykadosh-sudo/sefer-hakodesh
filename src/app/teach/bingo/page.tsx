@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,7 @@ import { rng, shuffle, softName } from "@/lib/puzzles";
 import { bingo } from "@/lib/quiz-build";
 
 const description = "לוחות בינגו ממילות הפרשות ופסוקים לסידור, מוכנים להדפסה.";
-export const metadata: Metadata = { title: "בינגו וסידור פסוקים", description, openGraph: { title: "בינגו וסידור פסוקים", description } };
+export const metadata: Metadata = { title: "בינגו וסידור פסוקים", description, openGraph: { title: "בינגו וסידור פסוקים", description, images: [ogPage("/teach/bingo")] } };
 
 export default async function BingoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const q = await searchParams, all = parashot(), books = [...new Set(all.map((p) => p.book))];

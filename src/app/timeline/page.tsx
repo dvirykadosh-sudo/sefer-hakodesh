@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import WideTime from "@/components/world/WideTime";
 import { TIMELINE } from "@/data/timeline";
 
 const description = "ציר הזמן של עם ישראל: מבריאת העולם ועד ימינו, עם השנה העברית וקישור לפסוק.";
-export const metadata: Metadata = { title: "ציר הזמן", description, openGraph: { title: "ציר הזמן", description } };
+export const metadata: Metadata = { title: "ציר הזמן", description, openGraph: { title: "ציר הזמן", description, images: [ogPage("/timeline")] } };
 
 export default function TimelinePage() {
   return (

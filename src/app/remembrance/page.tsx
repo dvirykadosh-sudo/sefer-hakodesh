@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import MemorialCandle from "@/components/school/MemorialCandle";
@@ -6,7 +7,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { todayIso } from "@/lib/halacha-days";
 
 const description = "סדר אזכרה, קדיש, השכבה ואל מלא רחמים, ימי הזיכרון הבאים ומי שברך לחולה, עם השם בתוך הנוסח.";
-export const metadata: Metadata = { title: "אזכרה ותפילה לחולה", description, openGraph: { title: "אזכרה ותפילה לחולה", description } };
+export const metadata: Metadata = { title: "אזכרה ותפילה לחולה", description, openGraph: { title: "אזכרה ותפילה לחולה", description, images: [ogPage("/remembrance")] } };
 export const dynamic = "force-dynamic";
 
 export default function RemembrancePage() {

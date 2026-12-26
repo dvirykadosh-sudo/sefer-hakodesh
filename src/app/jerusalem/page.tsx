@@ -1,10 +1,11 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import JerusalemLayers from "@/components/world/JerusalemLayers";
 
 const description = "ירושלים בימי בית שני: עיר דוד, הר הבית, שלוש החומות והשילוח, ומעבר אל העיר העתיקה של היום.";
-export const metadata: Metadata = { title: "ירושלים בשכבות", description, openGraph: { title: "ירושלים בשכבות", description } };
+export const metadata: Metadata = { title: "ירושלים בשכבות", description, openGraph: { title: "ירושלים בשכבות", description, images: [ogPage("/jerusalem")] } };
 const A = "inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4";
 export default function JerusalemPage() {
   return (

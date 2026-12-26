@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +14,7 @@ const find = async (q: P["searchParams"]) => { const { s, from, to } = await q, 
   return PSALM_SETS.find((x) => x.id === (s ?? "klali")); };
 export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
   const x = await find(searchParams), title = x ? `תהילים: ${x.t}` : "תהילים", description = x ? `${x.s}. המזמורים ברצף, באותיות גדולות.` : "";
-  return { title, description, openGraph: { title, description } };
+  return { title, description, openGraph: { title, description, images: [ogPage("/tehillim/read")] } };
 }
 export default async function PsalmReadPage({ searchParams }: P) {
   const x = await find(searchParams);

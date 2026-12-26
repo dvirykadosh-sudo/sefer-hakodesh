@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,7 +19,7 @@ export const generateStaticParams = () => LIVE_BOOKS.map((b) => ({ id: b.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const book = LIVE_BOOKS.find((x) => x.id === id);
-  return { title: book?.he ?? "ספר", description: book?.about };
+  return { openGraph: { images: [ogPage("/texts")] }, title: book?.he ?? "ספר", description: book?.about };
 }
 
 export default async function LiveBookPage({ params }: Props) {

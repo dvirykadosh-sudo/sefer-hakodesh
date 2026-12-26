@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { AGES } from "@/lib/alon";
 import { quizData } from "@/lib/quiz-data";
 
 const description = "לתלמידים ולמשפחות: חידון תנ״ך, לימוד פסוקים בעל פה, דפי צביעה וחידות לפי גיל, וסיפורים מהתנ״ך.";
-export const metadata: Metadata = { title: "לתלמידים", description, openGraph: { title: "לתלמידים", description } };
+export const metadata: Metadata = { title: "לתלמידים", description, openGraph: { title: "לתלמידים", description, images: [ogPage("/learn")] } };
 const H2 = "font-serif text-3xl font-bold sm:text-4xl";
 
 export default function LearnPage() {

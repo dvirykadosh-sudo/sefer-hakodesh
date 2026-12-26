@@ -1,3 +1,4 @@
+import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,7 +11,7 @@ import { TANAKH } from "@/lib/tanakh-local";
 
 type P = { params: Promise<{ book: string }> };
 const find = (s: string) => TANAKH.find((b) => b.en.replace(/ /g, "_") === safeDecode(s));
-export async function generateMetadata({ params }: P): Promise<Metadata> { const b = find((await params).book); return b ? { title: `${b.he}, תקציר לכל פרק`, description: `מה קורה בכל פרק ב${b.he}, בשניים או שלושה משפטים.` } : { title: "ספר לא נמצא" }; }
+export async function generateMetadata({ params }: P): Promise<Metadata> { const b = find((await params).book); return b ? { openGraph: { images: [ogPage("/summary")] }, title: `${b.he}, תקציר לכל פרק`, description: `מה קורה בכל פרק ב${b.he}, בשניים או שלושה משפטים.` } : { title: "ספר לא נמצא" }; }
 export default async function SummaryPage({ params }: P) {
   const b = find((await params).book), l = b ? bookBriefs(b.en) : []; if (!b || !l.length) notFound();
   const u = b.en.replace(/ /g, "_"), i = TANAKH.indexOf(b), next = TANAKH[i + 1];

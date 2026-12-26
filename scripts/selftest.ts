@@ -154,6 +154,8 @@ import { isName } from "../src/components/study/WordPaint";
 import { clientIp, network } from "../src/lib/client-ip";
 import { sanitizeHtml, splitLong } from "../src/lib/text-utils";
 import { countOf } from "../src/lib/count";
+import { qa, sayText, sayWord, srcIndex } from "../src/lib/pronounce";
+import { AVOT } from "../src/data/avot";
 
 let fail = 0;
 function eq(name: string, got: unknown, want: unknown) {
@@ -410,7 +412,11 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
   eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13טו");
+eq("changelog newest first", CHANGELOG[0].version, "13יז");
+eq("say: Name and abbreviations", [sayWord("יְהוָה"), sayWord("הקב\"ה,"), sayWord("ולרש״י"), sayWord("שלום")], ["הַשֵּׁם", "הַקָּדוֹשׁ בָּרוּךְ הוּא,", "וְלְרָשִׁי", "שלום"]);
+{ const t = "אמר ר׳ מאיר", x = sayText(t); eq("say: spoken place maps to source word", srcIndex(x.at, x.text.indexOf("מאיר")), t.indexOf("מאיר")); }
+eq("say: question and answer", qa("מאי טעמא? דכתיב כך. מנא לן?").map((p) => p.q), [true, false, true]);
+eq("avot: notes per chapter", AVOT.map((c) => c.length), [18, 16, 18, 22, 23, 11]);
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");

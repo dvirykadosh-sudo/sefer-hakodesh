@@ -8,6 +8,7 @@ import JsonLd from "@/components/ui/JsonLd";
 import { ogImage, SPLASH } from "@/lib/og";
 import "./fonts.css";
 import "./globals.css";
+import "./audio.css";
 import "./reading.css";
 import "./look.css";
 import "./article.css";
@@ -44,6 +45,7 @@ import GlobalPrefs from "@/components/ui/GlobalPrefs";
 import WeeklyDisputeNudge from "@/components/disputes/WeeklyDispute";
 import FocusTrap from "@/components/ui/FocusTrap";
 import BackToTop from "@/components/ui/BackToTop";
+import AudioBar from "@/components/ui/AudioBar";
 import TabBar from "@/components/ui/TabBar";
 import OnlineStatus from "@/components/ui/OnlineStatus";
 import InstallPrompt from "@/components/ui/InstallPrompt";
@@ -111,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WeeklyDisputeNudge />
         <FocusTrap />
         <BackToTop />
+        <AudioBar />
         <OnlineStatus />
         <InstallPrompt />
         <PwaRegister />

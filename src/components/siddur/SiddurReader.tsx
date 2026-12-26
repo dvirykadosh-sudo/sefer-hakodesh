@@ -1,6 +1,7 @@
 "use client";
 
 import PrayerSky from "./PrayerSky";
+import Listen from "@/components/school/Listen";
 import HebDate from "@/components/kit/HebDate";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -174,6 +175,7 @@ export default function SiddurReader({ id, he, parts, children, daily = true, ka
         <button type="button" className="press ur-btn" aria-pressed={auto} onClick={() => setAuto((v) => !v)} data-auto>{auto ? "עצירת הגלילה" : "גלילה"}</button>
         {auto && <input type="range" min={1} max={10} value={p.speed} aria-label="מהירות הגלילה" onChange={(e) => siddurPrefs.set((s) => ({ ...s, speed: Number(e.target.value) }))} />}
         <JerusalemDir />
+        <Listen target=".sd-text" compact />
         <details className="sd-more">
           <summary className="press ur-btn">עוד</summary>
           <div>

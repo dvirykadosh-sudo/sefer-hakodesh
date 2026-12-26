@@ -4,6 +4,8 @@
 
 import { stripHtml } from "./text-utils";
 import { toHebrewNumeral } from "./refs";
+import { sayText, srcIndex } from "./pronounce";
+import { createLocalStore } from "./local-store";
 
 // ---------------------------------------------------------------------------
 // חיפוש בתוך הדף — סבלני לניקוד, טעמים, מקף ואותיות סופיות
@@ -113,7 +115,9 @@ export function ashkenazi(t: string): string {
 }
 
 /** מקריא רשימת קטעים ברצף; onSegment נקרא בתחילת כל קטע. מחזיר פונקציית עצירה. */
-export function speakSequence(items: { id: number; text: string }[], rate: number, onSegment: (id: number | null) => void, opts: SpeakOptions = {}): () => void {
+const ownSay = createLocalStore<Record<string, string>>("sefer:pronounce", {});
+export interface SpeakItem { id: number; text: string; /** גובה הקול: שואל גבוה, משיב נמוך */ pitch?: number; /** הקטע השלם והמקום בו, כשמקריאים חלק ממנו */ full?: string; off?: number }
+export function speakSequence(items: SpeakItem[], rate: number, onSegment: (id: number | null) => void, opts: SpeakOptions = {}): () => void {
   if (!ttsSupported()) return () => {};
   speechSynthesis.cancel();
   let stopped = false;
@@ -127,7 +131,8 @@ export function speakSequence(items: { id: number; text: string }[], rate: numbe
       opts.onDone?.();
       return;
     }
-    const u = new SpeechSynthesisUtterance(items[i].text);
+    const it = items[i], full = it.full ?? it.text, off = it.off ?? 0, said = sayText(it.text, ownSay.get()), u = new SpeechSynthesisUtterance(said.text);
+    if (it.pitch) u.pitch = it.pitch;
     u.lang = "he-IL";
     if (voice) u.voice = voice;
     u.rate = rate;
@@ -138,7 +143,7 @@ export function speakSequence(items: { id: number; text: string }[], rate: numbe
       let w = 0;
       const tick = () => {
         if (stopped || w >= words.length) return;
-        opts.onWord?.(items[i].id, items[i].text, words[w].index);
+        opts.onWord?.(it.id, full, off + words[w].index);
         const len = words[w][0].replace(/[\u0591-\u05c7]/g, "").length;
         w++;
         guess = setTimeout(tick, (len + 1.6) * k);
@@ -146,7 +151,7 @@ export function speakSequence(items: { id: number; text: string }[], rate: numbe
       tick();
     };
     u.onstart = () => { onSegment(items[i].id); if (opts.onWord) guess = setTimeout(estimate, 700); };
-    u.onboundary = (e) => { clearTimeout(guess); if (!stopped && (!e.name || e.name === "word")) opts.onWord?.(items[i].id, items[i].text, e.charIndex); };
+    u.onboundary = (e) => { clearTimeout(guess); if (!stopped && (!e.name || e.name === "word")) opts.onWord?.(it.id, full, off + srcIndex(said.at, e.charIndex)); };
     const after = () => {
       clearTimeout(guess);
       if (opts.pauseMs) timer = setTimeout(() => next(i + 1), opts.pauseMs);

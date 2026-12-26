@@ -65,6 +65,7 @@ import { FloatingCommentWindow } from "./CommentTools";
 import { OpenBook, PairBar } from "./StudyMaps";
 import { perekAt } from "@/lib/perakim";
 import { resolveKey } from "@/lib/shortcuts";
+import { qa } from "@/lib/pronounce";
 import WordPaint, { paintSpoken } from "./WordPaint";
 import { ttsRateByBookStore } from "@/lib/study-extras";
 
@@ -415,7 +416,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       const items = segs.flatMap((s) => {
         const g = tc ? text.commentary[s.n]?.find((x) => x.en === tc) : undefined;
         const own = stripHtml(s.html);
-        return [{ id: s.n, text: settings.ttsAshkenazi ? ashkenazi(own) : own }, ...(g && !slow ? [{ id: s.n, text: `${g.he}: ${g.comments.map((c) => `${c.dibur ?? ""} ${c.plain}`).join(" ")}` }] : [])];
+        const said = settings.ttsAshkenazi ? ashkenazi(own) : own;
+        return [...(settings.ttsTwo && said.includes("?") ? qa(said).map((x) => ({ id: s.n, text: x.t, full: said, off: x.at, pitch: x.q ? 1.35 : 0.8 })) : [{ id: s.n, text: said }]), ...(g && !slow ? [{ id: s.n, text: `${g.he}: ${g.comments.map((c) => `${c.dibur ?? ""} ${c.plain}`).join(" ")}` }] : [])];
       });
       setTtsStart((t) => t ?? Date.now());
       stopRef.current = speakSequence(
@@ -443,7 +445,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
         },
       );
     },
-    [text.segments, text.commentary, text.next, ttsRate, settings.ttsCommentator, settings.ttsVoice, settings.ttsPause, settings.ttsAutoNext, settings.ttsAshkenazi, ttsLoop, navHref, router],
+    [text.segments, text.commentary, text.next, ttsRate, settings.ttsCommentator, settings.ttsVoice, settings.ttsPause, settings.ttsAutoNext, settings.ttsAshkenazi, settings.ttsTwo, ttsLoop, navHref, router],
   );
   const stopSpeak = useCallback(() => {
     stopRef.current?.();

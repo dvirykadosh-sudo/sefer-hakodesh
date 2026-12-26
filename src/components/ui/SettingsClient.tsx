@@ -1,6 +1,7 @@
 "use client";
 
 import { sure } from "@/lib/sure";
+import OwnWords from "./OwnWords";
 import { useEffect, useState } from "react";
 import { applyTheme, THEMES, type Theme } from "@/components/ThemeSwitcher";
 import { DEFAULT_SETTINGS, HIGHLIGHT_COLORS, settingsStore, type ReaderSettings } from "@/lib/reader";
@@ -448,7 +449,9 @@ function TtsSection() {
       <Slider k="ttsRate" label="מהירות הקראת המקור" min={0.5} max={1.6} step={0.05} fmt={(v) => `×${v.toFixed(2)}`} />
       <Slider k="ttsCommentRate" label="מהירות הקראת פירושים" min={0.5} max={1.6} step={0.05} fmt={(v) => `×${v.toFixed(2)}`} />
       <Slider k="ttsPause" label="הפסקה בין קטעים" min={0} max={5} step={0.5} fmt={(v) => (v ? `${v} שנ׳` : "בלי")} />
+      <Toggle k="ttsTwo" label="שני קולות: שואל ומשיב" hint="בגמרא מפוסקת, השאלה נשמעת בקול גבוה והתשובה בקול נמוך." />
       <Toggle k="ttsAutoNext" label="מעבר אוטומטי לפרק הבא" hint="בסוף ההקראה — עוברים לפרק הבא וממשיכים להקריא." />
+      <OwnWords />
     </section>
   );
 }

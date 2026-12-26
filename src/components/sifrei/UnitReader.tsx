@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { pause, play, queueStore, useNow } from "@/lib/listen";
 import dynamic from "next/dynamic";
 import ArticleFx from "./ArticleFx";
 import QuietReading from "./QuietReading";
@@ -35,7 +37,6 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, next
   useEffect(() => setCanShare("share" in navigator), []);
   const [panel, setPanel] = useState(false);
   const [sel, setSel] = useState<{ b: number; top: number; note: boolean } | null>(null);
-  const [speaking, setSpeaking] = useState<number | null>(null);
   const marked = st.marks.some((m) => entryKey(m) === key);
   const curRef = useRef(-1);
   const [one, setOne] = useState(0), dlg = useRef<HTMLDialogElement>(null);
@@ -83,31 +84,18 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, next
     });
   }, [marks, key]);
 
-  // הקראה ברצף, פסקה אחר פסקה
-  const speak = useCallback((from: number) => {
-    const syn = window.speechSynthesis;
-    if (!syn) { toast("הדפדפן הזה לא תומך בהקראה"); return; }
-    const voice = syn.getVoices().find((v) => /^(he|iw)/i.test(v.lang));
-    if (!voice && syn.getVoices().length) { toast("לא מותקן קול עברי במכשיר. אפשר להוסיף אותו בהגדרות השפה של המערכת."); return; }
-    syn.cancel();
-    const els = [...(art.current?.querySelectorAll<HTMLElement>("[data-b]") ?? [])].filter((e) => Number(e.dataset.b) >= from);
-    const next = (k: number) => {
-      const el = els[k];
-      if (!el) { setSpeaking(null); return; }
-      setSpeaking(Number(el.dataset.b));
-      const r = el.getBoundingClientRect();
-      if (r.top < 90 || r.bottom > innerHeight - 40) el.scrollIntoView({ block: "center", behavior: "smooth" });
-      const u = new SpeechSynthesisUtterance(plain(el).replace(/[֑-֯]/g, ""));
-      u.lang = "he-IL";
-      if (voice) u.voice = voice;
-      u.onend = () => next(k + 1);
-      u.onerror = (e) => { if (e.error !== "canceled" && e.error !== "interrupted") toast("ההקראה נעצרה"); setSpeaking(null); };
-      syn.speak(u);
-    };
-    next(0);
-  }, []);
-  const stop = () => { window.speechSynthesis?.cancel(); setSpeaking(null); };
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  // הקראה דרך הנגן של האתר, פסקה אחר פסקה
+  const path = usePathname(), heard = useNow(), queue = queueStore.use();
+  const speaking = heard.on && queue[heard.i]?.h === path ? Number([...(art.current?.querySelectorAll<HTMLElement>("[data-b]") ?? [])][heard.p]?.dataset.b ?? -1) : null;
+  const speak = (from: number) => {
+    const els = [...(art.current?.querySelectorAll<HTMLElement>("[data-b]") ?? [])], k = els.findIndex((e) => Number(e.dataset.b) >= from);
+    play({ t: title, h: path, parts: els.map((e) => plain(e).replace(/\s+/g, " ").trim() || "…") }, Math.max(0, k));
+  };
+  const stop = pause;
+  useEffect(() => {
+    const r = speaking === null ? null : art.current?.querySelector(`[data-b="${speaking}"]`);
+    const q = r?.getBoundingClientRect(); if (r && q && (q.top < 90 || q.bottom > innerHeight - 110)) r.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [speaking]);
   useEffect(() => {
     art.current?.querySelectorAll("[data-speaking]").forEach((e) => e.removeAttribute("data-speaking"));
     if (speaking !== null) art.current?.querySelector(`[data-b="${speaking}"]`)?.setAttribute("data-speaking", "");

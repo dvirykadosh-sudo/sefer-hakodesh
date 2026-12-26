@@ -25,6 +25,6 @@ export default function TehillimPage() {
       <p className="no-print mt-4 max-w-2xl text-lg leading-relaxed text-muted">במזמור קי״ט יש שמונה פסוקים לכל אות. נוהגים לומר את הפסוקים לפי אותיות השם. השם לא נשמר ולא נשלח.</p>
       <NamePsalm />
       <p className="no-print mt-10"><Link href="/hilulot" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">הילולות צדיקים</Link></p>
-    </main>
+    <p className="no-print mt-10"><a href="/tehillim/parts" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">מבנה המזמורים: מה יש בכל מזמור</a></p></main>
   );
 }

@@ -545,3 +545,9 @@
 - [x] סידור: `/siddur/now`, `PrayerStatus`, סימון ״עצרתי כאן״ (`siddurPrefs.stop`). `/tehillim/sick`, `/calendar/parashot`
 - [x] תוכנת Windows: שורת חלון של האתר (`titleBarOverlay`), זמן התפילה בשורת המשימות, מסך טעינה עם נר, ציורי התקנה (`scripts/gen-installer-art.mjs`)
 - לא נבדק במכשיר אמיתי: רטט, הטיה, התקנת האייקון במסך הבית, עט, טלפון מתקפל (נבדק בהדמיה בלבד) ושלט של טלוויזיה
+
+### 13יג: התנ״ך מבפנים (27.12.2026)
+- [x] `lib/roots.ts` (68 שורשים; `X` = מה שהוצא ביד), `/roots`, `/roots/[r]`, `/roots/verbs` (`data/verbs-100.ts`, כל צורה נבדקה מול הנוסח)
+- [x] `/hapax` (`content/learn/hapax.json`, נחתך מאבן עזרא, רד״ק ורשב״ם), `/baal-kore` (`lib/reader-notes.ts`), `/haftarot`, `/parallels/verses`
+- [x] `/verse-index` (`lib/verse-uses.ts`, חי מ-Sefaria), `/torah-measures` (`data/verse-measures.ts`), `/tehillim/parts` (`data/psalm-parts.ts`, מספר הפסוקים נבדק), `data/masora-signs.ts` (49 סימנים שערכם נבדק)
+- הביאור הקצר ב-`/hapax` וכותרות המזמורים נכתבו כאן ולא נבדקו בידי תלמיד חכם

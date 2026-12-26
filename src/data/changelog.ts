@@ -8,6 +8,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13יג",
+    title: "התנ״ך מבפנים",
+    items: [
+      { text: "מילון שורשים: כל הצורות של שורש אחד וכל הפסוקים שבהם הוא מופיע", href: "/roots" },
+      { text: "מאה הפעלים הנפוצים בתנ״ך, בעבר ובעתיד", href: "/roots/verbs" },
+      { text: "מילים יחידאיות, עם דברי המפרשים עליהן", href: "/hapax" },
+      { text: "מפתח פסוקים: איפה הפסוק נדרש בגמרא, במדרש ובהלכה", href: "/verse-index" },
+      { text: "הכנה לבעל קורא: קרי וכתיב, טעמים נדירים ומילים שמתבלבלים בהן", href: "/baal-kore" },
+      { text: "הפרשה וההפטרה זו מול זו, לכל 54 הפרשות", href: "/haftarot" },
+      { text: "מבנה המזמורים: כל 150 המזמורים מחולקים לחלקים", href: "/tehillim/parts" },
+      { text: "מידות שכתובות בפסוק, במטרים ובליטרים", href: "/torah-measures" },
+      { text: "פסוקים שחוזרים מילה במילה, וסימן הפסוקים לכל פרשה", href: "/parallels/verses" },
+    ],
+  },
+  {
     version: "13יב",
     title: "טלפון, מסך גדול ותוכנת מחשב",
     items: [

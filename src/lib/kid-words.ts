@@ -1,0 +1,33 @@
+import { ART } from "@/data/kid-art";
+
+/** מילה בסיפור ← ציור. לפי תחילת המילה, אחרי הסרת אותיות שימוש */
+const W: [string, string][] = [["תיב", "ark"], ["יונ", "dove"], ["קשת", "rainbow"], ["גשם", "cloud"], ["מבול", "ark"], ["זית", "tree"], ["אור", "sun"], ["שמש", "sun"], ["ירח", "moon"], ["כוכב", "stars"], ["שמי", "cloud"], ["עצים", "tree"], ["עץ", "tree"], ["דג", "fish"], ["חיות", "lion"], ["חיה", "lion"], ["אריה", "lion"], ["אריות", "lion"], ["אוהל", "tent"], ["אוהלים", "tent"], ["אורח", "bread"], ["עוג", "bread"], ["לחם", "bread"], ["חל", "bread"], ["באר", "well"], ["גמל", "camel"], ["כד", "jug"], ["שמן", "jug"], ["עדשים", "pot"], ["נזיד", "pot"], ["סיר", "pot"], ["סולם", "ladder"], ["חלום", "stars"], ["חלומות", "stars"], ["צאן", "sheep"], ["כבש", "sheep"], ["טל", "sheep"], ["רוע", "staff"], ["כתונת", "coat"], ["שיבול", "wheat"], ["חיטה", "wheat"], ["שדה", "field"], ["רעב", "wheat"], ["גביע", "cup"], ["יין", "cup"], ["מצרים", "pyramid"], ["פרעה", "pyramid"], ["עגלות", "wagon"], ["לב", "heart"], ["אהב", "heart"], ["סלח", "heart"], ["סליחה", "heart"], ["מלך", "crown"], ["מלכה", "crown"], ["תורה", "book"], ["ספר", "book"], ["סנה", "bush"], ["צפרדע", "frog"], ["מטה", "staff"], ["מצ", "matza"], ["בצק", "matza"], ["בית", "house"], ["ים", "sea"], ["תוף", "tambourine"], ["תופ", "tambourine"], ["שר", "tambourine"], ["שיר", "tambourine"], ["ענן", "cloud"], ["הר", "mountain"], ["סיני", "mountain"], ["לוחות", "tablets"], ["דיברות", "tablets"], ["שופר", "shofar"], ["משפט", "scales"], ["צדק", "scales"], ["חמור", "donkey"], ["אתון", "donkey"], ["זהב", "coin"], ["כסף", "coin"], ["צדקה", "coin"], ["תרומה", "coin"], ["תרמו", "coin"], ["ארון", "arkholy"], ["משכן", "tent"], ["מנורה", "menorah"], ["נרות", "menorah"], ["נר", "flame"], ["חושן", "breastplate"], ["כוהן", "breastplate"], ["כהן", "breastplate"], ["אהרן", "breastplate"], ["פעמון", "bell"], ["בצלאל", "hammer"], ["בנו", "hammer"], ["צמר", "yarn"], ["חוט", "yarn"], ["מזבח", "altar"], ["קרבן", "altar"], ["קורבן", "altar"], ["אש", "flame"], ["עגל", "cow"], ["פרה", "cow"], ["תינוק", "cradle"], ["תאומים", "cradle"], ["דיבור", "mouth"], ["דיבר", "mouth"], ["ציפור", "bird"], ["עופות", "bird"], ["נשר", "bird"], ["לבן", "white"], ["בני ישראל", "people"], ["אחים", "people"], ["עם", "people"], ["לולב", "lulav"], ["סוכ", "lulav"], ["דגל", "flag"], ["מתנ", "gift"], ["חצוצר", "trumpet"], ["ענבים", "grapes"], ["מרגל", "grapes"], ["ציצית", "tzitzit"], ["פרח", "flower"], ["שקד", "flower"], ["סלע", "rock"], ["מים", "river"], ["נהר", "river"], ["ירדן", "river"], ["יאור", "river"], ["דרך", "path"], ["מדבר", "path"], ["הלכ", "path"], ["מסע", "path"], ["מזוזה", "mezuza"], ["רימון", "pomegranate"], ["חנוכ", "chanukiya"], ["מגילה", "megillah"], ["פירות", "fruitbasket"], ["ביכורים", "fruitbasket"], ["סל", "basket"], ["אבנים", "breastplate"], ["שבת", "cup"], ["ארץ", "field"], ["אדם", "people"]];
+const bare = (w: string) => w.replace(/[^א-ת]/g, "");
+export function artOf(word: string): string | null {
+  const b = bare(word); if (b.length < 2) return null;
+  for (const q of [b, b.replace(/^[והבלכמש]/, ""), b.replace(/^[והבלכמש]{2}/, "")]) for (const [k, a] of W) if (q === k || (k.length > 2 && q.startsWith(k))) return ART[a] ? a : null;
+  return null;
+}
+const EN: Record<string, string> = { ark: "תיבה", rainbow: "קשת", dove: "יונה", sun: "שמש", moon: "ירח", stars: "כוכבים", tree: "עץ", fish: "דג", tent: "אוהל", camel: "גמל", bread: "לחם", well: "באר", jug: "כד", pot: "סיר", ladder: "סולם", sheep: "כבש", coat: "כתונת", wheat: "חיטה", cup: "גביע", pyramid: "פירמידה", wagon: "עגלה", heart: "לב", lion: "אריה", crown: "כתר", book: "ספר", basket: "סל", bush: "סנה", frog: "צפרדע", staff: "מטה", matza: "מצה", house: "בית", sea: "ים", tambourine: "תוף", cloud: "ענן", mountain: "הר", tablets: "לוחות", shofar: "שופר", scales: "מאזניים", donkey: "חמור", coin: "מטבע", menorah: "מנורה", arkholy: "ארון", breastplate: "חושן", bell: "פעמון", hammer: "פטיש", yarn: "חוט", altar: "מזבח", flame: "להבה", wood: "עצים", cow: "פרה", cradle: "עריסה", mouth: "פה", bird: "ציפור", white: "בגד לבן", people: "אנשים", lulav: "לולב", field: "שדה", flag: "דגל", hands: "ידיים", gift: "מתנה", trumpet: "חצוצרה", grapes: "ענבים", tzitzit: "ציצית", flower: "פרח", rock: "סלע", river: "נהר", path: "דרך", mezuza: "מזוזה", pomegranate: "רימון", chanukiya: "חנוכייה", sevivon: "סביבון", megillah: "מגילה", fruitbasket: "סל פירות", star: "כוכב", sunrise: "זריחה" };
+export const artName = (id: string) => EN[id] ?? id;
+
+/** חמישה עמודים לסיפור: משפטים ולכל עמוד ציור משלו, לפי המילים שבו */
+export function storyPages(a: string, b: string, mo: string[]): { t: string; art: string[] }[] {
+  const s = `${a} ${b}`.match(/[^.!?]+[.!?]+/g)?.map((x) => x.trim()) ?? [`${a} ${b}`];
+  // סיפור של ארבעה משפטים: מחלקים את הארוך בפסיק
+  while (s.length < 5) { const k = s.reduce((m, x, i) => (x.includes(", ") && x.length > (s[m].includes(", ") ? s[m].length : 0) ? i : m), 0), c = s[k].indexOf(", "); if (c < 0) break; s.splice(k, 1, s[k].slice(0, c + 1), s[k].slice(c + 2)); }
+  const n = Math.min(5, s.length), keys = new Set<string>(), out: { t: string; art: string[] }[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < n; i++) {
+    const t = s.slice(Math.round((i * s.length) / n), Math.round(((i + 1) * s.length) / n)).join(" ");
+    const own = [...new Set(t.split(/\s+/).map(artOf).filter((x): x is string => !!x))];
+    const art = [...own.filter((x) => !seen.has(x)), ...own.filter((x) => seen.has(x)), ...mo.slice(i % mo.length), ...mo].filter((x, j, l) => l.indexOf(x) === j).slice(0, 3);
+    for (const x of ["path", "sun", "cloud", "tree"]) { if (!keys.has(art.join())) break; art.splice(Math.min(2, art.length), 1, x); }
+    keys.add(art.join());
+    if (art[0]) seen.add(art[0]);
+    out.push({ t, art });
+  }
+  return out;
+}
+/** אות, מילה מסיפורי התורה וציור */
+export const LETTERS: [string, string, string, string][] = [["א", "ארון", "arkholy", "terumah"], ["ב", "באר", "well", "chayei-sara"], ["ג", "גמל", "camel", "chayei-sara"], ["ד", "דג", "fish", "shemini"], ["ה", "הר סיני", "mountain", "yitro"], ["ו", "וָו", "hammer", "pekudei"], ["ז", "זהב", "coin", "terumah"], ["ח", "חושן", "breastplate", "tetzaveh"], ["ט", "טלה", "sheep", "bo"], ["י", "יונה", "dove", "noach"], ["כ", "כתונת", "coat", "vayeshev"], ["ל", "לוחות", "tablets", "yitro"], ["מ", "מצה", "matza", "bo"], ["נ", "נהר", "river", "bereshit"], ["ס", "סולם", "ladder", "vayetze"], ["ע", "ענן", "cloud", "pekudei"], ["פ", "פעמון", "bell", "tetzaveh"], ["צ", "צפרדע", "frog", "vaera"], ["ק", "קשת", "rainbow", "noach"], ["ר", "רימון", "pomegranate", "ekev"], ["ש", "שופר", "shofar", "yitro"], ["ת", "תיבה", "ark", "noach"]];

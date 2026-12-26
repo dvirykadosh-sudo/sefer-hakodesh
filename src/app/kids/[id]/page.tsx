@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import KidsAsk from "@/components/school/KidsAsk";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { scene } from "@/data/kid-art";
+import KidStory from "@/components/play/KidStory";
+import { storyPages } from "@/lib/kid-words";
 import { HOLIDAYS, kidTopic, parashot } from "@/lib/alon";
 import { softName } from "@/lib/puzzles";
 import { bookHe, hebNumeral } from "@/lib/story-labels";
@@ -30,8 +31,8 @@ export default async function KidPage({ params }: Props) {
       {KID_SCENE[id] && <PageScene name={KID_SCENE[id]} y={SCENE_Y[KID_SCENE[id]] ?? "45%"} />}
       <Breadcrumbs items={[{ href: "/kids", label: "סיפורי התורה" }, { label: t.title }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{t.title}</h1>
-      <div className="mt-6" dangerouslySetInnerHTML={{ __html: scene(t.kid.mo) }} />
-      <div className="mt-8 space-y-5 font-serif text-2xl leading-relaxed sm:text-3xl sm:leading-relaxed"><p>{t.kid.a}</p><p>{t.kid.b}</p></div>
+      <KidStory id={id} he={t.he} pages={storyPages(t.kid.a, t.kid.b, t.kid.mo)} next={next ? { id: next.id, he: next.he } : undefined} />
+      <details className="mt-6"><summary className="inline-flex min-h-11 cursor-pointer items-center text-lg text-accent underline underline-offset-4">כל הסיפור בעמוד אחד</summary><div className="mt-3 space-y-5 font-serif text-2xl leading-relaxed sm:text-3xl sm:leading-relaxed"><p>{t.kid.a}</p><p>{t.kid.b}</p></div></details>
       <KidsAsk text={`${t.kid.a} ${t.kid.b}`} qa={t.kid.q} />
       <section className="mt-12 rounded-2xl border border-line bg-surface p-6 sm:p-8" aria-label="הפסוק והמשימה">
         <blockquote className="text-source text-2xl">{softName(x)}</blockquote>

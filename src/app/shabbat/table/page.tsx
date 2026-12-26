@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LiveTable } from "@/components/play/HolidayLive";
 import Listen from "@/components/school/Listen";
 import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -24,6 +25,8 @@ export default async function TablePage({ searchParams }: { searchParams: Promis
       <div className="no-print"><Breadcrumbs items={[{ href: "/shabbat", label: "מרכז השבת" }, { label: "דף לשולחן" }]} /></div>
       <h1 className="no-print mt-6 font-serif text-5xl font-bold sm:text-7xl">דף לשולחן שבת</h1>
       <form className="no-print mt-6 flex flex-wrap items-end gap-3"><label>פרשה<select name="p" defaultValue={p.id} key={p.id} className="mt-1 block min-h-12 rounded-lg border border-line bg-bg px-3">{list.map((x) => <option key={x.id} value={x.id}>{x.he}</option>)}</select></label><button className="press min-h-12 rounded-lg border border-line px-6 font-semibold hover:border-accent">הצגה</button><PrintButton label="הדפסה" /></form>
+      <LiveTable />
+      <nav className="hl-menu no-print" aria-label="שלוש סעודות">{([["t1", "ליל שבת", "שיחה ושאלות", k.d], ["t2", "סעודת היום", "מאמר", essay?.t ?? ""], ["t3", "סעודה שלישית", "סיפור והלכה", story.t]] as const).map(([i, a, b, c]) => <a key={i} href={`#${i}`}><small>{a}</small><b>{b}</b><span>{c}</span></a>)}</nav>
       <Listen target="[data-table]" />
       <div data-table>
         <div className="mt-10 font-serif text-4xl font-bold">שבת פרשת {p.he}</div>

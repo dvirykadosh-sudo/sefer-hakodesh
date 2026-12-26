@@ -499,3 +499,7 @@
 - [x] 107 שערי לימוד: מקור ב-`content/gates-src/*.txt`, נבנה ב-`npx tsx scripts/gen-gates.ts` (הציטוטים נחתכים מהטקסט השמור). `/gates` עם קבוצות וחיפוש, ציור לכל שער (`gateScene`)
 - [x] מאמרים: `ArticleFx`, `article.css`, ציור ומשפט שחוצה את העמודה, גיליון לכל נושא (`THEME_SCENE`), קצב קריאה אישי, הקדשה אישית
 - [x] סידור: `PrayerArt`, `PrayerExtras`, `siddur.css`. חסר: קריאת שמע בכתב סת״ם (דורש גופן)
+
+### 13ה: עולם הילדים ודפי החגים (26.12.2026)
+- [x] `/kids/world` (`KidsWorld.tsx`, `kids-store.ts` במפתח `sefer:kids`, `kids.css`), סיפור כספר (`KidStory.tsx`, `kid-words.ts`: מילה ← ציור)
+- [x] חגים: `HolidayMore.tsx` (פסוקים מהטקסט השמור), `HolidayLive.tsx`, `holiday.css`; `LiveTable` ב-`/shabbat/table`; `/parasha/N?v=path|poster`

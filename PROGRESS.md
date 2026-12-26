@@ -489,3 +489,8 @@
 - [x] `/tefilot`, `/camp`, `/verse-cards`, `/tehillim/read` (`tanakh-sets.ts`: כל הפסוקים נחתכים מהתנ״ך השמור); `study-log.ts` משותף לשעון, לסוף הפרק (`ChapterTakeaway`) ולתזכורת ב-`/me`
 - [x] עשרים שינויים נוספים: `/forms` (12 דפים, `data/forms.ts`), `/moon` (`molad.ts`, נבדק מול ראש השנה של 300 שנה), `/tehillim/share`, `/mishlei`, `/alef-bet`, `/verse-diff`, `/teach/wait`, `LessonClock`
 - [x] ארבעים שינויים נוספים: `/numbers` (`tanakh-numbers.ts`, לפי הניקוד), `/places`, `/names`, `/parasha-numbers`, `/who`, `/lashon-quiz`, `/decks` (`data/decks.ts`), `/find`, `/pace`, `/flashcards`, `/me/notes`, `/status` (דיווח `bug` ב-`/api/reports`), 7 דפים ב-`/forms`, `LookTools` ו-`look.ts` בהגדרות, `BreakNudge`, `ForgottenBook`, `floatSide`/`lefty`/`dataSaver`, ציטוט עם מקור ב-`SegmentActions`
+
+### 13ג: כל פרק, מסכת ופרשה (26.12.2026)
+- [x] `content/learn` ו-`content/mishnah` (`scripts/gen-learn.mjs`, `scripts/gen-bank.ts`): תקציר ושאלה ל-929 פרקים, מבוא ל-63 מסכתות (דפוס וילנא, נחלת הכלל), 54 חבילות פרשה, 1,366 שאלות שנחתכות מהפסוק. הטיוטות נכתבו בעזרת מודל ובידי העורך ונבדקו מול הפסוקים; לא עברו הגהה של רב
+- [x] `/scroll`, `/mishnah`, `/summary`, `/parasha/[n]`, `/bank`, `/characters`, `/said`, `/library/stars`
+- [x] דף הבית: זריחה בגלילה, סידור אישי (`HomeLayout`, `sefer:home-layout`), ספר פתוח (`OpenDesk`); מעברי עמודים (`SiteFx`), תפריט לפי שעה (`MenuNow`), `look.css`, `reading.css`

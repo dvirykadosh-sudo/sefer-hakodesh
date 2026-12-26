@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SmartBack } from "@/components/ui/MenuNow";
 import JsonLd from "@/components/ui/JsonLd";
 import { siteUrl } from "@/lib/site";
 
@@ -27,6 +28,7 @@ export default function Breadcrumbs({ items }: { items: { href?: string; label: 
             )}
           </li>
         ))}
+        <li className="ms-auto"><SmartBack /></li>
       </ol>
     </nav>
   );

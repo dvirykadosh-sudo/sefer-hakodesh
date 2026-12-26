@@ -15,7 +15,7 @@ import { MarginMarks, MarginNotes, useMargins } from "./StudyMaps";
 import { stripHtml } from "@/lib/text-utils";
 import DafLineNumbers from "./DafLineNumbers";
 import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
-import { colorTeamim, commentLang, glossify, markSages, markTalmudStructure, markTanakh, pickedGroups, resolveDafSides } from "@/lib/reading-tools";
+import { softNikud, colorTeamim, commentLang, glossify, markSages, markTalmudStructure, markTanakh, pickedGroups, resolveDafSides } from "@/lib/reading-tools";
 
 export interface SourceProps {
   text: StudyText;
@@ -50,7 +50,8 @@ export function displayHtml(text: StudyText, html: string, settings: ReaderSetti
   if (settings.sages !== false && isChazal(text.corpus)) h = markSages(h);
   if (settings.gloss !== false) h = glossify(h, { aramaic: text.isTalmud });
   h = first ? withTevah(h) : h;
-  return settings.teamimColor && settings.nikud === "full" ? colorTeamim(h) : h;
+  if (settings.teamimColor && settings.nikud === "full") h = colorTeamim(h);
+  return settings.softNikud && settings.nikud !== "none" ? softNikud(h) : h;
 }
 
 /** פרקי משנה שמתחילים בעמוד הזה, לפי הקטע שבו הם מתחילים */

@@ -17,6 +17,8 @@ const STARS = Array.from({ length: 90 }, (_, i) => ({
   t: i % 6 === 0,
 }));
 
+/** השמיים שבאים אחר כך: נגלים בגלילה, כמו זריחה איטית */
+const NEXT: Record<SkyPhase, SkyPhase> = { night: "dawn", dawn: "day", day: "dusk", dusk: "night" };
 /** צורת הירח לפי יום בחודש העברי: מולד, מתמלא עד ט״ו, ומתמעט */
 export function moonPath(day: number, r = 40): string {
   const p = (((day - 1) % 30) + 0.5) / 29.5;
@@ -70,6 +72,7 @@ export default function SkyScene({ fixed }: { fixed?: SkyPhase } = {}) {
   return (
     <div ref={ref} className="sky" aria-hidden data-phase={phase} data-moon-day={day}>
       {phase && <span className="sky-paint" style={{ backgroundImage: `url(/scenes/sky-${phase}.webp)` }} />}
+      {phase && !fixed && <span className="sky-paint sky-rise" style={{ backgroundImage: `url(/scenes/sky-${NEXT[phase]}.webp)` }} />}
       <svg className="sky-stars" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMin slice">
         {STARS.map((s, i) => (
           <circle key={i} cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} opacity={s.o.toFixed(2)} className={s.t ? "tw" : undefined} style={s.t ? { animationDelay: `${(i % 9) * 0.7}s` } : undefined} />
@@ -106,8 +109,8 @@ export default function SkyScene({ fixed }: { fixed?: SkyPhase } = {}) {
         </g>
       </svg>
       {phase && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="sky-wall" src={`/scenes/wall-${phase}.webp`} alt="" width={1478} height={525} />
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <><img className="sky-far" src={`/scenes/wall-${phase}.webp`} alt="" width={1478} height={525} /><img className="sky-wall" src={`/scenes/wall-${phase}.webp`} alt="" width={1478} height={525} /></>
       )}
       {rain && <span className="sky-rain" />}
     </div>

@@ -8,7 +8,8 @@ import { markSeen, NEW_PAGES, seenPages } from "@/lib/new-pages";
 import { filterMenu } from "@/lib/search-utils";
 import QuickAsk from "./ask/QuickAsk";
 import ThemeSwitcher from "./ThemeSwitcher";
-import { recentPages, rememberPage } from "@/lib/recent-pages";
+import MenuNow from "@/components/ui/MenuNow";
+import { rememberPage } from "@/lib/recent-pages";
 import BrandEmblem from "./ui/BrandEmblem";
 import ConnectionDot from "./ui/ConnectionDot";
 
@@ -66,6 +67,14 @@ const NAV = [
 
 /** עמודים משניים בתפריט הטלפון, לפי הקבוצות שב-MENU_GROUPS */
 const MORE_PAGES = [
+  { href: "/library/stars", label: "מפת הכוכבים של הספרייה", icon: "star" },
+  { href: "/scroll", label: "כמו בספר תורה", icon: "scroll" },
+  { href: "/mishnah", label: "מבוא למשנה", icon: "book" },
+  { href: "/mishnah/day", label: "שתי משניות ביום", icon: "clock" },
+  { href: "/mishnah/name", label: "משניות לפי אותיות השם", icon: "candle" },
+  { href: "/characters", label: "האישים בספרי התנ״ך", icon: "people" },
+  { href: "/said", label: "מי אמר למי", icon: "chat" },
+  { href: "/bank", label: "מאגר שאלות בתנ״ך", icon: "dice" },
   { href: "/start", label: "צעדים ראשונים", icon: "book" },
   { href: "/guide", label: "מדריך מאויר", icon: "❔" },
   { href: "/week", label: "פרשת השבוע", icon: "scroll" },
@@ -162,10 +171,10 @@ const MORE_PAGES = [
 
 const QUICK_PAGES = [...NAV, ...MORE_PAGES];
 const MENU_GROUPS: [string, string[]][] = [
-  ["שבת, חג ותפילה", ["/week", "/shabbat", "/family/bless", "/family-days", "/calendar/wall", "/gabbai", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/tehillim/share", "/tefilot", "/moon", "/compass", "/remembrance", "/calendar", "/display", "/bar-mitzvah"]],
-  ["לילדים ולכיתה", ["/kids", "/play", "/who", "/decks", "/choshen", "/learn", "/timer", "/teach", "/teach/class", "/teach/wait", "/alef-bet", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
-  ["לימוד יומי", ["/start", "/find", "/lashon-quiz", "/pace", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
-  ["ספרים ועיון", ["/library", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/numbers", "/places", "/names", "/parasha-numbers", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
+  ["שבת, חג ותפילה", ["/week", "/shabbat", "/family/bless", "/family-days", "/calendar/wall", "/gabbai", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/tehillim/share", "/tefilot", "/moon", "/compass", "/remembrance", "/mishnah/name", "/calendar", "/display", "/bar-mitzvah"]],
+  ["לילדים ולכיתה", ["/kids", "/play", "/bank", "/who", "/decks", "/choshen", "/learn", "/timer", "/teach", "/teach/class", "/teach/wait", "/alef-bet", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
+  ["לימוד יומי", ["/start", "/mishnah/day", "/find", "/lashon-quiz", "/pace", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/wall", "/dvar", "/random"]],
+  ["ספרים ועיון", ["/library", "/library/stars", "/scroll", "/mishnah", "/characters", "/said", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/numbers", "/places", "/names", "/parasha-numbers", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
   ["האתר ואני", ["/me/notes", "/flashcards", "/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/forms", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/status", "/about"]],
 ];
 
@@ -184,7 +193,6 @@ export default function SiteHeader() {
   useEffect(() => (setOpen(false), setMenuQ("")), [pathname]);
   const seen = seenPages.use(), fresh = NEW_PAGES.filter((p) => !seen.includes(p));
   useEffect(() => markSeen(pathname), [pathname]);
-  const recent = recentPages.use().filter((r) => r.href !== pathname).slice(0, 5);
   useEffect(() => {
     // הכותרת של הדף מתעדכנת רגע אחרי המעבר
     const t = setTimeout(() => rememberPage(location.pathname, document.title), 1500);
@@ -367,12 +375,7 @@ export default function SiteHeader() {
                 data-menu-search
               />
             </form>
-            {!menuQ.trim() && recent.length > 0 && (
-              <nav aria-label="ביקרתם לאחרונה" className="mb-2" data-menu-recent>
-                <h2 className="mt-4 px-1 text-sm font-semibold text-muted">ביקרתם לאחרונה</h2>
-                <ul className="flex flex-wrap gap-x-6 px-1">{recent.map((r) => <li key={r.href}><Link href={r.href} className="inline-flex min-h-11 items-center text-base text-accent hover:underline">{r.t}</Link></li>)}</ul>
-              </nav>
-            )}
+            {!menuQ.trim() && <MenuNow path={pathname} />}
             <nav id="mobile-nav" aria-label="כל האתר" className={menuQ.trim() ? "" : "min-[1180px]:mx-auto min-[1180px]:grid min-[1180px]:max-w-7xl min-[1180px]:grid-cols-3 min-[1180px]:gap-x-12 min-[1180px]:gap-y-4"}>
               {(menuQ.trim() ? [["", filterMenu([...NAV, ...MORE_PAGES], menuQ)] as const] : [["", NAV] as const, ...MENU_GROUPS.map(([h, l]) => [h, l.map((x) => MORE_PAGES.find((p) => p.href === x)!)] as const)]).map(([head, items]) => (
                 <div key={head || "main"} data-menu-group className={head || menuQ.trim() ? "" : "min-[1180px]:hidden"}>

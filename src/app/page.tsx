@@ -23,6 +23,8 @@ import { getSiddur } from "@/lib/siddur";
 import PrayerNow from "@/components/home/PrayerNow";
 import SkyScene from "@/components/sky/SkyScene";
 import HomeBook, { type HomeBookItem } from "@/components/book3d/HomeBook";
+import HomeLayout from "@/components/home/HomeLayout";
+import FlipNumber from "@/components/ui/FlipNumber";
 import HomeDesk from "@/components/home/HomeDesk";
 import SeasonBand from "@/components/home/SeasonBand";
 import TodayStrip from "@/components/home/TodayStrip";
@@ -87,13 +89,14 @@ export default async function HomePage() {
       <div className="relative z-[1] mx-auto max-w-5xl px-4 pt-2"><TodayStrip names={names} /></div>
       <section className="relative z-[1] has-[[data-ask-menu]]:z-[3] mx-auto max-w-3xl px-4 pb-80 pt-6 text-center sm:pb-[max(18rem,34vw)] sm:pt-8">
         <HomeGreeting />
-        <h1 className="gilt-title mt-3 font-serif text-[clamp(3.5rem,14vw,8.5rem)] font-bold leading-none" aria-label="ספר הקודש">
+        <h1 className="gilt-title relative mx-auto mt-3 w-fit font-serif text-[clamp(3.5rem,14vw,8.5rem)] font-bold leading-none" aria-label="ספר הקודש">
+          <svg className="quill" viewBox="0 0 40 80" aria-hidden><path d="M33 3C15 14 8 34 9 60l-4 17 6-14C27 56 36 34 33 3Z" fill="currentColor" /><path d="M31 8C20 25 13 43 9 62" stroke="#0004" fill="none" /></svg>
           {TITLE.map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${i * 90}ms` }}>{c === " " ? "\u00a0" : c}</span>)}
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
           תנ״ך, משנה, תלמוד, מדרש והלכה עם המפרשים, ומפת מחלוקות שמראה מי אומר מה.
         </p>
-        <div className="mx-auto mt-10 max-w-2xl text-start">
+        <div className="ask-wide mx-auto mt-10 text-start">
           <AskForm jump />
         </div>
         <nav aria-label="מה תרצו לעשות?" className="mt-9" data-doors>
@@ -104,6 +107,7 @@ export default async function HomePage() {
                   <span className="gate-arch" aria-hidden>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/scenes/door-${href.slice(1)}.webp`} alt="" width={300} height={400} />
+                    <i /><i />
                   </span>
                   <span className="gate-name">{label}</span>
                 </Link>
@@ -117,7 +121,7 @@ export default async function HomePage() {
       </div>
 
       {tanakh.length > 0 && (
-        <section aria-labelledby="home-sifrei" className="home-book relative z-[2] mx-auto max-w-7xl overflow-x-clip px-4 pb-20 sm:px-8 sm:pb-28">
+        <section data-home="book" aria-labelledby="home-sifrei" className="home-book relative z-[2] mx-auto max-w-7xl overflow-x-clip px-4 pb-20 sm:px-8 sm:pb-28">
           <div className="-mt-40 sm:-mt-56">
             <HomeBook items={tanakh} sections={parts} />
           </div>
@@ -134,7 +138,7 @@ export default async function HomePage() {
       <SeasonBand />
 
       {verse && (
-        <section aria-label="פסוק היום" className="klaf-strip" data-day-verse>
+        <section data-home="verse" aria-label="פסוק היום" className="klaf-strip" data-day-verse>
           <Link href={`/sifrei/${verse.code}`}>
             <span className="klaf-verse">{(VERSES as Record<string, string>)[verse.code]}</span>
             <span className="klaf-from">פסוק היום, מתוך ספר {verse.he}</span>
@@ -146,13 +150,13 @@ export default async function HomePage() {
         <WeekParasha />
       </Suspense>
 
-      <section aria-labelledby="home-siddur" className="border-t border-line">
+      <section data-home="siddur" aria-labelledby="home-siddur" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
           <PrayerNow names={names} />
         </div>
       </section>
 
-      <section aria-label="הלימוד היומי" className="bg-surface-2">
+      <section data-home="daily" aria-label="הלימוד היומי" className="bg-surface-2">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <Suspense fallback={<DafYomiSkeleton />}>
             <DafYomiCard />
@@ -173,7 +177,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="home-school" className="home-extra mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
+      <section data-home="school" aria-labelledby="home-school" className="home-extra mx-auto max-w-6xl px-4 pt-16 sm:pt-24">
         <h2 id="home-school" className="font-serif text-4xl font-bold sm:text-5xl">לכיתה, לבית ולשולחן שבת</h2>
         <ul className="mt-6 grid gap-x-12 md:grid-cols-2" data-home-school>
           {([
@@ -190,16 +194,19 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <div className="home-extra mx-auto max-w-6xl px-4 py-16 sm:py-24">
+      <div data-home="shelves" className="home-extra mx-auto w-full max-w-6xl px-4 py-16 sm:py-24">
         <LibraryShelves />
       </div>
 
-      <section className="home-extra border-t border-line" aria-labelledby="home-disputes">
+      <section data-home="disputes" className="home-extra border-t border-line" aria-labelledby="home-disputes">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <h2 id="home-disputes" className="font-serif text-4xl font-bold">
               מפת המחלוקות
             </h2>
+            <p className="mt-3 max-w-md leading-relaxed text-muted">
+              <FlipNumber n={stats.count} label="מחלוקות" />
+            </p>
             <p className="mt-3 max-w-md leading-relaxed text-muted">
               כל מחלוקת מחולקת לשיטות, ולכל שיטה המפרשים שמחזיקים בה, עם הלשון המלאה במקור. {stats.count} מחלוקות ו-{stats.commentators} מפרשים במפה, מתוך ספרייה של{" "}
               {BOOKS.length} ספרים.
@@ -221,7 +228,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section data-theme="night" className="home-close" aria-labelledby="home-close">
+      <HomeLayout />
+      <section style={{ order: 91 }} data-theme="night" className="home-close" aria-labelledby="home-close">
         <SkyScene fixed="night" />
         <div className="relative z-[1] mx-auto max-w-2xl px-4 pb-72 pt-20 text-center">
           <h2 id="home-close" className="font-serif text-4xl font-bold sm:text-5xl">לסיום היום</h2>

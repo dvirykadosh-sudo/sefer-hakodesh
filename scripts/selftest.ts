@@ -71,6 +71,10 @@ import { GATES } from "../src/lib/gates";
 import { bareWord, cloze, rng, softName, wordSearch } from "../src/lib/puzzles";
 import { STORIES, storyOfDay } from "../src/lib/stories";
 import { whoSaid } from "../src/lib/worksheet";
+import { bookBriefs, parashaPack, questionBank } from "../src/lib/briefs";
+import { mishnahText, TRACTATES, tractateNotes } from "../src/lib/mishnah-local";
+import { localBook, TANAKH } from "../src/lib/tanakh-local";
+import { characters } from "../src/lib/people";
 import { CHANGELOG } from "../src/data/changelog";
 import { createLocalStore } from "../src/lib/local-store";
 import { PARASHOT, parashaOf, parashotInChapter, findParasha } from "../src/data/parashot";
@@ -389,7 +393,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13ב");
+eq("changelog newest first", CHANGELOG[0].version, "13ג");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");
@@ -984,6 +988,16 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("סבב 1: שבוע, ערב שבת, שבת ומוצאי שבת", [at(12), new Date(2026, 11, 25, 11), new Date(2026, 11, 26, 9), new Date(2026, 11, 26, 18)].map((d) => shabbatPhase(d, sh)), ["week", "eve", "shabbat", "after"]);
   eq("סבב 1: זמן שנותר במילים", [72, 60, 1, 2 * 1440 + 240, 1440 + 60].map((m) => untilText(m * 60_000)), ["שעה ו-12 דקות", "שעה", "דקה", "יומיים ו-4 שעות", "יום ושעה"]);
   eq("סבב 1: שעון החול בתחילת השבוע ובסופו", [weekShare(new Date(2026, 11, 19, 17, 21), sh), weekShare(new Date(2026, 11, 25, 16, 1), sh)], [0, 1]);
+}
+
+{
+  const pk = PARASHOT.map((_, i) => parashaPack(i + 1));
+  eq("סבב 2: לכל פרשה חמש שאלות רש״י שקיימות במקור", pk.flatMap((k, i) => (k && k.rashi.length === 5 ? k.rashi.filter((r) => !localComment(`Rashi on ${PARASHOT[i].book} ${r.r}`)).map((r) => `${i + 1} ${r.r}`) : [String(i + 1)])), []);
+  eq("סבב 2: לכל פרק בתנ״ך יש תקציר ושאלה", TANAKH.flatMap((b) => (localBook(b.en) ?? []).flatMap((_, i) => { const x = bookBriefs(b.en)[i]; return x?.s && x.q ? [] : [`${b.en} ${i + 1}`]; })), []);
+  eq("סבב 2: לכל מסכת מבוא, ולכל פרק משפט", TRACTATES.filter((x) => { const k = tractateNotes(x); return !k?.i || k.k.length !== 3 || k.ch.length !== mishnahText(x).length; }).map((x) => x.en), []);
+  const bk = questionBank(), flat = Object.entries(bk).flatMap(([b, l]) => l.map((x) => ({ b, ...x })));
+  eq("סבב 2: מאגר של אלף שאלות לפחות", flat.length >= 1000, true);
+  eq("סבב 2: כל תשובה מופיעה בפסוק", flat.filter((x) => x.a !== "ה׳" && !characters(x.b).some((c) => c.name === x.a && c.ch[x.c - 1] > 0)).map((x) => `${x.b} ${x.c}:${x.v} ${x.a}`).slice(0, 5), []);
 }
 
 if (fail) {

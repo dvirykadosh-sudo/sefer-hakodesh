@@ -7,8 +7,24 @@ import type { AskAnswer, AskSection } from "@/lib/ask";
 import { bookUrlTitle } from "@/lib/catalog";
 import { searchBooks, studyHref } from "@/lib/refs";
 import { filterMenu } from "@/lib/search-utils";
+import { applyTheme } from "@/components/ThemeSwitcher";
+import { settingsStore } from "@/lib/reader";
+import { copyText } from "@/lib/toast";
 import { stripHtml } from "@/lib/text-utils";
 import { rememberQuestion } from "./AskForm";
+
+/** פעולות שאפשר להפעיל מאותה שורה */
+const ACTIONS: { t: string; w: string[]; go: () => void }[] = [
+  { t: "מעבר למצב לילה", w: ["לילה", "כהה", "מצב"], go: () => applyTheme("night") },
+  { t: "מעבר למצב אור", w: ["אור", "יום", "בהיר", "מצב"], go: () => applyTheme("day") },
+  { t: "מעבר למצב קלף", w: ["קלף", "חום", "מצב"], go: () => applyTheme("sepia") },
+  { t: "הגדלת אותיות הלימוד", w: ["הגדל", "אותיות גדולות", "גודל"], go: () => settingsStore.set((s) => ({ ...s, scale: Math.min(1.8, s.scale + 0.15) })) },
+  { t: "הקטנת אותיות הלימוד", w: ["הקטנ", "הקטן", "גודל"], go: () => settingsStore.set((s) => ({ ...s, scale: Math.max(0.8, s.scale - 0.15) })) },
+  { t: "עם ניקוד, או בלי", w: ["ניקוד", "טעמים"], go: () => settingsStore.set((s) => ({ ...s, nikud: s.nikud === "none" ? "full" : "none" })) },
+  { t: "הדפסת הדף", w: ["הדפס", "מדפסת"], go: () => window.print() },
+  { t: "העתקת הקישור לדף", w: ["קישור", "העתק", "שיתוף"], go: () => void copyText(location.href) },
+  { t: "פרק אקראי", w: ["אקראי", "הפתע"], go: () => location.assign("/random") },
+];
 
 type Line = { text: string; href?: string; sub?: string };
 
@@ -73,6 +89,7 @@ export default function QuickAsk({ open, onClose, pages }: { open: boolean; onCl
   };
   // תוך כדי הקלדה: מעבר ישיר לדפי האתר ולספרים
   const go = q.trim().length > 1 ? [...filterMenu(pages, q).slice(0, 6).map((p) => ({ href: p.href, label: p.label, kind: "דף" })), ...searchBooks(q, 4).map((b) => ({ href: `/book/${bookUrlTitle(b)}`, label: b.he, kind: "ספר" }))] : [];
+  const acts = q.trim().length > 1 ? ACTIONS.filter((a) => a.w.some((w) => w.includes(q.trim()) || q.trim().includes(w))).slice(0, 3) : [];
   const full = `/ask?q=${encodeURIComponent(q.trim())}`;
 
   return (
@@ -101,6 +118,7 @@ export default function QuickAsk({ open, onClose, pages }: { open: boolean; onCl
           <kbd className="hidden text-[11px] text-muted sm:inline">Esc</kbd>
         </form>
         <div className="max-h-[60vh] overflow-y-auto p-3" aria-live="polite">
+          {state.status !== "loading" && acts.length > 0 && <ul className="mb-2 flex flex-wrap gap-2" aria-label="פעולות" data-quick-acts>{acts.map((a) => <li key={a.t}><button type="button" className="press min-h-11 rounded-lg border border-line px-4 hover:border-accent" onClick={() => { a.go(); onClose(); }}>{a.t}</button></li>)}</ul>}
           {state.status !== "loading" && go.length > 0 && <ul className="mb-3" aria-label="מעבר ישיר" data-quick-go>{go.map((g) => <li key={g.href}><Link href={g.href} onClick={onClose} className="flex min-h-12 items-center justify-between rounded-lg px-3 text-lg hover:bg-surface-2 focus:bg-surface-2"><span>{g.label}</span><span className="text-sm text-muted">{g.kind}</span></Link></li>)}</ul>}
           {state.status === "idle" && <p className="p-4 text-center text-sm text-muted">Enter לשאלה · התשובה המלאה בעמוד ״שאל״</p>}
           {state.status === "loading" && <div className="shimmer h-24 rounded-2xl" />}

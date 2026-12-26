@@ -3,6 +3,8 @@ import JsonLd from "@/components/ui/JsonLd";
 import { ogImage, SPLASH } from "@/lib/og";
 import "./fonts.css";
 import "./globals.css";
+import "./reading.css";
+import "./look.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";
@@ -15,6 +17,7 @@ import Toaster from "@/components/ui/Toaster";
 import SiteFooter from "@/components/ui/SiteFooter";
 import ShortcutsHelp from "@/components/ui/ShortcutsHelp";
 import FocusBar from "@/components/ui/FocusBar";
+import SiteFx from "@/components/ui/SiteFx";
 import GlobalPrefs from "@/components/ui/GlobalPrefs";
 import WeeklyDisputeNudge from "@/components/disputes/WeeklyDispute";
 import FocusTrap from "@/components/ui/FocusTrap";
@@ -72,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <KeyboardHelp />
         <Toaster />
         <GlobalPrefs />
+        <SiteFx />
         <FocusBar />
         <ShortcutsHelp />
         <WeeklyDisputeNudge />

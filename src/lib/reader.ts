@@ -188,6 +188,23 @@ export interface ReaderSettings {
   hourTint?: boolean;
   /** גוון עונתי לפי הלוח העברי (חגים, בין המצרים) */
   seasonal?: boolean;
+  /** מצבי קריאה במסך הלימוד (components/study/ReadingModes) */
+  lens?: "candle" | "attention";
+  place?: "library" | "kotel" | "desert" | "cave";
+  glow?: boolean;
+  rowTint?: boolean;
+  marginNums?: boolean;
+  minimap?: boolean;
+  sun?: boolean;
+  autoHide?: boolean;
+  /** בלי שאלת הפתיחה והתקציר בראש פרק */
+  hideBrief?: boolean;
+  /** הניקוד בגוון רך מהאותיות */
+  softNikud?: boolean;
+  /** עוצמת התנועה: מלאה או עדינה (הכיבוי ב-motion) */
+  motionLevel?: "full" | "gentle";
+  /** הבהירות יורדת בהדרגה בערב */
+  dusk?: boolean;
 }
 
 /** תווית הקטע לפי הגדרת המספור */

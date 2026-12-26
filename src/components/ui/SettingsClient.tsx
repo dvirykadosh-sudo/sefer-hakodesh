@@ -76,6 +76,18 @@ function ThemeCards() {
   );
 }
 
+/** גופן לקריאה וגופן לממשק, יחד. כל כפתור כתוב בגופנים שלו */
+const PAIRS: { t: string; font: ReaderSettings["font"]; ui: ReaderSettings["uiFont"]; a: string; b: string }[] = [
+  { t: "ספר מודרני", font: "serif", ui: "heebo", a: "Frank Ruhl Libre", b: "IBM Plex Sans Hebrew" },
+  { t: "דפוס עתיק", font: "david", ui: "serif", a: "David Libre", b: "Frank Ruhl Libre" },
+  { t: "ברור ופשוט", font: "sans", ui: "system", a: "Heebo", b: "system-ui" },
+  { t: "ספר לימוד", font: "noto", ui: "heebo", a: "Noto Serif Hebrew", b: "IBM Plex Sans Hebrew" },
+];
+function FontPairs() {
+  const s = settingsStore.use();
+  return <fieldset className="py-1.5"><legend className="font-semibold">זוג גופנים</legend><div className="mt-2 grid gap-2 sm:grid-cols-2">{PAIRS.map((p) => <button key={p.t} type="button" className="pair press" aria-pressed={s.font === p.font && s.uiFont === p.ui} onClick={() => settingsStore.set((x) => ({ ...x, font: p.font, uiFont: p.ui }))}><b style={{ fontFamily: `"${p.a}", serif` }}>בְּרֵאשִׁית בָּרָא</b><small style={{ fontFamily: `"${p.b}", sans-serif` }}>{p.t}</small></button>)}</div></fieldset>;
+}
+
 export default function SettingsClient() {
   const s = settingsStore.use();
   return (
@@ -97,9 +109,12 @@ export default function SettingsClient() {
         <Toggle k="autoNight" label="החלפה אוטומטית" hint="מצב לילה מ-19:00 עד 06:00, ומצב אור בשאר השעות." />
         <Toggle k="warm" label="עיניים עייפות" hint="גוון חם ופחות אור כחול — נעים בלילה." />
         <Toggle k="motion" label="אנימציות" hint="כבו אם התנועה מפריעה." />
+        <Choice k="motionLevel" label="עוצמת התנועה" options={[[undefined, "מלאה"], ["gentle", "עדינה"]]} />
+        <Toggle k="dusk" label="ירידה הדרגתית בערב" hint="משש בערב ועד עשר המסך מתכהה לאט, עד שליש מהדרך." />
         <Toggle k="celebrate" label="חגיגות סיום" hint="קונפטי בסיום פרק, תוכנית או תעודה. כבוי = מצב שקט." />
         <Toggle k="toastLong" label="הודעות ארוכות יותר" hint="הודעות קופצות (״הועתק״, ״נשמר״) נשארות 6 שניות במקום 2.4." />
         <Choice k="numerals" label="מספור פסוקים וקטעים" options={[["hebrew", "אותיות (א, ב, ג)"], ["digits", "ספרות (1, 2, 3)"]]} />
+        <FontPairs />
         <Choice k="uiFont" label="גופן הממשק" options={[["heebo", "חֶבּוֹ (ברירת מחדל)"], ["serif", "פרנק רוהל"], ["system", "גופן המכשיר"]]} />
       </section>
 
@@ -139,10 +154,12 @@ export default function SettingsClient() {
         <Slider k="mobileCommentScale" label="גודל הפירושים בטלפון (בנוסף)" min={0.8} max={1.5} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} />
         <Slider k="dafCenter" label="רוחב הגמרא במרכז צורת הדף" min={1.2} max={2.4} step={0.1} fmt={(v) => `×${v.toFixed(1)}`} />
         <Toggle k="margins" label="שולי הדף בגמרא" hint="עין משפט, מסורת הש״ס ותורה אור מתחת לצורת הדף." />
+        <Toggle k="hideBrief" label="בלי שאלת פתיחה" hint="בראש כל פרק בתנ״ך יש שאלה ותקציר קצר. סמנו כדי להסתיר." />
         <Toggle k="openBook" label="ספר פתוח" hint="במסך רחב: הפרק או העמוד הבא מוצג ליד הנוכחי. במסך בינוני עוזר לעבור גם למצב ריכוז (z)." />
         <Toggle k="dafLines" label="מספרי שורות בצורת הדף" hint="מספר ליד כל שורה חמישית. לפי הפריסה במסך שלך, לא לפי דפוס וילנא." />
         <Toggle k="englishSide" label="תרגום אנגלי בצד" hint="כשהתרגום האנגלי פתוח: ליד המקור במקום מתחתיו. במסך צר יותר הוא נשאר מתחת." />
         <Toggle k="segHeadings" label="כותרת לכל קטע (לקורא מסך)" hint="מאפשר לעבור בין הקטעים בניווט לפי כותרות. אין שינוי במראה." />
+        <Toggle k="softNikud" label="ניקוד בגוון רך" hint="האותיות בולטות, והניקוד עדין מהן." />
         <Toggle k="teamimColor" label="טעמי המקרא בצבע" hint="הטעמים מוצגים בגוון עדין, כך שקל להבדיל בינם לבין הניקוד (בניקוד וטעמים מלא)." />
         <Choice k="nikud" label="ניקוד" options={[["full", "ניקוד וטעמים"], ["no-teamim", "ניקוד בלבד"], ["hard", "ניקוד חלקי (רק מילים קשות)"], ["none", "בלי ניקוד"]]} />
         <Choice k="godName" label="שם ה׳ (הוי״ה) בטקסט" options={[["plain", "כפי שבמקור"], ["hey", "ה׳"], ["dalet", "ד׳ (להדפסה)"]]} />

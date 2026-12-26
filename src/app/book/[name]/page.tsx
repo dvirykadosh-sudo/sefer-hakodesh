@@ -21,6 +21,7 @@ import JsonLd from "@/components/ui/JsonLd";
 import { ogImage } from "@/lib/og";
 import CoverZoom from "@/components/ui/CoverZoom";
 import { coverOf, smallCover } from "@/lib/covers";
+import { bookBriefs } from "@/lib/briefs";
 import { bookMeta, codeOfEn } from "@/lib/sifrei-enrich";
 
 /** תיאור הספר מ-Sefaria — נטען בהזרמה; בלי חיבור פשוט לא מוצג */
@@ -73,7 +74,7 @@ export default async function BookPage({ params }: Props) {
       <header className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-12">
         {art ? (
           <CoverZoom src={art.large} he={book.he} className="w-44 shrink-0 ps-2 sm:w-64">
-            <BookCover en={book.en} he={book.he} corpus={book.corpus} size="large" thick={thick} />
+            <div data-hero-cover><BookCover en={book.en} he={book.he} corpus={book.corpus} size="large" thick={thick} /></div>
           </CoverZoom>
         ) : (
           <div aria-hidden className="w-44 shrink-0 ps-2 sm:w-64">
@@ -114,6 +115,8 @@ export default async function BookPage({ params }: Props) {
           </Link>
         </div>
       </header>
+      {book.corpus === "TANAKH" && bookBriefs(book.en).some(Boolean) && <nav aria-label="היכרות עם הספר" className="mt-8 flex flex-wrap gap-3">{[[`/summary/${bookUrlTitle(book)}`, "תקציר לכל פרק"], [`/characters?b=${encodeURIComponent(book.en)}`, "האישים בספר"], [`/bank?b=${encodeURIComponent(book.en)}`, "שאלות על הספר"]].map(([h, t]) => <Link key={h} href={h} className="press inline-flex min-h-12 items-center rounded-lg border border-line px-5 text-lg hover:border-accent">{t}</Link>)}</nav>}
+      {book.corpus === "MISHNAH" && <p className="mt-8"><Link href={`/mishnah/${bookUrlTitle(book)}`} className="press inline-flex min-h-12 items-center rounded-lg border border-line px-5 text-lg hover:border-accent">מבוא למסכת ותקציר לכל פרק</Link></p>}
       {iyun && (
         <Link href={`/sifrei/${iyun.code}`} className="group mt-10 flex items-center gap-5 border-y border-line py-5" data-book-iyun>
           {/* eslint-disable-next-line @next/next/no-img-element */}

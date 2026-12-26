@@ -2,6 +2,9 @@ import Link from "next/link";
 import { smallCover } from "@/lib/covers";
 import { studyHref } from "@/lib/refs";
 import { bookMeta, unitEssays } from "@/lib/sifrei-enrich";
+import { chapterScene } from "@/components/study/ChapterOpen";
+import { PARASHOT } from "@/data/parashot";
+import { findBook } from "@/lib/catalog";
 import { weekParasha } from "@/lib/week-parasha";
 
 /** פרשת השבוע בדף הבית: הכריכה, שלושה מאמרים, וקישור לפסוקים */
@@ -10,9 +13,12 @@ export default async function WeekParasha() {
   if (!w?.p.cover) return null;
   const essays = unitEssays(w.code, w.p.id).filter((e) => e.w > 250).slice(0, 3);
   const base = `/sifrei/${w.code}/${w.p.id}`;
+  const n = PARASHOT.findIndex((x) => x.he === w.p.he), scene = n >= 0 ? chapterScene(findBook(PARASHOT[n].book) ?? undefined, PARASHOT[n].start[0]) : undefined;
   const en = bookMeta(w.code)?.en;
   return (
-    <section aria-labelledby="home-week" className="border-t border-line" data-home-parasha>
+    <section aria-labelledby="home-week" className="week-bg" data-home="week" data-home-parasha>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {scene && <img className="wb" src={`/scenes/${scene}.webp`} alt="" loading="lazy" />}
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:grid-cols-[auto_1fr] sm:gap-16 sm:py-24">
         <Link href="/week" className="cov cov-p mx-auto block w-56 sm:w-72" aria-label={`פרשת ${w.p.he}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

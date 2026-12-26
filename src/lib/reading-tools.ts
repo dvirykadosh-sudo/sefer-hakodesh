@@ -632,6 +632,9 @@ export function colorTeamim(html: string): string {
   return html.replace(/(<[^>]*>)|([\u0591-\u05AF\u05BD]+)/g, (m, tag: string | undefined, marks: string | undefined) => (tag || !marks ? m : `<span class="teamim">${marks}</span>`));
 }
 
+/** הניקוד עטוף בנפרד, כדי שיוצג בגוון רך. נקודות השי״ן והדגש נשארים עם האות */
+export const softNikud = (html: string): string => html.replace(/(<[^>]*>)|([\u05B0-\u05BB\u05C7]+)/g, (m, tag: string | undefined, marks: string | undefined) => (tag || !marks ? m : `<span class="nk">${marks}</span>`));
+
 /** מילים נפוצות שאינן "קשות" — בניקוד חלקי הניקוד שלהן מוסר */
 const EASY_WORDS = new Set(
   "את אל על עם כי לא אם כל מן מי מה הוא היא הם הן זה זו זאת אשר גם או אך כן לו לה להם לי לך לנו בו בה בם בי בך אני אתה אנו אתם הנה ויהי ויאמר ואת ואל אבל אלא אין יש הא הני דא דהוי ליה לה מאי היכי כיון אמר אמרי תנן תניא אלא והא ומי ורבי רבי רב רבא אביי".split(" "),

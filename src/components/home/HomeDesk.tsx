@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import OpenDesk from "./OpenDesk";
 import MiniCover from "@/components/ui/MiniCover";
 import { loadHistory, type LastPlace } from "@/lib/progress";
 import { settingsStore } from "@/lib/reader";
@@ -16,9 +17,10 @@ export default function HomeDesk() {
   }, []);
   if (!l.length) return null;
   return (
-    <section className="desk" aria-labelledby="desk" data-desk={l.length}>
+    <section data-home="desk" className="desk" aria-labelledby="desk" data-desk={l.length}>
       <h2 id="desk" className="font-serif text-4xl font-bold sm:text-6xl">השולחן שלכם</h2>
-      <ul>{l.map((h) => <li key={h.urlRef}><Link href={studyHref(h.segment ? `${h.urlRef}.${h.segment}` : h.urlRef)}><MiniCover urlRef={h.urlRef} /><b>{h.heRef}</b></Link></li>)}</ul>
+      <OpenDesk h={l[0]} />
+      <ul>{l.slice(1).map((h) => <li key={h.urlRef}><Link href={studyHref(h.segment ? `${h.urlRef}.${h.segment}` : h.urlRef)}><MiniCover urlRef={h.urlRef} /><b>{h.heRef}</b></Link></li>)}</ul>
       <button type="button" aria-pressed={short} onClick={() => settingsStore.set((s) => ({ ...s, shortHome: !short }))} className="press min-h-12 rounded-lg border border-[#f3eddf]/60 px-6 font-semibold">{short ? "להציג את כל דף הבית" : "דף בית קצר, רק מה שצריך בכל יום"}</button>
     </section>
   );

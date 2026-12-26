@@ -27,7 +27,7 @@ export default function SeasonBand() {
   useEffect(() => setB(bandOf(new Date(), CITIES.find((c) => c.id === cityPref.get().city) ?? CITIES[0])), []);
   if (!b) return null;
   return (
-    <section className="season" aria-labelledby="season" data-season={b.scene}>
+    <section data-home="season" className="season" aria-labelledby="season" data-season={b.scene}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/scenes/${b.scene}.webp`} srcSet={`/scenes/${b.scene}-s.webp 800w, /scenes/${b.scene}.webp 1600w`} sizes="100vw" alt="" width={1600} height={900} loading="lazy" style={{ objectPosition: `50% ${b.y}` }} />
       <div><h2 id="season" className="font-serif text-5xl font-bold sm:text-7xl">{b.t}</h2><p className="mt-3 max-w-md text-xl leading-relaxed">{b.x}</p>

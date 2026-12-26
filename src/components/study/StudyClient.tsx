@@ -40,6 +40,8 @@ import ChapterTakeaway from "./ChapterTakeaway";
 import ChapterEnd from "./ChapterEnd";
 import ChapterOpen from "./ChapterOpen";
 import { useQuietHeader } from "./useQuietHeader";
+import ChapterBrief from "./ChapterBrief";
+import ReadingModes, { modeClass, modeStyle } from "./ReadingModes";
 import DepthPanel from "./DepthPanel";
 import ReaderToolbar from "./ReaderToolbar";
 import DepthSheet from "./DepthSheet";
@@ -76,6 +78,8 @@ interface Props {
   initialSegment: number;
   /** תחילת הפרק הבא, להצצה בסוף */
   nextVerse?: string | null;
+  /** תקציר ושאלת פתיחה לפרק בתנ״ך */
+  brief?: { s: string; q: string } | null;
   initialView: ViewMode;
 }
 
@@ -95,7 +99,7 @@ const useIsDesktop = () =>
     () => true,
   );
 
-export default function StudyClient({ base, commentary: commentaryPromise, late, disputes, initialSegment, initialView, nextVerse }: Props) {
+export default function StudyClient({ base, commentary: commentaryPromise, late, disputes, initialSegment, initialView, nextVerse, brief }: Props) {
   const [loaded, setLoaded] = useState<CommentaryData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -709,6 +713,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           </button>
           {text.corpus === "TANAKH" && <SifreiChapterLink urlRef={text.urlRef} />}
           <GoalRing />
+          <ReadingModes segments={text.segments} segment={segment} onSegment={setSegment} seen={seenSet} nextHref={text.next ? navHref(text.next) : undefined} heRef={heRef} />
           {!settings.simple && (
             <button type="button" onClick={() => studyToolsStore.set((s) => ({ open: !s.open }))} aria-expanded={toolsOpen} aria-controls="study-tools" className={`press min-h-9 rounded-lg px-3 text-sm font-semibold ${toolsOpen ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface-2 hover:text-ink"}`} data-tools-toggle>
               כלים
@@ -812,6 +817,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
 
   const readerStyle = { ["--reader-scale" as string]: settings.scale, ["--reader-leading" as string]: settings.leading, ["--comment-scale" as string]: isDesktop ? settings.commentScale : +(settings.commentScale * (settings.mobileCommentScale ?? 1)).toFixed(3) };
   const readerClass = [
+    modeClass(settings),
     settings.font === "sans" && "reader-sans",
     settings.font === "noto" && "reader-noto",
     settings.font === "david" && "reader-david",
@@ -892,10 +898,11 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   );
 
   const reader = (
-    <div ref={rootRef} style={readerStyle} className={readerClass}>
+    <div ref={rootRef} style={{ ...readerStyle, ...modeStyle(settings) }} className={readerClass}>
       {!settings.simple && view !== "daf" && (
         <ChapterOpen book={book} chapter={chapterNum} title={heRef} sub={[parasha && `פרשת ${parasha.he}`, countOf(text.segments.length, "קטעים"), `כ-${minutes} דקות קריאה`].filter(Boolean).join(" · ")} />
       )}
+      {brief && !settings.simple && !settings.hideBrief && view !== "daf" && <ChapterBrief b={brief} />}
       {warningBox}
       {resumeShown && segment === 1 && (
         <div role="status" className="no-print animate-pop mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-gold/50 bg-accent-soft px-4 py-3 text-sm" data-resume>

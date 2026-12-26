@@ -1,4 +1,5 @@
 import { firstVerse } from "@/lib/tanakh-local";
+import { chapterBrief } from "@/lib/briefs";
 import Icon from "@/components/ui/Icon";
 import { ogImage } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
@@ -111,7 +112,7 @@ export default async function StudyPage({ params, searchParams }: Params) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {!parsed.focus.length && <span hidden data-open-at={initialSegment} />}
-      <StudyClient key={text.urlRef} base={text} commentary={commentary.first} late={commentary.late} disputes={disputes} initialSegment={initialSegment} initialView={initialView} nextVerse={nextVerse} />
+      <StudyClient key={text.urlRef} base={text} commentary={commentary.first} late={commentary.late} disputes={disputes} initialSegment={initialSegment} initialView={initialView} nextVerse={nextVerse} brief={parsed.book.corpus === "TANAKH" ? chapterBrief(parsed.book.en, Number(parsed.section)) : null} />
     </>
   );
 }

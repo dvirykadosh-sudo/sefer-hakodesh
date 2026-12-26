@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { NAME_VOWELS, PEOPLE, PLACES, vowelsOf } from "@/data/tanakh-names";
+import { nameFits, PEOPLE, PLACES } from "@/data/tanakh-names";
 
 const BLOCK = "[data-seg]";
 const bare = (s: string) => s.replace(/[֑-ׇ]/g, "");
@@ -44,7 +44,7 @@ const paint = (name: string, ranges: Range[]) => {
 const inSet = (set: Set<string>, w: string) => {
   const b = bare(w);
   const name = set.has(b) ? b : b.length > 3 && /^[ובלכמהש]/.test(b) && set.has(b.slice(1)) ? b.slice(1) : null;
-  return name !== null && (!NAME_VOWELS[name] || vowelsOf(w).endsWith(NAME_VOWELS[name]));
+  return name !== null && nameFits(name, w);
 };
 
 export const isName = (w: string) => inSet(PEOPLE, w) || inSet(PLACES, w);

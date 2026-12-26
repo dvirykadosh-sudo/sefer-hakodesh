@@ -65,6 +65,8 @@ export default function ReadingModes({ segments, segment, onSegment, seen, nextH
             <Pick on={false} t="רק אני והפסוק" d="פסוק אחד במסך מלא. גוללים לבא." go={() => { setOpen(false); setSolo(true); }} />
             <Pick on={s.lens === "attention"} t="פסוק אחד גלוי" d="כל השאר מוחשך, לריכוז." go={() => set({ lens: s.lens === "attention" ? undefined : "attention" })} />
             <Pick on={s.lens === "candle"} t="אור נר" d="רק האזור שמתחת ליד מואר." go={() => set({ lens: s.lens === "candle" ? undefined : "candle" })} />
+            <Pick on={!!s.living} t="מפרשים בשוליים" d="שני מפרשים חיים משני צדי הטקסט. במחשב." go={() => set({ living: !s.living })} />
+            <Pick on={!!s.talk} t="גמרא כשיחה" d="שם הדובר בצד, שאלה ותשובה בהזחה, ותרשים." go={() => set({ talk: !s.talk })} />
             <Pick on={!!s.glow} t="הילה סביב הפסוק" d="אור רך על מה שלומדים." go={() => set({ glow: !s.glow })} />
             <Pick on={!!s.rowTint} t="צבע לכל פסוק" d="ארבעה גוונים, לשמירה על השורה." go={() => set({ rowTint: !s.rowTint })} />
             <Pick on={!!s.marginNums} t="מספרים בשוליים" d="קטנים ושקטים, מחוץ לטקסט." go={() => set({ marginNums: !s.marginNums })} />

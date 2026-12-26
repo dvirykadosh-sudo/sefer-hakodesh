@@ -13,6 +13,7 @@ import { studyHref } from "@/lib/refs";
 import ShareMenu from "./ShareMenu";
 import Dictation from "./Dictation";
 import SegmentRecorder from "./SegmentRecorder";
+import { FaceToFace, InterLine } from "./LivingMargins";
 import { recordingSupported } from "@/lib/recordings";
 
 interface Props {
@@ -109,6 +110,15 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
     say("נוסף לדף המקורות");
   };
 
+  const groups = (text.commentary[segment.n] ?? []).filter((g) => g.comments.length);
+  const [inline, setInline] = useState(false);
+  const [face, setFace] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => (e as CustomEvent<number>).detail === segment.n && setInline(true);
+    window.addEventListener("sefer:interline", on);
+    return () => window.removeEventListener("sefer:interline", on);
+  }, [segment.n]);
+
   const btn = "press inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-[0.8125rem] text-accent hover:bg-accent-soft";
 
   return (
@@ -130,6 +140,8 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
         <button className={btn} onClick={() => (setDraft(note?.note ?? ""), setEditing((e) => !e))}>
           <Icon name="note" /> {note?.note ? "עריכת הערה" : "הערה"}
         </button>
+        <button className={btn} onClick={() => setInline((v) => !v)} aria-expanded={inline} data-interline-btn>פירוש כאן</button>
+        {groups.length > 1 && !settings.simple && <button className={btn} onClick={() => setFace(true)} data-face-btn>זה מול זה</button>}
         {onSpeak && tts && (
           <button className={btn} onClick={() => onSpeak(segment.n)}>הקראה מכאן</button>
         )}
@@ -147,6 +159,8 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
         )}
         {canRecord && !settings.simple && <SegmentRecorder refKey={segment.ref} className={btn} />}
       </span>}
+      {inline && <InterLine groups={groups} n={segment.n} heRef={`${text.heRef}, ${segment.label}`} urlRef={text.urlRef} />}
+      {face && groups.length > 1 && <FaceToFace groups={groups} html={segment.html} heRef={heRef} n={segment.n} onClose={() => setFace(false)} />}
       {placing && (
         <span className="animate-pop mt-2 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-bg/60 p-2 text-xs" data-sheet-place>
           <label htmlFor={`place-${segment.n}`}>איפה בדף?</label>

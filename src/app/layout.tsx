@@ -10,6 +10,8 @@ import "./siddur.css";
 import "./kids.css";
 import "./holiday.css";
 import "./world.css";
+import "./study2.css";
+import "./library2.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";

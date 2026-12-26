@@ -10,12 +10,25 @@ import SegmentLayers from "./SegmentLayers";
 import { isChazal } from "@/lib/study-layers";
 import { parseUrlRef, sectionLabelHe, toHebrewNumeral } from "@/lib/refs";
 import { parseAmud } from "@/lib/catalog";
-import { perakimStartingIn, type Perek } from "@/lib/perakim";
+import { perekAt, perakimStartingIn, type Perek } from "@/lib/perakim";
+import VilnaSheet from "./VilnaSheet";
+import MeasureArt from "./MeasureArt";
+import PerekEnd from "./PerekEnd";
+import SugyaFlow from "./SugyaFlow";
+import { loadedNames, MarginCell, MarginPick } from "./LivingMargins";
+import { ASKS, REPLIES, talkMap } from "@/lib/talk";
+import { sidesOf } from "@/lib/daf-sides";
+import { ordinal } from "@/lib/ordinal";
+import { dafImage } from "@/lib/daf-image";
+import { shareOrDownload } from "@/lib/browser-tools";
+import { SUGYA_LABELS } from "@/lib/study-maps";
+import { bookUnits, findBook } from "@/lib/catalog";
+import { toast } from "@/lib/toast";
 import { MarginMarks, MarginNotes, useMargins } from "./StudyMaps";
 import { stripHtml } from "@/lib/text-utils";
 import DafLineNumbers from "./DafLineNumbers";
 import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
-import { softNikud, colorTeamim, commentLang, glossify, markSages, markTalmudStructure, markTanakh, pickedGroups, resolveDafSides } from "@/lib/reading-tools";
+import { softNikud, colorTeamim, commentLang, glossify, markSages, markTalmudStructure, markTanakh, pickedGroups } from "@/lib/reading-tools";
 
 export interface SourceProps {
   text: StudyText;
@@ -179,8 +192,15 @@ function Badges({ text, n, positions, disputes, isSel, connections, hot }: { tex
 export const CleanView = memo(function CleanView({ text, selected, onSelect, disputeCounts, positionCounts, settings, notes, matches, speaking, onSpeak, seen, revealed, multi, hot }: SourceProps) {
   const refs = useScrollToSelected(selected);
   const starts = perekStarts(text);
+  const talk = settings.talk && text.isTalmud ? talkMap(text.segments) : null;
+  const living = !!settings.living;
+  const [mr, ml] = living ? sidesOf(loadedNames(text).map((c) => c.en), settings.dafPick) : [null, null];
   return (
-    <ol className="space-y-2">
+    <>
+    {living && <MarginPick text={text} />}
+    <div className={talk ? "tk-wrap" : undefined}>
+    {talk && <SugyaFlow text={text} selected={selected} onSelect={onSelect} />}
+    <ol className={`space-y-2 ${living ? "lm" : ""} ${talk ? "tk" : ""}`}>
       {text.segments.map((s) => {
         const isSel = s.n === selected;
         const note = notes[s.ref];
@@ -193,7 +213,11 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
             style={{ ["--i" as string]: Math.min(s.n, 14) }}
             data-revealed={settings.memorize && (revealed?.has(s.n) || isSel) ? "" : undefined}
             data-multi={multi?.has(s.n) ? "" : undefined}
+            data-talk={talk ? (ASKS.has(talk.get(s.n)?.node?.kind ?? "") ? "ask" : REPLIES.has(talk.get(s.n)?.node?.kind ?? "") ? "reply" : "say") : undefined}
           >
+            {living && <MarginCell text={text} n={s.n} en={mr} open={isSel} />}
+            <div className="min-w-0">
+            {talk && (talk.get(s.n)?.who || talk.get(s.n)?.node) && <p className="tk-who">{talk.get(s.n)?.who && <b>{talk.get(s.n)!.who}</b>}{talk.get(s.n)?.node && <span>{SUGYA_LABELS[talk.get(s.n)!.node!.kind]}</span>}</p>}
             <PerekHeading p={starts.get(s.n)} />
             {settings.segHeadings && (
               <h2 className="sr-only" data-seg-heading>
@@ -213,6 +237,7 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
                 type="button"
                 onClick={(e) => (e.stopPropagation(), onSelect(s.n))}
                 aria-pressed={isSel}
+                data-n={s.n}
                 aria-label={`קטע ${segNumLabel(s, settings)}${disputeCounts[s.n] ? ` — ${disputeCounts[s.n]} מחלוקות` : ""}`}
                 className={`seg-num mt-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md font-serif text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
                   isSel ? "font-bold text-accent" : "text-muted group-hover:text-accent"
@@ -241,10 +266,16 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
                 {isSel && <SegmentActions text={text} segment={s} note={note} onSpeak={onSpeak} />}
               </span>
             </div>
+            </div>
+            {living && <MarginCell text={text} n={s.n} en={ml} open={isSel} />}
           </li>
         );
       })}
     </ol>
+    </div>
+    <MeasureArt urlRef={text.urlRef} onGo={onSelect} />
+    {text.corpus === "BAVLI" && <PerekEnd title={text.title} section={text.urlRef.split(".")[1] ?? ""} next={text.next} />}
+    </>
   );
 });
 
@@ -370,14 +401,6 @@ function InlineGroup({ g }: { g: CommentatorGroup }) {
   );
 }
 
-function pickSides(text: StudyText): { inner: string | null; outer: string | null } {
-  const names = text.commentators.map((c) => c.en);
-  const inner = names.includes("Rashi") ? "Rashi" : names.find((n) => n === "Bartenura") ?? names.find((n) => n === "Penei Moshe") ?? names[0] ?? null;
-  const outerPref = ["Tosafot", "Tosafot Yom Tov", "Korban HaEdah", "Ramban", "Onkelos", "Ibn Ezra", "Metzudat David", "Penei Moshe"];
-  const outer = outerPref.find((n) => names.includes(n) && n !== inner) ?? names.find((n) => n !== inner) ?? null;
-  return { inner, outer };
-}
-
 /** כותרת רצה כמו בדפוס וילנא: שם הספר במרכז, מספר הדף בפינה החיצונית (ע״א — . , ע״ב — :) */
 export function runningHead(urlRef: string, fallbackTitle: string): { title: string; folio: string; amudB: boolean; amudLabel: string } {
   const p = parseUrlRef(urlRef);
@@ -396,11 +419,11 @@ export function withTevah(html: string): string {
   return html.replace(/^((?:\s|<[^>]+>)*)([^\s<]+)/, '$1<span class="tevah">$2</span>');
 }
 
-function SideColumn({ text, commentator, selected, onSelect, loading, hovered, onHover, className = "" }: { className?: string; text: StudyText; commentator: string | null; selected: number; onSelect: (n: number) => void; loading?: boolean; hovered: number | null; onHover: (n: number | null) => void }) {
+function SideColumn({ bare, text, commentator, selected, onSelect, loading, hovered, onHover, className = "" }: { bare?: boolean; className?: string; text: StudyText; commentator: string | null; selected: number; onSelect: (n: number) => void; loading?: boolean; hovered: number | null; onHover: (n: number | null) => void }) {
   if (!commentator) return <div className={`daf-col ${className}`}>{loading && <div className="shimmer mx-3 h-40 rounded-lg" />}</div>;
   const he = text.commentators.find((c) => c.en === commentator)?.he ?? commentator;
   return (
-    <section aria-label={he} className={`daf-col min-w-0 px-3 sm:px-4 ${className}`}>
+    <section aria-label={he} className={bare ? "" : `daf-col min-w-0 px-3 sm:px-4 ${className}`}>
       <h2 className="daf-col-head mb-2 pb-1 text-center text-base sm:text-lg">{he}</h2>
       {loading ? (
         <div className="space-y-2">
@@ -416,6 +439,8 @@ function SideColumn({ text, commentator, selected, onSelect, loading, hovered, o
             return g.comments.map((c) => (
               <p
                 key={c.id}
+                data-cm={s.n}
+                data-dib={c.dibur ?? undefined}
                 onClick={() => onSelect(s.n)}
                 onMouseEnter={() => onHover(s.n)}
                 onMouseLeave={() => onHover(null)}
@@ -432,42 +457,8 @@ function SideColumn({ text, commentator, selected, onSelect, loading, hovered, o
   );
 }
 
-/**
- * צורת הדף בסגנון וילנא: מסגרת דף, כותרת רצה, הגמרא במרכז, ורש״י תמיד בצד הכריכה —
- * מימין בעמוד א׳ ומשמאל בעמוד ב׳ (כמו בגמרא מודפסת), והמפרש השני בצד החיצוני.
- */
-export const DafView = memo(function DafView({ text, selected, onSelect, settings, notes, commentaryLoading }: SourceProps) {
-  const names = text.commentators.map((c) => c.en);
-  const { inner, outer } = resolveDafSides(names, settings.dafPick, pickSides(text));
-  const center = settings.dafCenter ?? 1.7;
-  const third = settings.dafPick?.third && names.includes(settings.dafPick.third) && settings.dafPick.third !== inner && settings.dafPick.third !== outer ? settings.dafPick.third : null;
-  const starts = perekStarts(text);
-  const margins = useMargins(text.urlRef, text.corpus === "BAVLI" && settings.margins !== false);
-  // בטלפון: עמודה אחת, ולשוניות לטקסט ולכל מפרש
-  const [phoneTab, setPhoneTab] = useState("main");
-  const heOf = (en: string) => text.commentators.find((c) => c.en === en)?.he ?? en;
-  const phoneTabs: [string, string][] = [["main", text.isTalmud ? "גמרא" : "הטקסט"], ...[inner, outer, third].filter((x): x is string => !!x).map((x): [string, string] => [x, heOf(x)])];
-  const activeTab = phoneTabs.some(([id]) => id === phoneTab) ? phoneTab : "main";
-  const onPhone = (id: string | null) => (id === activeTab ? "" : "max-md:hidden print:block");
-  // הדגשה הדדית: מעבר עכבר על פירוש מדגיש את הקטע שלו, ועל קטע — את הפירושים עליו
-  const [hovered, setHovered] = useState<number | null>(null);
-  const head = runningHead(text.urlRef, text.heTitle);
-  // RTL: העמודה הראשונה ברשת היא הימנית
-  const [right, left] = head.amudB ? [outer, inner] : [inner, outer];
-  const folio = (
-    <span className="font-serif text-lg font-black sm:text-xl" aria-label={head.amudLabel}>
-      {head.folio}
-    </span>
-  );
+function DafPicks({ text, names, inner, outer, third }: { text: StudyText; names: string[]; inner: string | null; outer: string | null; third: string | null }) {
   return (
-    <div className="daf-page animate-fade-up overflow-hidden rounded-sm">
-      <div className="daf-runninghead grid grid-cols-[5rem_1fr_5rem] items-center px-4 py-2 sm:px-6">
-        <span className="justify-self-start">{!head.amudB ? null : folio}</span>
-        <p className="text-center font-serif text-xl font-black tracking-wide sm:text-2xl">
-          {head.title}
-        </p>
-        <span className="justify-self-end">{head.amudB ? null : folio}</span>
-      </div>
       <div className="daf-pick no-print flex flex-wrap items-center justify-center gap-2 px-3 pt-2 text-xs text-muted" data-daf-pick>
         {(
           [
@@ -494,6 +485,117 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
           </label>
         ))}
       </div>
+  );
+}
+
+/** מסך רחב מספיק לדף שלם. בשרת: כן */
+function useWide() {
+  const [w, setW] = useState(true);
+  useEffect(() => { const m = matchMedia("(min-width: 48rem)"), on = () => setW(m.matches); on(); m.addEventListener("change", on); return () => m.removeEventListener("change", on); }, []);
+  return w;
+}
+
+/**
+ * צורת הדף בסגנון וילנא: מסגרת דף, כותרת רצה, הגמרא במרכז, ורש״י תמיד בצד הכריכה —
+ * מימין בעמוד א׳ ומשמאל בעמוד ב׳ (כמו בגמרא מודפסת), והמפרש השני בצד החיצוני.
+ */
+export const DafView = memo(function DafView({ text, selected, onSelect, settings, notes, commentaryLoading }: SourceProps) {
+  const names = text.commentators.map((c) => c.en), ready = loadedNames(text).map((c) => c.en);
+  // מפרש שעוד לא נטען אינו נבחר מעצמו, רק אם הלומד ביקש אותו
+  const [inner, outer, more1, more2] = sidesOf(ready.length ? ready : names, settings.dafPick);
+  const wide = useWide(), [whole, setWhole] = useState(false);
+  const print = !settings.dafCols && (wide || whole);
+  const center = settings.dafCenter ?? 1.7;
+  const third = settings.dafPick?.third && names.includes(settings.dafPick.third) && settings.dafPick.third !== inner && settings.dafPick.third !== outer ? settings.dafPick.third : null;
+  const starts = perekStarts(text);
+  const margins = useMargins(text.urlRef, text.corpus === "BAVLI" && settings.margins !== false);
+  // בטלפון: עמודה אחת, ולשוניות לטקסט ולכל מפרש
+  const [phoneTab, setPhoneTab] = useState("main");
+  const heOf = (en: string) => text.commentators.find((c) => c.en === en)?.he ?? en;
+  const book = findBook(text.title), units = book ? bookUnits(book) : [], at = units.indexOf(text.urlRef);
+  const perekHere = book?.corpus === "BAVLI" ? perekAt(text.title, text.urlRef.split(".")[1] ?? "", text.segments[0]?.path[0] ?? 1) : null;
+  const phoneTabs: [string, string][] = [["main", text.isTalmud ? "גמרא" : "הטקסט"], ...[inner, outer, third].filter((x): x is string => !!x).map((x): [string, string] => [x, heOf(x)])];
+  const activeTab = phoneTabs.some(([id]) => id === phoneTab) ? phoneTab : "main";
+  const onPhone = (id: string | null) => (id === activeTab ? "" : "max-md:hidden print:block");
+  // הדגשה הדדית: מעבר עכבר על פירוש מדגיש את הקטע שלו, ועל קטע — את הפירושים עליו
+  const [hovered, setHovered] = useState<number | null>(null);
+  const head = runningHead(text.urlRef, text.heTitle);
+  // RTL: העמודה הראשונה ברשת היא הימנית
+  const [right, left] = head.amudB ? [outer, inner] : [inner, outer];
+  const folio = (
+    <span className="font-serif text-lg font-black sm:text-xl" aria-label={head.amudLabel}>
+      {head.folio}
+    </span>
+  );
+  const mainText = (
+    <>
+      {settings.dafLines && <DafLineNumbers dep={`${text.urlRef}|${settings.nikud}|${print}`} />}
+      {text.segments.map((s, i) => {
+        const bg = hlCss(notes[s.ref]);
+        const html = displayHtml(text, s.html, settings, false);
+        const perek = starts.get(s.n);
+        return (
+          <Fragment key={s.n}>
+            <PerekHeading p={perek} />
+            <MarginMarks notes={margins.notes} n={s.n} />
+            <span
+              data-ref={s.ref}
+              data-seg={s.n}
+              onClick={() => onSelect(s.n)}
+              onMouseEnter={() => setHovered(s.n)}
+              onMouseLeave={() => setHovered(null)}
+              className={`sefaria-html cursor-pointer transition-colors duration-300 ${s.n === selected ? "seg-selected" : s.n === hovered ? "seg-hover" : ""}`}
+              style={bg && s.n !== selected ? { background: bg } : undefined}
+              dangerouslySetInnerHTML={{ __html: (i === 0 || perek ? withTevah(html) : html) + " " }}
+            />
+          </Fragment>
+        );
+      })}
+    </>
+  );
+  const share = async () => {
+    const part = (en: string | null) => en ? { he: heOf(en), t: text.segments.flatMap((s) => (text.commentary[s.n] ?? []).filter((g) => g.en === en).flatMap((g) => g.comments.map((c) => `${c.dibur ? `${c.dibur}. ` : ""}${c.plain}`))).join(" ").slice(0, 2600) } : undefined;
+    try {
+      const b = await dafImage({ title: head.title, sub: [perekHere?.he, head.amudLabel].filter(Boolean).join(", "), main: text.segments.map((s) => stripHtml(displayHtml(text, s.html, settings, false))).join(" ").slice(0, 2600), right: part(right), left: part(left) });
+      await shareOrDownload(b, `${text.urlRef.replace(/[^\w.-]+/g, "_")}.png`, `${head.title}, ${head.amudLabel}`);
+    } catch { toast("יצירת התמונה נכשלה. נסו שוב.", "⚠️"); }
+  };
+  const shapeBar = (
+    <p className="vs-shape no-print">
+      {wide ? <button type="button" aria-pressed={!settings.dafCols} onClick={() => settingsStore.set((s) => ({ ...s, dafCols: !s.dafCols }))}>{settings.dafCols ? "לצורת הדפוס" : "לעמודות פשוטות"}</button> : <button type="button" aria-pressed={whole} onClick={() => setWhole((x) => !x)} data-whole-page>{whole ? "ללשוניות" : "הדף השלם, עם הגדלה"}</button>}
+    </p>
+  );
+  if (print) {
+    const col = (en: string | null) => en && <SideColumn bare text={text} commentator={en} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />;
+    return (
+      <div className="animate-fade-up">
+        {shapeBar}
+        <DafPicks text={text} names={names} inner={inner} outer={outer} third={third} />
+        <VilnaSheet
+          key={text.urlRef}
+          urlRef={text.urlRef} prev={text.prev} next={text.next} settings={settings} share={() => void share()}
+          deps={`${ready.length}|${commentaryLoading}|${inner}|${outer}|${settings.scale}|${settings.leading}|${settings.commentScale}|${settings.nikud}|${settings.font}|${settings.gloss}|${settings.letterSpacing}|${settings.godName}|${!!margins.notes}|${Object.keys(text.commentary).length}`}
+          head={<div className="vs-head"><span>{perekHere ? perekHere.he : head.amudLabel}</span><span>{perekHere ? ordinal(perekHere.n) : ""}</span><b>{head.title}</b><span className="vs-folio" aria-label={head.amudLabel}>{head.folio}</span>{at >= 0 && units.length > 1 && <i className="vs-gold" title={`${at + 1} מתוך ${units.length}`} style={{ width: `${((at + 1) / units.length) * 100}%` }} data-gold={at + 1} />}</div>}
+          right={col(right)} left={col(left)} main={<div className="text-source reader-source-daf daf-main">{mainText}</div>}
+          below={text.corpus !== "BAVLI" && (third || more1 || more2) ? <div className="vs-below">{[...new Set([third ?? more1, more2])].filter((x) => x && x !== inner && x !== outer).map((x) => <div key={x}>{col(x!)}</div>)}</div> : third ? <div className="vs-below"><div>{col(third)}</div></div> : null}
+          foot={text.corpus === "BAVLI" ? <><MeasureArt urlRef={text.urlRef} onGo={onSelect} /><PerekEnd title={text.title} section={text.urlRef.split(".")[1] ?? ""} next={text.next} /></> : null}
+        />
+        <MarginNotes state={margins} selected={selected} onSelect={onSelect} />
+      </div>
+    );
+  }
+  return (
+    <>
+    {shapeBar}
+    <div className="daf-page animate-fade-up overflow-hidden rounded-sm">
+      <div className="daf-runninghead grid grid-cols-[5rem_1fr_5rem] items-center px-4 py-2 sm:px-6">
+        <span className="justify-self-start">{!head.amudB ? null : folio}</span>
+        <p className="text-center font-serif text-xl font-black tracking-wide sm:text-2xl">
+          {head.title}
+        </p>
+        <span className="justify-self-end">{head.amudB ? null : folio}</span>
+      </div>
+      <DafPicks text={text} names={names} inner={inner} outer={outer} third={third} />
       {phoneTabs.length > 1 && (
         <div role="tablist" aria-label="הטקסט והמפרשים" className="no-print scrollbar-thin flex gap-1 overflow-x-auto px-3 pt-3 md:hidden" data-daf-tabs>
           {phoneTabs.map(([id, label]) => (
@@ -508,28 +610,7 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
         <section aria-label={text.heRef} className={`daf-col min-w-0 px-3 sm:px-5 ${onPhone("main")}`}>
           <h2 className="daf-col-head mb-2 pb-1 text-center text-base sm:text-lg">{text.isTalmud ? "גמרא" : text.heTitle}</h2>
           <div className="text-source reader-source-daf daf-main relative">
-            {settings.dafLines && <DafLineNumbers dep={`${text.urlRef}|${settings.nikud}`} />}
-            {text.segments.map((s, i) => {
-              const bg = hlCss(notes[s.ref]);
-              const html = displayHtml(text, s.html, settings, false);
-              const perek = starts.get(s.n);
-              return (
-                <Fragment key={s.n}>
-                <PerekHeading p={perek} />
-                <MarginMarks notes={margins.notes} n={s.n} />
-                <span
-                  data-ref={s.ref}
-                  data-seg={s.n}
-                  onClick={() => onSelect(s.n)}
-                  onMouseEnter={() => setHovered(s.n)}
-                  onMouseLeave={() => setHovered(null)}
-                  className={`sefaria-html cursor-pointer transition-colors duration-300 ${s.n === selected ? "seg-selected" : s.n === hovered ? "seg-hover" : ""}`}
-                  style={bg && s.n !== selected ? { background: bg } : undefined}
-                  dangerouslySetInnerHTML={{ __html: (i === 0 || perek ? withTevah(html) : html) + " " }}
-                />
-                </Fragment>
-              );
-            })}
+            {mainText}
           </div>
         </section>
         <SideColumn className={onPhone(left)} text={text} commentator={left} selected={selected} onSelect={onSelect} loading={commentaryLoading} hovered={hovered} onHover={setHovered} />
@@ -537,7 +618,10 @@ export const DafView = memo(function DafView({ text, selected, onSelect, setting
       </div>
       <MarginNotes state={margins} selected={selected} onSelect={onSelect} />
       {!inner && !outer && <p className="pb-4 text-center text-sm text-muted">אין מפרשים זמינים לפריסה הקלאסית בפרק זה.</p>}
+      <MeasureArt urlRef={text.urlRef} onGo={onSelect} />
+      {text.corpus === "BAVLI" && <PerekEnd title={text.title} section={text.urlRef.split(".")[1] ?? ""} next={text.next} />}
     </div>
+    </>
   );
 });
 

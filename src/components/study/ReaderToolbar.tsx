@@ -264,6 +264,8 @@ export default function ReaderToolbar(p: Props) {
               <legend className="mb-1 font-semibold">עזרי קריאה</legend>
               {(
                 [
+                  ["living", "מפרשים בשני שולי הטקסט (מחשב)"],
+                  ["talk", "גמרא כשיחה: דובר, שאלה ותשובה"],
                   ["targumLine", "תרגום מתחת לפסוק (אונקלוס/יונתן)"],
                   ["talmudMarks", "סימני מבנה בגמרא (ת״ר, איבעיא להו…)"],
                   ["gloss", "ראשי תיבות וארמית — פירוש בריחוף"],

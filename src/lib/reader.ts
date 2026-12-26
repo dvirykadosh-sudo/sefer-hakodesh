@@ -137,6 +137,16 @@ export interface ReaderSettings {
   openBook?: boolean;
   /** כותרת נסתרת לכל קטע — ניווט לפי כותרות בקורא מסך */
   segHeadings?: boolean;
+  /** גודל הדף בצורת הדפוס, נייר ישן, ועמודות פשוטות במקום צורת הדפוס */
+  dafSize?: "big" | "mid" | "pocket";
+  dafPaper?: boolean;
+  dafCols?: boolean;
+  /** מפרשים חיים בשני שולי הטקסט */
+  living?: boolean;
+  /** הגמרא כשיחה: שם הדובר בצד, שאלה ותשובה בגוון ובהזחה */
+  talk?: boolean;
+  /** הדף שפתוח במסך המפוצל */
+  split?: string;
   /** מספרי שורות בצורת הדף, כל חמש שורות */
   dafLines?: boolean;
   /** התרגום האנגלי ליד המקור במקום מתחתיו (במסך רחב) */

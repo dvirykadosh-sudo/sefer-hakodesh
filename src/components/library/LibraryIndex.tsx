@@ -16,7 +16,11 @@ import {
   type Corpus,
 } from "@/lib/catalog";
 import { statsStore } from "@/lib/stats";
-import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { motionOk } from "@/lib/motion";
+import { bookMinutes, bookWhen, inBand, TIME_BANDS, type Band } from "@/lib/book-when";
+import MyShelves, { ReadingNow } from "./MyShelves";
+import Peek from "./Peek";
 import { bookFact } from "@/lib/lashon";
 import { favoriteBooksStore, toggleFavoriteBook } from "@/lib/library-prefs";
 import { loadHistory } from "@/lib/progress";
@@ -38,15 +42,16 @@ const CORPUS_ABOUT: Record<Corpus, string> = {
   MACHSHAVA: "ספרי מוסר, אמונה ומחשבה.",
 };
 
-type Sort = "traditional" | "alpha" | "size";
+type Sort = "traditional" | "alpha" | "size" | "when";
 const SORTS: { id: Sort; label: string }[] = [
   { id: "traditional", label: "סדר מסורתי" },
   { id: "alpha", label: "א–ב" },
   { id: "size", label: "לפי גודל" },
+  { id: "when", label: "לפי זמן החיבור" },
 ];
 
 /** תצוגת כרטיסים או רשימה */
-const viewStore = createLocalStore<"grid" | "list">("sefer:library-view", "grid", (raw) => (raw === "list" ? "list" : "grid"));
+const viewStore = createLocalStore<"grid" | "list" | "big">("sefer:library-view", "grid", (raw) => (raw === "list" || raw === "big" ? raw : "grid"));
 
 /** ניווט במקלדת בין הספרים: ימינה/שמאלה — הבא/הקודם, למעלה/למטה — השורה הסמוכה, Home/End */
 function onBooksKey(e: React.KeyboardEvent<HTMLElement>) {
@@ -92,6 +97,8 @@ function onBooksKey(e: React.KeyboardEvent<HTMLElement>) {
 
 const BOOK_GRID = "grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] sm:gap-x-6";
 
+const BIG_GRID = "grid grid-cols-2 gap-x-5 gap-y-9 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-10";
+
 const plain = (s: string) => s.replace(/[״"׳']/g, "").toLowerCase();
 
 function recentBooks(): string[] {
@@ -108,11 +115,15 @@ function recentBooks(): string[] {
 const ChipData = createContext<{
   disputes: Record<string, number>;
   studied: Map<string, number>;
-}>({ disputes: {}, studied: new Map() });
+  done: Map<string, number>;
+  peek: (b: Book) => void;
+}>({ disputes: {}, studied: new Map(), done: new Map(), peek: () => {} });
 
 function BookChip({ b, fav, list = false }: { b: Book; fav: boolean; list?: boolean }) {
   const st = CORPUS_STYLE[b.corpus];
-  const { disputes, studied } = useContext(ChipData);
+  const { disputes, studied, done, peek } = useContext(ChipData), hold = useRef<ReturnType<typeof setTimeout> | null>(null), held = useRef(false);
+  const drop = () => { if (hold.current) clearTimeout(hold.current); };
+  const complete = (done.get(b.en) ?? 0) >= 1 && (done.get(b.en) ?? 0) >= bookSections(b).length;
   const nDisputes = disputes[b.en] ?? 0;
   const nStudied = studied.get(b.en) ?? 0;
   const total = nStudied ? bookSections(b).length : 0;
@@ -129,9 +140,13 @@ function BookChip({ b, fav, list = false }: { b: Book; fav: boolean; list?: bool
     </span>
   );
   return (
-    <li className="group relative">
+    <li className="group relative" data-bk={b.en} data-done={complete || undefined}
+      onPointerDown={(e) => { if (e.button) return; held.current = false; drop(); hold.current = setTimeout(() => { held.current = true; peek(b); }, 550); }}
+      onPointerUp={drop} onPointerCancel={drop} onPointerLeave={drop} onDragStart={drop} onContextMenu={(e) => { if (held.current) e.preventDefault(); }}
+      onClickCapture={(e) => { if (held.current) { e.preventDefault(); e.stopPropagation(); held.current = false; } }}>
       <Link href={`/book/${bookUrlTitle(b)}`} data-book-link className={list ? "flex h-full items-baseline justify-between gap-3 border-b border-line py-2.5 pe-10 hover:text-accent" : "block h-full rounded-lg"}>
         {list ? <b className="font-serif text-xl">{b.he}</b> : <BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} />}
+        {complete && !list && <span className="bf-gold bf-s">הושלם</span>}
         {facts}
         {progress}
       </Link>
@@ -166,9 +181,11 @@ export default function LibraryIndex({
     }
     return m;
   }, [stats]);
+  const done = useMemo(() => { const m = new Map<string, number>(); for (const [k, r] of Object.entries(stats.refs)) { const b = r.completedAt ? parseUrlRef(k)?.book : null; if (b) m.set(b.en, (m.get(b.en) ?? 0) + 1); } return m; }, [stats]);
+  const [peeked, setPeek] = useState<Book | null>(null), [band, setBand] = useState<Band | "">(""), [coll, setColl] = useState(false);
   const chipData = useMemo(
-    () => ({ disputes: disputeCounts, studied }),
-    [disputeCounts, studied],
+    () => ({ disputes: disputeCounts, studied, done, peek: setPeek }),
+    [disputeCounts, studied, done],
   );
   const [corpus, setCorpus] = useState<Corpus | null>(initialCorpus);
   const [q, setQ] = useState(initialQ);
@@ -184,6 +201,7 @@ export default function LibraryIndex({
     let l = BOOKS.filter(
       (b) =>
         (!corpus || b.corpus === corpus) &&
+        (!band || inBand(bookMinutes(b, bookSections(b).length), band)) &&
         (!qq ||
           plain(b.he).includes(qq) ||
           b.en.toLowerCase().includes(qq) ||
@@ -193,7 +211,7 @@ export default function LibraryIndex({
       l = [...l].sort((a, b) => a.he.localeCompare(b.he, "he"));
     if (sort === "size") l = [...l].sort((a, b) => bookSize(b) - bookSize(a));
     return l;
-  }, [corpus, q, sort]);
+  }, [corpus, q, sort, band]);
 
   const shelves = useMemo<{ key: string; title: string; corpus?: Corpus; groups: { title: string; books: Book[] }[] }[]>(() => {
     if (sort === "traditional")
@@ -206,8 +224,27 @@ export default function LibraryIndex({
       for (const b of list) map.set(b.he[0], [...(map.get(b.he[0]) ?? []), b]);
       return [...map.entries()].map(([k, books]) => ({ key: k, title: k, groups: [{ title: "", books }] }));
     }
+    if (sort === "when") {
+      const map = new Map<string, { at: number; books: Book[] }>();
+      for (const b of list) { const w = bookWhen(b), e = map.get(w.label) ?? { at: w.at, books: [] }; e.books.push(b); map.set(w.label, e); }
+      return [...map.entries()].sort((a, b) => a[1].at - b[1].at).map(([k, v]) => ({ key: `t${v.at}`, title: k, groups: [{ title: "", books: v.books }] }));
+    }
     return list.length ? [{ key: "size", title: "מהגדול לקטן", groups: [{ title: "", books: list }] }] : [];
   }, [list, sort]);
+
+  // הספרים זזים למקומם החדש במיון
+  const rects = useRef<Map<string, DOMRect> | null>(null), wrap = useRef<HTMLDivElement>(null);
+  const resort = (s: Sort) => { const m = new Map<string, DOMRect>(); wrap.current?.querySelectorAll<HTMLElement>("[data-bk]").forEach((e) => { const r = e.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) m.set(e.dataset.bk!, r); }); rects.current = m; setSort(s); };
+  useLayoutEffect(() => {
+    const m = rects.current; rects.current = null;
+    if (!m || !motionOk()) return;
+    let n = 0;
+    wrap.current?.querySelectorAll<HTMLElement>("[data-bk]").forEach((e) => {
+      const r = e.getBoundingClientRect(); if (r.top > innerHeight + 100 || r.bottom < -100 || n++ > 70) return;
+      const o = m.get(e.dataset.bk!), dx = o ? o.left - r.left : 0, dy = o ? o.top - r.top : 60;
+      e.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: o ? 1 : 0 }, { transform: "none", opacity: 1 }], { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+  }, [sort]);
 
   const byEn = (en: string) => BOOKS.find((b) => b.en === en);
   const favBooks = favs.map(byEn).filter((b): b is Book => !!b);
@@ -242,17 +279,24 @@ export default function LibraryIndex({
           </button>
           <Link href="/library/covers" className="press rounded-2xl border border-line px-4 py-2.5 hover:border-accent">קיר הכריכות</Link>
         </div>
+        <nav aria-label="דרכים אחרות לראות את הספרייה" className="mt-4 flex flex-wrap gap-x-6 text-lg">{[["/library/room", "חדר הספרייה"], ["/library/time", "ציר הזמן"], ["/library/sizes", "עובי הספרים"], ["/library/stars", "מפת הכוכבים"]].map(([h, t]) => <Link key={h} href={h} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{t}</Link>)}</nav>
+        {!q && !corpus && !band && <><ReadingNow /><MyShelves /></>}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-muted" aria-live="polite">{countOf(list.length, "ספרים")}</p>
           <div className="flex flex-wrap gap-2 text-sm">
             <label className="flex items-center gap-2">
+              <span className="text-muted">זמן קריאה</span>
+              <select value={band} data-band onChange={(e) => setBand(e.target.value as Band | "")} className="min-h-9 rounded-lg border border-line bg-surface px-2"><option value="">הכול</option>{TIME_BANDS.map((t) => <option key={t[0]} value={t[0]}>{t[1]}</option>)}</select>
+            </label>
+            <button type="button" aria-pressed={coll} data-collection onClick={() => setColl(!coll)} className={`press min-h-9 rounded-lg border px-3 ${coll ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>מה סיימתי</button>
+            <label className="flex items-center gap-2">
               <span className="text-muted">סדר</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="min-h-9 rounded-lg border border-line bg-surface px-2">
+              <select value={sort} onChange={(e) => resort(e.target.value as Sort)} className="min-h-9 rounded-lg border border-line bg-surface px-2">
                 {SORTS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
               </select>
             </label>
             <div role="group" aria-label="תצוגה" className="flex gap-1" data-library-view={view}>
-              {([["grid", "כריכות"], ["list", "רשימה"]] as const).map(([v, label]) => (
+              {([["grid", "כריכות"], ["big", "גדולות"], ["list", "רשימה"]] as const).map(([v, label]) => (
                 <button key={v} type="button" aria-pressed={view === v} onClick={() => viewStore.set(v)} className={`press min-h-9 rounded-lg border px-3 ${view === v ? "border-accent bg-accent-soft font-bold" : "border-line"}`}>
                   {label}
                 </button>
@@ -318,7 +362,7 @@ export default function LibraryIndex({
           </nav>
         )}
 
-        <div className="mt-4 space-y-14" onKeyDown={onBooksKey}>
+        <div ref={wrap} className={`mt-4 space-y-14 ${coll ? "lib-coll" : ""}`} onKeyDown={onBooksKey}>
           {shelves.map((s) => (
             <section key={s.key} id={`shelf-${s.key}`} aria-labelledby={`shelf-h-${s.key}`} className="scroll-mt-32">
               <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-4">
@@ -329,7 +373,7 @@ export default function LibraryIndex({
               {s.groups.map((g) => (
                 <div key={g.title} className="mt-6">
                   {g.title && s.groups.length > 1 && <h3 className="mb-4 font-serif text-xl font-bold text-gold">{g.title}</h3>}
-                  <ul className={view === "list" ? "grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3" : BOOK_GRID}>
+                  <ul className={view === "list" ? "grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3" : view === "big" ? BIG_GRID : BOOK_GRID}>
                     {g.books.map((b) => (
                       <BookChip key={b.en} b={b} fav={favs.includes(b.en)} list={view === "list"} />
                     ))}
@@ -351,6 +395,7 @@ export default function LibraryIndex({
             </p>
           )}
         </div>
+        {peeked && <Peek b={peeked} onClose={() => setPeek(null)} />}
       </div>
     </ChipData.Provider>
   );

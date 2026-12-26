@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { StudyText, WordEntry } from "@/lib/sefaria";
 import Link from "next/link";
 import { posHe } from "@/lib/grammar";
+import NameInfo from "./NameInfo";
+import { isName } from "./WordPaint";
 import WordExtras from "./WordExtras";
 import { settingsStore } from "@/lib/reader";
 import { normalizeHebrew } from "@/lib/text-utils";
@@ -177,6 +179,7 @@ export default function WordPopover({ rootRef, dictionaryMode, text }: { rootRef
           {here.map((c, i) => <p key={i}><b>{c.he}:</b> <span className="font-serif">{c.plain.length > (wide ? 600 : 160) ? `${c.plain.slice(0, wide ? 600 : 160)}…` : c.plain}</span></p>)}
         </div>
       )}
+      {text?.corpus === "TANAKH" && isName(lookup.word) && <NameInfo word={lookup.word} />}
       {lookup.state === "done" && <WordExtras word={lookup.word} entries={lookup.entries} />}
       {lookup.state === "loading" && (
         <div className="space-y-2">

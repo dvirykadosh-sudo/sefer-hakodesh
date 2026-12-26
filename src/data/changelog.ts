@@ -8,6 +8,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13ז",
+    title: "מסך הלימוד והספרייה",
+    items: [
+      { text: "צורת הדף כמו בדפוס, גם בטלפון: הגדלה, נייר ישן, הצילום המקורי מעל הטקסט ודפדוף", href: "/study/Berakhot.2a?view=daf" },
+      { text: "מפרשים בשולי הטקסט, פירוש בין השורות, שני מפרשים זה מול זה, ומסך מפוצל", href: "/study/Genesis.12" },
+      { text: "גמרא כשיחה: שאלה ותשובה בגוונים שונים, ותרשים של מהלך הסוגיה", href: "/study/Berakhot.3a" },
+      { text: "דף פתיחה לדף היומי, ושרטוטים לסוגיות של מידות", href: "/daf-yomi" },
+      { text: "חדר הספרייה: הולכים בין הארונות ושולפים ספר", href: "/library/room" },
+      { text: "מדפים אישיים עם שם, מיון לפי זמן החיבור, סינון לפי זמן קריאה והצצה בלחיצה ארוכה", href: "/library" },
+      { text: "ציר הזמן של הספרים ועובי הספרים", href: "/library/time" },
+    ],
+  },
+  {
     version: "13ו",
     title: "מפות, דגמים ואילנות",
     items: [

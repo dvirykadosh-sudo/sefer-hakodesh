@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { copyText } from "@/lib/toast";
+import { heRefFromUrl } from "@/lib/refs";
 import { createLocalStore } from "@/lib/local-store";
 import { addMark, eraseRange, toBase, toRaw, type Mark, type MarkColor } from "@/lib/study-layers";
 
 /** מרקר חופשי: סימונים לפי ref של קטע, בדפדפן בלבד */
 const marksStore = createLocalStore<Record<string, Mark[]>>("sefer:marks", {});
+
+const plainWord = (s: string) => s.replace(/[\u0591-\u05c7]/g, "").replace(/[^א-ת״׳"' ]/g, " ").replace(/\s+/g, " ").trim();
 
 const COLORS: { id: MarkColor; label: string; css: string }[] = [
   { id: "yellow", label: "צהוב", css: "#facc15" },
@@ -53,6 +57,7 @@ interface Picked {
   end: number;
   x: number;
   y: number;
+  text: string;
 }
 
 export default function Marker() {
@@ -87,7 +92,7 @@ export default function Marker() {
         // סימון שחורג מהקטע נחתך בסופו
         const to = el.contains(range.endContainer) ? from + range.toString().length : full.length;
         const box = range.getBoundingClientRect();
-        setPicked({ ref: el.getAttribute("data-ref")!, start: toBase(full, from), end: toBase(full, to), x: box.left + box.width / 2, y: box.bottom });
+        setPicked({ ref: el.getAttribute("data-ref")!, start: toBase(full, from), end: toBase(full, to), x: box.left + box.width / 2, y: box.bottom, text: range.toString().replace(/\s+/g, " ").trim().slice(0, 1500) });
       }, 250);
     };
     document.addEventListener("selectionchange", onSelection);
@@ -114,11 +119,11 @@ export default function Marker() {
   return (
     <div
       role="toolbar"
-      aria-label="מרקר"
+      aria-label="פעולות על הטקסט שנבחר"
       data-marker-bar
       onPointerDown={(e) => e.preventDefault()}
       className="no-print fixed z-50 flex -translate-x-1/2 items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 shadow-xl"
-      style={{ left: Math.min(Math.max(picked.x, 110), window.innerWidth - 110), top: Math.min(picked.y + 8, window.innerHeight - 56) }}
+      style={{ left: Math.min(Math.max(picked.x, 150), window.innerWidth - 150), top: Math.min(picked.y + 8, window.innerHeight - 56) }}
     >
       {COLORS.map((c) => (
         <button key={c.id} type="button" onClick={() => apply(c.id)} aria-label={`מרקר ${c.label}`} className="press h-7 w-7 rounded-full border border-line" style={{ background: c.css }} />
@@ -126,6 +131,9 @@ export default function Marker() {
       <button type="button" onClick={() => apply(null)} className="press rounded-lg px-2 text-xs">
         הסרה
       </button>
+      <span aria-hidden className="h-5 w-px bg-line" />
+      <button type="button" onClick={() => void copyText(`${picked.text}\n(${heRefFromUrl(picked.ref.replace(/ (?=\d)/, ".").replace(/ /g, "_").replace(":", "."))})`, "הועתק עם המקור")} className="press rounded-lg px-2 text-sm" data-sel-copy>העתקה</button>
+      <a href={picked.text.includes(" ") ? `/search?q=${encodeURIComponent(plainWord(picked.text).slice(0, 80))}` : `/dictionary?q=${encodeURIComponent(plainWord(picked.text))}`} className="press rounded-lg px-2 text-sm" data-sel-find>{picked.text.includes(" ") ? "חיפוש" : "מילון"}</a>
     </div>
   );
 }

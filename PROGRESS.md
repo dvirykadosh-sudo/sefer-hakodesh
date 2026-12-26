@@ -507,3 +507,9 @@
 ### 13ו: מפות, דגמים ואילנות (26.12.2026)
 - [x] `components/world`: `Solid` (מנוע WebGL קטן, הדגמים ב-`data/solids.ts`), `MapJourney`, `JerusalemLayers`, `Tribes`, `Olive` (`tree-layout.ts`), `WideTime` (`data/eras.ts`), `WorksMap`; עיצוב ב-`world.css`
 - [x] `/models/[id]`, `/jerusalem`, `/tribes`, `/chain`, `/maps/works`, `/maps/yeshivot|batei-din|bavel`, `/parasha/N?v=haftara` (`data/haftarot.ts`)
+
+### 13ז: מסך הלימוד והספרייה (26.12.2026)
+- [x] `VilnaSheet.tsx` (צורת הדפוס בשכבות עם צפים, `study2.css`), `LivingMargins`, `DiburLink`, `Radial`, `StudyEdges` (גלגל פרקים, לשוניות, מסך מפוצל), `SugyaFlow` ו-`talk.ts`, `PerekEnd`, `NameInfo` ו-`/api/name`
+- [x] `/daf-yomi`, `MeasureArt.tsx` (11 שרטוטים; הציטוטים ב-`data/measures.json` נחתכו מהדף)
+- [x] ספרייה: `/library/room|time|sizes`, `/mishnah/seder/[s]`, `book-when.ts` (זמן, מקום, זמן קריאה משוער, ספרים קרובים), `shelves.ts` (`sefer:shelves`), `BookFlip`, `Peek`, `library2.css`
+- חסר: 174 (תרשימי רש״י המקוריים: דורש העתקה מן הדפוס)

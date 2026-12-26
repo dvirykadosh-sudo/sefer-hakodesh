@@ -7,6 +7,7 @@ import { statsStore } from "@/lib/stats";
 import { favoriteBooksStore, readLaterStore, toggleFavoriteBook, toggleReadLater } from "@/lib/library-prefs";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
 import { toast } from "@/lib/toast";
+import { AddToShelf } from "./MyShelves";
 import OfflineBookButton from "@/components/pwa/OfflineBookButton";
 
 interface Item {
@@ -14,6 +15,7 @@ interface Item {
   urlRef: string;
   label: string;
   disputes: number;
+  art?: string;
 }
 
 /** תוכן העניינים של ספר: התקדמות אישית לכל פרק/עמוד, מפת חום של מחלוקות, מועדפים ו"לקרוא אחר כך" */
@@ -51,6 +53,7 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
         >
           <Icon name="star" filled={fav} /> {fav ? "במועדפים" : "הוספה למועדפים"}
         </button>
+        <AddToShelf en={bookEn} />
         <OfflineBookButton urlRefs={items.map((i) => i.urlRef)} bookHe={bookHe} />
         {next && progress.studied > 0 && (
           <Link href={studyHref(next.urlRef)} className="press rounded-lg border border-accent px-4 py-1.5 text-sm font-bold">
@@ -66,6 +69,7 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.pct} aria-label={`הושלמו ${progress.pct}% מ${bookHe}`}>
           <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progress.pct}%` }} />
         </div>
+        <div className="bk-strip" aria-hidden data-strip>{items.map((it) => <i key={it.section} style={{ ["--p" as string]: `${Math.round((progress.per[it.urlRef] ?? 0) * 100)}%` }} />)}</div>
         <p className="mt-1 text-sm text-muted">
           {progress.done} הושלמו · {progress.studied} התחלתם · מתוך {items.length} ({progress.pct}%)
         </p>
@@ -87,6 +91,7 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
                   className={`press relative flex h-full min-h-16 flex-col items-center justify-center overflow-hidden rounded-xl border px-2 pb-2.5 pt-2 text-center font-serif transition hover:shadow-md ${p === 1 ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
                   style={it.disputes ? { boxShadow: `inset 0 0 0 999px color-mix(in srgb, var(--accent) ${Math.round((it.disputes / maxDisputes) * 18)}%, transparent)` } : undefined}
                 >
+                  {it.art && <svg viewBox="0 0 100 100" className="bk-art" aria-hidden><use href={`#k-${it.art}`} /></svg>}
                   <span className="text-xl font-bold">{it.label}</span>
                   {it.disputes > 0 && <span className="text-[11px] text-muted"><Icon name="scales" /> {it.disputes}</span>}
                   {p > 0 && <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" style={{ width: `${Math.round(p * 100)}%` }} aria-hidden />}

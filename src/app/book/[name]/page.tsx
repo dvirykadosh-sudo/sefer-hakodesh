@@ -1,4 +1,10 @@
-import PageScene, { BOOK_SCENE, SEDER_SCENE } from "@/components/ui/PageScene";
+import SAYINGS from "@/data/sayings.json";
+import { ART } from "@/data/kid-art";
+import { artOf } from "@/lib/kid-words";
+import { verseRef } from "@/lib/tanakh-local";
+import { bookPlace, bookWhen, relatedBooks } from "@/lib/book-when";
+import BookFlip from "@/components/library/BookFlip";
+import PageScene, { BOOK_SCENE, SEDER_SCENE, type SceneName } from "@/components/ui/PageScene";
 import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
 import { perakimOf } from "@/lib/perakim";
@@ -35,6 +41,10 @@ async function BookDescription({ title }: { title: string }) {
   );
 }
 
+const TORAH = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy"];
+const TORAH_SCENE: SceneName[] = ["garden", "sea", "heichal", "tents", "p-devarim"];
+const CORPUS_SCENE: Record<string, SceneName> = { MIDRASH: "beit-midrash", HALAKHA: "desk", MACHSHAVA: "light-book", BAVLI: "beit-midrash", YERUSHALMI: "beit-midrash", TOSEFTA: "study-room" };
+
 type Props = { params: Promise<{ name: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -66,12 +76,23 @@ export default async function BookPage({ params }: Props) {
   const pos = same.findIndex((b) => b.en === book.en);
   // עובי הספר לפי מספר הפרקים או העמודים
   const thick = Math.round(6 + Math.min(12, Math.sqrt(sections.length)));
-  const items = sections.map((s) => ({ section: s, urlRef: makeUrlRef(book, s), label: sectionLabelHe(book, s), disputes: perSection[s] ?? 0 }));
+  const torah = TORAH.indexOf(book.en), briefs = book.corpus === "TANAKH" ? bookBriefs(book.en) : [];
+  // ציור לכל פרק: חפץ שמוזכר בתקציר הפרק, ולא אותו ציור פעמיים ברצף
+  let prev = "";
+  const items = sections.map((s, i) => {
+    const b = briefs[i], seen = b ? [...new Set(`${b.s} ${b.q}`.split(/\s+/).map(artOf).filter((x): x is string => !!x))] : [], art = seen.find((x) => x !== prev) ?? seen[0] ?? (briefs.length ? "scroll" in ART ? "scroll" : "book" : undefined);
+    prev = art ?? "";
+    return { section: s, urlRef: makeUrlRef(book, s), label: sectionLabelHe(book, s), disputes: perSection[s] ?? 0, art };
+  });
+  const used = [...new Set(items.map((i) => i.art).filter((x): x is string => !!x))];
+  const quotes = (SAYINGS as { p: string; r: string; m: string }[]).filter((q) => q.r.startsWith(`${bookUrlTitle(book)}.`)).slice(0, 9);
+  const related = relatedBooks(book, BOOKS);
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      {(BOOK_SCENE[book.en] ?? SEDER_SCENE[book.group]) && <PageScene name={BOOK_SCENE[book.en] ?? SEDER_SCENE[book.group]} />}
+      <div className="bk-scene"><PageScene name={BOOK_SCENE[book.en] ?? SEDER_SCENE[book.group] ?? (torah >= 0 ? TORAH_SCENE[torah] : CORPUS_SCENE[book.corpus] ?? "library")} /></div>
       <Breadcrumbs items={[{ href: "/library", label: "כל הספרים" }, { href: `/library?corpus=${book.corpus}`, label: CORPUS_LABELS[book.corpus] }, { label: book.he }]} />
       <header className="mt-6 flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-12">
+        <BookFlip he={book.he} refs={items.map((i) => i.urlRef)} rows={([["חיבר", bookAuthor(book).author], ["נכתב", bookWhen(book).label], ["מקום", bookPlace(book)], ["היקף", bookFact(book)]] as [string, string | null][]).filter((r): r is [string, string] => !!r[1])}>
         {art ? (
           <CoverZoom src={art.large} he={book.he} className="w-44 shrink-0 ps-2 sm:w-64">
             <div data-hero-cover><BookCover en={book.en} he={book.he} corpus={book.corpus} size="large" thick={thick} /></div>
@@ -81,6 +102,7 @@ export default async function BookPage({ params }: Props) {
             <BookCover en={book.en} he={book.he} corpus={book.corpus} group={book.group} size="large" label={CORPUS_LABELS[book.corpus]} thick={thick} />
           </div>
         )}
+        </BookFlip>
         <div className="min-w-0">
           <p className="font-semibold text-muted">
             {CORPUS_LABELS[book.corpus]} · {book.group}
@@ -167,6 +189,9 @@ export default async function BookPage({ params }: Props) {
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Book", name: book.he, inLanguage: "he", url: `${siteUrl()}/book/${bookUrlTitle(book)}`, author: { "@type": "Person", name: bookAuthor(book).author }, ...(art ? { image: `${siteUrl()}${art.large}` } : {}) }} />
       <BookClient bookEn={book.en} bookHe={book.he} items={items} />
+      {used.length > 0 && <svg width="0" height="0" className="absolute" aria-hidden>{used.map((k) => <symbol key={k} id={`k-${k}`} viewBox="0 0 100 100" dangerouslySetInnerHTML={{ __html: ART[k] }} />)}</svg>}
+      {quotes.length > 0 && <section className="mt-14" aria-labelledby="bk-q"><h2 id="bk-q" className="font-serif text-3xl font-bold">מן הספר</h2><ul className="qw">{quotes.map((q) => <li key={q.r}><Link href={studyHref(q.r)}><b>{q.p}</b><span>{q.m}</span><small>{verseRef(q.r)}</small></Link></li>)}</ul></section>}
+      {related.length > 0 && <nav aria-labelledby="bk-rel" className="mt-14"><h2 id="bk-rel" className="font-serif text-3xl font-bold">ספרים קרובים</h2><ul className="bch" data-related={related.length}>{related.map((b) => <li key={b.en}><Link href={`/book/${bookUrlTitle(b)}`}><BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} /><b>{b.he}</b><small>{CORPUS_LABELS[b.corpus]}</small></Link></li>)}</ul></nav>}
       <nav aria-label="ספרים סמוכים" className="mt-14 grid grid-cols-2 gap-4 border-t border-line pt-8 font-serif text-xl font-bold" data-near-books>
         {[same[pos - 1], same[pos + 1]].map((b, i) =>
           b ? (

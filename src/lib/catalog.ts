@@ -357,6 +357,8 @@ export function isValidSection(book: Book, section: string): boolean {
 }
 
 /** צבע (משתנה CSS) ואייקון לכל קורפוס */
+/** גוון עמוק לכריכות ולארונות, זהה בכל מצבי התצוגה */
+export const CORPUS_DEEP: Record<Corpus, string> = { TANAKH: "#7a4a16", MISHNAH: "#1f5a40", BAVLI: "#6d3218", YERUSHALMI: "#17586a", TOSEFTA: "#5b5719", MIDRASH: "#563073", HALAKHA: "#24427f", MACHSHAVA: "#73284f" };
 export const CORPUS_STYLE: Record<Corpus, { color: string; icon: string }> = {
   TANAKH: { color: "var(--c-tanakh)", icon: "📜" },
   MISHNAH: { color: "var(--c-mishnah)", icon: "🌿" },

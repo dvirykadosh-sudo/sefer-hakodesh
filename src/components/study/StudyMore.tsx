@@ -30,7 +30,7 @@ const SugyaDialog = dynamic(() => import("./StudyMapDialogs").then((m) => m.Sugy
 const TimelineDialog = dynamic(() => import("./StudyMapDialogs").then((m) => m.TimelineDialog), { ssr: false });
 const ScanDialog = dynamic(() => import("./ScanDialog"), { ssr: false });
 
-export default function StudyMore({ onBook, onVoice, text, segments, urlRef, heRef, segment, segLabel, onSegment }: { onBook: () => void; onVoice: () => void; text: StudyText; segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
+export default function StudyMore({ onSplit, onBook, onVoice, text, segments, urlRef, heRef, segment, segLabel, onSegment }: { onSplit: () => void; onBook: () => void; onVoice: () => void; text: StudyText; segments: Seg[]; urlRef: string; heRef: string; segment: number; segLabel: string; onSegment: (n: number) => void }) {
   const dedications = dedicationsStore.use();
   const dedication = dedications[urlRef];
   const counts = useMemo(() => textCounts(segments.map((s) => stripHtml(s.html)).join(" ")), [segments]);
@@ -141,6 +141,9 @@ export default function StudyMore({ onBook, onVoice, text, segments, urlRef, heR
           </button>
           <button type="button" className={item} onClick={(e) => { e.currentTarget.closest("details")!.open = false; onBook(); }} data-open-book-mode>
             מצב ספר, עם דפדוף
+          </button>
+          <button type="button" className={item} onClick={(e) => { e.currentTarget.closest("details")!.open = false; onSplit(); }} data-open-split>
+            מסך מפוצל: סידור, מילון או ספר אחר
           </button>
           <Link href={`/screen/${urlRef}${segment > 1 ? `.${segment}` : ""}`} className={item} data-open-screen>
             מסך גדול לבית כנסת או לכיתה

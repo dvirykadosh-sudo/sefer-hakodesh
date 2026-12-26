@@ -1,5 +1,6 @@
 "use client";
 
+import { Grip, toNotebook } from "./NotebookDrop";
 import { countOf } from "@/lib/count";
 import { loadQuote } from "@/lib/quote-cache";
 import { guideFor } from "@/data/dispute-guides";
@@ -819,6 +820,8 @@ export function CommentaryList({
               {g.comments.map((c) => (
                 <ReadObserver
                   key={c.id}
+                  data-cm={segment}
+                  data-dib={c.dibur ?? undefined}
                   id={anchorOf(c.id)}
                   commentId={c.id}
                   read={readSet.has(c.id)}
@@ -879,6 +882,8 @@ export function CommentaryList({
                       <button onClick={() => copyText(`${g.he}${c.dibur ? ` — ${c.dibur}` : ""}: ${stripHtml(c.bodyHtml)}\n(${c.sourceHeRef || c.sourceRef})`, `הפירוש של ${g.he} הועתק`)} className="hover:text-ink">
                         העתקה
                       </button>
+                      {urlRef && <button type="button" onClick={() => toNotebook(urlRef, `${heRef ?? ""}, ${g.he}${c.dibur ? `, ${c.dibur}` : ""}: ${c.plain}`)} className="hover:text-ink" data-to-notebook>למחברת</button>}
+                      <Grip t={`${g.he}${c.dibur ? `, ${c.dibur}` : ""}: ${c.plain}`} />
                       {urlRef && segment && (
                         <button
                           onClick={() => copyText(`${location.origin}${studyHref(`${urlRef}.${segment}`)}#${anchorOf(c.id)}`, "הקישור לפירוש הועתק")}
@@ -1055,7 +1060,7 @@ function commentHtml(html: string, verseWords: string[], gloss: boolean): string
 }
 
 /** כרטיס פירוש שמסומן "נקרא" אחרי שהיה גלוי שתי שניות */
-function ReadObserver({ commentId, read, children, ...rest }: { commentId: string; read: boolean; children: React.ReactNode; id: string; className: string; style: React.CSSProperties }) {
+function ReadObserver({ commentId, read, children, ...rest }: { commentId: string; read: boolean; children: React.ReactNode; id: string; className: string; style: React.CSSProperties; "data-cm"?: number; "data-dib"?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;

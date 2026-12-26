@@ -48,6 +48,10 @@ import DepthSheet from "./DepthSheet";
 import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
 import WordPopover from "./WordPopover";
 import type { VoiceCommand } from "@/lib/voice-commands";
+import DiburLink from "./DiburLink";
+import NotebookDrop from "./NotebookDrop";
+import Radial from "./Radial";
+import { ChapterWheel, OpenTabs, SplitPane } from "./StudyEdges";
 import SageCard from "./SageCard";
 import Marker from "./Marker";
 import SideBySide from "./SideBySide";
@@ -164,6 +168,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   const headRef = useQuietHeader();
   const inRoom = !!chavrutaStore.use().roomId;
   const [bookMode, setBookMode] = useState(false);
+  const [split, setSplit] = useState(false);
   const [voice, setVoice] = useState(false);
   // טאבלט: שתי עמודות (הניווט מקופל). מסך גדול מאוד: שלוש עמודות רחבות
   const [screen, setScreen] = useState<"tablet" | "normal" | "huge">("normal");
@@ -665,6 +670,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   };
 
   const header = (
+    <>
+    {book && !settings.simple && <OpenTabs book={book.en} refUrl={text.urlRef} he={heRef} />}
     <div ref={headRef} className={`study-head no-print border-b border-line bg-bg ${isDesktop ? "sticky top-0 z-10" : "relative z-10"}`} data-study-head>
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
         <div className="flex min-w-0 flex-wrap items-center gap-1">
@@ -719,7 +726,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
               כלים
             </button>
           )}
-          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
+          <StudyMore text={text} segments={text.segments} urlRef={text.urlRef} heRef={heRef} segment={segment} segLabel={segLabel} onSegment={setSegment} onSplit={() => setSplit((x) => !x)} onBook={() => setBookMode(true)} onVoice={() => setVoice(true)} />
           <div id="study-tools" className={toolsOpen && !settings.simple ? "order-last flex basis-full flex-wrap items-center gap-1" : "hidden"} data-study-tools>
           {!settings.simple && (
             <>
@@ -794,6 +801,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
       </div>
       {!settings.simple && <ChapterMap text={text} segment={segment} disputeCounts={disputeCounts} onSelect={select} />}
     </div>
+    </>
   );
 
   const sourceProps: SourceProps = {
@@ -813,8 +821,9 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
     multi,
     hot,
   };
-  const body = view === "clean" ? <CleanView {...sourceProps} /> : view === "continuous" ? <ContinuousView {...sourceProps} /> : <DafView {...sourceProps} />;
+  const body = view === "clean" ? <CleanView {...sourceProps} settings={isDesktop ? settings : { ...settings, living: false }} /> : view === "continuous" ? <ContinuousView {...sourceProps} /> : <DafView {...sourceProps} />;
 
+  const livingOn = !!settings.living && isDesktop && view === "clean" && !focusMode;
   const readerStyle = { ["--reader-scale" as string]: settings.scale, ["--reader-leading" as string]: settings.leading, ["--comment-scale" as string]: isDesktop ? settings.commentScale : +(settings.commentScale * (settings.mobileCommentScale ?? 1)).toFixed(3) };
   const readerClass = [
     modeClass(settings),
@@ -838,6 +847,17 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
   ]
     .filter(Boolean)
     .join(" ");
+
+  const segAt = (n: number) => text.segments.find((s) => s.n === n);
+  const evt = (name: string, n: number) => { setSegment(n); setTimeout(() => window.dispatchEvent(new CustomEvent(name, { detail: n })), 60); };
+  const radial = [
+    { t: "פירוש", icon: "chat", go: (n: number) => evt("sefer:interline", n) },
+    { t: "מחלוקות", icon: "scales", go: (n: number) => window.dispatchEvent(new CustomEvent<OpenDepthDetail>(OPEN_DEPTH_EVENT, { detail: { n, tab: "map" } })) },
+    { t: "העתקה", icon: "clipboard", go: (n: number) => void copyText(`${stripHtml(segAt(n)?.html ?? "")}\n(${heRef}, ${segAt(n)?.label})`, "הקטע הועתק") },
+    { t: "הקראה", icon: "sound", go: (n: number) => speakFrom(n) },
+    { t: "סימנייה", icon: "bookmark", go: (n: number) => { const on = toggleBookmark({ urlRef: text.urlRef, segment: n, heRef, label: segAt(n)?.label ?? String(n), excerpt: stripHtml(segAt(n)?.html ?? "").slice(0, 140) }); toast(on ? "נוספה סימנייה" : "הסימנייה הוסרה"); } },
+    { t: "תמונה", icon: "share", go: (n: number) => evt("sefer:share-segment", n) },
+  ];
 
   const footerNav = (
     <>
@@ -958,6 +978,10 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
     <>
       {celebrateToast}
       <SageCard />
+      <DiburLink />
+      <NotebookDrop urlRef={text.urlRef} />
+      <Radial items={radial} />
+      {!isDesktop && split && <div className="sp-m"><SplitPane onClose={() => setSplit(false)} /></div>}
       <Marker />
       <WordPaint names={!!settings.names && text.corpus === "TANAKH"} rare={!!settings.rare && text.corpus === "TANAKH"} deps={`${text.urlRef}|${view}|${settings.nikud}|${settings.godName}|${text.segments.length}`} />
       <FloatingCommentWindow />
@@ -1015,6 +1039,8 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           style={{
             gridTemplateColumns: focusMode
               ? "0 minmax(0,1fr) 0"
+              : livingOn && !split
+                ? `${navOpen ? navW : "44px"} minmax(0,1fr) 0`
               : (settings.lefty ? "start" : settings.depthSide) === "start"
                 ? `${depthW}px minmax(0,1fr) ${navOpen ? navW : "44px"}`
                 : `${navOpen ? navW : "44px"} minmax(0,1fr) ${depthW}px`,
@@ -1041,13 +1067,14 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           </aside>
           <main data-study-scroll className={`scrollbar-thin overflow-y-auto print:overflow-visible ${settings.beitMidrash ? "beit-midrash" : ""}`} style={{ order: 2 }}>
             {header}
-            <div className={`mx-auto px-4 py-6 sm:px-6 ${view === "daf" ? "max-w-6xl" : ""}`} style={view === "daf" ? undefined : { maxWidth: settings.openBook ? "100rem" : settings.width === "narrow" ? "34rem" : settings.width === "wide" ? (screen === "huge" ? "76rem" : "60rem") : screen === "huge" ? "58rem" : "48rem" }}>
+            {book && !settings.simple && <ChapterWheel book={book} current={text.urlRef} href={navHref} />}
+            <div className={`mx-auto px-4 py-6 sm:px-6 ${view === "daf" ? "max-w-6xl" : ""}`} style={view === "daf" ? undefined : { maxWidth: livingOn || settings.openBook ? "100rem" : settings.width === "narrow" ? "34rem" : settings.width === "wide" ? (screen === "huge" ? "76rem" : "60rem") : screen === "huge" ? "58rem" : "48rem" }}>
               {reader}
             </div>
           </main>
-          <aside aria-label="מפרשים ומחלוקות" inert={focusMode} className="no-print relative overflow-hidden border-s border-line bg-bg" style={{ order: (settings.lefty ? "start" : settings.depthSide) === "start" ? 1 : 3 }}>
+          <aside aria-label="מפרשים ומחלוקות" inert={focusMode || (livingOn && !split)} className="no-print relative overflow-hidden border-s border-line bg-bg" style={{ order: (settings.lefty ? "start" : settings.depthSide) === "start" ? 1 : 3 }}>
             <DepthResizer side={(settings.lefty ? "start" : settings.depthSide ?? "end")} width={depthW} onWidth={setDepthW} />
-            {depth}
+            {split ? <SplitPane onClose={() => setSplit(false)} /> : depth}
           </aside>
         </div>
       ) : (
@@ -1086,6 +1113,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           {mobileTab === "text" && (
             <div>
               {header}
+              {book && !settings.simple && <ChapterWheel book={book} current={text.urlRef} href={navHref} />}
               <div className="px-3 py-4 pb-28">{reader}</div>
               {focusMode && <p className="sr-only" role="status">מצב ריכוז פעיל</p>}
               <button

@@ -10,9 +10,9 @@ export default function DafLineNumbers({ dep }: { dep: string }) {
     const box = ref.current?.parentElement;
     if (!box) return;
     const measure = () => {
-      const base = box.getBoundingClientRect().top;
+      const bb = box.getBoundingClientRect(), base = bb.top, z = bb.width / (box as HTMLElement).offsetWidth || 1;
       const tops: number[] = [];
-      for (const s of box.querySelectorAll("[data-seg]")) for (const r of s.getClientRects()) if (r.width > 4) tops.push(r.bottom - base);
+      for (const s of box.querySelectorAll("[data-seg]")) for (const r of s.getClientRects()) if (r.width > 4) tops.push((r.bottom - base) / z);
       tops.sort((a, b) => a - b);
       const lines: number[] = [];
       const lh = parseFloat(getComputedStyle(box).lineHeight) || 24;

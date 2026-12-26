@@ -21,7 +21,7 @@ export default function SiteFx() {
     const on = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || calm()) return;
       const a = (e.target as HTMLElement | null)?.closest?.("a");
-      if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin || a.pathname === location.pathname || /^\/(pdf|api|covers|scenes|disputes\/feed|sitemap|open)/.test(a.pathname) || a.closest("[data-no-vt]")) return;
+      if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin || a.pathname === location.pathname || /^\/(pdf|api|covers|scenes|disputes\/feed|sitemap|open)/.test(a.pathname) || a.closest("[data-no-vt], [data-unit-article] .sifrei-v")) return;
       const from = chapter(location.pathname), to = chapter(a.pathname), cls = from && to && from.b === to.b ? (to.n > from.n ? "vt-next" : "vt-prev") : "vt-page";
       const html = document.documentElement, img = /^\/(book|sifrei)\//.test(a.pathname) ? a.querySelector<HTMLElement>("img[src*='/covers/']") : null;
       e.preventDefault();

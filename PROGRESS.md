@@ -494,3 +494,8 @@
 - [x] `content/learn` ו-`content/mishnah` (`scripts/gen-learn.mjs`, `scripts/gen-bank.ts`): תקציר ושאלה ל-929 פרקים, מבוא ל-63 מסכתות (דפוס וילנא, נחלת הכלל), 54 חבילות פרשה, 1,366 שאלות שנחתכות מהפסוק. הטיוטות נכתבו בעזרת מודל ובידי העורך ונבדקו מול הפסוקים; לא עברו הגהה של רב
 - [x] `/scroll`, `/mishnah`, `/summary`, `/parasha/[n]`, `/bank`, `/characters`, `/said`, `/library/stars`
 - [x] דף הבית: זריחה בגלילה, סידור אישי (`HomeLayout`, `sefer:home-layout`), ספר פתוח (`OpenDesk`); מעברי עמודים (`SiteFx`), תפריט לפי שעה (`MenuNow`), `look.css`, `reading.css`
+
+### 13ד: שערים, מאמרים וסידור (26.12.2026)
+- [x] 107 שערי לימוד: מקור ב-`content/gates-src/*.txt`, נבנה ב-`npx tsx scripts/gen-gates.ts` (הציטוטים נחתכים מהטקסט השמור). `/gates` עם קבוצות וחיפוש, ציור לכל שער (`gateScene`)
+- [x] מאמרים: `ArticleFx`, `article.css`, ציור ומשפט שחוצה את העמודה, גיליון לכל נושא (`THEME_SCENE`), קצב קריאה אישי, הקדשה אישית
+- [x] סידור: `PrayerArt`, `PrayerExtras`, `siddur.css`. חסר: קריאת שמע בכתב סת״ם (דורש גופן)

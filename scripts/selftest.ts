@@ -359,7 +359,10 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("who said", whoSaid("וַיֹּאמֶר שָׁאוּל אֶל־דָּוִד לֵךְ וַיהוָה יִהְיֶה עִמָּךְ")?.to, "דוד");
   eq("who said: stops at reply", bareWord(whoSaid("וַיֹּאמֶר יִשְׂרָאֵל אֶל־יוֹסֵף לְכָה וְאֶשְׁלָחֲךָ אֲלֵיהֶם וַיֹּאמֶר לוֹ הִנֵּנִי")?.quote ?? ""), "לכהואשלחךאליהם");
   eq("kids: 54 parashot", Object.values(KIDS).every((k) => k.q.length === 4 && k.w.length === 6 && k.mo.length === 3) && Object.keys(KIDS).length, 54);
-  eq("gates: verses present", GATES.every((g) => g.parts.every((p) => p.items.every((x) => (x.v || g.src || g.id === "seder" || g.plain) && x.x))), true);
+  // בשערים האלה חלק מהפריטים הם הסבר מעשי בלי ציטוט
+  const NO_VERSE = new Set(["chanuka-nights", "tu", "months", "avot-shabbat", "seasons-family", "birth"]);
+  eq("gates: unique ids and titles", [new Set(GATES.map((g) => g.id)).size, new Set(GATES.map((g) => g.t)).size, GATES.length >= 107], [GATES.length, GATES.length, true]);
+  eq("gates: verses present", GATES.every((g) => g.parts.every((p) => p.items.every((x) => (x.v || g.src || g.id === "seder" || g.plain || NO_VERSE.has(g.id)) && x.x))), true);
   eq("parasha: double, holiday, tishri", [shabbatParasha(utc("2025-05-03")), shabbatParasha(utc("2024-04-27")), shabbatParasha(utc("2024-10-05"))], [[27, 28], [], [53]]);
   eq("hebrew birthday: adar in leap year", [hdate(mitzvah("2014-03-10", false, false).day).m, hdate(mitzvah("2014-02-10", false, false).day).m], ["Adar II", "Adar I"]);
   eq("every parasha once a year", Array.from({ length: 20 }, (_, k) => { const s: number[] = []; let d = plus(roshHashana(5780 + k), 22); while (d.getUTCDay() !== 6) d = plus(d, 1); for (const e = plus(roshHashana(5781 + k), 22); d < e; d = plus(d, 7)) s.push(...shabbatParasha(d)); return s.join() === Array.from({ length: 53 }, (_, i) => i + 1).join(); }).every(Boolean), true);
@@ -393,7 +396,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("melachot: 39", GATES.find((g) => g.id === "melachot")?.parts.reduce((n, p) => n + p.items.length, 0), 39);
   eq("kid art exists", [...Object.values(KIDS), ...KID_HOLIDAYS.map((h) => h.kid)].flatMap((k) => k.mo).filter((m) => !ART[m]), []);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13ג");
+eq("changelog newest first", CHANGELOG[0].version, "13ד");
 eq("readable halacha same siman", readableHalachaRef("שולחן ערוך, אורח חיים ש״א:א׳-ג׳"), "שולחן ערוך, אורח חיים, סימן ש״א סעיפים א׳ עד ג׳");
 eq("readable halacha two simanim", readableHalachaRef("שולחן ערוך, אורח חיים ש״ג:כ״ז-ש״ד:ב׳"), "שולחן ערוך, אורח חיים, סימן ש״ג סעיף כ״ז עד סימן ש״ד סעיף ב׳");
 eq("readable mishnah", readableHalachaRef("משנה נגעים י״א:ג׳-ד׳"), "משנה נגעים, פרק י״א משניות ג׳ עד ד׳");

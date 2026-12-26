@@ -1,24 +1,25 @@
-import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
-import Link from "next/link";
+import GateList from "@/components/school/GateList";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { GATES } from "@/lib/gates";
+import PageScene from "@/components/ui/PageScene";
+import { gateScene } from "@/data/scenes-list";
+import { gateGroups } from "@/lib/gates";
 
-const description = "שערי לימוד בתנ״ך: פסוק לכל מצב, מלכים ונביאים, נשות התנ״ך, מידה בשבוע, שיחות גדולות, מקומות, ל״ט מלאכות, המשכן, הנביאים, ברכות, ליל הסדר, לימוד גמרא, מעגל החיים, מנהגי העדות וחודש אלול.";
+const description = "שערי לימוד לפי נושא: תנ״ך, מידות, אמונה, תפילה, הלכה, חגים, משפחה, תלמוד, מפרשים, לשון והיסטוריה. בכל שער מקורות, הסבר קצר ובוחן.";
 export const metadata: Metadata = { title: "שערי לימוד", description, openGraph: { title: "שערי לימוד", description } };
 
 export default function GatesPage() {
+  const groups = gateGroups().map(([k, l]) => [k, l.map((g) => ({ h: `/gates/${g.id}`, t: g.t, x: g.sub, s: gateScene(g.id, k) }))] as const).map(([k, l]) => ({ k, l: k === "הלכה" ? [...l, { h: "/stories", t: "סיפור והלכה", x: "סיפור מהתנ״ך וההלכה שחכמים למדו ממנו", s: "p-mishpatim" }] : l }));
+  // ציור מופיע פעם אחת בעמוד; שער שהציור שלו כבר הופיע מוצג בלי תמונה
+  const seen = new Set<string>();
+  for (const g of groups) for (const r of g.l) { if (seen.has(r.s)) r.s = ""; else seen.add(r.s); }
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8">
       <PageScene name="gate" y="55%" />
       <Breadcrumbs items={[{ label: "שערי לימוד" }]} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">שערי לימוד</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">נכנסים לתנ״ך דרך נושא. בכל שער פסוקים, הסבר קצר ודרך אל הפרק המלא עם המפרשים.</p>
-      <ul className="mt-8 grid gap-x-12 md:grid-cols-2">
-        {[...GATES.map((g) => ({ h: `/gates/${g.id}`, t: g.t, x: g.sub })), { h: "/stories", t: "סיפור והלכה", x: "סיפור מהתנ״ך וההלכה שחכמים למדו ממנו" }].map((g) => (
-          <li key={g.h} className="border-b border-line"><Link href={g.h} className="group block py-7"><b className="font-serif text-3xl group-hover:text-accent">{g.t}</b><span className="mt-2 block text-lg text-muted">{g.x}</span></Link></li>
-        ))}
-      </ul>
+      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">נכנסים דרך נושא. בכל שער מקורות, הסבר קצר, בוחן ודרך אל הטקסט המלא עם המפרשים.</p>
+      <GateList groups={groups} />
     </main>
   );
 }

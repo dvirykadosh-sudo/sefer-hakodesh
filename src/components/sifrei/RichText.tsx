@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import type { Block } from "@/lib/sifrei";
 import { pieces } from "@/lib/sifrei-enrich";
 
@@ -22,16 +23,16 @@ function Inline({ text, verses, en, ch }: { text: string; verses: Record<string,
   );
 }
 
-export default function RichText({ blocks, verses, en, ch, start = 0 }: { blocks: Block[]; verses: Record<string, string>; en: string; ch: number; start?: number }) {
+export default function RichText({ blocks, verses, en, ch, start = 0, pics = {}, pulls = {} }: { pics?: Record<number, string>; pulls?: Record<number, string>; blocks: Block[]; verses: Record<string, string>; en: string; ch: number; start?: number }) {
   return (
     <div className="sifrei-prose">
       {blocks.map((b, k) => {
         const id = `b${start + k}`;
         const inner = <Inline text={b.x} verses={verses} en={en} ch={ch} />;
-        if (b.t === "h2") return <h3 key={id} id={id} data-b={start + k} data-essay={b.essay ? "" : undefined} className={b.essay ? "sifrei-essay" : "sifrei-h2"}>{b.x}</h3>;
+        if (b.t === "h2") return <Fragment key={id}>{pics[start + k] && <div className="art-pic" aria-hidden><img src={`/scenes/${pics[start + k]}-s.webp`} alt="" width={800} height={450} loading="lazy" /></div>}<h3 id={id} data-b={start + k} data-essay={b.essay ? "" : undefined} className={b.essay ? "sifrei-essay" : "sifrei-h2"}>{b.x}</h3></Fragment>;
         if (b.t === "h3") return <h4 key={id} id={id} data-b={start + k} className="sifrei-h3">{b.x}</h4>;
         if (b.t === "msg") return <div role="note" key={id} id={id} data-b={start + k} aria-label="המסר" className="sifrei-msg"><b>המסר</b><span>{inner}</span></div>;
-        return <p key={id} id={id} data-b={start + k}>{inner}</p>;
+        return <Fragment key={id}><p id={id} data-b={start + k}>{inner}</p>{pulls[start + k] && <div className="art-pull" aria-hidden>{pulls[start + k]}</div>}</Fragment>;
       })}
     </div>
   );

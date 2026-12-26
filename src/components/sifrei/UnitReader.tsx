@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import ArticleFx from "./ArticleFx";
 import QuietReading from "./QuietReading";
 import Icon from "@/components/ui/Icon";
 import { toast } from "@/lib/toast";
@@ -20,7 +21,7 @@ const plain = (el: HTMLElement) => {
 };
 
 /** סביבת הקריאה של יחידה בספרי הקודש: תוכן עניינים חי, מצב ספר, הקראה, סימונים והערות, הגדרות טקסט */
-export default function UnitReader({ code, unit, title, bookHe, cover, toc, children }: { code: string; unit: string; title: string; bookHe: string; cover: string | null; toc: TocItem[]; children: React.ReactNode }) {
+export default function UnitReader({ code, unit, title, bookHe, cover, toc, next, msgs = {}, children }: { next?: { id: string; title: string }; msgs?: Record<number, string>; code: string; unit: string; title: string; bookHe: string; cover: string | null; toc: TocItem[]; children: React.ReactNode }) {
   const key = entryKey({ code, unit });
   const st = sifreiReadStore.use();
   const prefs = sifreiPrefs.use();
@@ -37,6 +38,14 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, chil
   const [speaking, setSpeaking] = useState<number | null>(null);
   const marked = st.marks.some((m) => entryKey(m) === key);
   const curRef = useRef(-1);
+  const [one, setOne] = useState(0), dlg = useRef<HTMLDialogElement>(null);
+  const wordsAll = toc.reduce((a, t) => a + t.w, 0);
+  // קצב הקריאה נלמד מהגלילה, במכשיר בלבד
+  useEffect(() => {
+    let last = Date.now(), y = scrollY, sec = 0, w = 0;
+    const t = setInterval(() => { const d = (Date.now() - last) / 1000, h = art.current?.offsetHeight ?? 0, dy = scrollY - y; last = Date.now(); y = scrollY; if (document.hidden || !h || dy <= 0 || dy > innerHeight * 1.2) return; sec += d; w += (dy / h) * wordsAll; if (w > 400 && sec > 60) { const v = Math.max(80, Math.min(450, (w / sec) * 60)); sifreiPrefs.set((s) => ({ ...s, wpm: Math.round(s.wpm ? s.wpm * 0.7 + v * 0.3 : v) })); sec = 0; w = 0; } }, 15000);
+    return () => clearInterval(t);
+  }, [wordsAll]);
 
   // מקום קריאה, אחוז ומאמר נוכחי
   useEffect(() => {
@@ -143,7 +152,7 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, chil
       {toc.map((t) => (
         <li key={t.i}>
           {t.ch && <p>{t.ch}</p>}
-          <a href={`#b${t.i}`} aria-current={cur === t.i ? "true" : undefined}><span>{t.t}</span><small>{Math.max(1, Math.round(t.w / 200))} דק׳</small></a>
+          <a href={`#b${t.i}`} aria-current={cur === t.i ? "true" : undefined}><span>{t.t}</span><small>{Math.max(1, Math.round(t.w / (prefs.wpm ?? 200)))} דק׳</small></a>
         </li>
       ))}
     </ol>
@@ -157,6 +166,8 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, chil
         <button type="button" onClick={() => (speaking === null ? speak(cur >= 0 ? cur : 0) : stop())} aria-pressed={speaking !== null} className="press ur-btn"><Icon name={speaking === null ? "sound" : "close"} /> {speaking === null ? "הקראה" : "עצירת ההקראה"}</button>
         <button type="button" onClick={() => toggleMark({ code, unit, title, bookHe })} aria-pressed={marked} className="press ur-btn"><Icon name="bookmark" filled={marked} /> {marked ? "שמור בסימניות" : "סימנייה"}</button>
         <button type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} className="press ur-btn"><span aria-hidden className="font-serif font-bold">אא</span> תצוגת הטקסט</button>
+        <button type="button" onClick={() => sifreiPrefs.set((s) => ({ ...s, guide: !s.guide }))} aria-pressed={!!prefs.guide} className="press ur-btn" data-guide-btn><Icon name="eye" /> משפט אחר משפט</button>
+        <button type="button" onClick={() => { setOne(Math.max(0, toc.findIndex((t) => t.i === cur))); dlg.current?.showModal(); }} className="press ur-btn" data-one-btn><Icon name="cards" /> בקצרה</button>
         <QuietReading />
         <button type="button" onClick={() => window.print()} className="press ur-btn"><Icon name="print" /> הדפסה</button>
         {resume !== null && (
@@ -172,6 +183,7 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, chil
           <label>גופן <select value={prefs.font} onChange={(e) => sifreiPrefs.set((s) => ({ ...s, font: e.target.value as typeof s.font }))}>{SIFREI_FONTS.map(([id, he]) => <option key={id} value={id}>{he}</option>)}</select></label>
           <label><input type="checkbox" checked={prefs.justify} onChange={(e) => sifreiPrefs.set((s) => ({ ...s, justify: e.target.checked }))} /> יישור לשני הצדדים</label>
           <label><input type="checkbox" checked={prefs.refs} onChange={(e) => sifreiPrefs.set((s) => ({ ...s, refs: e.target.checked }))} /> מראי מקום ליד פסוקים</label>
+          {([["key", "משפט מפתח בכל פסקה"], ["flow", "מהלך הטיעון"], ["side", "מקורות בשוליים, במסך רחב"], ["evening", "מצב ערב"]] as const).map(([k, he]) => <label key={k}><input type="checkbox" checked={!!prefs[k]} onChange={(e) => sifreiPrefs.set((s) => ({ ...s, [k]: e.target.checked }))} /> {he}</label>)}
           <p className="basis-full text-center text-muted">לחיצה על פסקה (או Alt+M) פותחת סימון בצבע, הערה, העתקה עם המקור והקראה.</p>
         </div>
       )}
@@ -199,6 +211,11 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, chil
           </div>
         </div>
       </div>
+      <ArticleFx art={art} next={next} code={code} />
+      <dialog ref={dlg} className="art-one sifrei-noprint" aria-label="המאמר בקצרה" onClick={(e) => { if (e.target === e.currentTarget) dlg.current?.close(); }}>
+        {toc[one] && <><h3>{toc[one].t}</h3>{msgs[toc[one].i] && <p>{msgs[toc[one].i]}</p>}<p className="text-[1rem]!">{one + 1} מתוך {toc.length} מאמרים. {Math.max(1, Math.round(toc[one].w / (prefs.wpm ?? 200)))} דק׳ לקריאה מלאה.</p>
+          <footer><button type="button" disabled={!one} onClick={() => setOne((n) => n - 1)}>הקודם</button><button type="button" disabled={one >= toc.length - 1} onClick={() => setOne((n) => n + 1)}>הבא</button><a href={`#b${toc[one].i}`} onClick={() => dlg.current?.close()}>למאמר המלא</a><button type="button" onClick={() => dlg.current?.close()}>סגירה</button></footer></>}
+      </dialog>
       {book && <BookMode code={code} unit={unit} title={title} bookHe={bookHe} cover={cover} toc={toc} startAt={cur < 0 ? 0 : cur} onClose={() => setBook(false)} />}
     </div>
   );

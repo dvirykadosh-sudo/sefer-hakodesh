@@ -98,6 +98,8 @@ export default function PrayerDock({ parts, cur, curHe, daily, kavanot, auto, se
           {daily && <label>להציג רק מה שנאמר היום <input type="checkbox" checked={p.show === "today"} onChange={(e) => set({ show: e.target.checked ? "today" : "all" })} /></label>}
           <label>להציג הוראות <input type="checkbox" checked={p.ins} onChange={(e) => set({ ins: e.target.checked })} /></label>
           {kavanot && <label>להציג את כוונת השם <input type="checkbox" checked={p.kav} onChange={(e) => set({ kav: e.target.checked })} /></label>}
+          <label>מסגרת סביב השם, וכוונה בלחיצה <input type="checkbox" checked={p.name} onChange={(e) => set({ name: e.target.checked })} /></label>
+          <label>תפילה בחושך: ענבר על שחור <input type="checkbox" checked={p.amber} onChange={(e) => set({ amber: e.target.checked })} /></label>
           {setAwake && <label>להשאיר את המסך דולק <input type="checkbox" checked={awake} onChange={(e) => setAwake(e.target.checked)} /></label>}
           <label>מהירות הגלילה <input type="range" min={1} max={10} value={p.speed} onChange={(e) => set({ speed: Number(e.target.value) })} /></label>
           <button type="button" aria-pressed={fav} onClick={toggleFav}>{fav ? `הסרת ״${curHe}״ מהמועדפים` : `הוספת ״${curHe}״ למועדפים`}</button>

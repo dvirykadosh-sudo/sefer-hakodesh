@@ -5,6 +5,8 @@ import "./fonts.css";
 import "./globals.css";
 import "./reading.css";
 import "./look.css";
+import "./article.css";
+import "./siddur.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";

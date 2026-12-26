@@ -8,7 +8,9 @@ import PrintButton from "@/components/school/PrintButton";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
 import { gateSvg } from "@/data/gate-art";
-import { GATES, getGate, itemHref, itemRef } from "@/lib/gates";
+import PageScene from "@/components/ui/PageScene";
+import { gateScene } from "@/data/scenes-list";
+import { GATES, gateGroups, getGate, groupOf, itemHref, itemRef } from "@/lib/gates";
 
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
@@ -24,8 +26,10 @@ export default async function GatePage({ params }: Props) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8" data-gate={g.id}>
       <div className="no-print"><Breadcrumbs items={[{ href: "/gates", label: "שערי לימוד" }, { label: g.t }]} /></div>
+      <PageScene name={gateScene(g.id, groupOf(g))} />
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">{g.t}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{g.intro}</p>
+      {g.rab && <p className="mt-4 max-w-2xl border-s-4 border-gold ps-4 text-lg" data-gate-rab>הדברים כאן ללימוד. לפני מעשה שואלים רב שמכיר את המנהג ואת המקרה.</p>}
       <Listen target={`[data-gate="${g.id}"]`} />
       {g.src && <p className="mt-4"><Link href={studyHref(g.src)} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">המקור: {heRefFromUrl(g.src)}</Link></p>}
       {(g.id === "melachot" || g.id === "mishkan") && <p className="no-print mt-2"><Link href={`/gates/${g.id}/color`} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">הציורים כדפי צביעה להדפסה</Link></p>}
@@ -52,6 +56,7 @@ export default async function GatePage({ params }: Props) {
         </section>
       ))}
       {g.parts.flatMap((p) => p.items).length > 5 && <PickQuiz title="בוחן הבנה" ask="מה הכותרת שמתאימה להסבר?" pairs={g.parts.flatMap((p) => p.items.map((it) => ({ q: it.x, a: it.t })))} />}
+      <nav className="no-print mt-14" aria-label="שערים קרובים"><h2 className="font-serif text-2xl font-bold">עוד בנושא {groupOf(g)}</h2><ul className="mt-2 flex flex-wrap gap-x-6">{(gateGroups().find(([k]) => k === groupOf(g))?.[1] ?? []).filter((x) => x.id !== g.id).slice(0, 8).map((x) => <li key={x.id}><Link href={`/gates/${x.id}`} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">{x.t}</Link></li>)}</ul></nav>
       <div className="no-print mt-12"><PrintButton label="הדפסת השער" /></div>
     </main>
   );

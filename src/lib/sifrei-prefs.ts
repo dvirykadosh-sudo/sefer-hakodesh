@@ -10,6 +10,10 @@ export interface SifreiPrefs {
   /** מראי מקום לפסוקים שליד הציטוטים */
   refs: boolean;
   font: "frank" | "david" | "noto" | "sans";
+  /** משפט מפתח מודגש, קריאה מודרכת, מהלך הטיעון, מקורות בשוליים, מצב ערב */
+  key?: boolean; guide?: boolean; flow?: boolean; side?: boolean; evening?: boolean;
+  /** מילים בדקה, לפי מה שנמדד במכשיר */
+  wpm?: number;
 }
 export const sifreiPrefs = createLocalStore<SifreiPrefs>("sefer:sifrei-prefs", { scale: 1, leading: 2, justify: true, refs: true, font: "frank" });
 export const SIFREI_FONTS: [SifreiPrefs["font"], string, string][] = [

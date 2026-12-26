@@ -1,7 +1,7 @@
 import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
 import CoverZoom from "@/components/ui/CoverZoom";
-import PageScene, { PARASHA_SCENE } from "@/components/ui/PageScene";
+import PageScene, { BOOK_SCENE, PARASHA_SCENE } from "@/components/ui/PageScene";
 import { smallCover } from "@/lib/covers";
 import { ogImage } from "@/lib/og";
 import Link from "next/link";
@@ -11,6 +11,8 @@ import Aliyot from "@/components/sifrei/Aliyot";
 import { aliyotOf } from "@/lib/aliyot";
 import RichText from "@/components/sifrei/RichText";
 import UnitReader, { type TocItem } from "@/components/sifrei/UnitReader";
+import ArtSign, { PaceTime } from "@/components/sifrei/ArtSign";
+import { THEME_SCENE } from "@/data/scenes-list";
 import Dedication from "@/components/sifrei/Dedication";
 import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
 import { essayHref, getEssays, getVerseMap, mefarshimOf, questionsOf, related, unitEssays, unitTitle, bookMeta } from "@/lib/sifrei-enrich";
@@ -64,9 +66,16 @@ export default async function SifrUnitPage({ params }: Props) {
     return { i: e.i, t: e.t, w: e.w, ch };
   });
   const cover = parasha?.cover ?? b.cover;
+  // ציור לנושא, פעם אחת לכל היותר בכל יחידה, ומשפט אחד מן הטקסט שחוצה את העמודה
+  const pics: Record<number, string> = {}, pulls: Record<number, string> = {}, used = new Set<string>([(parasha ? PARASHA_SCENE[parasha.id] : BOOK_SCENE[b.en]) ?? ""]);
+  essays.slice(1).forEach((e) => { const s = THEME_SCENE[e.th]; if (s && !used.has(s) && used.size < 5) { used.add(s); pics[e.i] = s; } });
+  essays.forEach((e, k) => {
+    if (k % 3 !== 1) return;
+    for (let j = e.i + 2; j < Math.min(blocks.length - 1, (essays[k + 1]?.i ?? blocks.length) - 1); j++) { const s = blocks[j].t === "p" && blocks[j + 1].t === "p" && blocks[j].x.match(/[^.!?]+[.!?]/g)?.map((x) => x.trim()).find((x) => x.length > 38 && x.length < 100 && !/["״«»():]/.test(x)); if (s) { pulls[j] = s; break; } }
+  });
   return (
     <main data-chumash={torah ? b.code : undefined} className="mx-auto max-w-6xl px-4 py-8">
-      {parasha && PARASHA_SCENE[parasha.id] && <PageScene name={PARASHA_SCENE[parasha.id]} />}
+      {parasha ? PARASHA_SCENE[parasha.id] && <PageScene name={PARASHA_SCENE[parasha.id]} /> : BOOK_SCENE[b.en] && <PageScene name={BOOK_SCENE[b.en]} />}
       <Breadcrumbs items={[{ href: "/sifrei", label: "ספרי הקודש" }, { href: `/sifrei/${b.code}`, label: b.he }, { label: list[i].title }]} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {cover && <img src={cover} alt="" className="ur-print" />}
@@ -83,12 +92,12 @@ export default async function SifrUnitPage({ params }: Props) {
         <div className="atz-sheet">
           <p>{b.he}{!torah && items[0].opening ? <> · {items[0].opening}</> : null}</p>
           <h1>{list[i].title}</h1>
-          <p>{countOf(essays.length, "מאמרים")}, כ-{readingMinutes(words, 200)} דקות קריאה</p>
+          <p>{countOf(essays.length, "מאמרים")}, <PaceTime words={words} /></p>
         </div>
         <div className="atz atz-end" aria-hidden><i /><i /></div>
       </header>
 
-      <UnitReader code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} cover={cover} toc={toc}>
+      <UnitReader code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} cover={cover} toc={toc} next={next ? { id: next.id, title: next.title } : undefined} msgs={Object.fromEntries(essays.map((e) => [e.i, e.m]))}>
         <article lang="he" dir="rtl">
           {items.map((it) => {
             const s = start;
@@ -102,7 +111,7 @@ export default async function SifrUnitPage({ params }: Props) {
                     {it.opening && <p className="ur-open">{it.opening}</p>}
                   </div>
                 )}
-                <RichText blocks={it.blocks} verses={verses} en={b.en} ch={it.ch} start={s} />
+                <RichText pics={pics} pulls={pulls} blocks={it.blocks} verses={verses} en={b.en} ch={it.ch} start={s} />
                 <p className="sifrei-noprint ur-src">
                   <Link href={studyHref(`${b.en}.${it.ch}`)}>פסוקי פרק {hebNum(it.ch)} עם המפרשים</Link>
                 </p>
@@ -114,9 +123,9 @@ export default async function SifrUnitPage({ params }: Props) {
 
       <div className="sifrei-noprint mx-auto mt-16 grid max-w-5xl gap-12 border-t border-line pt-12 md:grid-cols-2">
         {essays.some((e) => e.m) && (
-          <section aria-labelledby="u-msg" className="md:col-span-2">
+          <section aria-labelledby="u-msg" className="min-w-0 md:col-span-2">
             <h2 id="u-msg" className="font-serif text-3xl font-bold">המסרים של {torah ? "הפרשה" : "הפרק"}</h2>
-            <ol className="ur-msgs">
+            <ol className="ur-msgs art-cards" tabIndex={0} aria-label="כרטיסי המסרים, גוללים לצד">
               {essays.filter((e) => e.m).map((e) => (
                 <li key={e.i}><p>{e.m}</p><a href={`#b${e.i}`}>{e.t}</a></li>
               ))}
@@ -155,7 +164,8 @@ export default async function SifrUnitPage({ params }: Props) {
             <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
               {near.map((e) => (
                 <li key={`${e.c}${e.u}${e.i}`} className="border-b border-line py-4">
-                  <Link href={essayHref(e)} className="group block">
+                  <Link href={essayHref(e)} className="art-near group block">
+                    {THEME_SCENE[e.th] && <img src={`/scenes/${THEME_SCENE[e.th]}-s.webp`} alt="" width={800} height={450} loading="lazy" />}
                     <span className="text-sm text-muted">{bookMeta(e.c)?.he}, {unitTitle(e.c, e.u)} · {themes[e.th]}</span>
                     <span className="mt-1 block font-serif text-xl font-bold group-hover:text-accent">{e.t}</span>
                   </Link>
@@ -170,6 +180,7 @@ export default async function SifrUnitPage({ params }: Props) {
           </p>
         )}
       </div>
+      <ArtSign />
       <Dedication />
       <nav aria-label="ניווט בין יחידות" className="sifrei-noprint mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
         {prev ? <Link href={`/sifrei/${b.code}/${prev.id}`} rel="prev" className="ur-nav"><small>הקודם</small>{prev.title}</Link> : <span className="ur-nav" />}

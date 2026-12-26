@@ -8,6 +8,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13יט",
+    title: "סיפור לכל ערב, משחקים ולימוד לילדים ולמשפחה",
+    items: [
+      { text: "סיפור אחר לכל ערב בשנה, עם האזנה ושאלה", href: "/kids/tonight" },
+      { text: "מאה ושבעה סיפורי חז״ל במילים פשוטות, עם מראה המקום", href: "/kids/chazal" },
+      { text: "ילדים שואלים: מאה שאלות ותשובות קצרות", href: "/kids/questions" },
+      { text: "חידת היום, מילה מן הפרשה, בניית תיבת נח וסל המצוות", href: "/kids" },
+      { text: "משנה ראשונה ורש״י ראשון: שלושים יחידות בכל מסלול", href: "/kids/mishnah" },
+      { text: "תוכנית בר מצווה ל־52 שבועות, ובת מצווה עם נשות התנ״ך", href: "/bar-mitzvah/weeks" },
+      { text: "יעד משפחתי, חידון הורים מול ילדים ודוח להורה", href: "/family/together" },
+      { text: "עשרים שיחות על כעס, שיתוף ואחריות", href: "/family/talks" },
+      { text: "מתכונים לשבת ולחג עם ההלכה לצד כל אחד", href: "/recipes" },
+    ],
+  },
+  {
     version: "13יח",
     title: "נגישות: ברייל, מדריך פשוט ועזרה בכל כלי",
     items: [

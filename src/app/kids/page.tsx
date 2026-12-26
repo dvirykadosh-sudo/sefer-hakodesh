@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "סיפורי התורה לילדים
 
 export const revalidate = 3600;
 
-const MORE: [string, string][] = [["/kids/world", "עולם הילדים"], ["/play", "פאזל, מבוך ומשחקים"], ["/learn", "חידון תנ״ך"], ["/choshen", "אבני החושן"], ["/gates/melachot/color", "דפי צביעה"], ["/alon", "עלון עם חידות"], ["/maps", "מפות המסעות"], ["/read", "לומדים לקרוא"]];
+const MORE: [string, string][] = [["/kids/tonight", "סיפור לפני השינה"], ["/kids/chazal", "סיפורי חז״ל"], ["/kids/questions", "ילדים שואלים"], ["/kids/riddle", "חידת היום"], ["/kids/letters", "מילה מן הפרשה"], ["/kids/noah", "בונים תיבה"], ["/kids/basket", "סל המצוות"], ["/kids/mitzvah", "מצווה לשבוע"], ["/kids/mishnah", "משנה ראשונה"], ["/kids/rashi", "רש״י ראשון"], ["/family/together", "לומדים בבית"], ["/family/talks", "שיחות משפחה"], ["/kids/world", "עולם הילדים"], ["/play", "פאזל, מבוך ומשחקים"], ["/learn", "חידון תנ״ך"], ["/choshen", "אבני החושן"], ["/gates/melachot/color", "דפי צביעה"], ["/alon", "עלון עם חידות"], ["/maps", "מפות המסעות"], ["/read", "לומדים לקרוא"]];
 
 export default async function KidsPage() {
   const list = parashot();

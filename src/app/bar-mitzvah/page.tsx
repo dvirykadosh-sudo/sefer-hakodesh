@@ -16,6 +16,7 @@ export default function BarMitzvahPage() {
       <h1 className="mt-6 font-serif text-5xl font-bold sm:text-7xl">בר ובת מצווה</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">כותבים תאריך לידה, ומקבלים את היום העברי, את השבת ואת הפרשה. התאריך לא נשלח לשום מקום.</p>
       <BarMitzvah list={list} />
+      <ul className="no-print mt-10 flex flex-wrap gap-x-8 text-xl"><li><a href="/bar-mitzvah/weeks" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">תוכנית ל־52 שבועות</a></li><li><a href="/bat-mitzvah" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">בת מצווה: נשות התנ״ך</a></li></ul>
     </main>
   );
 }

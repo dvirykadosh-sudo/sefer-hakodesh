@@ -70,5 +70,5 @@ export function proxy(req: NextRequest) {
 
 export const config = {
   // לא על קבצים סטטיים, אייקונים ו-Service Worker
-  matcher: ["/((?!_next/static|(?:scenes|items|covers|micro|fonts)/|_next/image|favicon|icon|apple-touch-icon|sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml).*)"],
+  matcher: ["/((?!_next/static|(?:scenes|items|covers|micro|fonts|pdf|word)/|_next/image|favicon|icon|apple-touch-icon|sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml).*)"],
 };

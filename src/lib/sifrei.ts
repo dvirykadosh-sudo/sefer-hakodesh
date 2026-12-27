@@ -49,7 +49,7 @@ export function hebNum(n: number): string {
   return s.length > 1 ? s.slice(0, -1) + "״" + s.slice(-1) : s + "׳";
 }
 
-export const stripNikud = (s: string) => s.replace(/[֑-ׇ]/g, "").replace(/[״"׳']/g, "").replace(/\s+/g, " ");
+export const stripNikud = (s: string) => s.replace(/־/g, " ").replace(/[֑-ׇ]/g, "").replace(/[״"׳']/g, "").replace(/\s+/g, " ");
 
 /** חיפוש טקסט בכל הספרים (נרמול בלי ניקוד), עד limit תוצאות */
 export function searchAll(q: string, limit = 60) {
@@ -80,7 +80,7 @@ export function searchAll(q: string, limit = 60) {
   return hits;
 }
 
-export type PdfInfo = { files: Record<string, number>; books: Record<string, string[]>; parashot: Record<string, string> };
+export type PdfInfo = { files: Record<string, number>; books: Record<string, string[]>; parashot: Record<string, string>; word?: Record<string, number> };
 export const getPdfs = () => load<PdfInfo>("pdfs") ?? { files: {}, books: {}, parashot: {} };
 
 /** תוויות קריאות לקובצי ה-PDF ("כרך 2 מתוך 6") */

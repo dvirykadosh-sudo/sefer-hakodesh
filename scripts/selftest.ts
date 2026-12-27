@@ -432,7 +432,13 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
 }
 eq("stam: only the special verses", [isStam("Deuteronomy.6", 4), isStam("Deuteronomy.6", 10), isStam("Exodus.15", 19), isStam("Exodus.20", 1), isStam("Genesis.1", 1)], [true, false, true, false, false]);
 eq("stam: letters only", lettersOnly("שְׁמַ֖<big>ע</big> כׇּל־לְבָבְךָ֥׃"), "שמ<big>ע</big> כל לבבך");
-eq("changelog newest first", CHANGELOG[0].version, "13ל");
+eq("changelog newest first", CHANGELOG[0].version, "13לא");
+{
+  const hy = JSON.parse(readFileSync("src/data/halacha-year.json", "utf8")) as { months: { days: { date: string }[] }[] }, days = hy.months.flatMap((m) => m.days);
+  eq("halacha year: every day once, in order", [days.length, days.filter((x, i) => i && Date.parse(x.date) - Date.parse(days[i - 1].date) !== 86_400_000).length], [385, 0]);
+  const p = JSON.parse(readFileSync("content/library/pdfs.json", "utf8")) as { files: Record<string, number>; word: Record<string, number>; parashot: Record<string, string> }, names = Object.values(p.parashot);
+  eq("every parasha has PDF and Word", [names.length, names.filter((n) => !p.files[n] || !p.word[n]).length], [54, 0]);
+}
 {
   const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
   eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);

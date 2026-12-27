@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import HalachaFloat from "@/components/desk/HalachaFloat";
 import DayTools from "@/components/halacha/DayTools";
+import BookDay from "@/components/halacha/BookDay";
+import { YEAR, dayOf } from "@/lib/halacha-year";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getDailyLearning, getRawText, buildSegments } from "@/lib/sefaria";
 import { studyHref } from "@/lib/refs";
@@ -42,7 +44,7 @@ export default async function HalachaPage({ searchParams }: Props) {
   const sp = await searchParams;
   const today = todayIso();
   const iso = sp.date && parseIso(sp.date) && inRange(sp.date) ? sp.date : today;
-  const date = parseIso(iso)!;
+  const date = parseIso(iso)!, book = dayOf(iso);
   let item = null as Awaited<ReturnType<typeof getDailyLearning>>["items"][number] | null;
   let others: Awaited<ReturnType<typeof getDailyLearning>>["items"] = [];
   let segments: { n: number; label: string; html: string }[] = [];
@@ -80,6 +82,8 @@ export default async function HalachaPage({ searchParams }: Props) {
           <Link href={`/halacha/month?date=${iso}`} className="press rounded-xl border border-line bg-surface px-4 py-2 text-sm font-semibold hover:border-accent">לוח החודש</Link>
         </nav>
       </header>
+
+      {book && <section className="mt-10" aria-labelledby="h-book" data-halacha-book><p className="text-center text-muted">מתוך <Link href={`/halacha/year/${book.m.id}#d${book.x.d}`} className="text-accent underline underline-offset-4">הלכה יומית לשנת {YEAR}</Link></p><h2 id="h-book" className="sr-only">ההלכה מן הספר השנתי</h2><BookDay x={book.x} month={book.m.he} h={3} /><p className="mt-3 text-muted">הביאור נועד ללימוד ואינו פסק הלכה. למעשה פונים לרב.</p></section>}
 
       {failed && <p className="mt-8 rounded-2xl border border-line bg-surface p-6 text-center" role="alert">לא הצלחנו לטעון את ההלכה היומית כרגע (Sefaria לא זמינה). נסו שוב בעוד רגע.</p>}
       {!failed && !item && <p className="mt-8 rounded-2xl border border-line bg-surface p-6 text-center">אין הלכה יומית רשומה ליום זה.</p>}

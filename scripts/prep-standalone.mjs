@@ -46,7 +46,7 @@ const pubSrc = path.join(root, "public");
 const pubDst = path.join(standalone, "public");
 rmSync(pubDst, { recursive: true, force: true });
 // קובצי ה-PDF (כ-220MB) אינם נארזים: התוכנה מורידה כל אחד מהם מהאתר כשמבקשים אותו (electron/main.cjs)
-cpSync(pubSrc, pubDst, { recursive: true, filter: (f) => path.relative(pubSrc, f) !== "pdf" });
+cpSync(pubSrc, pubDst, { recursive: true, filter: (f) => !["pdf", "word"].includes(path.relative(pubSrc, f)) });
 
 // הטקסטים שנקראים מהדיסק בזמן ריצה: ספרי הקודש, הסידור והמחזור, הספרים השמורים והמילון
 for (const dir of ["library", "siddur", "texts", "comments", "lashon", "chok", "tanakh", "learn", "mishnah", "halacha", "musar", "know", "targum"]) {

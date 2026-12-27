@@ -3,6 +3,7 @@ import Link from "next/link";
 import Aliyot from "@/components/sifrei/Aliyot";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import CoverZoom from "@/components/ui/CoverZoom";
+import FileButtons from "@/components/ui/FileButtons";
 import WeekActions from "@/components/week/WeekActions";
 import { aliyotOf } from "@/lib/aliyot";
 import { PARASHOT } from "@/data/parashot";
@@ -82,8 +83,9 @@ export default async function WeekPage() {
                 <Link href={studyHref(`${u.en}.${u.p.from[0]}.${u.p.from[1]}`)} className="press inline-flex min-h-12 items-center rounded-lg border border-line bg-surface px-5 font-semibold hover:border-accent">הפסוקים והמפרשים</Link>
                 {PARASHOT.some((x) => x.he === u.p.he) && <Link href={`/parasha/${PARASHOT.findIndex((x) => x.he === u.p.he) + 1}`} className="press inline-flex min-h-12 items-center rounded-lg border border-line bg-surface px-5 font-semibold hover:border-accent" data-week-pack>שאלות רש״י, ילדים ומערך שיעור</Link>}
                 <Link href={`/alon?p=${u.p.id}`} className="press inline-flex min-h-12 items-center rounded-lg border border-line bg-surface px-5 font-semibold hover:border-accent" data-week-alon>עלון להדפסה לפי גיל</Link>
-                {u.p.cover && <WeekActions cover={u.p.cover} he={u.p.he} id={u.p.id} pdf={getPdfs().parashot[`${u.code}/${u.p.id}`]} />}
+                {u.p.cover && <WeekActions cover={u.p.cover} he={u.p.he} id={u.p.id} />}
               </div>
+              {getPdfs().parashot[`${u.code}/${u.p.id}`] && <div className="mt-6" data-week-files><p className="font-semibold">הפרשה כקובץ, עם כריכה ותוכן עניינים</p><div className="mt-2 flex flex-wrap gap-3"><FileButtons file={getPdfs().parashot[`${u.code}/${u.p.id}`]} he={`פרשת ${u.p.he}`} /></div></div>}
               <p className="mt-5"><Link href="/calendar" className="text-accent underline underline-offset-4">זמני כניסת השבת ויציאתה</Link></p>
             </div>
           </header>

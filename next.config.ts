@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
       ...["/admin/:path*", "/api/admin/:path*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "no-store, private" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Referrer-Policy", value: "no-referrer" }] })),
       // קובצי PDF וכריכות ספרייה — מטמון חכם: יום בדפדפן, שבוע ב-CDN, ורענון ברקע
       { source: "/pdf/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" }] },
+      { source: "/(pdf|word)/:file*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
+      { source: "/word/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" }] },
       { source: "/covers/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
       // נופים וציורים: בלי הכותרת הזאת הדפדפן בודק כל תמונה מול השרת בכל כניסה
       ...["scenes", "items", "micro", "guide"].map((d) => ({ source: `/${d}/:file*`, headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" }] })),

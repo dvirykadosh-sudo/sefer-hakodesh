@@ -8,6 +8,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13לא",
+    title: "כל פרשה גם ב-Word, והלכה לכל יום",
+    items: [
+      { text: "כל 54 הפרשות להורדה ב-PDF וב-Word, עם כריכה ותוכן עניינים. ההדפסה מדפיסה את הקובץ הזה", href: "/week" },
+      { text: "הספר הלכה יומית לשנת תשפ״ז: הלכה, מקור, ביאור ואמרה מפרקי אבות לכל יום, גם כקובץ לכל חודש", href: "/halacha/year" },
+      { text: "שמונה מאמרים חדשים לפרשת וזאת הברכה", href: "/sifrei/dt/vezot-haberacha" },
+      { text: "עברנו על כל 39 הספרים: מסרים שהופיעו ככותרת חזרו למקומם, וכותרות חסרות הושלמו", href: "/sifrei" },
+      { text: "חיפוש בספרים מוצא גם מילים שמחוברות במקף", href: "/sifrei/search" },
+    ],
+  },
+  {
     version: "13ל",
     title: "מהיר יותר, ונוח יותר בטלפון",
     items: [

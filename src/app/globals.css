@@ -1672,3 +1672,19 @@ main:has(.book-haze) { overflow-x: clip; }
   *, *::before, *::after { transition: none !important; }
   main [style*="background"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* הלכה יומית לשנת תשפ״ז */
+.hy-day{padding-block:2.5rem;border-block-end:1px solid var(--line);scroll-margin-top:6rem}
+.hy-date{color:var(--gold);font-weight:600}.hy-date span{color:var(--muted);font-weight:400}
+.hy-title{font-family:var(--font-serif);font-size:clamp(1.8rem,5vw,2.5rem);font-weight:700;line-height:1.2;margin-top:.25rem;text-wrap:balance}
+.hy-item{margin-top:1.5rem}.hy-item :is(h3,h4){font-size:1.15rem;font-weight:700}
+.hy-item blockquote{font-family:var(--font-serif);font-size:1.3rem;line-height:1.8;margin-top:.35rem;padding-inline-start:1rem;border-inline-start:3px solid var(--gold)}
+.hy-day cite{font-family:var(--font-sans);font-size:.9rem;font-style:normal;color:var(--muted)}
+.hy-item>p{margin-top:.6rem;font-size:1.1rem;line-height:1.8}
+.hy-avot{margin-top:2rem;padding:1.25rem;border-radius:.75rem;background:var(--surface);border:1px solid var(--line);font-family:var(--font-serif);font-size:1.15rem;line-height:1.8}
+.hy-avot b{font-family:var(--font-sans);font-size:1rem;color:var(--gold)}.hy-avb{margin-top:.5rem;color:var(--muted)}
+.hy-hil{margin-top:1rem;line-height:1.8;color:var(--muted)}
+.hy-days{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:2rem}
+.hy-days a{display:grid;place-items:center;min-width:2.75rem;min-height:2.75rem;border-radius:.5rem;font-family:var(--font-serif);font-size:1.15rem;font-weight:700}
+.hy-days a:hover{background:var(--surface);color:var(--accent)}
+@media print{.hy-day{break-after:page;border:0;padding-block:0}}

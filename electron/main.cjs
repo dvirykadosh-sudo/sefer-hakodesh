@@ -214,15 +214,15 @@ function setupPdfDownloads() {
       pending.delete(pathname);
     }
   };
-  ses.webRequest.onBeforeRequest({ urls: [`http://${HOST}/pdf/*`] }, (details, done) => {
+  ses.webRequest.onBeforeRequest({ urls: [`http://${HOST}/pdf/*`, `http://${HOST}/word/*`] }, (details, done) => {
     const { pathname, port } = new URL(details.url);
-    const book = Number(port) === chosenPort && /^\/pdf\/[a-z0-9-]+\.pdf$/.test(pathname);
+    const book = Number(port) === chosenPort && /^\/(pdf\/[a-z0-9-]+\.pdf|word\/[a-z0-9-]+\.docx)$/.test(pathname);
     done({ cancel: book });
     if (book) void fetchPdf(pathname);
   });
   ses.on("will-download", (e, item) => {
     // הבקשה המקומית שבוטלה: בלי חלון שמירה, הקובץ מגיע מיד מהאתר
-    if (item.getURL().startsWith(`http://${HOST}:${chosenPort}/pdf/`)) return e.preventDefault();
+    if (["pdf", "word"].some((d) => item.getURL().startsWith(`http://${HOST}:${chosenPort}/${d}/`))) return e.preventDefault();
     item.once("done", (_x, state) => {
       if (state === "interrupted" && item.getURL().startsWith(SITE)) failed();
     });

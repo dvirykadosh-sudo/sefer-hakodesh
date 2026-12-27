@@ -15,6 +15,7 @@ import RichText from "@/components/sifrei/RichText";
 import UnitReader, { type TocItem } from "@/components/sifrei/UnitReader";
 import ArtSign, { PaceTime } from "@/components/sifrei/ArtSign";
 import { THEME_SCENE } from "@/data/scenes-list";
+import FileButtons from "@/components/ui/FileButtons";
 import Dedication from "@/components/sifrei/Dedication";
 import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
 import { essayHref, getEssays, getVerseMap, mefarshimOf, questionsOf, related, unitEssays, unitTitle, bookMeta } from "@/lib/sifrei-enrich";
@@ -100,6 +101,7 @@ export default async function SifrUnitPage({ params }: Props) {
         </div>
         <div className="atz atz-end" aria-hidden><i /><i /></div>
       </header>
+      {pdf && <div className="sifrei-noprint mb-6 mt-12 flex flex-wrap justify-center gap-2" data-parasha-files><FileButtons file={pdf} he={`פרשת ${parasha!.he}`} print={false} /></div>}
 
       <UnitReader pdf={pdf ?? undefined} code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} cover={cover} toc={toc} next={next ? { id: next.id, title: next.title } : undefined} msgs={Object.fromEntries(essays.map((e) => [e.i, e.m]))}>
         <article lang="he" dir="rtl">
@@ -179,9 +181,11 @@ export default async function SifrUnitPage({ params }: Props) {
           </section>
         )}
         {pdf && (
-          <p className="text-sm md:col-span-2" data-parasha-pdf>
-            <a href={`/pdf/${pdf}.pdf`} download={`${pdf}.pdf`} className="font-semibold text-accent underline underline-offset-4">הורדת הפרשה כ-PDF</a>
-          </p>
+          <section aria-labelledby="u-f" className="md:col-span-2" data-parasha-pdf>
+            <h2 id="u-f" className="font-serif text-2xl font-bold">הפרשה כקובץ</h2>
+            <p className="mt-1 text-muted">כל המאמרים שבדף, עם כריכה ותוכן עניינים.</p>
+            <div className="mt-4 flex flex-wrap gap-3"><FileButtons file={pdf} he={`פרשת ${parasha!.he}`} /></div>
+          </section>
         )}
       </div>
       <ArtSign />

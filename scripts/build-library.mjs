@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
+import { fixBlocks } from "./library-fixes.mjs";
 
 const BOOK = path.resolve(process.cwd(), "../book");
 const OUT = path.resolve(process.cwd(), "content/library");
@@ -87,7 +88,7 @@ function chapterLines(dir, nn) {
 }
 
 /** שורות → בלוקים: opening, h2, h3, p, msg. מנקה שאריות עריכה ("...") */
-function toBlocks(lines) {
+function toBlocks(lines, code, ch) {
   let opening = "";
   const blocks = [];
   for (const raw of lines) {
@@ -99,7 +100,7 @@ function toBlocks(lines) {
     if (l.startsWith("> ")) { blocks.push({ t: "msg", x: l.slice(2).replace(/^המסר:\s*/, "").trim() }); continue; }
     blocks.push({ t: "p", x: l.replace(/^[*•-]\s+/, "") });
   }
-  return { opening, blocks };
+  return { opening, blocks: fixBlocks(code, ch, blocks) };
 }
 const words = (blocks) => blocks.reduce((n, b) => n + b.x.split(/\s+/).length, 0);
 
@@ -142,7 +143,7 @@ for (const [code, he, en, section, coverName, second, dirOverride] of BOOKS) {
         else lines = chapterLines(dir, nn);
         if (c === endCh && next && next[3] === 1 && c !== ch) continue; // הפרק הבא כולו שייך לפרשה הבאה
         if (!lines) continue;
-        const { opening, blocks } = toBlocks(lines);
+        const { opening, blocks } = toBlocks(lines, code, c);
         items.push({ ch: c, part, opening, blocks });
         totalWords += words(blocks);
         totalChapters++;
@@ -155,7 +156,7 @@ for (const [code, he, en, section, coverName, second, dirOverride] of BOOKS) {
       const nn = String(c).padStart(2, "0");
       const lines = chapterLines(dir, nn);
       if (!lines) continue;
-      const { opening, blocks } = toBlocks(lines);
+      const { opening, blocks } = toBlocks(lines, code, c);
       book.chapters.push({ ch: c, opening, blocks });
       totalWords += words(blocks);
       totalChapters++;
@@ -195,6 +196,8 @@ for (const n of Object.keys(have)) pdfs.files[n] = mb(n);
 for (const [code, vols] of Object.entries(VOL)) pdfs.books[code] = vols.filter((n) => have[n]);
 for (const [code, n] of Object.entries(SEFER)) pdfs.books[code] = have[n + '-1'] ? [n + '-1', n + '-2', n + '-3'].filter((x) => have[x]) : have[n] ? [n] : []; // חומש שחולק לכרכים: הכרכים הם הגרסה העדכנית
 for (const [code, list] of Object.entries(PARASHOT)) for (const [pid] of list) if (have['parashat-' + pid]) pdfs.parashot[code + '/' + pid] = 'parashat-' + pid;
+const WORD = path.resolve(process.cwd(), 'public/word'); // scripts/gen-word.ts
+pdfs.word = fs.existsSync(WORD) ? Object.fromEntries(fs.readdirSync(WORD).filter((f) => f.endsWith('.docx')).map((f) => [f.slice(0, -5), Math.max(0.1, +(fs.statSync(path.join(WORD, f)).size / 1e6).toFixed(1))])) : {};
 fs.writeFileSync(path.join(OUT, 'pdfs.json'), JSON.stringify(pdfs));
 console.log('pdfs', Object.keys(have).length);
 index.totalWords = totalWords;

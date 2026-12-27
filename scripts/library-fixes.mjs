@@ -1,6 +1,7 @@
 // תיקוני מבנה לטקסט הספרים: שאריות עריכה שנשארו בקובצי המקור. אין כאן שינוי ניסוח.
 // נקרא מ-build-library.mjs. הרצה עצמאית על הספרייה הקיימת: node scripts/library-fixes.mjs, ואחריה build-sifrei-verses ו-build-sifrei-index
 import fs from "node:fs";
+import { tidy } from "./library-tidy.mjs";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
@@ -84,8 +85,12 @@ export function fixBlocks(code, ch, blocks) {
   const merged = mergeEssays(code, mergeEssays(code, out), MERGE.merge2);
   const p = POLISH[code] ?? {};
   return merged.flatMap((b) => {
-    const x = b.t === "h2" ? undefined : p[hash(b.x)];
-    return x === undefined ? [b] : x ? [{ ...b, x }] : [];
+    let x = b.t === "h2" ? undefined : p[hash(b.x)];
+    // תיקון על תיקון: ממשיכים עד הנוסח האחרון
+    for (let n = 0, nx; x && n < 5 && (nx = p[hash(x)]) !== undefined; n++) x = nx;
+    if (x === "") return [];
+    const y = b.t === "h2" ? b.x : tidy(x ?? b.x);
+    return [y === b.x ? b : { ...b, x: y }];
   });
 }
 

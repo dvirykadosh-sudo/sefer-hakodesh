@@ -14,16 +14,25 @@ export function scriptHashes(html: string): string[] {
   }
   return [...out];
 }
+/** ב-Vercel: הרשימה שחושבה בסוף הבנייה (scripts/vercel-build.mjs) */
+let built: Record<string, string[]> | null = null;
+function builtHashes(): Record<string, string[]> {
+  if (built) return built;
+  try { built = JSON.parse(readFileSync(join(process.cwd(), "content", "csp", "hashes.json"), "utf8")) as Record<string, string[]>; } catch { built = {}; }
+  return built;
+}
 const ROOT = () => join(/* turbopackIgnore: true */ process.cwd(), ".next");
 let known: Set<string> | null = null;
 function prerendered(): Set<string> {
   if (known) return known;
+  if (process.env.VERCEL) return (known = new Set(Object.keys(builtHashes())));
   try { known = new Set(Object.keys(JSON.parse(readFileSync(join(ROOT(), "prerender-manifest.json"), "utf8")).routes)); } catch { known = new Set(); }
   return known;
 }
 const cache = new Map<string, { at: number; l: string[] }>();
 /** נשמר בזיכרון עד שהקובץ משתנה: יש דפים שמתחדשים כל כמה דקות */
 function hashesOf(name: string): string[] | null {
+  if (process.env.VERCEL) return builtHashes()[name === "index" ? "/" : `/${name}`] ?? null;
   const f = join(ROOT(), "server", "app", `${name}.html`);
   try {
     const at = statSync(f).mtimeMs, c = cache.get(name); if (c?.at === at) return c.l;

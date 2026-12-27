@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -19,6 +20,7 @@ const description = "ההגדה של פסח בנוסח עדות המזרח, וב
 export const metadata: Metadata = { title: "הגדה עם פירוש", description, openGraph: { title: "הגדה עם פירוש", description, images: [ogPage("/haggadah")] } };
 const LINK = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 export default async function HaggadahPage() {
+  await perRequest();
   const text = await load().catch(() => null);
   return <main className="mx-auto max-w-6xl px-4 py-8"><TopHead t="הגדה עם פירוש" d={description} scene="seder" up={{ href: "/holidays/pesach", label: "פסח" }} /><SederTabs at="/haggadah" />
     {!text && <p role="status" className="mt-6 text-lg">נוסח ההגדה לא נטען עכשיו, והפירוש כאן. אפשר לקרוא את הנוסח <Link href="/texts/haggadah" className={LINK}>בדף ההגדה</Link>.</p>}

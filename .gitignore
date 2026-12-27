@@ -31,3 +31,7 @@ dist-app/
 /art/items/*.jpg
 /art/foods/*.jpg
 /looks
+
+# סכמת PostgreSQL שנוצרת מ-prisma/schema.prisma
+prisma/generated/
+.vercel

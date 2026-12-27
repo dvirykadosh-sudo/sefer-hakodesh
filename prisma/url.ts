@@ -9,3 +9,5 @@ export function databaseUrl(url: string | undefined, root: string = process.cwd(
   const abs = path.isAbsolute(p) ? p : path.join(/* turbopackIgnore: true */ root, "prisma", p);
   return `file:${abs.replace(/\\/g, "/")}`;
 }
+
+export const isPostgres = (url: string | undefined): boolean => /^postgres(ql)?:/.test(url ?? "");

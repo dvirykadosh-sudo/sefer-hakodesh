@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,6 +19,7 @@ const LAND: Record<string, { d: string; c: string; at: [number, number]; pins: [
 const BOX: Record<string, [number, number, number, number]> = { "הלכה": [585, 135, 820, 335], "פרשנות": [90, 120, 410, 280], "אגדה": [100, 445, 350, 530], "לשון": [560, 480, 740, 530] };
 
 export default async function DisputeMapPage() {
+  await perRequest();
   const all = await getAllDisputes(), people = commentatorStats(all), pairs = pairStats(all).map((p) => ({ ...p, agree: p.together - p.disagree })).filter((p) => p.agree > 0);
   const by = DISPUTE_DOMAINS.map((dm) => ({ dm, l: all.filter((d) => disputeDomain(d) === dm) })).filter((x) => x.l.length);
   let n = 0;

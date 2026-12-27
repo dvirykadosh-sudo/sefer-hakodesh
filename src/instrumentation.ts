@@ -16,7 +16,7 @@ export function envWarnings(env: Record<string, string | undefined>): string[] {
 export function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   for (const w of envWarnings(process.env)) console.warn(`[ספר הקודש] ⚠️ ${w}`);
-  if (process.env.NODE_ENV === "production" && !process.env.CI && process.env.SEFARIA_MOCK !== "1") setTimeout(() => void warmMachzor(), 45_000).unref();
+  if (process.env.NODE_ENV === "production" && !process.env.CI && process.env.SEFARIA_MOCK !== "1" && !process.env.VERCEL) setTimeout(() => void warmMachzor(), 45_000).unref();
 }
 
 /** שלושה קטעים במחזור ראש השנה נטענים מ-Sefaria: מביאים אותם מראש, ורק כשאין קורא שממתין ל-Sefaria */

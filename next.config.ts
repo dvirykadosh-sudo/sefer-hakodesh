@@ -22,9 +22,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   // פלט עצמאי — שרת נייד לאריזה באפליקציית Electron למחשב
-  output: "standalone",
+  output: process.env.VERCEL ? undefined : "standalone",
   // ספרי הקודש נקראים מהדיסק בזמן ריצה (content/library) — חייבים להיכנס לפלט העצמאי
   outputFileTracingIncludes: {
+    "/_middleware": ["./content/csp/*"],
+    "/proxy": ["./content/csp/*"],
     "/sifrei/**": ["./content/library/**/*"],
     "/api/sifrei/**": ["./content/library/**/*"],
     "/": ["./content/library/**/*", "./content/siddur/*"],
@@ -36,7 +38,9 @@ const nextConfig: NextConfig = {
     "/texts/**": ["./content/texts/*"],
     "/**": ["./content/comments/*", "./content/tanakh/*", "./content/learn/*", "./content/mishnah/*", "./content/halacha/*", "./content/musar/*", "./content/know/*", "./content/targum/*"],
   },
-  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client", "libsql"],
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-libsql", "@libsql/client", "libsql", "@prisma/adapter-pg", "pg"],
+  // חומרי מקור שאינם נקראים בזמן ריצה: בלי זה הפונקציה ב-Vercel עוברת את הגודל המותר
+  outputFileTracingExcludes: { "/**": ["./content/{art,docx,transcripts,chapters,gates-src}/**", "./public/**", "./art/**", "./fixtures/**", "./scripts/**"] },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

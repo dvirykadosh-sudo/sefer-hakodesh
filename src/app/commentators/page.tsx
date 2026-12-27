@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
@@ -26,6 +27,7 @@ const ERA_COLOR: Record<Era, string> = {
 };
 
 export default async function CommentatorsPage() {
+  await perRequest();
   const all = await getCommentatorProfiles();
   const dated = all.filter((c) => c.years).sort((a, b) => a.years!.from - b.years!.from);
   const undated = all.filter((c) => !c.years);

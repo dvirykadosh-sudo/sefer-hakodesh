@@ -8,6 +8,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כ",
+    title: "כלים למורים, הצבעת כיתה וחלוקת תהילים בזמן אמת",
+    items: [
+      { text: "הצבעת כיתה: שאלה על המסך ותשובות מהטלפונים, בלי הרשמה", href: "/teach/vote" },
+      { text: "חלוקת תהילים בזמן אמת בקישור אחד", href: "/tehillim/together" },
+      { text: "מבחן מוכן מכל דף גמרא", href: "/teach/daf" },
+      { text: "תרגילי קריאה בשש רמות ותרגול כתב רש״י בחמישה שלבים", href: "/teach/reading" },
+      { text: "דפי הבנת הנקרא על מאמרי הפרשה", href: "/teach/comprehension" },
+      { text: "עשרה דיוני בעד ונגד עם מקורות", href: "/teach/debate" },
+      { text: "תוכנית שנתית לגננת, בית ספר של יום ראשון ומדריך למורה המתחיל", href: "/teach/gan" },
+      { text: "שיעור מוכן גם לחגים, עם הערות אישיות ושיתוף בקישור", href: "/teach/lesson" },
+    ],
+  },
+  {
     version: "13יט",
     title: "סיפור לכל ערב, משחקים ולימוד לילדים ולמשפחה",
     items: [

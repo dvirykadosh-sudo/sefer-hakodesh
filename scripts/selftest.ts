@@ -156,6 +156,8 @@ import { sanitizeHtml, splitLong } from "../src/lib/text-utils";
 import { countOf } from "../src/lib/count";
 import { qa, sayText, sayWord, srcIndex } from "../src/lib/pronounce";
 import { AVOT } from "../src/data/avot";
+import { act, getRoom, openRoom, view } from "../src/lib/live-room";
+import { dafExam } from "../src/lib/daf-exam";
 import { toBraille, toBrf } from "../src/lib/braille";
 
 let fail = 0;
@@ -413,7 +415,23 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
   eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13יט");
+eq("changelog newest first", CHANGELOG[0].version, "13כ");
+{
+  const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
+  eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);
+  eq("live: ask", act(r, { a: "ask", host: o.host, t: "q", o: ["1", "2"], ok: 1 }), null);
+  act(r, { a: "vote", me, i: 0, n: 1 }); act(r, { a: "vote", me, i: 1, n: 1 });
+  eq("live: one vote each, answer hidden", [view(r, me, false).ask!.total, view(r, me, false).ask!.ok, view(r, me, false).ask!.counts], [1, null, null]);
+  act(r, { a: "show", host: o.host });
+  eq("live: shown", [view(r, me, false).ask!.ok, view(r, me, false).ask!.counts], [1, [0, 1]]);
+  eq("live: closed after show", act(r, { a: "vote", me, i: 0, n: 1 }) !== null, true);
+  eq("live: expires", getRoom(o.code, Date.now() + 4 * 3600_000), null);
+  const p = openRoom("psalms", "")!, q = getRoom(p.code)!;
+  act(q, { a: "claim", me, name: "א", n: 23 });
+  eq("live: claimed psalm is taken", act(q, { a: "claim", me: "bbbbbbbbbbbb", name: "ב", n: 23 }), "המזמור כבר נלקח");
+  eq("live: others cannot drop", act(q, { a: "drop", me: "bbbbbbbbbbbb", n: 23 }) !== null, true);
+}
+eq("daf exam: speaker cut from text", dafExam(["אמר רבא המתפלל צריך שיכוין את לבו לשמים כל היום כולו. מאי טעמא דכתיב"], "x").who[0]?.a, "רבא");
 eq("braille: letters, dagesh and sin", toBraille("שָׁלוֹם בְּ שׂ"), "⠩⠇⠺⠍ ⠃ ⠱");
 eq("braille: vowels", toBraille("שָׁלוֹם", true), "⠩⠣⠇⠕⠍");
 eq("braille: numbers", toBraille("613"), "⠼⠋⠁⠉");

@@ -28,7 +28,7 @@ export function proxy(req: NextRequest) {
   if (process.env.ACCESS_LOG === "1") {
     console.log(`[access] ${new Date().toISOString()} ${req.method} ${path}${req.nextUrl.search ? "?…" : ""}`);
   }
-  if (process.env.MAINTENANCE_MODE === "1" && path !== "/api/health") {
+  if (process.env.MAINTENANCE_MODE === "1" && path !== "/api/health" && path !== "/api/live") {
     if (path.startsWith("/api/")) {
       return NextResponse.json({ error: "האתר בתחזוקה קצרה, נסו שוב בעוד כמה דקות" }, { status: 503, headers: { "Retry-After": "300" } });
     }
@@ -39,7 +39,7 @@ export function proxy(req: NextRequest) {
   if (path.startsWith("/api/") && isCrossSiteWrite(req.method, req.headers)) {
     return NextResponse.json({ error: "הבקשה נשלחה מאתר אחר ולכן לא התקבלה" }, { status: 403 });
   }
-  if (path.startsWith("/api/") && path !== "/api/health") {
+  if (path.startsWith("/api/") && path !== "/api/health" && path !== "/api/live") {
     const ip = clientIp(req.headers);
     const max = Number(process.env.API_RATE_LIMIT) || 240;
     if (overGlobalLimit(ip, Date.now(), max)) {

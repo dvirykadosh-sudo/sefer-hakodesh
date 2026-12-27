@@ -6,6 +6,8 @@ import { sefariaSiteUrl } from "@/lib/text-utils";
 import { posHe } from "@/lib/grammar";
 import MiniCover from "@/components/ui/MiniCover";
 import FullDispute from "./FullDispute";
+import KnowView from "./KnowView";
+import { HitWideContext } from "../search/HitContext";
 import { SheetHandle } from "./AskPlus";
 
 const studyLink = (urlRef: string, segment?: number | null) => studyHref(segment ? `${urlRef}.${segment}` : urlRef);
@@ -42,6 +44,8 @@ function whyShown(s: AskSection): string {
       return "מילה בשאלה נמצאה במילונים.";
     case "daily":
       return "ביקשתם לימוד יומי.";
+    case "know":
+      return "השאלה מתאימה לערך במאגר המושגים והטעמים של האתר.";
     case "fact":
       return "השאלה מבקשת עובדה (תאריך, מחבר, מספר, הגדרה וכדומה).";
   }
@@ -237,6 +241,8 @@ function Section({ s }: { s: AskSection }) {
           {s.note && <p className="mt-2 text-xs text-muted">{s.note}</p>}
         </Card>
       );
+    case "know":
+      return <Card title={s.know.t} icon="📖"><KnowView k={s.know} /></Card>;
     case "search":
       return (
         <Card title={s.exact ? `איפה כתוב "${s.query}"` : `"${s.query}" בספרייה`} icon="🔎" more={<Link href={`/search?q=${encodeURIComponent(s.query)}${s.exact ? "&exact=1" : ""}`}>לכל {s.total.toLocaleString("he-IL")} התוצאות ←</Link>}>
@@ -253,6 +259,7 @@ function Section({ s }: { s: AskSection }) {
                   </a>
                 )}
                 {h.snippet && <p className="search-snippet mt-1 font-serif leading-relaxed" dangerouslySetInnerHTML={{ __html: h.snippet }} />}
+                {h.studyRef && <div className="no-print mt-1 text-sm"><HitWideContext studyRef={h.studyRef} /></div>}
               </li>
             ))}
           </ul>

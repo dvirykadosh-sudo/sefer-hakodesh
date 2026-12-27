@@ -41,7 +41,8 @@
     "icons": "node scripts/gen-icons.mjs",
     "app:build": "npm run build && node scripts/prep-standalone.mjs",
     "app": "npm run app:build && electron .",
-    "dist": "npm run app:build && electron-builder --win"
+    "dist": "npm run app:build && electron-builder --win",
+    "check:know": "tsx --conditions=react-server scripts/check-know.ts"
   },
   "dependencies": {
     "@prisma/adapter-libsql": "^7.10.1",

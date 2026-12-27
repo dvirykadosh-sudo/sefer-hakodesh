@@ -3,6 +3,7 @@
 import Icon from "@/components/ui/Icon";
 import { HitStudyLink, HitWideContext } from "./search/HitContext";
 import { SaveSearchAlert, SearchAlertsList } from "./search/SearchAlerts";
+import { SaveTopic, StudyTopicList } from "./search/StudyTopics";
 
 import { settingsStore } from "@/lib/reader";
 
@@ -27,6 +28,7 @@ import { describeOps, parseSearchOps } from "@/lib/search-ops";
 import { bookOfHit, hitsByBook, sortHitsByBookOrder } from "@/lib/search-utils";
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const bare = (s: string) => s.replace(/[\u0591-\u05c7"״׳']/g, "").replace(/־/g, " ").replace(/\s+/g, " ").trim();
 const csvCell = (v: string) => `"${v.replace(/"/g, '""')}"`;
 
 /** CSV של התוצאות שנטענו (BOM כדי שאקסל יקרא עברית) */
@@ -92,6 +94,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [filterCorpus, setFilterCorpus] = useState<Corpus | null>(null);
   const [filterBook, setFilterBook] = useState("");
+  const [within, setWithin] = useState("");
   const [peek, setPeek] = useState<number | null>(null);
   const columns = columnsStore.use();
   const closePeek = useCallback(() => setPeek(null), []);
@@ -99,6 +102,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
   useEffect(() => {
     setFilterCorpus(null);
     setFilterBook("");
+    setWithin("");
     setPeek(null);
   }, [params]);
   /** פילוח התוצאות שנטענו לפי אוסף */
@@ -114,8 +118,10 @@ export default function SearchClient({ initial }: { initial: Params }) {
   const shown = useMemo(() => {
     let l = filterCorpus ? hits.filter((h) => corpusOfStudyRef(h.studyRef) === filterCorpus) : hits;
     if (filterBook) l = l.filter((h) => bookOfHit(h)?.en === filterBook);
+    const w = bare(within);
+    if (w) l = l.filter((h) => w.split(" ").every((x) => bare(`${plain(h.snippet ?? "")} ${h.heRef}`).includes(x)));
     return order === "books" ? sortHitsByBookOrder(l) : l;
-  }, [hits, filterCorpus, filterBook, order]);
+  }, [hits, filterCorpus, filterBook, within, order]);
 
   const run = useCallback(async (p: Params, from = 0) => {
     if (!p.q.trim()) return;
@@ -324,6 +330,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/scenes/${s}-s.webp`} alt="" width={800} height={450} /><b>{w}</b></button>)}</div>
             <TopicCloud onPick={submit} />
+            <StudyTopicList />
             <SearchAlertsList />
             {recent.length > 0 && (
               <div>
@@ -414,9 +421,17 @@ export default function SearchClient({ initial }: { initial: Params }) {
                   label={`${params.q}${params.book ? ` · ${BOOKS.find((b) => b.en === params.book)?.he ?? ""}` : params.corpus ? ` · ${CORPUS_LABELS[params.corpus]}` : ""}`}
                   total={total}
                 />
+                <SaveTopic q={params.q} items={shown.flatMap((h) => (h.studyRef ? [{ ref: h.studyRef, he: h.heRef }] : []))} />
               </>
             )}
           </p>
+        )}
+        {hits.length > 2 && (
+          <label className="mb-4 block" data-within>
+            לחפש בתוך התוצאות
+            <input type="search" value={within} onChange={(e) => { setWithin(e.target.value); setPeek(null); }} className="mt-1 block min-h-11 w-full max-w-sm rounded-lg border border-line bg-surface px-3" />
+            {within.trim() && <span role="status" className="mt-1 block text-sm text-muted">{shown.length ? `${shown.length} מתוך ${hits.length} שנטענו` : "אין כזה בין התוצאות שנטענו"}{nextFrom !== null && <> · <button type="button" className="min-h-8 text-accent underline" onClick={() => submit(`${params.q} ${within.trim()}`)}>לחפש את שניהם בכל הספרייה</button></>}</span>}
+          </label>
         )}
         {params.q && <WordSpread q={params.q} />}
         {params.q && <SearchExtras q={params.q} />}

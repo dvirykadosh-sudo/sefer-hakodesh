@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { startAnswer, type AskFeed } from "@/lib/ask-stream";
+import { certaintyOf, type AskSection } from "@/lib/ask";
 import { Part, SourceLadder } from "@/components/ask/AnswerParts";
 import PartRetry from "@/components/ask/PartRetry";
 import AskKeys from "@/components/ask/AskKeys";
@@ -87,6 +88,7 @@ export default async function AskPage({ searchParams }: Props) {
               </div>
             ))}
           </div>
+          <p className="mt-8 text-lg">לא יודעים מאיפה להתחיל? <Link href="/ask/hundred" className="font-semibold text-accent underline underline-offset-4">מאה שאלות טובות לפתיחה</Link></p>
           <AskHistory />
         </section>
       )}
@@ -156,6 +158,7 @@ async function AnswerHead({ feed, q }: { feed: AskFeed; q: string }) {
           {ans.brief}
         </p>
       )}
+      <Certainty sections={ans.sections} />
       {ans.understood.length > 0 && (
         <p className="animate-fade-up flex flex-wrap items-center justify-center gap-2 text-sm">
           <span className="text-muted">זיהינו:</span>
@@ -172,6 +175,16 @@ async function AnswerHead({ feed, q }: { feed: AskFeed; q: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+function Certainty({ sections }: { sections: AskSection[] }) {
+  const c = certaintyOf(sections);
+  return (
+    <p className="mx-auto flex max-w-xl items-center justify-center gap-3 text-start" data-certainty={c.level}>
+      <span className="flex shrink-0 gap-1" aria-hidden>{[1, 2, 3].map((n) => <i key={n} className={`h-3 w-6 rounded-full ${n <= c.level ? "bg-[var(--gold)]" : "border border-line"}`} />)}</span>
+      <span><b>{c.t}.</b> <span className="text-muted">{c.x}</span></span>
+    </p>
   );
 }
 
@@ -195,6 +208,13 @@ async function AnswerTail({ feed, q }: { feed: AskFeed; q: string }) {
             ))}
           </div>
         </nav>
+      )}
+      {ans.checked && (
+        <section className="border-y border-line py-5" data-checked>
+          <h2 className="font-serif text-2xl font-bold">איפה חיפשתי</h2>
+          <ul className="mt-2 list-inside list-disc leading-loose">{ans.checked.map((c) => <li key={c}>{c}</li>)}</ul>
+          <p className="mt-2">אפשר גם <Link href="/concepts" className="text-accent underline underline-offset-4">לעבור על המושגים</Link>, או <Link href="/questions" className="text-accent underline underline-offset-4">לשאול אדם</Link>.</p>
+        </section>
       )}
       {ans.suggestions.map((s) => (
         <p key={s} className="rounded-2xl border border-line p-5 text-center text-muted">

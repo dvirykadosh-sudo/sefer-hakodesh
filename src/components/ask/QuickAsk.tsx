@@ -49,6 +49,8 @@ function linesOf(s: AskSection): { title: string; icon: string; lines: Line[] } 
       return { title: s.word, icon: "📖", lines: s.entries.slice(0, 2).map((e) => ({ text: stripHtml(e.definitions[0] ?? "").slice(0, 160), sub: e.headword })) };
     case "daily":
       return { title: s.label, icon: "📅", lines: [{ text: s.display, href: s.studyRef ? studyHref(s.studyRef) : undefined }] };
+    case "know":
+      return { title: s.know.t, icon: "📖", lines: [{ text: s.know.x, sub: s.know.sources[0]?.he, href: s.know.sources[0]?.href ?? s.know.page[0] }] };
     case "fact":
       return { title: s.title, icon: "💡", lines: s.rows.slice(0, 4).map((r) => ({ text: r.value, sub: r.label, href: s.href })) };
   }

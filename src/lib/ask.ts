@@ -319,7 +319,22 @@ export type AskSection =
   | { kind: "sources"; title: string; items: { label: string; ref: string; heRef: string }[]; note?: string }
   | { kind: "word"; word: string; entries: WordEntry[] }
   | { kind: "daily"; label: string; display: string; studyRef: string | null; url: string }
+  | { kind: "know"; know: KnowAnswer }
   | { kind: "fact"; title: string; rows: { label: string; value: string }[]; note?: string; href?: string; hrefLabel?: string };
+
+export interface KnowAnswer {
+  label: string;
+  t: string;
+  x: string;
+  ok?: string;
+  no?: string;
+  sides: [string, string][];
+  sources: { he: string; href: string; v: { n: string; t: string }[] }[];
+  page: [href: string, label: string];
+  /** מנהגים שונים באותו עניין, ממפת המנהגים */
+  customs: { t: string; s: string; a: string; href: string }[];
+  more: string[];
+}
 
 export interface AskAnswer {
   q: string;
@@ -334,6 +349,8 @@ export interface AskAnswer {
   related: string[];
   /** "בקצרה" — שורה אחת שמסכמת מה נמצא (נבנית מהחלקים, לא מנוסחת) */
   brief: string | null;
+  /** איפה חיפשנו, כשלא נמצא דבר */
+  checked?: string[];
 }
 
 function toAskDispute(d: DisputeDTO): AskDispute {
@@ -499,9 +516,26 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
     }
   }
 
+  // מאגר הידע המקומי: כינוי, ״למה״, ״מתי מותר״, מצב רוח או מושג
+  const { answerKnow } = await import("./know-answer");
+  const known = answerKnow(question);
+  if (known?.nick) {
+    const n = known.nick;
+    ans.understood.push(`כינוי של ${n.n}`);
+    ans.sections.push({ kind: "fact", title: n.n, rows: [{ label: "נקרא גם", value: n.al.join(", ") }, { label: "מה ידוע", value: n.x }], href: known.href, hrefLabel: known.hrefLabel });
+  } else if (known?.know) {
+    ans.understood.push(`${known.know.label}: ${known.know.t}`);
+    ans.sections.push({ kind: "know", know: known.know });
+    if (known.stop) {
+      ans.related = known.know.more.slice(0, 4);
+      ans.brief = briefOf(ans);
+      return ans;
+    }
+  }
+
   // ראשי תיבות / מונח / מילה ארמית מהמילון המובנה
   const glossQ = question.replace(/^(מה\s+(זה|פירוש|הפירוש של|הכוונה ב)|פירוש)\s+/, "").replace(/[?]+$/, "").trim();
-  const gloss = glossQ.split(/\s+/).length <= 3 ? glossaryExact(glossQ) : null;
+  const gloss = known?.know ? null : glossQ.split(/\s+/).length <= 3 ? glossaryExact(glossQ) : null;
   if (gloss) {
     ans.understood.push(`${GLOSS_KIND_LABELS[gloss.kind]}: ${gloss.term}`);
     ans.sections.push({ kind: "fact", title: gloss.term, rows: [{ label: GLOSS_KIND_LABELS[gloss.kind], value: gloss.meaning }], href: `/dictionary?q=${encodeURIComponent(gloss.term)}`, hrefLabel: "למילון ←" });
@@ -753,7 +787,7 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
     );
 
   const disputesP = deps.getAllDisputes().catch(() => [] as DisputeDTO[]);
-  const order: Record<AskSection["kind"], number> = { fact: 0, daily: 0, sources: 1, comments: 1, ref: 2, disputes: 3, commentator: lifeQ ? 0 : 4, topic: 5, word: 6, search: 7 };
+  const order: Record<AskSection["kind"], number> = { know: -1, fact: 0, daily: 0, sources: 1, comments: 1, ref: 2, disputes: 3, commentator: lifeQ ? 0 : 4, topic: 5, word: 6, search: 7 };
 
   // 1) מראה מקום: הטקסט, ופירושי המפרשים שנשאלו עליו
   if (ref) {
@@ -867,7 +901,7 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
   }
 
   await Promise.all(tasks);
-  ans.related = relatedQuestions(ans, p.commentators, ref, nameQuery);
+  ans.related = ans.sections.length ? relatedQuestions(ans, p.commentators, ref, nameQuery) : [];
   ans.sections.sort((a, b) => order[a.kind] - order[b.kind]);
   if (!ref) {
     // "האם התכוונתם" — שם ספר בשגיאת כתיב ("ברשית א") → שאלה מתוקנת
@@ -888,6 +922,7 @@ export async function answerQuestion(q: string, deps: AskDeps): Promise<AskAnswe
   if (lifeQ) ans.understood.push("שאלה: מתי חי");
   ans.brief = briefOf(ans);
   if (!ans.sections.length) {
+    ans.checked = CHECKED;
     ans.suggestions.push("נסו מראה מקום (\"ברכות ב עמוד א\"), מפרש ומקום (\"רש״י על בראשית א א\"), שני מפרשים (\"רמב״ן ורש״י\"), או מושג (\"תפילין\").");
   }
   return ans;
@@ -988,11 +1023,26 @@ export function halakhaQuestion(q: string): string | null {
   return topic.length >= 2 ? topic.slice(0, 60) : null;
 }
 
+const CHECKED = ["מראי מקום בכל ספרי הספרייה", "שמות מפרשים וכינויים", "מושגים, טעמים ושאלות מעשיות", "המילון וראשי התיבות", "מפת המחלוקות", "אינדקס הנושאים של Sefaria", "חיפוש מילים בכל הספרייה"];
+
+/** רמת הוודאות: נקבעת לפי סוג המקורות שבתשובה, ולא לפי הניסוח */
+export function certaintyOf(sections: AskSection[]): { level: 0 | 1 | 2 | 3; t: string; x: string } {
+  const has = (...k: AskSection["kind"][]) => sections.some((s) => k.includes(s.kind));
+  if (!sections.length) return { level: 0, t: "לא מצאתי", x: "אין לי מקור לשאלה הזאת, ולכן אין תשובה." };
+  const split = has("disputes") || sections.some((s) => s.kind === "know" && (s.know.sides.length > 1 || s.know.customs.length > 0));
+  if (split) return { level: 2, t: "יש כאן יותר מדעה אחת", x: "הדעות מובאות זו לצד זו. להלכה למעשה שואלים רב." };
+  if (sections.some((s) => s.kind === "know" && !s.know.sources.length)) return { level: 1, t: "מנהג בלי מקור קדום", x: "זה הסבר מקובל. לא מצאנו לו מקור שאפשר להציג." };
+  if (has("ref", "comments", "daily", "sources", "know")) return { level: 3, t: "יש מקור מפורש", x: "המקור מופיע כאן, ואפשר לקרוא אותו במלואו." };
+  if (has("fact", "word", "commentator", "topic")) return { level: 2, t: "מידע כללי", x: "עובדה, הגדרה או סיכום. כדאי לפתוח את המקור." };
+  return { level: 1, t: "התאמה חלקית", x: "נמצאו קטעים עם המילים שלכם. ייתכן שאינם עונים על השאלה." };
+}
+
 /** שורת "בקצרה": מה נמצא, לפי החלקים (בלי ניסוח חופשי) */
 export function briefOf(ans: Pick<AskAnswer, "sections">): string | null {
   const parts: string[] = [];
   for (const s of ans.sections) {
-    if (s.kind === "fact") parts.push(s.rows.length === 1 ? `${s.title}: ${s.rows[0].value}` : s.title);
+    if (s.kind === "know") parts.push(s.know.x);
+    else if (s.kind === "fact") parts.push(s.rows.length === 1 ? `${s.title}: ${s.rows[0].value}` : s.title);
     else if (s.kind === "daily") parts.push(`${s.label}: ${s.display}`);
     else if (s.kind === "ref") parts.push(`הטקסט של ${s.heRef}`);
     else if (s.kind === "comments") parts.push(`${countOf(s.comments.length, "פירושים")} (${s.commentators.join(", ")})`);

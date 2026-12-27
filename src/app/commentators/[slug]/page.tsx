@@ -15,6 +15,7 @@ import { placeOf } from "@/data/author-places";
 import { within } from "@/lib/within";
 import { SageBook } from "@/components/disputes/DisputeArt";
 import { lifeOf } from "@/data/sage-lives";
+import { introOf } from "@/data/commentator-intros";
 import { LifeLines, LifeStations, StudyFamily, WorksShelf } from "@/components/commentators/SageLife";
 import { knownYears } from "@/lib/commentator-profiles";
 
@@ -107,6 +108,7 @@ export default async function CommentatorPage({ params }: Params) {
       </header>
 
       {say && <figure className="say" data-say><blockquote>{say.x}</blockquote><figcaption>{c.nameHe}, <Link href={`/disputes/${encodeURIComponent(say.d.id)}`}>{say.d.heRef}</Link></figcaption></figure>}
+      {introOf(c.slug) && (() => { const [, , way, look, start] = introOf(c.slug)!; return <section className="my-8 max-w-2xl" data-intro><h2 className="font-serif text-3xl font-bold">איך קוראים את {c.nameHe}</h2><p className="mt-2 text-lg leading-relaxed">{way}</p><p className="mt-1 text-lg leading-relaxed"><b className="font-semibold">מה לחפש:</b> {look}</p><Link href={`/study/${start}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">מקום טוב להתחיל בו</Link></section>; })()}
       <LifeStations slug={c.slug} name={c.nameHe} />
       <StudyFamily slug={c.slug} name={c.nameHe} />
       {c.years && <LifeLines me={{ slug: c.slug, he: c.nameHe, from: c.years.from, to: c.years.to }} all={spans} />}

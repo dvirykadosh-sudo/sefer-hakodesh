@@ -8,6 +8,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כב",
+    title: "שאל וחיפוש: תשובות קצרות עם מקור",
+    items: [
+      { text: "חמש מאות מושגי יסוד, משפט לכל מושג והמקום שבו הוא כתוב", href: "/concepts" },
+      { text: "מאתיים שאלות ״למה״, וארבעים שאלות ״מתי מותר״", href: "/why" },
+      { text: "פסוקים לפי מה שמרגישים, ומצוות לפי המצב", href: "/feel" },
+      { text: "״שאל״ עונה במשפט, במקור מלא ובהרחבה, ואומר כמה התשובה בטוחה", href: "/ask/hundred" },
+      { text: "חיפוש אדם לפי כל כינוי, וחיפוש לפי מקום ותקופה", href: "/nicknames" },
+      { text: "חיפוש בתוך התוצאות, ושמירת חיפוש כנושא לימוד", href: "/search" },
+      { text: "מבוא קצר לחמישים מפרשים", href: "/commentators/intro" },
+    ],
+  },
+  {
     version: "13כא",
     title: "ערכות לקהילה, כלים לחברותא ושפות",
     items: [

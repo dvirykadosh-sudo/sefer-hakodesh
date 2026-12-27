@@ -8,6 +8,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כט",
+    title: "ציור לכל פרי ולכל מאפה",
+    items: [
+      { text: "ציור לעוד 59 מאכלים בדף הברכות: פירות, אגוזים, לחמים, מאפים ותבשילי דגן", href: "/bracha" },
+    ],
+  },
+  {
     version: "13כח",
     title: "בדיקות בטלפון ובהדפסה",
     items: [

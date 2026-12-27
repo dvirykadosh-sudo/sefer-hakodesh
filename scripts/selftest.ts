@@ -166,6 +166,7 @@ import { KITS } from "../src/data/kits";
 import { kitText } from "../src/lib/kit-text";
 import { toBraille, toBrf } from "../src/lib/braille";
 import { existsSync, readdirSync } from "node:fs";
+import { PAINTED } from "../src/data/atlas-painted";
 import { HALLS, halachaArt, MIDDOT24, mitzvaArt, PLANTS } from "../src/data/atlas-art";
 import { MICRO } from "../src/data/micro";
 import { MOTIF } from "../src/data/tractate-motifs";
@@ -431,7 +432,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
 }
 eq("stam: only the special verses", [isStam("Deuteronomy.6", 4), isStam("Deuteronomy.6", 10), isStam("Exodus.15", 19), isStam("Exodus.20", 1), isStam("Genesis.1", 1)], [true, false, true, false, false]);
 eq("stam: letters only", lettersOnly("שְׁמַ֖<big>ע</big> כׇּל־לְבָבְךָ֥׃"), "שמ<big>ע</big> כל לבבך");
-eq("changelog newest first", CHANGELOG[0].version, "13כז");
+eq("changelog newest first", CHANGELOG[0].version, "13כח");
 {
   const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
   eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);
@@ -1086,7 +1087,7 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
 }
 
 {
-  const pics = [...HALLS.flatMap((h) => h.l), ...PLANTS, ...MIDDOT24];
+  const pics = [...HALLS.flatMap((h) => h.l), ...PAINTED.flatMap((h) => h.l), ...PLANTS, ...MIDDOT24];
   eq("אטלס: לכל ציור שם, הסבר וציור או תמונה", pics.filter((x) => !x.n || !x.x || !(x.a || ("img" in x && existsSync(`public/items/${x.img}.webp`)))).map((x) => x.n), []);
   eq("אטלס: כל פסוק קיים", pics.filter((x) => x.v && !kitText(x.v)?.v.length).map((x) => x.v), []);
   eq("שערים: חפץ לכל מסכת", TRACTATES.filter((b) => !MOTIF[b.he.replace(/^משנה /, "")]).map((b) => b.he), []);

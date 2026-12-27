@@ -8,6 +8,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כח",
+    title: "בדיקות בטלפון ובהדפסה",
+    items: [
+      { text: "שלושים ותשעה אולמות חדשים באטלס הציורים: בגדי הכוהן הגדול, אבני החושן, כלי המקדש, הרועה, הסופר, הנפח ועוד", href: "/drawings/garments" },
+      { text: "ציור לעוד 43 מאכלים בדף הברכות", href: "/bracha" },
+      { text: "ציור חדש לספר דניאל: גוב האריות", href: "/book/Daniel" },
+      { text: "לוח הקיר לבית הכנסת קריא שוב במצב יום ובמצב קלף", href: "/board" },
+      { text: "הדפסה ממצב לילה יוצאת בצבעים כהים וקריאים", href: "/recipes" },
+      { text: "קישורים וכפתורים קטנים גדלו במסכי מגע", href: "/settings" },
+      { text: "ציטוטים מדויקים יותר בסיכומי הדף היומי", href: "/daf-yomi" },
+    ],
+  },
+  {
     version: "13כז",
     title: "כתב סת״ם, כתב יד וסיום תמורה",
     items: [

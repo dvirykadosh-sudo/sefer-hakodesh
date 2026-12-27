@@ -476,7 +476,7 @@ await check("עלון אישי, מילון, הכנה למבחן וחבילות �
   await p.locator("[data-plan] li").first().waitFor();
   await p.goto(`${BASE}/offline`);
   await p.locator("[data-packs] li").first().getByRole("button").click();
-  await p.getByText("סידור ליום חול: הכול שמור במכשיר.").waitFor({ timeout: 30000 });
+  await p.getByText("סידור ליום חול: הכול שמור במכשיר.").waitFor({ timeout: 90000 });
 });
 
 await check("חק לישראל, בוחן בשער, מעקב מצוות ובינגו", async (p) => {

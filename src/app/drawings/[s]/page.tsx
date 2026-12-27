@@ -7,6 +7,7 @@ import TopHead from "@/components/ui/TopHead";
 import type { SceneName } from "@/components/ui/PageScene";
 import FilterList from "@/components/words/FilterList";
 import { HALLS, MIDDOT24, PLANTS, type Pic } from "@/data/atlas-art";
+import { PAINTED } from "@/data/atlas-painted";
 import { countOf } from "@/lib/count";
 import { kitText } from "@/lib/kit-text";
 import { ogPage } from "@/lib/og";
@@ -17,7 +18,7 @@ const EXTRA: { id: string; t: string; d: string; scene: string; note?: string; l
   { id: "plants", t: "צמחי המקרא", d: "שבעת המינים, ארבעת המינים ועוד צמחים שהתנ״ך מזכיר, עם פסוק לכל אחד.", scene: "species", note: "זיהוי של חלק מן הצמחים נתון במחלוקת, וכך גם השם העברי שלהם היום.", l: PLANTS },
   { id: "middot", t: "עשרים וארבע מידות", d: "סמל אחד לכל מידה, פסוק, ומשפט שאפשר לקחת ליום.", scene: "path", l: MIDDOT24 },
 ];
-const ALL: typeof EXTRA = [...HALLS, ...EXTRA], find = (id: string) => ALL.find((h) => h.id === id);
+const ALL: typeof EXTRA = [...HALLS, ...PAINTED, ...EXTRA], find = (id: string) => ALL.find((h) => h.id === id);
 const RASHI: Record<string, string> = {"הארון כארגז":"כמין ארגז","שלושה ארונות":"שלשה ארונות","לחם הפנים":"כמין תבה פרוצה","גביעי המנורה":"כמין כוסות","כפתורים":"כמין תפוחים","ידות הקרש":"ידות","ווי העמודים":"עקמים למעלה","רשת המכבר":"כמין לבוש","עמודי החצר":"כמין","רימוני המעיל":"כמין רמונים","פתילי זהב":"מרדדין","הכפורת כמכסה":"כמין דף"};
 type Props = { params: Promise<{ s: string }> };
 export const dynamicParams = false;
@@ -36,6 +37,6 @@ export default async function HallPage({ params }: Props) {
       {v && <Link href={v.href} prefetch={false} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{v.he}</Link>}
     </article> }; })} />
     {h.note && <p className="mt-10 max-w-2xl leading-relaxed text-muted">{h.note}</p>}
-    <div className="no-print mt-10 flex flex-wrap items-center gap-x-6 gap-y-3"><EcoPrint /><Link href={`/drawings/${next.id}`} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">הבא: {next.t}</Link>{h.id === "sofer" && <Link href="/halacha/tefillin" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">תפילין וציצית בציורים</Link>}<span className="text-muted">{countOf(h.l.length, "ציורים")}</span></div>
+    <div className="no-print mt-10 flex flex-wrap items-center gap-x-6 gap-y-3"><EcoPrint /><Link href={`/drawings/${next.id}`} className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">הבא: {next.t}</Link>{h.id === "choshen" && <Link href="/choshen" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">החושן והשבטים</Link>}{h.id === "sofer" && <Link href="/halacha/tefillin" className="inline-flex min-h-11 items-center text-lg text-accent underline underline-offset-4">תפילין וציצית בציורים</Link>}<span className="text-muted">{countOf(h.l.length, "ציורים")}</span></div>
   </main>;
 }

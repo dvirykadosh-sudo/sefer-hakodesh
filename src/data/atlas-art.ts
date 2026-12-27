@@ -18,7 +18,7 @@ const ears = (x: number, y: number, f: string, h = 8) => p(`M${x - 6} ${y - 4}l-
 interface F { f: string; wing?: string; beak?: string; leg?: number; tail?: string; neck?: string; big?: number; top?: string }
 const fowl = ({ f, wing = f, beak = "M78 33l12 3l-12 4Z", leg = 12, tail = "M28 56L8 62L12 68L34 64Z", neck = "", big = 1, top = "" }: F) => ground + p(`M46 68V${74 + leg}M54 68V${74 + leg}`) + p(tail, f) + neck + e(48, 56, 24 * big, 15 * big, f, -14) + c(70, 36, 10, f) + p("M58 46L64 38L76 45L68 54Z", f) + p("M34 54Q48 42 62 54Q50 70 34 54Z", wing) + dot(73, 34, 1.6) + p(beak, O) + top;
 
-export interface Pic { n: string; /** ציור */ a: string; /** פסוק */ v?: string; /** הסבר קצר */ x: string; /** תגית */ k?: string }
+export interface Pic { n: string; /** ציור */ a: string; /** פסוק */ v?: string; /** הסבר קצר */ x: string; /** תגית */ k?: string; /** ציור צבוע ב-public/items */ img?: string }
 export interface Hall { id: string; t: string; d: string; scene: string; note?: string; l: Pic[] }
 
 const box = (x: number, y: number, w: number, h: number, f: string, d = 8) => p(`M${x} ${y}l${d} -${d}h${w}l-${d} ${d}Z`, f) + p(`M${x + w} ${y}l${d} -${d}v${h}l-${d} ${d}Z`, f) + r(x, y, w, h, f);
@@ -163,6 +163,7 @@ function wheatEar(x: number, y: number) { return p(`M${x} ${y}V${y + 26}`) + tim
 export const PLANTS: (Pic & { img?: string })[] = [
   ["חיטה", "wheat", "Deuteronomy.8.8", "הראשונה בשבעת המינים. ממנה הלחם, החלה ומנחות המקדש."], ["שעורה", "barley", "Ruth.1.22", "מבשילה לפני החיטה. ממנה הביאו את העומר."], ["גפן", "grapes", "Psalms.128.3", "האישה בביתה נמשלה לגפן פורייה."], ["תאנה", "figs", "Micah.4.4", "איש תחת גפנו ותחת תאנתו: סמל לשלום."], ["רימון", "pomegranate", "Song_of_Songs.4.3", "חז״ל דרשו: אפילו ריקנים שבך מלאים מצוות כרימון."], ["זית", "olives", "Psalms.52.10", "עלהו אינו נושר בחורף, ושמנו מאיר במנורה."], ["תמר", "dates", "Psalms.92.13", "גבוה וישר. דבש שבשבעת המינים הוא דבש תמרים."],
   ["אתרוג", "etrog", "Leviticus.23.40", "״פרי עץ הדר״: טעם בפרי וטעם בעצו."], ["לולב", "lulav", "Leviticus.23.40", "״כפת תמרים״: הענף הסגור של התמר."], ["הדס", "hadas", "Isaiah.55.13", "עליו מכסים את עצו, שלושה עלים בשורה."], ["ערבה", "arava", "Psalms.137.2", "גדלה על המים. על הערבים תלו הגולים את כינורותיהם."], ["מרור", "lettuce", "Exodus.12.8", "רוב הפוסקים מעדיפים חסה, חזרת בלשון המשנה."], ["תפוח", "apple", "Song_of_Songs.2.3", "יש שזיהו את תפוח שיר השירים כאתרוג, ויש כתפוח שלנו."], ["כרתי", "karti", "Numbers.11.5", "״החציר״ שהתגעגעו אליו במדבר, לפי התרגום."],
+  ["קינמון", "cinnamon", "Exodus.30.23", "אחד מסממני שמן המשחה, וגם מסממני הקטורת."], ["עדשים", "lentils", "Genesis.25.34", "נזיד העדשים שעליו מכר עשו את הבכורה."], ["פול", "fava", "II_Samuel.17.28", "הובא לדוד ולאנשיו במחניים, עם קמח, עדשים וקלי."], ["בצל", "onion", "Numbers.11.5", "אחד הירקות שהתגעגעו אליהם במדבר."], ["שום", "garlic", "Numbers.11.5", "גם אליו התגעגעו יוצאי מצריים."], ["אגוז", "walnuts", "Song_of_Songs.6.11", "״אל גינת אגוז ירדתי״: חז״ל המשילו את ישראל לאגוז."], ["בוטנים", "pistachio", "Genesis.43.11", "ממנחת יעקב למושל מצריים. רש״י מביא בשם רבי מכיר לעז הדומה לפיסטוק, ולו עצמו נראה שהם אפרסקים."],
 ].map(([n, img, v, x]) => ({ n, img, v, x, a: "" }));
 PLANTS.push(
   { n: "ארז", v: "Psalms.92.13", x: "עצי הלבנון, שמהם נבנה המקדש.", a: ground + r(45, 56, 10, 32, E) + times(4, (i) => p(`M50 ${4 + i * 12}L${14 + i * -2 + 18 - i * 4} ${26 + i * 13}H${86 + i * 2 - 18 + i * 4}Z`, L)) },
@@ -207,3 +208,17 @@ const HALACHA_ART: [string, number, string][] = [
   ["Yoreh_De", 28, "שוחט"], ["Yoreh_De", 86, "cow"], ["Yoreh_De", 111, "pot"], ["Yoreh_De", 138, "grapes"], ["Yoreh_De", 158, "tablets"], ["Yoreh_De", 177, "coin"], ["Yoreh_De", 202, "הכיור"], ["Yoreh_De", 239, "mouth"], ["Yoreh_De", 246, "book"], ["Yoreh_De", 259, "coin"], ["Yoreh_De", 266, "cradle"], ["Yoreh_De", 284, "ספר תורה"], ["Yoreh_De", 291, "mezuza"], ["Yoreh_De", 334, "wheat"], ["Yoreh_De", 403, "book"], ["Even_HaEzer", 178, "house"], ["Choshen_Mishpat", 427, "scales"],
 ];
 export function halachaArt(ref: string): string | null { const m = /Shulchan_Arukh,_([A-Z][a-z]+_[A-Z]?[a-zA-Z]+).*?\.(\d+)/.exec(ref); if (!m) return /Kitzur|Mishneh/.test(ref) ? ART.book : null; const hit = HALACHA_ART.find(([b, max]) => m[1].startsWith(b) && +m[2] <= max); return hit ? pick(hit[2]) ?? null : null; }
+const MUSIC: Record<string, string> = { "כינור": "kinor", "נבל": "nevel", "חליל": "chalil", "מצלתיים": "metziltayim", "שופר": "shofar", "תוף": "tof" };
+for (const x of HALLS.find((h) => h.id === "instruments")!.l) if (MUSIC[x.n]) x.img = MUSIC[x.n];
+const HERBS: Record<string, string> = { "אזוב": "ezov" };
+for (const x of PLANTS) if (HERBS[x.n]) x.img = HERBS[x.n];
+PLANTS.push(
+  { a: "", img: "dudaim", n: "דודאים", v: "Genesis.30.14", x: "ראובן הביא אותם לאמו בימי קציר חיטים. רש״י: עשב, ובלשון ישמעאל יסמין. בציור צמח הדודא, כדעת מפרשים אחרים." },
+  { a: "", img: "gad", n: "גד", v: "Exodus.16.31", x: "הכוסברה. המן נראה כזרע גד, לבן, וטעמו כצפיחית בדבש." },
+  { a: "", img: "laana", n: "לענה", v: "Deuteronomy.29.17", x: "צמח מר מאוד. בתנ״ך היא משל לתוצאה מרה." },
+  { a: "", img: "pigam", n: "פיגם", v: "", x: "עשב תבלין מימי המשנה. נזכר בתחילת פרק ט׳ של מסכת שביעית." },
+  { a: "", img: "leek", n: "חציר", v: "Numbers.11.5", x: "במדבר התגעגעו אליו. רש״י: כרישין." },
+  { a: "", img: "cumin", n: "כמון", v: "Isaiah.28.25", x: "תבלין שזורעים וחובטים בשבט, ולא דשים בעגלה." },
+  { a: "", img: "mustard", n: "חרדל", v: "", x: "גרגירו קטן מאוד, ולכן אומרים בלשון חכמים \"כחרדל\" על דבר זעיר." },
+  { a: "", img: "mint", n: "נענע", v: "", x: "עלים ריחניים. במשנה היא נקראת מינתא." },
+);

@@ -1642,3 +1642,18 @@ main:has(.book-haze) { overflow-x: clip; }
 .fab-right .seal.fixed { inset-inline-end: auto; inset-inline-start: 1rem; }
 .lefty [data-site-header] > div:first-child { flex-direction: row-reverse; } .lefty .tabbar { direction: ltr; }
 .data-saver .page-scene, .data-saver .break-card img { display: none; }
+
+/* מסכי מגע: שום יעד לחיצה אינו נמוך מ-28 פיקסלים (פס החום של הפרק הוא תצוגה, ויש לו חלופה ברשימה) */
+@media (pointer: coarse) {
+  main :is(button, summary, a):not(.heat-cell) { min-height: 28px; }
+  main button:not(.heat-cell) { min-width: 28px; }
+  nav[aria-label="פירורי לחם"] a { display: inline-flex; align-items: center; min-height: 36px; min-width: 28px; }
+  [data-recorder] button { min-height: 36px; }
+}
+
+/* הדפסה מכל מצב תצוגה: צבעי יום גם לזהב ולתחומים, בלי מעבר שנתפס באמצע, ותגיות צבועות נשארות קריאות */
+@media print {
+  html[data-theme] { --accent-soft: #d9e8f7 !important; --gold: #83560a !important; --pos-a: #1f5f8b !important; --pos-b: #9a4526 !important; --pos-c: #3f6b2e !important; --pos-d: #654489 !important; --c-tanakh: #14607a !important; --c-mishnah: #3f6d4e !important; --c-bavli: #a06a12 !important; --c-yerushalmi: #93405c !important; --c-tosefta: #2b6f69 !important; --c-midrash: #5f4c8c !important; --c-halakha: #84472a !important; --c-machshava: #46597d !important; }
+  *, *::before, *::after { transition: none !important; }
+  main [style*="background"] { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

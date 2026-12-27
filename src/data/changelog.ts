@@ -9,9 +9,11 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "13כט",
-    title: "ציורים לפירות, לאגוזים ולמאפים",
+    title: "ציור לכל מאכל",
     items: [
-      { text: "ציור לעוד 59 מאכלים בדף הברכות: פירות, אגוזים, לחמים, מאפים ותבשילי דגן", href: "/bracha" },
+      { text: "ציור לעוד 136 מאכלים בדף הברכות: פירות, ירקות, לחמים, תבשילים, משקאות וממתקים", href: "/bracha" },
+      { text: "אבנט, מגבעת, מחתה, מזרק ועופרת באולמות הציורים", href: "/drawings" },
+      { text: "ציור לסעודה שלישית בסידור", href: "/siddur/third-meal" },
     ],
   },
   {

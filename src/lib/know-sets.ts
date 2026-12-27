@@ -39,3 +39,23 @@ export interface SageQuote { t: string; he: string; href: string }
 export function sageQuotes(): Map<string, SageQuote> {
   return new Map(sets("quotes").map(({ f: [n, r, t] }) => [n, { t, he: r.startsWith("@") ? r.slice(1) : heRef(r), href: r === "@הקדמה לספר חפץ חיים" ? "/study/Chafetz_Chaim.1" : r.startsWith("@") ? "" : `/study/${r}` }]));
 }
+/** מוצא קטע לא מנוקד בתוך טקסט מנוקד, ומחזיר אותו כפי שהוא כתוב במקור */
+export function cutFrom(src: string, part: string): string | null {
+  const at: number[] = []; let b = "";
+  for (let i = 0; i < src.length; i++) { const c = src[i] === "\u05be" ? " " : src[i]; if (/[\u0591-\u05c7"'׳״.,:]/.test(c)) continue; if (c === " " && b.endsWith(" ")) continue; b += c; at.push(i); }
+  const k = part.replace(/["'׳״.,:]/g, ""), i = b.indexOf(k); if (i < 0) return null;
+  let e = at[i + k.length - 1] + 1; while (e < src.length && /[\u0591-\u05bd\u05bf-\u05c7]/.test(src[e])) e++;
+  return src.slice(at[i], e);
+}
+export interface Saying { g: string; t: string; x: string; he: string; href: string }
+let said: Saying[] | null = null;
+/** 365 פתגמי חז״ל. A1.6 = אבות א, ו: שם הציטוט נחתך מן המקור עם הניקוד */
+export function dailySayings(): Saying[] {
+  return (said ??= sets("daily-sayings").map(({ g, f: [r, t, x] }) => {
+    if (/^A\d/.test(r)) { const s = kitText(`Pirkei_Avot.${r.slice(1)}`); return { g, x, t: (s && cutFrom(s.v[0].t, t)) || t, he: s?.he ?? "אבות", href: s?.href ?? "/avot" }; }
+    return { g, x, t, he: heRef(r), href: `/study/${r}` };
+  }));
+}
+export interface MiddaDay { ref: string; step: string }
+/** שלושים צעדים למידת החודש: עשרה פסוקים, ושלושה ימים לכל פסוק */
+export const middaDays = (month: string): MiddaDay[] => sets("midda-steps").filter((x) => x.g === month).flatMap(({ f: [r, , s] }) => s.split(";").map((step) => ({ ref: r.replace(/^Avot/, "Pirkei_Avot"), step })));

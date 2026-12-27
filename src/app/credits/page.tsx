@@ -27,7 +27,7 @@ export default async function CreditsPage() {
           </li>
           <li>
             <a href="https://he.wikisource.org" className="underline" target="_blank" rel="noreferrer">ויקיטקסט</a>, סידור עדות המזרח במהדורת מרדכי שליח ציבור: מחזור ראש השנה, יום הכיפורים, שלוש רגלים, חנוכה ופורים, הצומות ותשעה באב, ברישיון{" "}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. חילקנו את הנוסח לפסקאות, ותיקנו בו שבע טעויות הקלדה.
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. חילקנו את הנוסח לפסקאות, ותיקנו בו שבע טעויות הקלדה. גם ההדרן והקדיש שאחריו, וחלק מן הפיוטים בדף הבקשות, באים משם. תרגום אונקלוס שמור באתר לפי המהדורה הפתוחה שב-Sefaria, ברישיון CC BY-SA.
           </li>
           <li>
             התנ״ך השמור באתר: מקרא על פי המסורה, מתוך Sefaria, ברישיון{" "}

@@ -47,6 +47,7 @@ import DepthPanel from "./DepthPanel";
 import ReaderToolbar from "./ReaderToolbar";
 import DepthSheet from "./DepthSheet";
 import { OPEN_DEPTH_EVENT, type DepthTab, type OpenDepthDetail } from "./DepthPanel";
+import GlossTap from "./GlossTap";
 import WordPopover from "./WordPopover";
 import type { VoiceCommand } from "@/lib/voice-commands";
 import DiburLink from "./DiburLink";
@@ -1075,6 +1076,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
         onRemoteSegment={select}
         className={isDesktop ? "bottom-20 end-[456px]" : "bottom-20 start-3"}
       />}
+      <GlossTap />
       <WordPopover key={`${isDesktop}-${mobileTab}`} rootRef={rootRef} dictionaryMode={settings.dictionary} text={text} />
       {settings.magnify && isDesktop && <WordMagnifier rootRef={rootRef} />}
       {isDesktop ? (

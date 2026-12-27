@@ -8,6 +8,29 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כד",
+    title: "גמרא, הלכה, מידות וחזרה",
+    items: [
+      { text: "מאה הלכות שכדאי לדעת, עם הסעיף בשולחן ערוך", href: "/halacha/hundred" },
+      { text: "תפילין וציצית בציורים, צעד אחר צעד", href: "/halacha/tefillin" },
+      { text: "מפתח נושאים מודרני לתלמוד", href: "/sugyot/topics" },
+      { text: "מסכת ראשונה: מגילה, דף אחר דף עם שאלה", href: "/sugyot/first" },
+      { text: "בבלי וירושלמי זה מול זה", href: "/sugyot/parallel" },
+      { text: "לוח סוגיה: גוררים מקורות, קושיות ותירוצים", href: "/sugyot/board" },
+      { text: "נוסח סיום לכל אחת מהמסכתות, עם הדרן וקדיש", href: "/siyum/text" },
+      { text: "מידה לחודש, שלושים צעדים קטנים", href: "/musar/month" },
+      { text: "365 פתגמי חז״ל, אחד לכל יום", href: "/sayings/daily" },
+      { text: "בקשות לשבת בחורף ופיוטים לברית, לחתן ולבר מצווה", href: "/siddur/piyutim" },
+      { text: "נושא לעומק: חמישה מקורות לכל נושא", href: "/depth" },
+      { text: "חפיסת חזרה אחת לכל הלימוד", href: "/review" },
+      { text: "עשרה סיפורי תנ״ך בתמונות", href: "/stories/comics" },
+      { text: "משלי המגיד מדובנא", href: "/stories/dubno" },
+      { text: "נושא השנה בפרשה, עם מאמר שלם", href: "/parasha/theme" },
+      { text: "מבוא מאוזן לתורת הסוד", href: "/kabbalah" },
+      { text: "לימוד קצר לזכר כל אחד ביום הפטירה", href: "/hilulot" },
+    ],
+  },
+  {
     version: "13כג",
     title: "חכמים, מחלוקות ולשון",
     items: [

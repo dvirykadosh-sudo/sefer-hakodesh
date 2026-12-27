@@ -225,10 +225,10 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
             >
               <span aria-hidden className="w-5 text-center text-xs"><Icon name={KIND[o.kind][0]} /></span>
               <span className="min-w-0 flex-1 truncate">{o.text}</span>
-              <span className="text-[10px] text-muted">{KIND[o.kind][1]}</span>
+              <span className="text-sm text-muted">{KIND[o.kind][1]}</span>
             </li>
           ))}
-          <li role="presentation" className="px-3 pt-1 text-[10px] text-muted">↑↓ בחירה · Enter שאל · Tab השלמה · Esc סגירה</li>
+          <li role="presentation" className="px-3 pt-1 text-sm text-muted">↑↓ בחירה · Enter שאל · Tab השלמה · Esc סגירה</li>
         </ul>
       )}
       <button
@@ -255,7 +255,7 @@ export default function AskForm({ initial = "", autoFocus = false, compact = fal
           <Icon name="mic" />
         </button>
       )}
-      <kbd className="hidden shrink-0 rounded border border-line px-1.5 text-[10px] text-muted sm:inline" title="קיצור מקלדת מכל מקום">Ctrl+K</kbd>
+      <kbd className="hidden shrink-0 rounded border border-line px-1.5 text-sm text-muted sm:inline" title="קיצור מקלדת מכל מקום">Ctrl+K</kbd>
       <button type="submit" className="seal press shrink-0 rounded-lg px-5 py-2 font-semibold">
         {jump ? "חיפוש" : "שאל"}
       </button>

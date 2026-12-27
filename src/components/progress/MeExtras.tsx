@@ -74,7 +74,7 @@ function Mosaic({ corpus }: { corpus: Corpus }) {
                 href={`/book/${bookUrlTitle(findBook(c.en)!)}`}
                 title={`${c.he}: ${c.studied} נלמדו, ${c.completed} הושלמו מתוך ${c.total}`}
                 aria-label={`${c.he.length <= 6 ? "" : c.he.slice(0, 5) + "…, "}${c.he}: ${c.completed} מתוך ${c.total} הושלמו`}
-                className="block h-7 min-w-7 rounded-md border border-line px-1 text-center text-[10px] leading-7"
+                className="block h-7 min-w-7 rounded-md border border-line px-1 text-center text-sm leading-7"
                 style={{ background: pct > 0 ? `color-mix(in oklab, ${color} ${Math.round(15 + pct * 70)}%, var(--surface))` : undefined }}
               >
                 {c.he.length <= 6 ? c.he : c.he.slice(0, 5) + "…"}

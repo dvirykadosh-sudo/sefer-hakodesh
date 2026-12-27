@@ -163,7 +163,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
                 <div key={g.kind + g.term} className="rounded-2xl border border-line bg-surface px-4 py-2.5">
                   <dt className="flex items-baseline justify-between gap-2">
                     <b className="font-serif text-lg">{g.term}</b>
-                    <span className="text-[11px] text-muted">{GLOSS_KIND_LABELS[g.kind]}</span>
+                    <span className="text-sm text-muted">{GLOSS_KIND_LABELS[g.kind]}</span>
                   </dt>
                   <dd className="text-sm leading-relaxed">{g.meaning}</dd>
                 </div>

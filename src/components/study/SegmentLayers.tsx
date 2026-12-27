@@ -69,8 +69,8 @@ function Steinsaltz({ text, n }: { text: StudyText; n: number }) {
   if (!loaded && !pending) return null;
   const comments = (loaded ?? remote.data?.groups[0])?.comments;
   return (
-    <span ref={ref} className="mt-2 block rounded-e-lg border-s-4 border-gold/50 bg-surface-2/60 px-3 py-2 font-sans text-[0.95rem] leading-relaxed" data-steinsaltz>
-      <span className="mb-1 block text-[10px] font-semibold text-muted">ביאור שטיינזלץ</span>
+    <span ref={ref} className="mt-2 block rounded-e-lg border-s-4 border-gold/50 bg-surface-2/60 px-3 py-2 font-sans text-sm leading-relaxed" data-steinsaltz>
+      <span className="mb-1 block text-sm font-semibold text-muted">ביאור שטיינזלץ</span>
       {comments ? (
         <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: comments.map((c) => c.bodyHtml).join(" ") }} />
       ) : remote.error ? (

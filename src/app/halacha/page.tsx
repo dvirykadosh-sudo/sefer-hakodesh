@@ -7,6 +7,7 @@ import { getDailyLearning, getRawText, buildSegments } from "@/lib/sefaria";
 import { studyHref } from "@/lib/refs";
 import { addDays, gregDate, hebrewDate, inRange, parseIso, todayIso } from "@/lib/halacha-days";
 import { readableHalachaRef } from "@/lib/ref-text";
+import { halachaArt } from "@/data/atlas-art";
 import { within } from "@/lib/within";
 import { seifText, siman } from "@/lib/shulchan-local";
 import { hebNumeral } from "@/lib/story-labels";
@@ -84,7 +85,7 @@ export default async function HalachaPage({ searchParams }: Props) {
       {!failed && !item && <p className="mt-8 rounded-2xl border border-line bg-surface p-6 text-center">אין הלכה יומית רשומה ליום זה.</p>}
       {item && (
         <section className="mt-8" aria-label="ההלכה היומית">
-          <h2 className="font-serif text-2xl font-bold" data-halacha-ref>{readableHalachaRef(item.displayHe)}</h2>
+          {halachaArt(item.url ?? "") && <svg viewBox="0 0 100 100" className="k-art hl-art" aria-hidden data-halacha-art dangerouslySetInnerHTML={{ __html: halachaArt(item.url ?? "")! }} />}<h2 className="font-serif text-2xl font-bold" data-halacha-ref>{readableHalachaRef(item.displayHe)}</h2>
           <div className="mt-4 rounded-3xl border border-line bg-surface p-5 font-serif text-xl leading-[2] sm:p-7" data-halacha-text>
             {segments.map((s) => (
               <p key={s.n} className="mb-4 text-justify">

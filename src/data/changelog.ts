@@ -8,6 +8,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כה",
+    title: "אטלס ציורים, מהירות ועיצוב",
+    items: [
+      { text: "הדף היומי: סיכום בחצי עמוד לדפי השבוע, וחמש שאלות חזרה לכל דף", href: "/daf-yomi" },
+      { text: "המפות במילים: מרחק וכיוון מתחנה לתחנה", href: "/maps" },
+      { text: "אטלס הציורים: חיות, צמחים, כלי נגינה, מטבעות, בית הכנסת וכתיבת ספר תורה", href: "/drawings" },
+      { text: "מיקרוגרפיה: ציורים שעשויים מאותיות הפסוק", href: "/drawings/micro" },
+      { text: "שער בסגנון תחריט לכל מסכת", href: "/drawings/tractates" },
+      { text: "מסגרות פרחים לפסוק או לברכה, להדפסה", href: "/drawings/frames" },
+      { text: "נופי תהילים: ציור ליד הפסוק שמדבר עליו", href: "/tehillim/views" },
+      { text: "תפילת הדרך בכרטיס כיס", href: "/siddur/travel" },
+      { text: "ציור לכל אחת מתרי״ג המצוות", href: "/mitzvot" },
+      { text: "ציור נוף לכל פרק בתנ״ך, לפי המקום שהוא מדבר בו", href: "/study/Psalms.42" },
+      { text: "תקציר בשלוש שורות בראש המאמרים", href: "/sifrei" },
+      { text: "קריאה פשוטה בדפי ההסבר, והדפסה בקו בלבד לחיסכון בדיו", href: "/help" },
+      { text: "מערכת העיצוב: שישה גדלים, צבעים ומדריך ציור", href: "/components" },
+      { text: "כריכות וציורים קלים יותר לטעינה, וכריכה מטושטשת עד שהתמונה מגיעה", href: "/library" },
+    ],
+  },
+  {
     version: "13כד",
     title: "גמרא, הלכה, מידות וחזרה",
     items: [

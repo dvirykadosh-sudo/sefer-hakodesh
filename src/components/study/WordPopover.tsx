@@ -196,12 +196,12 @@ export default function WordPopover({ rootRef, dictionaryMode, text }: { rootRef
           <li key={i} className="border-b border-line pb-2 last:border-0">
             <p className="flex items-baseline justify-between gap-2">
               <b className="font-serif text-lg">{w.headword}</b>
-              <span className="rounded-lg bg-surface-2 px-2 py-0.5 text-[11px] text-muted">{w.lexicon}</span>
+              <span className="rounded-lg bg-surface-2 px-2 py-0.5 text-sm text-muted">{w.lexicon}</span>
             </p>
             {w.morphology && <p className="text-xs text-muted" dir="auto">{posHe(w.morphology) ?? w.morphology}</p>}
             <ol className="mt-1 list-decimal space-y-1 ps-5" dir="auto">
               {w.definitions.filter((d) => english || /[א-ת]/.test(d)).map((d, j) => (
-                <li key={j} className="text-start text-[13px] leading-snug" dangerouslySetInnerHTML={{ __html: d }} />
+                <li key={j} className="text-start text-sm leading-snug" dangerouslySetInnerHTML={{ __html: d }} />
               ))}
             </ol>
           </li>
@@ -212,7 +212,7 @@ export default function WordPopover({ rootRef, dictionaryMode, text }: { rootRef
         <Link href={`/dictionary?q=${encodeURIComponent(lookup.word.replace(/[\u0591-\u05C7]/g, ""))}`} className="text-accent hover:underline">לדף המילון</Link>
         <Link href="/words/mine" className="text-accent hover:underline">המילון שלי</Link>
       </p>
-      <p className="mt-2 text-[11px] text-muted">מקור: מילוני Sefaria (ג׳סטרו, קליין ועוד). טיפ: הפעילו ללחיצה אחת.</p>
+      <p className="mt-2 text-sm text-muted">מקור: מילוני Sefaria (ג׳סטרו, קליין ועוד). טיפ: הפעילו ללחיצה אחת.</p>
     </div>
   );
 }

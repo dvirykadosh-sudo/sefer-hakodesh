@@ -102,7 +102,7 @@ export default function ConnectionsPanel({ urlRef, segment, onCount }: { urlRef:
             </span>
             <span className="rounded-lg bg-surface-2 px-2 text-xs text-muted">{g.total}</span>
           </h4>
-          {HINTS[g.category] && <p className="mt-0.5 text-[11px] text-muted">{HINTS[g.category]}</p>}
+          {HINTS[g.category] && <p className="mt-0.5 text-sm text-muted">{HINTS[g.category]}</p>}
           <ul className="mt-2 space-y-1">
             {groupByBook(g.items).map(([book, items]) =>
               items.length < 3 ? (
@@ -123,10 +123,10 @@ export default function ConnectionsPanel({ urlRef, segment, onCount }: { urlRef:
               ),
             )}
           </ul>
-          {g.total > g.items.length && <p className="mt-1 text-[11px] text-muted">מוצגים {g.items.length} מתוך {g.total}</p>}
+          {g.total > g.items.length && <p className="mt-1 text-sm text-muted">מוצגים {g.items.length} מתוך {g.total}</p>}
         </section>
       ))}
-      <p className="text-center text-[11px] text-muted">הקשרים נשלפים מאגר הקישורים של Sefaria. לחצו על מקור לתצוגה מקדימה.</p>
+      <p className="text-center text-sm text-muted">הקשרים נשלפים מאגר הקישורים של Sefaria. לחצו על מקור לתצוגה מקדימה.</p>
     </div>
   );
 }

@@ -93,7 +93,7 @@ export default function BookClient({ bookEn, bookHe, items }: { bookEn: string; 
                 >
                   {it.art && <svg viewBox="0 0 100 100" className="bk-art" aria-hidden><use href={`#k-${it.art}`} /></svg>}
                   <span className="text-xl font-bold">{it.label}</span>
-                  {it.disputes > 0 && <span className="text-[11px] text-muted"><Icon name="scales" /> {it.disputes}</span>}
+                  {it.disputes > 0 && <span className="text-sm text-muted"><Icon name="scales" /> {it.disputes}</span>}
                   {p > 0 && <span className="absolute inset-x-0 bottom-0 h-1 bg-accent" style={{ width: `${Math.round(p * 100)}%` }} aria-hidden />}
                   <span className="sr-only">{p === 1 ? " — הושלם" : p > 0 ? ` — ${Math.round(p * 100)}% נלמד` : ""}</span>
                 </Link>

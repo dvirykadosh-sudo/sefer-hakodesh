@@ -1,5 +1,10 @@
 import type { Corpus } from "@/lib/catalog";
+import BLUR from "@/data/cover-blur.json";
 import { coverOf, coverText, sederCover } from "@/lib/covers";
+
+const avif = (u: string) => u.replace(/webp$/, "avif");
+/** תמונה זעירה מאוד של הכריכה, שנמתחת ונראית מטושטשת עד שהכריכה עצמה נטענת */
+const blurOf = (small: string) => { const b = (BLUR as Record<string, string>)[small.replace(/^\/covers\/|-s\.webp$/g, "")]; return b ? `url(data:image/webp;base64,${b})` : undefined; };
 
 /** גודל האות לפי המילה הארוכה ואורך השם, כדי שכל שם ייכנס לעיגול */
 function titleSize(he: string): number {
@@ -21,9 +26,10 @@ export default function BookCover({ en, he, corpus, group, label, size = "small"
     <span className={`lb ${className}`} data-corpus={corpus} data-art={art ? "" : undefined} style={{ ...(art && { ["--lb" as string]: art.color }), ...(thick && { ["--th" as string]: `${thick}px` }) }}>
       <span className="lb-body">
         {art ? (
-          <span className="lb-face lb-art">
+          <span className="lb-face lb-art" style={{ backgroundImage: blurOf(art.small), backgroundSize: "100% 100%" }}>
+            <picture style={{ display: "contents" }}><source type="image/avif" srcSet={`${avif(art.small)} 300w, ${avif(art.large)} 720w`} sizes={size === "large" ? "(min-width: 640px) 260px, 200px" : "150px"} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={size === "large" ? art.large : art.small} srcSet={`${art.small} 300w, ${art.large} 720w`} sizes={size === "large" ? "(min-width: 640px) 260px, 200px" : "150px"} alt="" width={720} height={1016} loading={size === "large" ? "eager" : "lazy"} decoding="async" />
+            <img src={size === "large" ? art.large : art.small} srcSet={`${art.small} 300w, ${art.large} 720w`} sizes={size === "large" ? "(min-width: 640px) 260px, 200px" : "150px"} alt="" width={720} height={1016} loading={size === "large" ? "eager" : "lazy"} decoding="async" /></picture>
             {text && (
               <>
                 <span className="lb-name" style={{ fontSize: `${(titleSize(text.ring) * 0.66).toFixed(1)}cqi` }}>{text.ring}</span>

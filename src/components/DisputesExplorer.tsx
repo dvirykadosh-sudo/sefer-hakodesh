@@ -337,7 +337,7 @@ export default function DisputesExplorer({ disputes, initialA, initialB, initial
                       <p className="flex items-center gap-2 text-sm font-bold">
                         <Avatar name={h.nameHe} colorKey={h.slug} />
                         {h.nameHe}
-                        <span className="rounded-lg px-2 py-0.5 text-[11px] text-bg" style={{ background: positionColor(x.index) }}>{x.pos.label}</span>
+                        <span className="rounded-lg px-2 py-0.5 text-sm text-bg" style={{ background: positionColor(x.index) }}>{x.pos.label}</span>
                       </p>
                       <p className="mt-1 text-sm">{x.pos.summary}</p>
                       <blockquote className="mt-2 border-s-2 border-line ps-3 text-xs leading-relaxed text-muted">{h.quote}</blockquote>

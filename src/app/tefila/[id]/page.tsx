@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params, x = PARTS.find((q) => q.id === id); if (!x) return { title: "הדף לא נמצא" };
   return { title: x.t, description: x.d, openGraph: { title: x.t, description: x.d, images: [ogPage("/tefila")] } };
 }
-const LINK = "inline-flex min-h-11 items-center text-accent underline underline-offset-4", TEXT = "font-serif text-2xl leading-[2] sm:text-[1.7rem] sm:leading-[2]", H2 = "font-serif text-3xl font-bold sm:text-4xl";
+const LINK = "inline-flex min-h-11 items-center text-accent underline underline-offset-4", TEXT = "font-serif text-2xl leading-[2] sm:text-3xl sm:leading-[2]", H2 = "font-serif text-3xl font-bold sm:text-4xl";
 const Words = ({ w }: { w?: string }) => w ? <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-1 text-lg">{w.split(";").map((s) => { const [a, b] = s.trim().split("="); return <div key={a} className="flex gap-2"><dt className="font-serif font-bold">{a}:</dt><dd className="text-muted">{b}</dd></div>; })}</dl> : null;
 const Section = ({ b, text, n }: { b: Bit; text: string[]; n?: number }) => (
   <section className="border-b border-line py-9" data-bit><h2 className={H2}>{n ? `${hebNumeral(n)} ` : ""}{b.t}</h2>{b.by && <p className="mt-1 text-muted">{b.by}</p>}<p className="mt-3 max-w-2xl text-xl leading-relaxed">{b.x}</p>

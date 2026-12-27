@@ -66,7 +66,7 @@ export default function SheetPresent({ sheet, onClose }: { sheet: SourceSheet; o
               </p>
             )}
             <div
-              className={`sefaria-html font-serif leading-[1.9] ${it.kind === "text" ? "text-3xl sm:text-4xl" : "text-source text-3xl sm:text-[2.6rem]"}`}
+              className={`sefaria-html font-serif leading-[1.9] ${it.kind === "text" ? "text-3xl sm:text-4xl" : "text-source text-3xl sm:text-5xl"}`}
               dangerouslySetInnerHTML={{ __html: it.kind === "text" ? it.html.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]!).replace(/\n/g, "<br>") : sanitizeHtml(it.html) }}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}

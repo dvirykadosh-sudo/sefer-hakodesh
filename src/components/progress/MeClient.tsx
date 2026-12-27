@@ -110,7 +110,7 @@ export default function MeClient({ art }: { art: [string, string, string][] }) {
   useEffect(() => { if (heat.current) heat.current.scrollLeft = 9999; }, [heatWeeks, fresh]);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <main className="me-dash mx-auto max-w-6xl space-y-6 px-4 py-8">
       <PageScene name="desk" />
       <header className="animate-fade-up">
         <h1 className="font-serif text-5xl font-bold sm:text-6xl">הלימוד שלי</h1>
@@ -199,7 +199,7 @@ export default function MeClient({ art }: { art: [string, string, string][] }) {
           }
         >
           <div ref={heat} tabIndex={0} role="group" aria-label="ימי הלימוד" className={`heat flex gap-1 overflow-x-auto pb-1 ${heatWeeks > 12 ? "heat-y" : ""}`} dir="ltr">
-            <div className="flex flex-col gap-1 pe-1 text-[10px] text-muted" dir="rtl">
+            <div className="flex flex-col gap-1 pe-1 text-sm text-muted" dir="rtl">
               {WEEKDAYS.map((d) => (
                 <span key={d} className="h-4 leading-4">
                   {d}
@@ -292,7 +292,7 @@ export default function MeClient({ art }: { art: [string, string, string][] }) {
           ) : (
             <>
               <HourWave hours={hoursP.hours} peak={hoursP.peak} />
-              <div className="mt-1 flex justify-between text-[10px] text-muted" dir="ltr">
+              <div className="mt-1 flex justify-between text-sm text-muted" dir="ltr">
                 <span>0</span>
                 <span>6</span>
                 <span>12</span>

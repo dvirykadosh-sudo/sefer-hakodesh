@@ -58,7 +58,7 @@ export default function Dictation({ onText }: { onText: (t: string) => void }) {
       <button type="button" onClick={toggle} aria-pressed={on} className={`press rounded-lg border px-3 py-1 text-xs ${on ? "animate-pulse border-red-500 text-red-600" : "border-line"}`} data-dictation>
         {on ? "עצירת הכתבה" : "הכתבה"}
       </button>
-      {err && <span role="alert" className="self-center text-[11px] text-red-600">{err}</span>}
+      {err && <span role="alert" className="self-center text-sm text-red-600">{err}</span>}
     </>
   );
 }

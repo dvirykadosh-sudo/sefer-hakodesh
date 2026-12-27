@@ -33,7 +33,7 @@ export default function CardMode({ text, segment, settings, onSelect, onClose }:
       </div>
       <div key={s.n} className="animate-pop mx-auto flex w-full max-w-3xl flex-1 items-center">
         <div className="sefer-frame w-full rounded-3xl bg-surface p-6 shadow-2xl sm:p-10">
-          <p className="text-source reader-source sefaria-html text-center text-[1.6rem] leading-loose sm:text-[2rem]" dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, false) }} />
+          <p className="text-source reader-source sefaria-html text-center text-xl leading-loose sm:text-3xl" dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, false) }} />
         </div>
       </div>
       <div className="flex items-center justify-center gap-4">

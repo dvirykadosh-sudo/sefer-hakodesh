@@ -102,7 +102,7 @@ export default function DepthPanel({ text, segment, disputes, onSelectSegment, c
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`press relative z-10 flex items-center justify-center gap-1 rounded-xl py-2 text-[13px] transition-colors ${tab === id ? "font-semibold text-accent" : "text-muted hover:text-ink"}`}
+              className={`press relative z-10 flex items-center justify-center gap-1 rounded-xl py-2 text-sm transition-colors ${tab === id ? "font-semibold text-accent" : "text-muted hover:text-ink"}`}
             >
               <Icon name={icon} /> {label}
               <span className={`rounded-lg px-1.5 text-xs ${tab === id ? "bg-accent text-bg" : "bg-surface"}`}>{listPending && id !== "map" ? "…" : n}</span>
@@ -253,11 +253,11 @@ export function DisputeCard({ dispute, text, index = 0, bare = false }: { disput
     <article className="dispute-card animate-pop overflow-hidden rounded-xl border border-line bg-surface" style={{ ["--i" as string]: index }} data-dispute-card>
       <header className="px-4 pb-3 pt-5">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <p className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+          <p className="inline-flex items-center gap-1 rounded-lg bg-accent-soft px-2.5 py-0.5 text-sm font-semibold text-accent">
             <Icon name="scales" /> {countOf(dispute.positions.length, "שיטות")}
             {dispute.origin === "COMMUNITY" && <span className="ms-1 font-normal text-muted">· {dispute.credit ?? "הצעת קהילה"}</span>}
           </p>
-          <div role="radiogroup" aria-label="תצוגת המחלוקת" className="flex rounded-full bg-surface-2 p-0.5 text-[11px]">
+          <div role="radiogroup" aria-label="תצוגת המחלוקת" className="flex rounded-full bg-surface-2 p-0.5 text-sm">
             {(
               [
                 ["cards", "כרטיסים"],
@@ -342,7 +342,7 @@ export function DisputeCard({ dispute, text, index = 0, bare = false }: { disput
               ✕
             </button>
           </div>
-          <p className="mt-3 text-[11px] font-semibold text-muted">תמצית השיטה</p>
+          <p className="mt-3 text-sm font-semibold text-muted">תמצית השיטה</p>
           <blockquote className="mt-1 border-s-4 ps-3 text-sm leading-relaxed" style={{ borderColor: positionColor(active.pos) }}>
             {activeHolder.quote}
           </blockquote>
@@ -350,7 +350,7 @@ export function DisputeCard({ dispute, text, index = 0, bare = false }: { disput
             <details className="group mt-3 text-sm" open>
               <summary className="cursor-pointer list-none font-semibold text-accent">
                 <span className="inline-block transition-transform group-open:rotate-90">◂</span> הלשון המלאה מתוך המקור (Sefaria)
-                {kws.length > 0 && <span className="ms-2 text-[11px] font-normal text-muted">· מילות המפתח מסומנות</span>}
+                {kws.length > 0 && <span className="ms-2 text-sm font-normal text-muted">· מילות המפתח מסומנות</span>}
               </summary>
               <div className="scrollbar-thin mt-2 max-h-64 overflow-y-auto rounded-xl bg-surface p-3 leading-relaxed">
                 {live.entry ? (
@@ -407,7 +407,7 @@ export function DisputeCard({ dispute, text, index = 0, bare = false }: { disput
           </details>
         )}
         {dispute.id !== "preview" && (
-          <p className="text-end text-[11px]">
+          <p className="text-end text-sm">
             <Link href={`/disputes/new?correct=${dispute.id}`} className="text-muted hover:text-ink hover:underline">
               הצעת תיקון
             </Link>
@@ -698,7 +698,7 @@ export function CommentaryList({
           )}
         </div>
         {pending.length > 0 && (
-          <p className="text-[11px] text-muted" aria-live="polite" data-pending-count>
+          <p className="text-sm text-muted" aria-live="polite" data-pending-count>
             עוד {pending.reduce((t, p) => t + p.refs.length, 0)} פירושים של {pending.length} מפרשים עוד לא נטענו (למטה)
           </p>
         )}
@@ -753,12 +753,12 @@ export function CommentaryList({
               <span className="mf text-xl">{g.he}</span>
               {FULL_NAME[g.en] && <span className="text-xs text-muted" data-full-name>{FULL_NAME[g.en]}</span>}
               {chapter && (
-                <button type="button" onClick={() => setRun(g.en)} title={`כל הפירוש של ${g.he} על הפרק, ברצף`} className="rounded-lg px-1 text-[11px] text-muted hover:text-ink" data-commentator-run>
+                <button type="button" onClick={() => setRun(g.en)} title={`כל הפירוש של ${g.he} על הפרק, ברצף`} className="rounded-lg px-1 text-sm text-muted hover:text-ink" data-commentator-run>
                   ברצף
                 </button>
               )}
               {g.comments.length > 0 && <LangBadge html={g.comments.map((c) => c.bodyHtml).join(" ")} />}
-              <span className="rounded-lg bg-surface-2 px-2 text-[11px] text-muted" data-era-years>
+              <span className="rounded-lg bg-surface-2 px-2 text-sm text-muted" data-era-years>
                 {ERA_LABELS[g.era]}
                 {(() => {
                   const y = commentators.find((c) => c.en === g.en)?.year;
@@ -784,7 +784,7 @@ export function CommentaryList({
                   target="_blank"
                   rel="noreferrer"
                   title={`כל הפירוש של ${g.he} על הפרק ב-Sefaria`}
-                  className="rounded-lg px-1 text-[11px] text-muted hover:text-ink"
+                  className="rounded-lg px-1 text-sm text-muted hover:text-ink"
                   data-full-chapter
                 >
                   הפרק ↗
@@ -805,7 +805,7 @@ export function CommentaryList({
                   onClick={() => setProfile((p) => (p === g.en ? null : g.en))}
                   aria-expanded={profile === g.en}
                   title={`מי היה ${g.he}?`}
-                  className="press ms-auto rounded-lg border border-line px-2 text-[11px] text-muted transition hover:border-accent hover:text-accent"
+                  className="press ms-auto rounded-lg border border-line px-2 text-sm text-muted transition hover:border-accent hover:text-accent"
                 >
                   מי זה?
                 </button>
@@ -825,11 +825,11 @@ export function CommentaryList({
                   id={anchorOf(c.id)}
                   commentId={c.id}
                   read={readSet.has(c.id)}
-                  className={` rounded-2xl border border-line bg-surface p-3.5 text-[0.95rem] leading-relaxed ${readSet.has(c.id) ? "comment-read" : ""} ${readingId === c.id ? "tts-active" : ""}`}
+                  className={` rounded-2xl border border-line bg-surface p-3.5 text-sm leading-relaxed ${readSet.has(c.id) ? "comment-read" : ""} ${readingId === c.id ? "tts-active" : ""}`}
                   style={{ borderInlineStartWidth: 4, borderInlineStartColor: avatarColor(g.en) }}
                 >
                   {readSet.has(c.id) && (
-                    <span className="float-end text-[10px] text-muted" title="כבר קראתם את הפירוש הזה" data-comment-read>
+                    <span className="float-end text-sm text-muted" title="כבר קראתם את הפירוש הזה" data-comment-read>
                       ✓ נקרא
                     </span>
                   )}
@@ -852,11 +852,11 @@ export function CommentaryList({
                     const plain = decipherComment(c.bodyHtml, { aramaic: commentLang(c.bodyHtml) === "aramaic" });
                     return plain ? (
                       <div
-                        className="rashi-plain mt-2 rounded-e-lg border-s-[3px] border-accent/60 bg-accent-soft/40 px-3 py-2 text-[0.9rem] leading-relaxed text-ink/90"
+                        className="rashi-plain mt-2 rounded-e-lg border-s-[3px] border-accent/60 bg-accent-soft/40 px-3 py-2 text-sm leading-relaxed text-ink/90"
                         style={{ fontFamily: "var(--font-sans)" }}
                         data-rashi-plain
                       >
-                        <span className="mb-1 flex items-center gap-1 text-[10px] font-semibold tracking-wide text-accent">
+                        <span className="mb-1 flex items-center gap-1 text-sm font-semibold tracking-wide text-accent">
                           בלשון ברורה · פענוח ראשי תיבות וארמית
                         </span>
                         {plain}
@@ -869,7 +869,7 @@ export function CommentaryList({
                     </button>
                   )}
                   {c.sourceRef && (
-                    <span className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted">
+                    <span className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted">
                       <a href={sefariaSiteUrl(c.sourceRef)} target="_blank" rel="noreferrer" className="hover:underline" title="פתיחה ב-Sefaria">
                         {c.sourceHeRef || c.sourceRef} ↗
                       </a>
@@ -1121,7 +1121,7 @@ function CommentatorRunDialog({ text, en, onClose, onSelectSegment }: { text: St
                   קטע {text.segments.find((s) => s.n === n)?.label ?? n} ←
                 </button>
                 {comments.map((c) => (
-                  <p key={c.id} className="comment-body text-[0.95rem] leading-relaxed">
+                  <p key={c.id} className="comment-body text-sm leading-relaxed">
                     {c.dibur && <b className="font-serif">{c.dibur}. </b>}
                     <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: c.bodyHtml }} />
                   </p>

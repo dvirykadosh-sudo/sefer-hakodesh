@@ -63,7 +63,7 @@ export default function ShareMenu({ html, heRef, subtitle, url, extra, onDone }:
       </span>
       <span className="flex flex-wrap gap-1">
         {DEDICATIONS.map((d) => (
-          <button key={d} type="button" onClick={() => setDedication(d)} className="rounded-lg bg-accent/10 px-2 py-0.5 text-[11px] hover:bg-accent/20">
+          <button key={d} type="button" onClick={() => setDedication(d)} className="rounded-lg bg-accent/10 px-2 py-0.5 text-sm hover:bg-accent/20">
             {d.trim()}…
           </button>
         ))}

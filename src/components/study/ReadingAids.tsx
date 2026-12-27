@@ -97,14 +97,14 @@ export function GoalRing() {
   };
   if (!goal)
     return (
-      <button type="button" onClick={set} className="press hidden h-8 items-center rounded-lg border border-line px-2 text-[11px] text-muted hover:border-accent md:flex" title="הגדרת יעד לימוד יומי" data-goal-set>
+      <button type="button" onClick={set} className="press hidden h-8 items-center rounded-lg border border-line px-2 text-sm text-muted hover:border-accent md:flex" title="הגדרת יעד לימוד יומי" data-goal-set>
         יעד
       </button>
     );
   const frac = Math.min(1, today / goal);
   return (
     <button type="button" onClick={set} className="press relative flex h-8 w-8 items-center justify-center" title={`היום: ${today} מתוך ${goal} דקות (לחיצה לשינוי היעד)`} aria-label={`יעד יומי: ${today} מתוך ${goal} דקות`} data-goal-ring>
-      <Ring v={frac} size={34} label="היעד היומי"><b className="text-[.7rem]">{today}</b></Ring>
+      <Ring v={frac} size={34} label="היעד היומי"><b className="text-sm">{today}</b></Ring>
     </button>
   );
 }

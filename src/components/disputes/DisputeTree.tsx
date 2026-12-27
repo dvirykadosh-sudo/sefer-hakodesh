@@ -195,7 +195,7 @@ export default function DisputeTree({
                             {h.nameHe}
                           </span>
                           {h.era !== "OTHER" && (
-                            <span className="shrink-0 text-[10px] text-muted">
+                            <span className="shrink-0 text-sm text-muted">
                               {ERA_LABELS[h.era]}
                             </span>
                           )}

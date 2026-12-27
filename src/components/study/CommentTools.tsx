@@ -11,7 +11,7 @@ import { createLocalStore } from "@/lib/local-store";
 
 function CommentBody({ c }: { c: CommentEntry }) {
   return (
-    <p className="comment-body text-[0.95rem] leading-relaxed">
+    <p className="comment-body text-sm leading-relaxed">
       {c.dibur && <b className="font-serif">{c.dibur}. </b>}
       <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: c.bodyHtml }} />
     </p>

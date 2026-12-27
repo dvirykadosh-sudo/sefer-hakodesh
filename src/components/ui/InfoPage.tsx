@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import Link from "next/link";
 import Breadcrumbs from "./Breadcrumbs";
+import EasyRead from "./EasyRead";
 import Icon, { type IconName } from "./Icon";
 
 const SIBLINGS: { href: string; title: string; text: string; icon: IconName }[] = [
@@ -27,7 +28,7 @@ export default function InfoPage({ title, lead, children }: { title: string; ico
         <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">{title}</h1>
         <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{lead}</p>
       </header>
-      <div className={toc.length > 2 ? "lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-14" : ""}>
+      <EasyRead title={title}><div className={toc.length > 2 ? "lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-14" : ""}>
         <div className="info-prose min-w-0 leading-relaxed">{children}</div>
         {toc.length > 2 && (
           <nav aria-label="בדף הזה" className="hidden lg:block">
@@ -41,7 +42,7 @@ export default function InfoPage({ title, lead, children }: { title: string; ico
             </div>
           </nav>
         )}
-      </div>
+      </div></EasyRead>
       <nav aria-label="דפי מידע נוספים" className="mt-14 border-t border-line pt-8">
         <h2 className="font-serif text-2xl font-bold">עוד על האתר</h2>
         <ul className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">

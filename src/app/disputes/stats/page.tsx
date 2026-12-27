@@ -169,7 +169,7 @@ export default async function DisputeStatsPage() {
                       return (
                         <td key={c.slug} className="border border-line px-2 py-1 text-center" style={{ background: `color-mix(in srgb, var(--pos-${agree >= 50 ? "c" : "b"}) ${Math.round(Math.abs(agree - 50) * 0.4)}%, transparent)` }}>
                           <Link href={`/disputes?a=${encodeURIComponent(r.slug)}&b=${encodeURIComponent(c.slug)}`} className="block hover:underline" title={`${r.nameHe} ו${c.nameHe}`}>
-                            {agree}% <span className="text-[11px] opacity-90">({p.together})</span>
+                            {agree}% <span className="text-sm opacity-90">({p.together})</span>
                           </Link>
                         </td>
                       );

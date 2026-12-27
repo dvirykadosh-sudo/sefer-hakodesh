@@ -1,6 +1,7 @@
 import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
+import EasyRead from "@/components/ui/EasyRead";
 import { InfoSection } from "@/components/ui/InfoPage";
 import { PageStory, type Chapter } from "@/components/desk/AboutStory";
 import { GATES } from "@/lib/gates";
@@ -24,7 +25,7 @@ export default async function AboutPage() {
     { scene: "shabbat-window", k: "היום", t: "ממשיכים לבנות", x: ["בכל כמה ימים נוסף משהו חדש. עדיין לא הכול עבר הגהה של רב, ואנחנו אומרים בדיוק מה נבדק ומה לא."], href: "/trust", l: "מה נבדק ומה לא" },
   ];
   return (
-    <PageStory story={story}>
+    <EasyRead title="אודות"><PageStory story={story}>
       <InfoSection title="מה יש בספרייה">
         <ul className="grid grid-cols-2 gap-x-8 sm:grid-cols-4">
           {CORPORA.map((c) => (
@@ -70,6 +71,6 @@ export default async function AboutPage() {
       <InfoSection title="פרטיות">
         <p>ההתקדמות, ההערות, הסימניות, דף המקורות וההגדרות נשמרים רק בדפדפן שלכם. אין חשבונות ואין מעקב. לשרת נשלח רק מה שאתם שולחים בעצמכם: הודעות בחדר חברותא, הצעות ודיווחים. אפשר לגבות ולשחזר ב"הלימוד שלי".</p>
       </InfoSection>
-    </PageStory>
+    </PageStory></EasyRead>
   );
 }

@@ -119,7 +119,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
     return () => window.removeEventListener("sefer:interline", on);
   }, [segment.n]);
 
-  const btn = "press inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-[0.8125rem] text-accent hover:bg-accent-soft";
+  const btn = "press inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm text-accent hover:bg-accent-soft";
 
   return (
     <span className="no-print mt-3 block" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
@@ -200,7 +200,7 @@ export default function SegmentActions({ text, segment, note, onSpeak }: Props) 
             <button onClick={saveNote} className="press rounded-lg bg-accent px-4 py-1 text-xs font-semibold text-bg">שמירה</button>
             <button onClick={() => setEditing(false)} className="press rounded-lg border border-line px-3 py-1 text-xs">ביטול</button>
             <Dictation onText={(t) => setDraft((d) => (d ? `${d} ${t}` : t))} />
-            <span className="self-center text-[11px] text-muted">Ctrl+Enter לשמירה · נשמר בדפדפן שלך בלבד</span>
+            <span className="self-center text-sm text-muted">Ctrl+Enter לשמירה · נשמר בדפדפן שלך בלבד</span>
           </span>
         </span>
       )}

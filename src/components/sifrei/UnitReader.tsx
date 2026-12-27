@@ -201,7 +201,7 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, next
       </div>
       <ArticleFx art={art} next={next} code={code} />
       <dialog ref={dlg} className="art-one sifrei-noprint" aria-label="המאמר בקצרה" onClick={(e) => { if (e.target === e.currentTarget) dlg.current?.close(); }}>
-        {toc[one] && <><h3>{toc[one].t}</h3>{msgs[toc[one].i] && <p>{msgs[toc[one].i]}</p>}<p className="text-[1rem]!">{one + 1} מתוך {toc.length} מאמרים. {Math.max(1, Math.round(toc[one].w / (prefs.wpm ?? 200)))} דק׳ לקריאה מלאה.</p>
+        {toc[one] && <><h3>{toc[one].t}</h3>{msgs[toc[one].i] && <p>{msgs[toc[one].i]}</p>}<p className="text-base!">{one + 1} מתוך {toc.length} מאמרים. {Math.max(1, Math.round(toc[one].w / (prefs.wpm ?? 200)))} דק׳ לקריאה מלאה.</p>
           <footer><button type="button" disabled={!one} onClick={() => setOne((n) => n - 1)}>הקודם</button><button type="button" disabled={one >= toc.length - 1} onClick={() => setOne((n) => n + 1)}>הבא</button><a href={`#b${toc[one].i}`} onClick={() => dlg.current?.close()}>למאמר המלא</a><button type="button" onClick={() => dlg.current?.close()}>סגירה</button></footer></>}
       </dialog>
       {book && <BookMode code={code} unit={unit} title={title} bookHe={bookHe} cover={cover} toc={toc} startAt={cur < 0 ? 0 : cur} onClose={() => setBook(false)} />}

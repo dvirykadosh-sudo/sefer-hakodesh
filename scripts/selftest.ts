@@ -164,6 +164,14 @@ import { weeklyIcs } from "../src/lib/weekly-invite";
 import { KITS } from "../src/data/kits";
 import { kitText } from "../src/lib/kit-text";
 import { toBraille, toBrf } from "../src/lib/braille";
+import { existsSync, readdirSync } from "node:fs";
+import { HALLS, halachaArt, MIDDOT24, mitzvaArt, PLANTS } from "../src/data/atlas-art";
+import { MICRO } from "../src/data/micro";
+import { MOTIF } from "../src/data/tractate-motifs";
+import DAF_NOTES from "../src/data/daf-notes.json";
+import SCENE_ALT from "../src/data/scene-alt.json";
+import { dafQuiz } from "../src/lib/daf-quiz";
+import { mapWords, windTo } from "../src/lib/map-words";
 
 let fail = 0;
 function eq(name: string, got: unknown, want: unknown) {
@@ -420,7 +428,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
   eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13כד");
+eq("changelog newest first", CHANGELOG[0].version, "13כה");
 {
   const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
   eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);
@@ -1072,6 +1080,21 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   const k = Buffer.alloc(32, 7), rows = [1, 2, 3].reduce<AuditRow[]>((l, seq) => { const r = { seq, at: new Date(seq * 1000), action: "x", targetId: null, summary: `פעולה ${seq}` }; return [...l, { ...r, hash: rowHash(l[l.length - 1]?.hash ?? "", r, k) }]; }, []);
   eq("יומן שלם, יומן ששונה ויומן שנמחקה ממנו שורה", [verifyRows(rows, k).ok, verifyRows(rows.map((r) => (r.seq === 2 ? { ...r, summary: "אחר" } : r)), k).bad, verifyRows([rows[0], rows[2]], k).bad], [true, 2, 2]);
   eq("סוגיות: לכל מהלך יש מסקנה ומקום בדף", SUGYOT.filter((x) => !x.n || x.s[x.s.length - 1][0] !== "ס" || !parseUrlRef(x.r)?.book).map((x) => x.r), []);
+}
+
+{
+  const pics = [...HALLS.flatMap((h) => h.l), ...PLANTS, ...MIDDOT24];
+  eq("אטלס: לכל ציור שם, הסבר וציור או תמונה", pics.filter((x) => !x.n || !x.x || !(x.a || ("img" in x && existsSync(`public/items/${x.img}.webp`)))).map((x) => x.n), []);
+  eq("אטלס: כל פסוק קיים", pics.filter((x) => x.v && !kitText(x.v)?.v.length).map((x) => x.v), []);
+  eq("שערים: חפץ לכל מסכת", TRACTATES.filter((b) => !MOTIF[b.he.replace(/^משנה /, "")]).map((b) => b.he), []);
+  eq("מיקרוגרפיה: תמונה לכל ציור", MICRO.filter((m) => !existsSync(`public/micro/${m.id}.webp`)).length, 0);
+  eq("ציור לשבת ולתפילין", [mitzvaArt("לשבות בשבת").length > 0, halachaArt("Genesis.1") === null || typeof halachaArt("Genesis.1") === "string"], [true, true]);
+  eq("תיאור לכל נוף", readdirSync("public/scenes").filter((x) => /-s\.webp$/.test(x) && !(SCENE_ALT as Record<string, string>)[x.slice(0, -7)]), []);
+  eq("הדף היומי: חמש שאלות וארבע פסקאות", Object.entries(DAF_NOTES).filter(([k, v]) => !parseUrlRef(`${k}a`)?.book || v.q.length !== 5 || v.s.length < 4).map(([k]) => k), []);
+  const q = dafQuiz([{ amud: "a", l: [{ n: 1, t: "אָמַר אַבָּיֵי: אין לוקין על לאו שבכללות." }, { n: 2, t: "אמר רב פפא אמר רבא: דבר אחד בשם חבירו." }, { n: 3, t: "רבי מאיר אומר: נמכרת לצרכי עולות ודמיה חולין." }] }]);
+  eq("מי אמר: נחתך מן הדף, ושרשרת מסירה מדולגת", q.map((x) => [x.right, x.quote, x.options.includes(x.right)]), [["אביי", "אין לוקין על לאו שבכללות", true], ["רבי מאיר", "נמכרת לצרכי עולות ודמיה חולין", true]]);
+  eq("כיוון במפה", [windTo([35, 31], [35, 33]), windTo([35, 31], [37, 31]), windTo([35, 31], [33, 29.3])], ["צפון", "מזרח", "דרום־מערב"]);
+  eq("לכל מפה תיאור מלא במילים", ALL_MAPS.filter((m) => mapWords(m).length !== m.p.length || mapWords(m).some((x) => /NaN|undefined/.test(x))).map((m) => m.id), []);
 }
 
 if (fail) {

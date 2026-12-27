@@ -65,7 +65,7 @@ export default function NavPanel({ currentBook, onNavigate }: { currentBook?: Bo
             {isCurrent && <span aria-hidden className="mini-cover !w-9"><BookCover en={b.en} he={b.he} corpus={b.corpus} group={b.group} /></span>}
             {b.he}
           </span>
-          <span className="flex items-center gap-1.5 font-sans text-[11px] text-muted">
+          <span className="flex items-center gap-1.5 font-sans text-sm text-muted">
             {filtered && CORPUS_LABELS[b.corpus]}
             <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 transition ${isOpen ? "-rotate-90" : "rotate-90"}`} fill="none" stroke="currentColor" strokeWidth="2">
               <path d="m9 6 6 6-6 6" />

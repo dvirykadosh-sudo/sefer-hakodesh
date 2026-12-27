@@ -20,12 +20,12 @@ export default function Avatar({ name, colorKey, size = "md" }: { name: string; 
     <span className="relative inline-flex shrink-0" aria-hidden>
     <span
       aria-hidden
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-serif font-bold text-bg ${size === "sm" ? "h-5 w-5 text-[0.7rem]" : letter.length > 2 ? "h-8 w-8 text-[0.62rem] tracking-tighter" : "h-8 w-8 text-[0.78rem]"}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-serif font-bold text-bg ${size === "sm" ? "h-5 w-5 text-sm" : letter.length > 2 ? "h-8 w-8 text-sm tracking-tighter" : "h-8 w-8 text-sm"}`}
       style={{ background: color }}
     >
       {letter}
     </span>
-      {motif && <span className="absolute -bottom-1 -end-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-line bg-surface text-[0.7rem] text-ink" data-motif><Icon name={motif} /></span>}
+      {motif && <span className="absolute -bottom-1 -end-1.5 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-line bg-surface text-sm text-ink" data-motif><Icon name={motif} /></span>}
     </span>
   );
 }

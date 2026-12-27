@@ -41,6 +41,27 @@ export default function SiteFx() {
     return () => removeEventListener("click", on, true);
   }, [router]);
 
+  // חזרה מדף של ספר: הכריכה נוחתת על המקום שלה במדף
+  useEffect(() => {
+    if (/^\/(book|sifrei)\/[^/]+$/.test(path)) { const k = path; return () => { try { sessionStorage.setItem("sefer:shelf", k); } catch {} }; }
+    let k = ""; try { k = sessionStorage.getItem("sefer:shelf") ?? ""; sessionStorage.removeItem("sefer:shelf"); } catch {}
+    if (!k || calm()) return;
+    const t = setTimeout(() => {
+      const c = [...document.querySelectorAll<HTMLElement>("#content a[href]")].find((a) => a.getAttribute("href") === k && a.querySelector(".lb, img[src*='/covers/']"));
+      const el = c?.querySelector<HTMLElement>(".lb, img[src*='/covers/']"), r = el?.getBoundingClientRect();
+      if (el && r && r.bottom > 0 && r.top < innerHeight) el.animate([{ transform: "perspective(900px) translateY(-34px) rotateY(-24deg) scale(1.16)", filter: "drop-shadow(0 26px 22px rgb(0 0 0 / .45))" }, { transform: "none", filter: "none" }], { duration: 620, easing: "cubic-bezier(.3,.7,.1,1)" });
+    }, 320);
+    return () => clearTimeout(t);
+  }, [path]);
+
+  // הקשה כפולה על מקום ריק בסרגל העליון גוללת לראש הדף
+  useEffect(() => {
+    let last = 0;
+    const on = (e: PointerEvent) => { const t = e.target as HTMLElement; if (!t.closest?.("[data-site-header]") || t.closest("a, button, input, select, [role=dialog], dialog")) return; if (e.timeStamp - last < 420) scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); last = e.timeStamp; };
+    addEventListener("pointerup", on);
+    return () => removeEventListener("pointerup", on);
+  }, []);
+
   // הגעה לעוגן בדף: גלילה והבזק קצר
   useEffect(() => {
     const flash = () => {

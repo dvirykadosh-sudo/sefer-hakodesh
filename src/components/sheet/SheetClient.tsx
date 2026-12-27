@@ -346,7 +346,7 @@ function SourceBlock({ item, number, onChange }: { item: SheetItem; number: stri
           </Link>
         )}
       </div>
-      <div className={`font-serif leading-[1.9] ${item.kind === "comment" ? "text-[1.02rem]" : "text-xl"}`} dangerouslySetInnerHTML={{ __html: item.html }} />
+      <div className={`font-serif leading-[1.9] ${item.kind === "comment" ? "text-base" : "text-xl"}`} dangerouslySetInnerHTML={{ __html: item.html }} />
       {noteOpen ? (
         <div className="mt-3 rounded-e-lg border-s-4 border-accent bg-accent-soft px-3 py-2 print:bg-transparent">
           <NoteTools target={noteRef} value={item.note ?? ""} onChange={(note) => onChange({ note: note.slice(0, 2000) })} />

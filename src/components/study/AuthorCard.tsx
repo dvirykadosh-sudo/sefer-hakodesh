@@ -26,7 +26,7 @@ function LifeBar({ p }: { p: AuthorProfile }) {
       <div className="relative h-2 rounded-full bg-surface-2">
         <span className="absolute inset-y-0 rounded-full bg-gold" style={{ insetInlineStart: `${bar.start}%`, width: `${bar.width}%` }} />
       </div>
-      <div className="mt-0.5 flex justify-between text-[10px] text-muted" aria-hidden>
+      <div className="mt-0.5 flex justify-between text-sm text-muted" aria-hidden>
         <span>800</span>
         <span>1200</span>
         <span>1600</span>

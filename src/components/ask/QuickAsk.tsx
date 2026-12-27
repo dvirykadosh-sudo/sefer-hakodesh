@@ -117,7 +117,7 @@ export default function QuickAsk({ open, onClose, pages }: { open: boolean; onCl
           <button type="submit" className="press rounded-lg bg-accent px-4 py-1.5 text-sm font-bold text-bg">
             שאל
           </button>
-          <kbd className="hidden text-[11px] text-muted sm:inline">Esc</kbd>
+          <kbd className="hidden text-sm text-muted sm:inline">Esc</kbd>
         </form>
         <div className="max-h-[60vh] overflow-y-auto p-3" aria-live="polite">
           {state.status !== "loading" && acts.length > 0 && <ul className="mb-2 flex flex-wrap gap-2" aria-label="פעולות" data-quick-acts>{acts.map((a) => <li key={a.t}><button type="button" className="press min-h-11 rounded-lg border border-line px-4 hover:border-accent" onClick={() => { a.go(); onClose(); }}>{a.t}</button></li>)}</ul>}

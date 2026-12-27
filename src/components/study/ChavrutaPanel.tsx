@@ -287,7 +287,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
       <header className="flex items-center justify-between gap-2 bg-accent px-4 py-2 text-bg">
         <div>
           <p className="font-bold" data-room-title><Icon name="people" /> {signals.title ?? "חברותא"}</p>
-          <p className="text-[11px] opacity-90">
+          <p className="text-sm opacity-90">
             {[local.name + " (את/ה)", ...partners.map((p) => p.name)].map((n, i) => (
               <span key={i}>
                 {i > 0 && " · "}
@@ -367,7 +367,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
           const mine = m.name === local.name;
           if (system || m.text === HAND_UP || m.text === HAND_DOWN || /^\S* ?רשות הדיבור ל: /.test(m.text) || isSignal(m.text))
             return (
-              <p key={m.id} className="text-center text-[11px] text-muted" data-hand-event={system ? undefined : true}>
+              <p key={m.id} className="text-center text-sm text-muted" data-hand-event={system ? undefined : true}>
                 {system ? m.text : `${m.name}: ${m.text}`}
               </p>
             );
@@ -378,14 +378,14 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
                 style={mine ? undefined : { borderInlineEnd: `3px solid ${avatarColor(m.name)}` }}
               >
                 {!mine && (
-                  <p className="text-[11px] font-bold" style={{ color: `color-mix(in oklab, ${avatarColor(m.name)} 70%, var(--ink))` }} data-chat-name>
+                  <p className="text-sm font-bold" style={{ color: `color-mix(in oklab, ${avatarColor(m.name)} 70%, var(--ink))` }} data-chat-name>
                     <span aria-hidden className="me-1 inline-block h-2 w-2 rounded-full align-middle" style={{ background: avatarColor(m.name) }} />
                     {m.name}
                   </p>
                 )}
                 <p className="whitespace-pre-wrap break-words">{m.text}</p>
               </div>
-              <span className="mt-0.5 flex gap-1.5 text-[10px] text-muted">
+              <span className="mt-0.5 flex gap-1.5 text-sm text-muted">
                 {new Date(m.at).toLocaleTimeString("he", { hour: "2-digit", minute: "2-digit" })}
                 {m.segment && m.urlRef === urlRef && (
                   <button onClick={() => onRemoteSegment(m.segment!)} className="font-semibold text-accent hover:underline">

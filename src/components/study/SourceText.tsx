@@ -100,7 +100,7 @@ function TargumLine({ text, n }: { text: StudyText; n: number }) {
   if (!g) return null;
   return (
     <span className="targum-line mt-1.5 block text-[0.88em] text-ink/75" data-targum-line>
-      <span className="me-1 rounded bg-surface-2 px-1.5 font-sans text-[10px] text-muted">{g.he}</span>
+      <span className="me-1 rounded bg-surface-2 px-1.5 font-sans text-sm text-muted">{g.he}</span>
       <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: g.comments.map((c) => c.bodyHtml).join(" ") }} />
     </span>
   );
@@ -142,7 +142,7 @@ function Badges({ text, n, positions, disputes, isSel, connections, hot }: { tex
   if (!disputes && !comments && !connections) return null;
   const chip = "press inline-flex min-h-6 items-center gap-1 rounded underline-offset-4 hover:underline";
   return (
-    <span className="seg-badges mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.8125rem]">
+    <span className="seg-badges mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
       {hot && (
         <span className="font-medium text-gold" title="אחד הקטעים עם הכי הרבה פירושים בפרק" data-hot>
           קטע חם
@@ -313,7 +313,7 @@ export const ContinuousView = memo(function ContinuousView({ text, selected, onS
             {note?.note && <p className="mt-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm"><Icon name="note" /> <NoteText>{note.note}</NoteText></p>}
             {commentaryLoading && isSel && <div className="shimmer mt-3 h-16 rounded-2xl" />}
             {groups.length > 0 && (
-              <div className="comment-body mt-3 space-y-2 border-s border-line ps-4 text-[0.92rem] leading-relaxed">
+              <div className="comment-body mt-3 space-y-2 border-s border-line ps-4 text-sm leading-relaxed">
                 {groups.slice(0, isSel || expanded.has(s.n) ? groups.length : 3).map((g) => (
                   <InlineGroup key={g.en} g={g} />
                 ))}
@@ -379,7 +379,7 @@ function ContChooser({ text, picked }: { text: StudyText; picked: string[] }) {
 export function LangBadge({ html }: { html: string }) {
   const lang = commentLang(html);
   return (
-    <span className="me-1 rounded bg-surface-2 px-1 align-middle font-sans text-[10px] text-muted" data-lang={lang} title={lang === "aramaic" ? "הפירוש כתוב בארמית" : "הפירוש כתוב בעברית"}>
+    <span className="me-1 rounded bg-surface-2 px-1 align-middle font-sans text-sm text-muted" data-lang={lang} title={lang === "aramaic" ? "הפירוש כתוב בארמית" : "הפירוש כתוב בעברית"}>
       {lang === "aramaic" ? "ארמית" : "עברית"}
     </span>
   );

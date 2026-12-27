@@ -465,10 +465,10 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
                     ⠿
                   </span>
                   <span className="flex flex-col" role="group" aria-label="סדר השיטה">
-                    <button type="button" disabled={i === 0} onClick={() => movePos(i, i - 1)} aria-label="הזזת השיטה למעלה" className="text-[10px] leading-none text-muted hover:text-accent disabled:opacity-30" data-pos-up>
+                    <button type="button" disabled={i === 0} onClick={() => movePos(i, i - 1)} aria-label="הזזת השיטה למעלה" className="text-sm leading-none text-muted hover:text-accent disabled:opacity-30" data-pos-up>
                       ▲
                     </button>
-                    <button type="button" disabled={i === d.positions.length - 1} onClick={() => movePos(i, i + 1)} aria-label="הזזת השיטה למטה" className="text-[10px] leading-none text-muted hover:text-accent disabled:opacity-30" data-pos-down>
+                    <button type="button" disabled={i === d.positions.length - 1} onClick={() => movePos(i, i + 1)} aria-label="הזזת השיטה למטה" className="text-sm leading-none text-muted hover:text-accent disabled:opacity-30" data-pos-down>
                       ▼
                     </button>
                   </span>
@@ -545,7 +545,7 @@ export default function DisputeEditor({ mode, initial, replaceId, correctsId, su
             {submit.state === "sending" ? "שולחים…" : mode === "suggest" ? "שליחת ההצעה" : suggestionId ? "אישור ופרסום" : "שמירה"}
           </button>
           {!canSubmit && <p className="text-center text-xs text-muted">צריך: מראה מקום, נושא, שאלה, נפקא מינה, ולפחות שתי שיטות עם תמצית ומפרש.</p>}
-          <p className="text-center text-[11px] text-muted" data-editor-shortcuts>
+          <p className="text-center text-sm text-muted" data-editor-shortcuts>
             <Icon name="keyboard" /> <kbd>Ctrl+Enter</kbd> שליחה · <kbd>Ctrl+Shift+Enter</kbd> בדיקת המקורות · <kbd>Alt+P</kbd> שיטה נוספת
           </p>
         </Section>
@@ -649,7 +649,7 @@ function HolderEditor({
       )}
       {group && group.comments.length > 0 && (
         <div className="mt-2">
-          <p className="mb-1 text-[11px] text-muted">בחרו את הפירוש המדויק (ימלא מראה מקום ודיבור המתחיל):</p>
+          <p className="mb-1 text-sm text-muted">בחרו את הפירוש המדויק (ימלא מראה מקום ודיבור המתחיל):</p>
           <div className="scrollbar-thin max-h-40 space-y-1 overflow-y-auto">
             {group.comments.map((c) => (
               <button

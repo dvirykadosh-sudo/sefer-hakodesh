@@ -95,7 +95,7 @@ function Section({ s }: { s: AskSection }) {
                   </p>
                   {c.dibur && <p className="font-serif font-bold">{c.dibur}</p>}
                   <div className="aa-klaf aa-klaf-s font-rashi sefaria-html leading-relaxed" dangerouslySetInnerHTML={{ __html: c.html }} />
-                  <a href={sefariaSiteUrl(c.sourceRef)} target="_blank" rel="noreferrer" className="text-[11px] text-muted hover:underline">
+                  <a href={sefariaSiteUrl(c.sourceRef)} target="_blank" rel="noreferrer" className="text-sm text-muted hover:underline">
                     {c.sourceHeRef || c.sourceRef}
                   </a>
                 </div>
@@ -140,7 +140,7 @@ function Section({ s }: { s: AskSection }) {
             {s.years ? ` · ${s.years}` : ""} · {s.disputes} מחלוקות ממופות
           </p>
           {s.bio && <p className={`mt-2 leading-relaxed ${s.bio.length > 160 ? "aa-cap" : ""}`}>{s.bio}</p>}
-          <p className="mt-2 text-[11px] text-muted">הביוגרפיה מ-Sefaria</p>
+          <p className="mt-2 text-sm text-muted">הביוגרפיה מ-Sefaria</p>
         </Card>
       );
     case "topic":

@@ -794,7 +794,7 @@ export default function StudyClient({ base, commentary: commentaryPromise, late,
           </Link>}
           </div>
           {moreComing && (
-            <span className="ms-1 inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 text-[11px] text-muted" role="status">
+            <span className="ms-1 inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 text-sm text-muted" role="status">
               <span className="h-2 w-2 animate-ping rounded-full bg-accent" /> {commentaryLoading ? "טוען פירושים" : "עוד פירושים בדרך"}
             </span>
           )}

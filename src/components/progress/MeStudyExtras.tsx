@@ -84,7 +84,7 @@ export default function MeStudyExtras() {
                     {s.heRef}
                   </Link>
                   <span className="line-clamp-1 flex-1 font-serif text-xs text-muted">{s.excerpt}</span>
-                  <span className="shrink-0 text-[11px] text-muted" title="החזרה הבאה">
+                  <span className="shrink-0 text-sm text-muted" title="החזרה הבאה">
                     <Icon name="repeat" /> {new Date(nextReviewAt(s)).toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })}
                   </span>
                 </li>

@@ -58,7 +58,7 @@ export default function TodayStrip({ names }: { names: Record<string, string> })
   const par = parashaOf(sat).map((n) => PARASHOT[n - 1]?.he).filter(Boolean).join("־");
   const item = "inline-flex min-h-11 items-center gap-2 hover:text-accent";
   return (
-    <div className={`${HOLD} flex flex-wrap content-center items-center justify-center gap-x-7 text-[.95rem]`} data-today={phase}>
+    <div className={`${HOLD} flex flex-wrap content-center items-center justify-center gap-x-7 text-sm`} data-today={phase}>
       <Link href="/calendar" className={item}>{hebrewDate(now)}</Link>
       {par && <Link href="/week" className={item}>פרשת {par}</Link>}
       <Link href={`/siddur/${s.id}`} className={item}>{names[s.id] ?? "סידור"}{s.until && <span className="text-muted">עד {fmtTime(s.until, city.tz)}</span>}</Link>

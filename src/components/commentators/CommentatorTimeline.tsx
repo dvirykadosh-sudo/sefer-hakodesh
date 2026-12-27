@@ -82,7 +82,7 @@ export default function CommentatorTimeline({ rows }: { rows: Row[] }) {
           </span>
         </label>
       )}
-      <div className="relative mb-2 ms-44 me-1 h-5 text-[11px] text-muted sm:ms-60" aria-hidden>
+      <div className="relative mb-2 ms-44 me-1 h-5 text-sm text-muted sm:ms-60" aria-hidden>
         {timelineMarks(win.min, win.max).map((m) => (
           <span key={m} className="absolute translate-x-1/2" style={{ insetInlineStart: `${pct(m)}%` }}>
             {m}
@@ -101,7 +101,7 @@ export default function CommentatorTimeline({ rows }: { rows: Row[] }) {
                   <Avatar name={c.nameHe} colorKey={c.slug} size="sm" />
                   <span className="min-w-0">
                     <span className="mf block truncate group-hover:text-accent">{c.nameHe}</span>
-                    <span className="block text-[11px] text-muted">
+                    <span className="block text-sm text-muted">
                       {y.approx && "~"}
                       {yr(y.from)}-{yr(y.to)}
                       {c.disputes > 0 && ` · ${c.disputes}`}

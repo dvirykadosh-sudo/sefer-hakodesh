@@ -4,12 +4,18 @@ import FlipNumber from "@/components/ui/FlipNumber";
 import TorahInitial from "./TorahInitial";
 import PageScene, { BOOK_SCENE, PARASHA_SCENE, SEDER_SCENE, type SceneName } from "@/components/ui/PageScene";
 import { PARASHOT, parashaOf } from "@/data/parashot";
+import CHAPTERS from "@/data/chapter-scenes.json";
 import { CORPUS_DEEP, type Book } from "@/lib/catalog";
+
+/** נוף לפי המקום שהפרק מדבר בו (scripts/gen-chapter-scenes.ts) */
+const placeScene = (en: string, ch: number) => ((CHAPTERS as Record<string, string>)[en]?.split(",")[ch - 1] || undefined) as SceneName | undefined;
 
 /** הציור של הפרק: לפי הפרשה, הספר או הסדר */
 export function chapterScene(book: Book | undefined, chapter: number | null): SceneName {
   if (!book) return "beit-midrash";
-  const p = chapter ? parashaOf(book.en, chapter) : null;
+  const p = chapter ? parashaOf(book.en, chapter) : null, place = chapter ? placeScene(book.en, chapter) : undefined;
+  // פרק ראשון של ספר נפתח בציור של הספר, ופרק שבו מתחילה פרשה בציור של הפרשה
+  if (place && chapter !== 1 && !(p && chapter && parashaOf(book.en, chapter - 1) !== p)) return place;
   return (p && PARASHA_SCENE[PARASHA_IDS[PARASHOT.indexOf(p)]]) || BOOK_SCENE[book.en] || Object.entries(SEDER_SCENE).find(([k]) => book.group.includes(k))?.[1] || (book.corpus === "TANAKH" ? "library" : "beit-midrash");
 }
 

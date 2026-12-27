@@ -340,7 +340,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
                     <span key={r} className="inline-flex items-center rounded-full bg-surface-2 text-sm">
                       <button onClick={() => submit(r)} className="press rounded-full py-1 ps-3 pe-1 hover:text-accent" title={searchMeta[r] ? new Date(searchMeta[r].at).toLocaleString("he-IL") : undefined}>
                         {r}
-                        {searchMeta[r] && <span className="ms-1.5 text-[11px] text-muted">{timeAgoHe(searchMeta[r].at)}</span>}
+                        {searchMeta[r] && <span className="ms-1.5 text-sm text-muted">{timeAgoHe(searchMeta[r].at)}</span>}
                       </button>
                       <button onClick={() => recentStore.set((x) => x.filter((y) => y !== r))} className="rounded-lg px-2 py-1 text-xs text-muted hover:text-ink" aria-label={`הסרת ״${r}״ מהחיפושים האחרונים`}>
                         ×
@@ -553,9 +553,9 @@ export default function SearchClient({ initial }: { initial: Params }) {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-serif text-lg font-bold">
                     {h.heRef}
-                    {h.isCommentary && <span className="ms-2 rounded-lg bg-surface-2 px-2 text-[11px] font-normal text-muted">מפרש</span>}
+                    {h.isCommentary && <span className="ms-2 rounded-lg bg-surface-2 px-2 text-sm font-normal text-muted">מפרש</span>}
                     {h.score !== undefined && order === "relevance" && (
-                      <span className="ms-2 rounded-lg border border-line px-2 text-[11px] font-normal text-muted" title="התאמה יחסית לתוצאה הטובה ביותר" data-hit-score>
+                      <span className="ms-2 rounded-lg border border-line px-2 text-sm font-normal text-muted" title="התאמה יחסית לתוצאה הטובה ביותר" data-hit-score>
                         {Math.round(h.score * 100)}% התאמה
                       </span>
                     )}
@@ -580,7 +580,7 @@ export default function SearchClient({ initial }: { initial: Params }) {
                     </a>
                   </span>
                 </div>
-                {h.snippet && <p dir="auto" className={`search-snippet font-serif leading-relaxed ${compact ? "mt-0.5 line-clamp-1 text-sm" : "mt-1.5 text-[1.05rem]"}`} dangerouslySetInnerHTML={{ __html: h.snippet }} />}
+                {h.snippet && <p dir="auto" className={`search-snippet font-serif leading-relaxed ${compact ? "mt-0.5 line-clamp-1 text-sm" : "mt-1.5 text-base"}`} dangerouslySetInnerHTML={{ __html: h.snippet }} />}
                 {h.studyRef && !compact && (
                   <div className="mt-1 flex flex-wrap text-xs">
                     <HitWideContext studyRef={h.studyRef} />

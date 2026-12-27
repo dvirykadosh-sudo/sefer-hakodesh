@@ -344,7 +344,7 @@ function PlanCard({ plan, stats }: { plan: Plan; stats: StudyStats }) {
                 key={u}
                 onClick={() => !auto && toggleManual(plan.id, u)}
                 title={`${unitLabel(u)}${done ? (auto ? " — נלמד באתר" : " — סומן ידנית (לחצו לביטול)") : " — לחצו לסימון שלמדתם"}`}
-                className={`h-6 min-w-6 rounded-md px-1 text-[10px] transition ${done ? "bg-[var(--c-mishnah)] text-bg" : today.has(u) ? "border border-accent bg-accent-soft" : "bg-surface-2 text-muted"}`}
+                className={`h-6 min-w-6 rounded-md px-1 text-sm transition ${done ? "bg-[var(--c-mishnah)] text-bg" : today.has(u) ? "border border-accent bg-accent-soft" : "bg-surface-2 text-muted"}`}
               >
                 {u.split(".").pop()}
               </button>

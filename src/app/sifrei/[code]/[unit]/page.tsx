@@ -1,6 +1,8 @@
 import { countOf } from "@/lib/count";
 import type { Metadata } from "next";
 import CoverZoom from "@/components/ui/CoverZoom";
+import { essaySummary } from "@/lib/essay-summary";
+import ChumashCorner from "@/components/sifrei/ChumashCorner";
 import PageScene, { BOOK_SCENE, PARASHA_SCENE } from "@/components/ui/PageScene";
 import { smallCover } from "@/lib/covers";
 import { ogImage } from "@/lib/og";
@@ -73,6 +75,8 @@ export default async function SifrUnitPage({ params }: Props) {
     if (k % 3 !== 1) return;
     for (let j = e.i + 2; j < Math.min(blocks.length - 1, (essays[k + 1]?.i ?? blocks.length) - 1); j++) { const s = blocks[j].t === "p" && blocks[j + 1].t === "p" && blocks[j].x.match(/[^.!?]+[.!?]/g)?.map((x) => x.trim()).find((x) => x.length > 38 && x.length < 100 && !/["״«»():]/.test(x)); if (s) { pulls[j] = s; break; } }
   });
+  const sums: Record<number, [string, string][]> = {};
+  essays.forEach((e, k) => { const s = essaySummary(blocks.slice(e.i + 1, essays[k + 1]?.i ?? blocks.length)); if (s) sums[e.i] = s; });
   return (
     <main data-chumash={torah ? b.code : undefined} className="mx-auto max-w-6xl px-4 py-8">
       {parasha ? PARASHA_SCENE[parasha.id] && <PageScene name={PARASHA_SCENE[parasha.id]} /> : BOOK_SCENE[b.en] && <PageScene name={BOOK_SCENE[b.en]} />}
@@ -89,7 +93,7 @@ export default async function SifrUnitPage({ params }: Props) {
       )}
       <header className="ur-head">
         <div className="atz" aria-hidden><i /><i /></div>
-        <div className="atz-sheet">
+        <div className="atz-sheet relative"><ChumashCorner code={b.code} />
           <p>{b.he}{!torah && items[0].opening ? <> · {items[0].opening}</> : null}</p>
           <h1>{list[i].title}</h1>
           <p>{countOf(essays.length, "מאמרים")}, <PaceTime words={words} /></p>
@@ -111,7 +115,7 @@ export default async function SifrUnitPage({ params }: Props) {
                     {it.opening && <p className="ur-open">{it.opening}</p>}
                   </div>
                 )}
-                <RichText pics={pics} pulls={pulls} blocks={it.blocks} verses={verses} en={b.en} ch={it.ch} start={s} />
+                <RichText sums={sums} pics={pics} pulls={pulls} blocks={it.blocks} verses={verses} en={b.en} ch={it.ch} start={s} />
                 <p className="sifrei-noprint ur-src">
                   <Link href={studyHref(`${b.en}.${it.ch}`)}>פסוקי פרק {hebNum(it.ch)} עם המפרשים</Link>
                 </p>

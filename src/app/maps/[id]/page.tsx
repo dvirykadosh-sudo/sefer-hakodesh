@@ -8,6 +8,7 @@ import MapView from "@/components/school/MapView";
 import MapJourney, { type JMap } from "@/components/world/MapJourney";
 import { km, PEAKS, PLACE_INFO, TODAY } from "@/data/map-info";
 import { ALL_MAPS, drawMap, getMap, spot, type MapDef } from "@/lib/maps";
+import { mapWords } from "@/lib/map-words";
 import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 import { localBook, plainText } from "@/lib/tanakh-local";
 
@@ -36,6 +37,7 @@ export default async function MapPage({ params }: Props) {
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{m.x}</p>
       {m.id === "tribes" && <p className="mt-2"><Link href="/tribes" className={A}>השבטים, הדגלים והסמלים שלהם</Link></p>}
       <MapJourney m={journey(m)} legs={m.way} />
+      <details className="mt-8 border-y border-line py-3" data-map-words><summary className="min-h-11 cursor-pointer py-2 font-serif text-2xl font-bold">המפה במילים</summary><p className="mt-1 text-muted">{m.way ? "המרחק והכיוון מתחנה לתחנה, בקו ישר." : "המרחק והכיוון של כל מקום מירושלים, בקו ישר."}</p><ol className="mt-3 list-decimal space-y-2 ps-7 text-lg">{mapWords(m).map((x, i) => <li key={i}>{x}</li>)}</ol></details>
       <p className="mt-6 text-muted">מפה סכמטית. קווי החוף, המקומות, הגבהים והמרחקים מקורבים. במקומות רבים הזיהוי נתון במחלוקת.</p>
       {m.f === "r" && m.way && <><h2 className="mt-10 font-serif text-3xl font-bold">התחנות בארץ ישראל</h2><MapView m={m} f="z" /></>}
       <div className="no-print mt-8 flex flex-wrap items-center gap-6"><PrintButton label="הדפסה לכיתה" /><Link href="/maps" className={A}>כל המפות</Link></div>

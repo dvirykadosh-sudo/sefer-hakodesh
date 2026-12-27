@@ -140,7 +140,7 @@ export default function CalendarClient() {
                       className={`flex h-16 w-full flex-col items-center justify-center rounded-xl border text-sm transition sm:h-24 ${isSel ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent"} ${isToday ? "ring-2 ring-gold" : ""} ${j === 6 ? "font-semibold text-gold" : ""}`}
                     >
                       <span className="font-serif text-lg sm:text-2xl">{p ? toHebrewNumeral(p.day) : ""}</span>{" "}
-                      <span className="text-[11px] text-muted">{d.getDate()}</span>{" "}
+                      <span className="text-sm text-muted">{d.getDate()}</span>{" "}
                       {h && (
                         <span className="max-w-full text-xs text-gold" aria-hidden>
                           <span className="sm:hidden"><Icon name={HOLIDAY_ICONS[h.holiday.id] ?? "calendar"} /></span>

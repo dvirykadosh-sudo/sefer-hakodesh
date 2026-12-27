@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
@@ -15,6 +16,7 @@ export const revalidate = 3600;
 const MORE: [string, string][] = [["/kids/tonight", "סיפור לפני השינה"], ["/kids/chazal", "סיפורי חז״ל"], ["/kids/questions", "ילדים שואלים"], ["/kids/riddle", "חידת היום"], ["/kids/letters", "מילה מן הפרשה"], ["/kids/noah", "בונים תיבה"], ["/kids/basket", "סל המצוות"], ["/kids/mitzvah", "מצווה לשבוע"], ["/kids/mishnah", "משנה ראשונה"], ["/kids/rashi", "רש״י ראשון"], ["/family/together", "לומדים בבית"], ["/family/talks", "שיחות משפחה"], ["/kids/world", "עולם הילדים"], ["/play", "פאזל, מבוך ומשחקים"], ["/learn", "חידון תנ״ך"], ["/choshen", "אבני החושן"], ["/gates/melachot/color", "דפי צביעה"], ["/alon", "עלון עם חידות"], ["/maps", "מפות המסעות"], ["/read", "לומדים לקרוא"]];
 
 export default async function KidsPage() {
+  await perRequest();
   const list = parashot();
   const week = (await weekParasha().catch(() => null))?.p;
   const now = week && KID[week.id] ? week : null;

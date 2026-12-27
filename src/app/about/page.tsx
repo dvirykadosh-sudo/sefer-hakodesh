@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { openGraph: { images: [ogPage("/about")] }, t
 
 export const revalidate = 86400;
 export default async function AboutPage() {
+  await perRequest();
   const disputes = (await getAllDisputes().catch(() => [])).length, units = (getIndex()?.sections ?? []).flatMap((x) => x.books).length;
   const story: Chapter[] = [
     { scene: "beit-midrash", k: "ההתחלה", t: "שאלה אחת על דף אחד", x: ["כשלומדים פסוק או סוגיה, המפרשים חלוקים. מי אומר מה? ומה יוצא מזה? כדי לענות צריך לפתוח כמה ספרים ולהשוות ביניהם.", "בדצמבר 2026 התחלנו לבנות דף אחד: הטקסט באמצע, ולידו השיטות זו מול זו."] },

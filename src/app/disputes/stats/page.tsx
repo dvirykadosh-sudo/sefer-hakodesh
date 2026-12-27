@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/stat
 export const revalidate = 600;
 
 export default async function DisputeStatsPage() {
+  await perRequest();
   const all = await getAllDisputes();
   const pairs = pairStats(all);
   const people = commentatorStats(all);

@@ -23,6 +23,6 @@ export function buildCsp(scripts: string[], frameAncestors = "'self'"): string {
     `frame-ancestors ${frameAncestors}`,
     "frame-src 'self'",
     // באתר החי בלבד: כל משאב נטען ב-https. במחשב הביתי האתר רץ ב-http
-    ...(process.env.RENDER ? ["upgrade-insecure-requests"] : []),
+    ...(process.env.RENDER || process.env.VERCEL ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }

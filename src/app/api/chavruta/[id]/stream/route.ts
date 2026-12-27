@@ -5,6 +5,7 @@ import { isClientId, isRoomId } from "@/lib/chavruta-server";
 import { subscribeRoom, type RoomEvent } from "@/lib/room-bus";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 /** ערוץ עדכונים לחדר (Server-Sent Events). שולח רק "יש שינוי" והודעות חיבור לשיחה; התוכן עצמו נטען ב-GET הרגיל */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -30,6 +31,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       if (!off) return stop();
       write("retry: 3000\n: ok\n\n");
       beat = setInterval(() => write(": hb\n\n"), 20_000);
+      // ב-Vercel פונקציה נעצרת אחרי 300 שניות: סוגרים מסודר לפני כן, והדפדפן מתחבר שוב לבד
+      if (process.env.VERCEL) setTimeout(() => stop(), 280_000).unref();
       req.signal.addEventListener("abort", () => stop());
     },
     cancel: () => stop(),

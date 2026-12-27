@@ -3,43 +3,28 @@
 המדריך מניח Vercel (חינם לאתר כזה) ומסד PostgreSQL מנוהל (Neon / Supabase / Vercel Postgres — לכולם שכבה חינמית).
 אפשר גם כל שרת Node 20+ רגיל — ראו בסוף.
 
-## למה לא SQLite באוויר?
-ב-Vercel כל בקשה רצה במופע זמני, והדיסק לא נשמר בין מופעים. לכן הצעות מהקהילה, חדרי חברותא ומטמון Sefaria
-חייבים מסד חיצוני. הסכמה (`prisma/schema.prisma`) כתובה בלי תכונות ייחודיות ל-SQLite, כך שהמעבר הוא שינוי קטן בשני קבצים.
+## שני מסדים, סכמה אחת
+במחשב, ב-CI ובאפליקציה לחלונות המסד הוא SQLite. ב-Vercel כל בקשה רצה במופע זמני והדיסק לא נשמר, ולכן שם המסד הוא PostgreSQL ב-Neon.
+הבחירה נעשית לפי `DATABASE_URL`: `prisma.config.ts` יוצר מ-`prisma/schema.prisma` עותק ל-PostgreSQL, ו-`src/lib/db-client.ts` בוחר את המתאם. אין מה לשנות ביד.
 
 ## צעד 1 — מסד נתונים
-1. פותחים פרויקט ב-Neon (או Supabase) ומעתיקים את כתובת החיבור, בצורה:
-   `postgresql://USER:PASSWORD@HOST/DB?sslmode=require`
-2. ב-`prisma/schema.prisma` משנים:
-   ```prisma
-   datasource db {
-     provider = "postgresql"   // היה: "sqlite"
-   }
-   ```
-   הכתובת נקראת מ-`DATABASE_URL` דרך `prisma.config.ts`. ב-Prisma 7 צריך גם מתאם: `npm install @prisma/adapter-pg`,
-   וב-`src/lib/db-client.ts` להחליף את `PrismaLibSql` ב-`PrismaPg({ connectionString: process.env.DATABASE_URL })`.
-   (המעבר ל-PostgreSQL לא נוסה עדיין.)
-3. מהמחשב, עם הכתובת החדשה, יוצרים את הטבלאות וטוענים את 28 המחלוקות המוכנות:
-   ```
-   DATABASE_URL="postgresql://..." npx prisma db push
-   DATABASE_URL="postgresql://..." npx prisma db seed
-   ```
-   (`db seed` בטוח להרצה חוזרת — הוא מעדכן מחלוקות קיימות ולא מוחק כלום.)
+ב-Vercel, בלשונית Storage של הפרויקט, מחברים מסד Neon חינמי באזור Frankfurt. החיבור מוסיף לבד את `DATABASE_URL` (דרך pooler)
+ואת `DATABASE_URL_UNPOOLED` (ישיר, לשינויי סכמה). מי שפותח מסד ב-Neon בנפרד מגדיר `DATABASE_URL` ו-`DIRECT_URL` ביד.
 
 ## צעד 2 — Vercel
-1. מעלים את הפרויקט ל-GitHub ומייבאים אותו ב-Vercel (New Project). Vercel מזהה Next.js לבד.
-2. **Environment Variables** (Settings → Environment Variables):
+1. מייבאים את המאגר מ-GitHub (New Project). ההגדרות נמצאות ב-`vercel.json`: אזור Frankfurt ופקודת בנייה `scripts/vercel-build.mjs`.
+2. **Environment Variables**:
 
    | משתנה | ערך | חובה? |
    |---|---|---|
-   | `DATABASE_URL` | כתובת ה-PostgreSQL מצעד 1 | כן |
+   | `DATABASE_URL` | כתובת ה-pooler מ-Neon | כן |
+   | `DATABASE_URL_UNPOOLED` או `DIRECT_URL` | הכתובת הישירה מ-Neon | כן, לשינויי סכמה |
    | `ADMIN_PASSWORD` | סיסמה ארוכה לעורך (`/admin`) | כן, אחרת העריכה חסומה |
-   | `ADMIN_TOTP_SECRET` | מפתח לאימות דו־שלבי. `npm run totp` יוצר מפתח ומדפיס אותו במסך שלכם בלבד | מומלץ |
+   | `ADMIN_TOTP_SECRET` | מפתח לאימות דו־שלבי (`npm run totp`) | מומלץ |
    | `AUDIT_KEY` | מחרוזת ארוכה ואקראית לחתימת יומן הפעולות | לא |
-   | `NEXT_PUBLIC_SITE_URL` | `https://your-domain.org` | מומלץ (מפת אתר ושיתוף); בלעדיו נעשה שימוש בכתובת של Vercel |
-
-   **אין** צורך ב-`NODE_USE_ENV_PROXY` ב-Vercel — הוא נחוץ רק מאחורי פרוקסי.
-3. Deploy. פקודת הבנייה היא ברירת המחדל (`npm run build`, שמריץ קודם `prisma generate`).
+   | `NEXT_PUBLIC_SITE_URL` | רק עם דומיין משלכם; בלעדיו נלקחת הכתובת הקבועה של Vercel | לא |
+3. Deploy. בבנייה של האתר החי בלבד הסקריפט מעדכן את הסכמה ומוסיף מחלוקות מוכנות שעוד אינן במסד. בתצוגה מקדימה המסד לא משתנה.
+   שינוי סכמה שמוחק נתונים עוצר את הבנייה.
 
 ## צעד 3 — בדיקה אחרי העלאה
 - דף הבית נטען והדף היומי מופיע.
@@ -70,7 +55,8 @@ DATABASE_URL=... ADMIN_PASSWORD=... NEXT_PUBLIC_SITE_URL=https://... npm start  
 הטקסטים נטענים מ-API הציבורי של Sefaria (חינם, ללא מפתח). האתר מגביל את עצמו ל-4 בקשות במקביל, מכבד `Retry-After`,
 ושומר תשובות במטמון — כך שגם בעומס הוא נשאר "אורח מנומס". הטקסטים כפופים לרישיונות שמופיעים ב-Sefaria לכל ספר.
 
-## חזרה לגרסה קודמת (Render)
+## חזרה לגרסה קודמת
+ב-Vercel: Deployments, הפריסה האחרונה שעבדה, ואז Instant Rollback. ההוראות הבאות הן ל-Render:
 כשמשהו משתבש אחרי העלאה, הדרך המהירה אינה תיקון בקוד אלא חזרה לבנייה הקודמת:
 1. נכנסים ל-Render, בוחרים את השירות, ופותחים את הלשונית Events (או Deploys).
 2. ליד ההעלאה האחרונה שעבדה לוחצים Rollback ומאשרים. הבנייה שמורה, ולכן אין צורך לבנות שוב.

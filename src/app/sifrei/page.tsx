@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import { smallCover } from "@/lib/covers";
@@ -22,6 +23,7 @@ export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei")] },
 export const revalidate = 1800;
 
 export default async function SifreiPage() {
+  await perRequest();
   const idx = getIndex();
   if (!idx) return <main className="mx-auto max-w-4xl px-4 py-12 text-center">הספרים עדיין לא נטענו. יש להריץ <code>node scripts/build-library.mjs</code>.</main>;
   const { essays, themes } = getEssays();

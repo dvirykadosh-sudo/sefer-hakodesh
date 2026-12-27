@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -8,6 +9,7 @@ export const revalidate = 600;
 export const metadata: Metadata = { openGraph: { images: [ogPage("/disputes/cards")] }, title: "כרטיסיות מחלוקות", description: "כרטיסיות זיכרון ממפת המחלוקות: השאלה בצד אחד, מי אמר מה בצד השני." };
 
 export default async function CardsPage() {
+  await perRequest();
   const all = await getAllDisputes();
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">

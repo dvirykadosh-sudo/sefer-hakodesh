@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import PageScene from "@/components/ui/PageScene";
 import type { Metadata } from "next";
@@ -18,6 +19,7 @@ export const metadata: Metadata = { openGraph: { images: [ogPage("/library")] },
 export const revalidate = 3600;
 
 export default async function LibraryPage() {
+  await perRequest();
   const disputeCounts: Record<string, number> = {};
   for (const d of await getAllDisputes().catch(() => [])) {
     const en = parseUrlRef(d.ref)?.book?.en;

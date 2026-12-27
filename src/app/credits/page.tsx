@@ -1,3 +1,4 @@
+import { perRequest } from "@/lib/per-request";
 import { ogPage } from "@/lib/og";
 import Icon from "@/components/ui/Icon";
 import { creditedEditions } from "@/lib/comment-store";
@@ -12,6 +13,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = { openGraph: { images: [ogPage("/credits")] }, title: "תודות", description: "תודה למקורות, לכלים ולתורמים שבזכותם האתר קיים." };
 
 export default async function CreditsPage() {
+  await perRequest();
   const disputes = await getAllDisputes();
   const credits = [...new Set(disputes.filter((d) => d.origin === "COMMUNITY" && d.credit).map((d) => d.credit!))];
   const editions = creditedEditions(), thanked = await prisma.report.findMany({ where: { status: "THANKED" }, orderBy: { createdAt: "asc" }, take: 300, select: { text: true } }).catch(() => []), fixers = [...new Set(thanked.map((r) => creditName(r.text)).filter((x): x is string => !!x))];

@@ -42,7 +42,7 @@ export default async function CreditsPage() {
         </ul>
       </InfoSection>
       <InfoSection title="גופנים">
-        <p>Frank Ruhl Libre, IBM Plex Sans Hebrew ו-Noto Rashi Hebrew, ברישיון OFL. הגופנים מוגשים מהאתר עצמו.</p>
+        <p>Frank Ruhl Libre, IBM Plex Sans Hebrew, Noto Rashi Hebrew, שלמה סת״ם (שלמה אורבך), גברת לוין (AlefAlefAlef) ו-Fredoka, ברישיון OFL. הגופנים מוגשים מהאתר עצמו.</p>
       </InfoSection>
       <InfoSection title="תורמי מחלוקות">
         {credits.length ? (

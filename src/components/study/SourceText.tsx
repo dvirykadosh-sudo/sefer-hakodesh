@@ -1,6 +1,7 @@
 "use client";
 
 import NoteText from "@/components/ui/NoteText";
+import { isStam } from "@/lib/stam";
 import Icon from "@/components/ui/Icon";
 import { Fragment, memo, useEffect, useRef, useState } from "react";
 import type { CommentatorGroup, StudyText } from "@/lib/sefaria";
@@ -249,7 +250,7 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
                 <span
                   data-ref={s.ref}
                   data-seg={s.n}
-                  className="text-source sefaria-html reader-source block rounded-lg transition-colors"
+                  className={`text-source sefaria-html reader-source block rounded-lg transition-colors ${settings.stam !== false && isStam(text.urlRef, s.n) ? "stam" : ""}`}
                   style={bg ? { background: bg, boxShadow: `0 0 0 4px ${bg}` } : undefined}
                   dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }}
                 />
@@ -305,7 +306,7 @@ export const ContinuousView = memo(function ContinuousView({ text, selected, onS
             <p className="text-source reader-source text-justify">
               <span className="seg-num me-2 rounded-lg bg-surface-2 px-2 py-0.5 align-middle font-sans text-xs text-muted">{segNumLabel(s, settings)}</span>
               <span data-ref={s.ref}
-                  data-seg={s.n} className="sefaria-html" style={bg ? { background: bg } : undefined} dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }} />
+                  data-seg={s.n} className={`sefaria-html ${settings.stam !== false && isStam(text.urlRef, s.n) ? "stam" : ""}`} style={bg ? { background: bg } : undefined} dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }} />
             </p>
             {settings.targumLine && <TargumLine text={text} n={s.n} />}
             <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />

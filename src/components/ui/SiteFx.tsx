@@ -119,6 +119,12 @@ export default function SiteFx() {
     const on = () => { const d = new Date(), h = d.getHours() + d.getMinutes() / 60; setDusk(h < 5 ? 0.135 : h < 18 ? 0 : Math.min(0.135, ((h - 18) / 4) * 0.135)); };
     on(); const t = setInterval(on, 60_000); return () => clearInterval(t);
   }, [s.dusk]);
+  useEffect(() => { document.documentElement.toggleAttribute("data-hand-notes", s.handNotes !== false); }, [s.handNotes]);
+  // גוון ערב, רק בתוך מצב לילה
+  useEffect(() => {
+    const on = () => { const h = new Date().getHours(); document.documentElement.toggleAttribute("data-twilight", !!s.twilight && h >= 17 && h < 21); };
+    on(); const t = setInterval(on, 60_000); return () => clearInterval(t);
+  }, [s.twilight]);
   return (
     <>
       {dusk > 0 && <div className="dusk-veil" aria-hidden style={{ ["--dusk" as string]: dusk }} />}

@@ -193,7 +193,7 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, next
                 <button type="button" onClick={() => { addToSheet({ kind: "text", title: `ספרי הקודש, ${bookHe}, ${title}`, html: text.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`) }); toast("נוסף לדף המקורות"); }}>לדף מקורות</button>
                 <button type="button" onClick={() => { speak(sel.b); setSel(null); }}>הקראה מכאן</button>
                 <button type="button" onClick={() => setSel(null)} aria-label="סגירה"><Icon name="close" /></button>
-                {sel.note && <textarea autoFocus rows={3} defaultValue={marks[mk]?.note ?? ""} onChange={(e) => set({ note: e.target.value.trim() ? e.target.value : undefined })} aria-label="הערה אישית על הפסקה" placeholder="הערה אישית. נשמרת בדפדפן הזה בלבד." />}
+                {sel.note && <textarea className="hand" autoFocus rows={3} defaultValue={marks[mk]?.note ?? ""} onChange={(e) => set({ note: e.target.value.trim() ? e.target.value : undefined })} aria-label="הערה אישית על הפסקה" placeholder="הערה אישית. נשמרת בדפדפן הזה בלבד." />}
               </div>
             )}
           </div>

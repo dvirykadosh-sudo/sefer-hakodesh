@@ -8,6 +8,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כז",
+    title: "כתב סת״ם, כתב יד וסיום תמורה",
+    items: [
+      { text: "קריאת שמע על קלף, בכתב סת״ם ועם הטעמים", href: "/shema" },
+      { text: "פסוק היום, עשרת הדיברות ושירת הים בכתב סת״ם", href: "/study/Exodus.15" },
+      { text: "כל דפי הילדים בגופן עגול ונעים", href: "/kids" },
+      { text: "ההערות האישיות שלכם בכתב יד, ואפשר לכבות", href: "/settings" },
+      { text: "גוון דמדומים לשעות הערב, בתוך מצב לילה", href: "/settings" },
+      { text: "סיכומי הדף היומי עד סוף מסכת תמורה", href: "/daf-yomi" },
+    ],
+  },
+  {
     version: "13כו",
     title: "אבטחה מחמירה וסיכומי דף",
     items: [

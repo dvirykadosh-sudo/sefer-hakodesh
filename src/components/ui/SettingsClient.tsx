@@ -130,6 +130,9 @@ export default function SettingsClient() {
         <Toggle k="motion" label="אנימציות" hint="כבו אם התנועה מפריעה." />
         <Choice k="motionLevel" label="עוצמת התנועה" options={[[undefined, "מלאה"], ["gentle", "עדינה"]]} />
         <Toggle k="dusk" label="ירידה הדרגתית בערב" hint="משש בערב ועד עשר המסך מתכהה לאט, עד שליש מהדרך." />
+        <Toggle k="twilight" label="גוון דמדומים" hint="במצב לילה, מחמש בערב עד תשע: סגול כהה וכתום רך במקום הכחול." />
+        <Toggle k="stam" label="פסוקים מיוחדים בכתב סת״ם" hint="שמע, עשרת הדיברות ושירת הים במסך הלימוד." />
+        <Toggle k="handNotes" label="ההערות שלי בכתב יד" hint="כל מה שכתבתם לעצמכם מופיע בגופן של כתב יד." />
         <Toggle k="celebrate" label="חגיגות סיום" hint="קונפטי בסיום פרק, תוכנית או תעודה. כבוי = מצב שקט." />
         <Toggle k="toastLong" label="הודעות ארוכות יותר" hint="הודעות קופצות (״הועתק״, ״נשמר״) נשארות 6 שניות במקום 2.4." />
         <Choice k="numerals" label="מספור פסוקים וקטעים" options={[["hebrew", "אותיות (א, ב, ג)"], ["digits", "ספרות (1, 2, 3)"]]} />

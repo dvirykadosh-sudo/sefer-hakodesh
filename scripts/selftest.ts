@@ -1,4 +1,5 @@
 import { gunzipSync } from "node:zlib";
+import { isStam, lettersOnly } from "../src/lib/stam";
 import { readFileSync } from "node:fs";
 import { MINHAGIM } from "@/data/minhagim";
 import { HAGGADAH, PREP } from "@/data/moadim";
@@ -428,7 +429,9 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
   eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13כו");
+eq("stam: only the special verses", [isStam("Deuteronomy.6", 4), isStam("Deuteronomy.6", 10), isStam("Exodus.15", 19), isStam("Exodus.20", 1), isStam("Genesis.1", 1)], [true, false, true, false, false]);
+eq("stam: letters only", lettersOnly("שְׁמַ֖<big>ע</big> כׇּל־לְבָבְךָ֥׃"), "שמ<big>ע</big> כל לבבך");
+eq("changelog newest first", CHANGELOG[0].version, "13כז");
 {
   const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
   eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);

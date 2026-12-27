@@ -14,6 +14,7 @@ import "./look.css";
 import "./article.css";
 import "./siddur.css";
 import "./kids.css";
+import "./stam.css";
 import "./holiday.css";
 import "./world.css";
 import "./study2.css";

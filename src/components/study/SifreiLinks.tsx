@@ -21,7 +21,9 @@ const num = (n: number) => (n === 1 ? "מאמר אחד" : `${n} מאמרים`);
 
 export function SifreiChapterLink({ urlRef }: { urlRef: string }) {
   const d = useSifrei(urlRef);
-  if (!d?.unit || !d.essays) return null;
+  // המקום נשמר מראש, כדי שהטקסט לא יקפוץ למטה כשהקישור מגיע
+  if (!d) return <span className="invisible inline-flex h-9 items-center whitespace-nowrap px-2.5 text-sm font-semibold" aria-hidden>10 מאמרים על הפרק</span>;
+  if (!d.unit || !d.essays) return null;
   return <Link href={`/sifrei/${d.code}/${d.unit}`} className="press inline-flex h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold text-accent hover:bg-surface-2" data-sifrei-chapter>{num(d.essays)} על הפרק</Link>;
 }
 export function SifreiVerseLink({ urlRef, n }: { urlRef: string; n: number }) {

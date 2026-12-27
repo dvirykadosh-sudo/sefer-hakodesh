@@ -19,6 +19,8 @@ export default function SiteFx() {
   useEffect(() => {
     if (!document.startViewTransition) return;
     const on = (e: MouseEvent) => {
+      // בטלפון המהירות קודמת: הדף מתחלף ברגע שהוא מוכן, בלי להקפיא את המסך
+      if (matchMedia("(pointer: coarse)").matches) return;
       if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || calm()) return;
       const a = (e.target as HTMLElement | null)?.closest?.("a");
       if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin || a.pathname === location.pathname || /^\/(pdf|api|covers|scenes|disputes\/feed|sitemap|open)/.test(a.pathname) || a.closest("[data-no-vt], [data-unit-article] .sifrei-v")) return;
@@ -30,7 +32,7 @@ export default function SiteFx() {
       html.classList.add(cls);
       const vt = document.startViewTransition(() => new Promise<void>((res) => {
         const end = () => { clearTimeout(t); done.current = null; if (img) img.style.viewTransitionName = ""; const hero = img && document.querySelector<HTMLElement>("[data-hero-cover]"); if (hero) hero.style.viewTransitionName = "cover"; res(); };
-        const t = setTimeout(end, 420);
+        const t = setTimeout(end, 200);
         done.current = () => requestAnimationFrame(end);
         router.push(href);
       }));
@@ -39,6 +41,22 @@ export default function SiteFx() {
     };
     addEventListener("click", on, true);
     return () => removeEventListener("click", on, true);
+  }, [router]);
+
+  // הדף הבא מתחיל להיטען כבר בנגיעה, לפני שהאצבע עוזבת את המסך
+  useEffect(() => {
+    const seen = new Map<string, number>();
+    const on = (e: PointerEvent) => {
+      if (e.button || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+      const a = (e.target as HTMLElement | null)?.closest?.("a");
+      if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin || a.pathname === location.pathname || /^\/(pdf|api|covers|scenes|admin|random|open|disputes\/feed|sitemap)/.test(a.pathname) || /\.[a-z]{2,4}$/.test(a.pathname)) return;
+      const href = a.pathname + a.search, now = Date.now();
+      if (now - (seen.get(href) ?? 0) < 120_000) return;
+      seen.set(href, now);
+      router.prefetch(href, { kind: "full" } as unknown as Parameters<typeof router.prefetch>[1]);
+    };
+    addEventListener("pointerdown", on, { capture: true, passive: true });
+    return () => removeEventListener("pointerdown", on, true);
   }, [router]);
 
   // חזרה מדף של ספר: הכריכה נוחתת על המקום שלה במדף

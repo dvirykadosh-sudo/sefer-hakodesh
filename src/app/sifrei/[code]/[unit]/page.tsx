@@ -101,7 +101,7 @@ export default async function SifrUnitPage({ params }: Props) {
         <div className="atz atz-end" aria-hidden><i /><i /></div>
       </header>
 
-      <UnitReader code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} cover={cover} toc={toc} next={next ? { id: next.id, title: next.title } : undefined} msgs={Object.fromEntries(essays.map((e) => [e.i, e.m]))}>
+      <UnitReader pdf={pdf ?? undefined} code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} cover={cover} toc={toc} next={next ? { id: next.id, title: next.title } : undefined} msgs={Object.fromEntries(essays.map((e) => [e.i, e.m]))}>
         <article lang="he" dir="rtl">
           {items.map((it) => {
             const s = start;

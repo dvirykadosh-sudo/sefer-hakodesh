@@ -158,6 +158,7 @@ export default function SiddurReader({ id, he, parts, children, daily = true, ka
   return (
     <div ref={root} data-siddur data-show={p.show} data-ins={p.ins ? "on" : "off"} data-kav={p.kav ? "" : undefined} data-bold={p.bold ? "" : undefined} data-name={p.name ? "" : undefined} onClick={(e) => { if (p.name && (e.target as Element).closest(".sd-name")) setKn(true); }} style={{ "--sd-scale": p.scale, "--sd-lead": p.lead } as React.CSSProperties}>
       <PrayerSky />
+      {!day && daily && <div className="sd-day invisible" aria-hidden><p><b>יום</b></p><label>הצגה לפי תאריך אחר <input type="date" tabIndex={-1} disabled className="min-h-10 rounded-lg border px-2" /></label></div>}
       {day && daily && (
         <div className="sd-day" data-day>
           <p><b>{at?.night ? `ליל ${day.text}` : day.text}</b> {day.notices.join(" ")}</p>

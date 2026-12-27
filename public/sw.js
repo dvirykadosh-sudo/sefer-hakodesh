@@ -8,7 +8,10 @@ const SHELL = "sefer-shell-v1";
 const RUNTIME = "sefer-runtime-v1";
 const PAGES = "sefer-pages";
 const COVERS = "sefer-covers-v3";
+const PICS = "sefer-pics-v1";
 const MAX_COVERS = 160;
+const MAX_PICS = 140;
+const DAY = 86400000;
 const MAX_RUNTIME = 60;
 const OFFLINE_URL = "/offline";
 
@@ -32,7 +35,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("sefer-") && ![SHELL, RUNTIME, PAGES, COVERS].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("sefer-") && ![SHELL, RUNTIME, PAGES, COVERS, PICS].includes(k)).map((k) => caches.delete(k))))
+      // הבקשה לדף יוצאת מיד, במקביל להתעוררות של הקובץ הזה
+      .then(() => self.registration.navigationPreload && self.registration.navigationPreload.enable().catch(() => undefined))
       .then(() => self.clients.claim()),
   );
 });
@@ -51,13 +56,14 @@ async function cacheFirst(req) {
   return res;
 }
 
-/** כריכות: מוצגות מיד מהמטמון (גם בלי רשת), ומתעדכנות ברקע לביקור הבא */
-async function cover(req) {
-  const c = await caches.open(COVERS);
+/** תמונות: מוצגות מיד מהמטמון (גם בלי רשת). בדיקה מול השרת רק פעם בשבוע, כי החלפת כריכה מעלה את מספר COVERS */
+async function picture(req, name, max) {
+  const c = await caches.open(name);
   const hit = await c.match(req);
+  if (hit && Date.now() - (Date.parse(hit.headers.get("date")) || 0) < 7 * DAY) return hit;
   // no-cache: בדיקה מול השרת, כדי שכריכה שהוחלפה באותו שם תתעדכן מיד ולא אחרי שבוע
   const fresh = fetch(req.url, { cache: "no-cache" }).then((res) => {
-    if (res.ok) c.put(req, res.clone()).then(() => trim(COVERS, MAX_COVERS));
+    if (res.ok) c.put(req, res.clone()).then(() => trim(name, max));
     return res;
   });
   if (hit) {
@@ -111,14 +117,29 @@ self.addEventListener("periodicsync", (event) => {
   );
 });
 
-async function navigate(req) {
+/** עותק מהיום של דף שכבר ביקרו בו, להצגה כשהשרת מתעורר לאט */
+async function todays(req) {
+  const hit = (await (await caches.open(RUNTIME)).match(pageKey(req.url)));
+  if (!hit || new URL(req.url).search) return null;
+  const at = Date.parse(hit.headers.get("date"));
+  return at && new Date(at).toDateString() === new Date().toDateString() ? hit : null;
+}
+
+async function navigate(event) {
+  const req = event.request;
   try {
-    const res = await fetch(req);
-    if (res.ok && res.headers.get("content-type")?.includes("text/html")) {
-      const copy = res.clone();
-      caches.open(RUNTIME).then((c) => c.put(pageKey(req.url), copy).then(() => trim(RUNTIME, MAX_RUNTIME)));
-    }
-    return res;
+    const net = Promise.resolve(event.preloadResponse).then((r) => r || fetch(req)).then((res) => {
+      if (res.ok && res.headers.get("content-type")?.includes("text/html")) {
+        const copy = res.clone();
+        caches.open(RUNTIME).then((c) => c.put(pageKey(req.url), copy).then(() => trim(RUNTIME, MAX_RUNTIME)));
+      }
+      return res;
+    });
+    // השרת לא ענה בתוך שתי שניות וחצי: מציגים את העותק מהיום, והעותק החדש נשמר ברקע. רענון מפורש תמיד ממתין לשרת
+    const slow = req.cache === "reload" || req.cache === "no-cache" ? null : await todays(req);
+    if (!slow) return await net;
+    event.waitUntil(net.catch(() => undefined));
+    return await Promise.race([net, new Promise((r) => setTimeout(() => r(slow), 2500))]);
   } catch (err) {
     const key = pageKey(req.url);
     const saved = (await (await caches.open(PAGES)).match(key)) || (await (await caches.open(RUNTIME)).match(key));
@@ -160,9 +181,10 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/fonts/") || url.pathname === "/icon.svg") return event.respondWith(cacheFirst(req));
-  if (url.pathname.startsWith("/covers/")) return event.respondWith(cover(req));
+  if (url.pathname.startsWith("/covers/")) return event.respondWith(picture(req, COVERS, MAX_COVERS));
+  if (/^\/(scenes|items|micro)\//.test(url.pathname)) return event.respondWith(picture(req, PICS, MAX_PICS));
   if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/admin") || url.pathname.startsWith("/api/chavruta")) return;
-  if (req.mode === "navigate") return event.respondWith(navigate(req));
+  if (req.mode === "navigate") return event.respondWith(navigate(event));
   if (READ_API.test(url.pathname)) return event.respondWith(networkThenCache(req));
 });
 

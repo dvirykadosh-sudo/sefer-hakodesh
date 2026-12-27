@@ -16,7 +16,7 @@ import {
   type Corpus,
 } from "@/lib/catalog";
 import { statsStore } from "@/lib/stats";
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, Suspense, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motionOk } from "@/lib/motion";
 import { bookMinutes, bookWhen, inBand, TIME_BANDS, type Band } from "@/lib/book-when";
 import MyShelves, { ReadingNow } from "./MyShelves";
@@ -164,12 +164,8 @@ function BookChip({ b, fav, list = false }: { b: Book; fav: boolean; list?: bool
 }
 
 export default function LibraryIndex({
-  initialCorpus,
-  initialQ,
   disputeCounts = {},
 }: {
-  initialCorpus: Corpus | null;
-  initialQ: string;
   disputeCounts?: Record<string, number>;
 }) {
   const stats = statsStore.use();
@@ -187,9 +183,11 @@ export default function LibraryIndex({
     () => ({ disputes: disputeCounts, studied, done, peek: setPeek }),
     [disputeCounts, studied, done],
   );
-  const [corpus, setCorpus] = useState<Corpus | null>(initialCorpus);
-  const [q, setQ] = useState(initialQ);
+  const [corpus, setCorpus] = useState<Corpus | null>(null);
+  const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("traditional");
+  // הסינון שבכתובת (‎?corpus=‎, ‎?q=‎) מוחל אחרי הטעינה, כדי שהדף עצמו ייבנה מראש
+  useLayoutEffect(() => { const p = new URLSearchParams(location.search), c = p.get("corpus") as Corpus; if (CORPORA.includes(c)) setCorpus(c); const t = p.get("q"); if (t) setQ(t.slice(0, 40)); }, []);
   const view = viewStore.use();
   const barRef = useRef<HTMLDivElement>(null);
   const favs = favoriteBooksStore.use();
@@ -371,14 +369,14 @@ export default function LibraryIndex({
                 {s.corpus && <p className="basis-full text-lg text-muted">{CORPUS_ABOUT[s.corpus]}</p>}
               </header>
               {s.groups.map((g) => (
-                <div key={g.title} className="mt-6">
+                <Suspense key={g.title} fallback={null}><div className="lib-grp mt-6">
                   {g.title && s.groups.length > 1 && <h3 className="mb-4 font-serif text-xl font-bold text-gold">{g.title}</h3>}
                   <ul className={view === "list" ? "grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3" : view === "big" ? BIG_GRID : BOOK_GRID}>
                     {g.books.map((b) => (
                       <BookChip key={b.en} b={b} fav={favs.includes(b.en)} list={view === "list"} />
                     ))}
                   </ul>
-                </div>
+                </div></Suspense>
               ))}
             </section>
           ))}

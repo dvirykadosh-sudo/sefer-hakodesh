@@ -15,7 +15,7 @@ import { shnayimCount, toggleShnayim } from "../src/lib/aliyot";
 import { chapterIndex, localComment } from "../src/lib/comment-store";
 import { MACHZORIM, machzorLink, machzorNow } from "../src/lib/machzor-books";
 import { condOf, serviceNow, siddurDay } from "../src/lib/siddur-day";
-import { bearingTo, distanceKm, turn, windOf } from "../src/lib/compass";
+import { bearingTo, distanceKm, facing, turn, windOf } from "../src/lib/compass";
 import { CITIES as SD_CITIES } from "../src/lib/zmanim";
 import { stripHtml } from "../src/lib/text-utils";
 import { createElement } from "react";
@@ -432,7 +432,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
 }
 eq("stam: only the special verses", [isStam("Deuteronomy.6", 4), isStam("Deuteronomy.6", 10), isStam("Exodus.15", 19), isStam("Exodus.20", 1), isStam("Genesis.1", 1)], [true, false, true, false, false]);
 eq("stam: letters only", lettersOnly("שְׁמַ֖<big>ע</big> כׇּל־לְבָבְךָ֥׃"), "שמ<big>ע</big> כל לבבך");
-eq("changelog newest first", CHANGELOG[0].version, "13כט");
+eq("changelog newest first", CHANGELOG[0].version, "13ל");
 {
   const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
   eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);
@@ -1000,6 +1000,7 @@ eq("reminder ics text", reminderIcs("20:00", "https://x", "ללמוד, עכשי�
   eq("יב9 הוראות", ["בעשרת ימי תשובה אומרים:", "בקיץ:", "בחוה\"מ פסח:", "מזמור ליום שני", "ועונים"].map(condOf), ["ten", "summer", "chmPesach", "d1", null]);
   const jer = SD_CITIES[0];
   eq("יב10 התפילה של עכשיו", ["2026-12-24T07:00Z", "2026-12-24T11:00Z", "2026-12-24T16:30Z", "2026-12-25T15:30Z", "2026-12-26T07:00Z", "2026-12-26T15:30Z"].map((t) => serviceNow(new Date(t), jer).id), ["weekday-shacharit", "weekday-mincha", "weekday-arvit", "shabbat-arvit", "shabbat-shacharit", "havdalah"]);
+  eq("13ל המצפן: שוכב, זקוף, פונה למזרח, ומעט מעבר לזקוף", [facing(0, 0, 0), facing(0, 90, 0), facing(270, 45, 0), facing(270, 100, 0)].map((x) => Math.round(x) % 360), [0, 0, 90, 90]);
   eq("יב11 כיוון מתל אביב, מבאר שבע ומניו יורק", [windOf(bearingTo(32.085, 34.781)), windOf(bearingTo(31.252, 34.791)), Math.round(bearingTo(40.713, -74.006))], ["דרום-מזרח", "צפון-מזרח", 54]);
   eq("יב12 מרחק וסיבוב קצר", [Math.round(distanceKm(32.794, 34.99) / 10) * 10, turn(350, 10), turn(10, 350)], [120, 20, -20]);
 }

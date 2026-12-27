@@ -61,3 +61,7 @@ html[data-tilt] .page-scene img { animation: none; scale: 1.09; translate: calc(
 details:not([open]) > .absolute { display: none; }
 /* מסך הלימוד בטלפון, לפני שהדף מתעורר: רק הטקסט, ברוחב מלא */
 @media screen and (max-width: 1023px) { .st-desk { display: block !important; height: auto !important; } .st-desk > :not(main) { display: none; } .st-desk > main { overflow: visible; } }
+
+/* התחתית לא קופצת אל המסך ובחזרה בזמן שהדף נטען */
+#content { min-height: 100svh; }
+@media print { #content { min-height: 0; } }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import BookCover from "@/components/ui/BookCover";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import LibraryIndex from "@/components/library/LibraryIndex";
-import { BOOKS, CORPORA, type Corpus } from "@/lib/catalog";
+import { BOOKS, type Corpus } from "@/lib/catalog";
 import { getAllDisputes } from "@/lib/disputes-server";
 import { parseUrlRef } from "@/lib/refs";
 
@@ -14,10 +14,10 @@ export const metadata: Metadata = { openGraph: { images: [ogPage("/library")] },
   description: "כל ספרי הספרייה: תנ״ך, משנה, תלמוד בבלי וירושלמי, תוספתא, מדרש, משנה תורה, שולחן ערוך וספרי מוסר ומחשבה — לפי סדר מסורתי או אלפביתי, עם חיפוש ומועדפים.",
 };
 
-type Props = { searchParams: Promise<{ corpus?: string; q?: string }> };
+// נבנה מראש ומתחדש ברקע. הסינון שבכתובת נקרא בדפדפן
+export const revalidate = 3600;
 
-export default async function LibraryPage({ searchParams }: Props) {
-  const sp = await searchParams;
+export default async function LibraryPage() {
   const disputeCounts: Record<string, number> = {};
   for (const d of await getAllDisputes().catch(() => [])) {
     const en = parseUrlRef(d.ref)?.book?.en;
@@ -29,7 +29,7 @@ export default async function LibraryPage({ searchParams }: Props) {
       <Breadcrumbs items={[{ label: "כל הספרים" }]} />
       <h1 className="mt-3 font-serif text-5xl font-bold sm:text-6xl">כל הספרים</h1>
       <p className="mt-3 max-w-2xl text-xl leading-relaxed text-muted">{BOOKS.length} ספרים, מבראשית ועד ספרי המוסר. לכל ספר יש תוכן עניינים, המפרשים שלו והמקום שבו עצרתם.</p>
-      <LibraryIndex initialCorpus={CORPORA.includes(sp.corpus as Corpus) ? (sp.corpus as Corpus) : null} initialQ={(sp.q ?? "").slice(0, 40)} disputeCounts={disputeCounts} />
+      <LibraryIndex disputeCounts={disputeCounts} />
       <section className="mt-16">
         <h2 className="font-serif text-4xl font-bold">ספרים לפי פרשה ולפי סדר התפילה</h2>
         <ul className="sd-shelf mt-5">

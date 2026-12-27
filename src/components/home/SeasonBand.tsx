@@ -29,7 +29,7 @@ export default function SeasonBand() {
   return (
     <section data-home="season" className="season" aria-labelledby="season" data-season={b.scene}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/scenes/${b.scene}.webp`} srcSet={`/scenes/${b.scene}-s.webp 800w, /scenes/${b.scene}.webp 1600w`} sizes="100vw" alt="" width={1600} height={900} loading="lazy" style={{ objectPosition: `50% ${b.y}` }} />
+      <img src={`/scenes/${b.scene}.webp`} srcSet={`/scenes/${b.scene}-s.webp 800w, /scenes/${b.scene}.webp 1600w`} sizes="(max-width: 640px) 60vw, 100vw" alt="" width={1600} height={900} loading="lazy" style={{ objectPosition: `50% ${b.y}` }} />
       <div><h2 id="season" className="font-serif text-5xl font-bold sm:text-7xl">{b.t}</h2><p className="mt-3 max-w-md text-xl leading-relaxed">{b.x}</p>
         <p className="mt-6 flex flex-wrap gap-3">{b.links.map(([u, t], i) => <Link key={u} href={u} className={`press inline-flex min-h-12 items-center rounded-lg px-6 font-semibold ${i ? "border border-[#f3eddf]/60 text-[#f3eddf]" : "bg-[#f3dfa8] text-[#24160a]"}`}>{t}</Link>)}</p></div>
     </section>

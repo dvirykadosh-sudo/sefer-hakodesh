@@ -18,7 +18,8 @@ export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei")] },
   title: "ספרי הקודש: כל התנ״ך בעיון",
   description: "ספרי עיון על כל התנ״ך: פתיחה, מאמרים על פי חז״ל והמפרשים, ״המסר״ וסיכום לכל פרק; חומשי התורה לפי פרשות.",
 };
-export const dynamic = "force-dynamic";
+// נבנה מראש ומתחדש ברקע, ולכן נפתח מיד גם כשהשרת עמוס
+export const revalidate = 1800;
 
 export default async function SifreiPage() {
   const idx = getIndex();

@@ -17,6 +17,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // חזרה לדף שהיינו בו בדקות האחרונות מוצגת מיד, בלי לפנות שוב לשרת
+  experimental: { staleTimes: { dynamic: 180, static: 600 } },
   poweredByHeader: false,
   compress: true,
   // פלט עצמאי — שרת נייד לאריזה באפליקציית Electron למחשב
@@ -47,6 +49,9 @@ const nextConfig: NextConfig = {
       // קובצי PDF וכריכות ספרייה — מטמון חכם: יום בדפדפן, שבוע ב-CDN, ורענון ברקע
       { source: "/pdf/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" }] },
       { source: "/covers/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+      // נופים וציורים: בלי הכותרת הזאת הדפדפן בודק כל תמונה מול השרת בכל כניסה
+      ...["scenes", "items", "micro", "guide"].map((d) => ({ source: `/${d}/:file*`, headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" }] })),
+      ...["scenes", "items", "covers", "micro", "fonts"].map((d) => ({ source: `/${d}/:file*`, headers: [{ key: "Content-Security-Policy", value: buildCsp([]) }] })),
       { source: "/fonts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/og/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
       // קבצים סטטיים מתיקיית public (אייקונים) — מטמון ארוך

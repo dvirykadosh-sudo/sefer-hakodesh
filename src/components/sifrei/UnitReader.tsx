@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import ArticleFx from "./ArticleFx";
 import QuietReading from "./QuietReading";
 import Icon from "@/components/ui/Icon";
+import PdfPrint from "@/components/ui/PdfPrint";
 import { toast } from "@/lib/toast";
 import { addToSheet } from "@/lib/reader";
 import { entryKey, saveLast, savePos, sifreiReadStore, toggleMark } from "@/lib/sifrei-reading";
@@ -23,7 +24,7 @@ const plain = (el: HTMLElement) => {
 };
 
 /** סביבת הקריאה של יחידה בספרי הקודש: תוכן עניינים חי, מצב ספר, הקראה, סימונים והערות, הגדרות טקסט */
-export default function UnitReader({ code, unit, title, bookHe, cover, toc, next, msgs = {}, children }: { next?: { id: string; title: string }; msgs?: Record<number, string>; code: string; unit: string; title: string; bookHe: string; cover: string | null; toc: TocItem[]; children: React.ReactNode }) {
+export default function UnitReader({ code, unit, title, bookHe, cover, toc, next, pdf, msgs = {}, children }: { pdf?: string; next?: { id: string; title: string }; msgs?: Record<number, string>; code: string; unit: string; title: string; bookHe: string; cover: string | null; toc: TocItem[]; children: React.ReactNode }) {
   const key = entryKey({ code, unit });
   const st = sifreiReadStore.use();
   const prefs = sifreiPrefs.use();
@@ -157,7 +158,7 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, next
         <button type="button" onClick={() => sifreiPrefs.set((s) => ({ ...s, guide: !s.guide }))} aria-pressed={!!prefs.guide} className="press ur-btn" data-guide-btn><Icon name="eye" /> משפט אחר משפט</button>
         <button type="button" onClick={() => { setOne(Math.max(0, toc.findIndex((t) => t.i === cur))); dlg.current?.showModal(); }} className="press ur-btn" data-one-btn><Icon name="cards" /> בקצרה</button>
         <QuietReading />
-        <button type="button" onClick={() => window.print()} className="press ur-btn"><Icon name="print" /> הדפסה</button>
+        {pdf ? <PdfPrint file={pdf} he={title} label="הדפסה (קובץ PDF)" className="press ur-btn" /> : <button type="button" onClick={() => window.print()} className="press ur-btn"><Icon name="print" /> הדפסה</button>}
         {resume !== null && (
           <button type="button" data-resume className="press ur-btn ur-resume" onClick={() => { const r = art.current!.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height * resume) / 100 - innerHeight * 0.6 }); setResume(null); }}>
             המשך מהמקום שעצרת ({resume}%)

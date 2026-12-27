@@ -1,6 +1,7 @@
 // תיקוני מבנה לטקסט הספרים: שאריות עריכה שנשארו בקובצי המקור. אין כאן שינוי ניסוח.
 // נקרא מ-build-library.mjs. הרצה עצמאית על הספרייה הקיימת: node scripts/library-fixes.mjs, ואחריה build-sifrei-verses ו-build-sifrei-index
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 const AMOS = "נביא מן הנוקדים — טבע הנבואה וסוד לשונו של עמוס";
@@ -12,6 +13,45 @@ const EXTRA = {};
 for (const part of fs.readFileSync(new URL("./library-extra.txt", import.meta.url), "utf8").replace(/\r/g, "").split(/^@ /m).slice(1)) {
   const [head, ...lines] = part.split("\n").filter((l) => l.trim());
   EXTRA[head.trim()] = lines.map((l) => l.startsWith("## ") ? { t: "h2", x: l.slice(3), essay: true } : l.startsWith("### ") ? { t: "h3", x: l.slice(4) } : l.startsWith("> ") ? { t: "msg", x: l.slice(2) } : { t: "p", x: l });
+}
+
+/**
+ * איחוד מאמרים דומים וקיצור חזרות: library-merge.json.
+ * merge: כשהמאמר הראשי נמצא בפרק בנוסחו הישן, תוכנו מוחלף במאמר המאוחד, והמאמרים שנבלעו בו יורדים.
+ * edit: לפי כותרת המאמר. מפתח = חתימת הפסקה, והערך הוא הנוסח החדש (ריק = הפסקה יורדת). מפתח שנבנה מ"פסקה|n": משפט n יורד.
+ * החתימות הן של הנוסח הישן, ולכן הרצה חוזרת אינה משנה דבר.
+ */
+const MERGE = JSON.parse(fs.readFileSync(new URL("./library-merge.json", import.meta.url), "utf8"));
+const hash = (s) => createHash("sha1").update(s).digest("hex").slice(0, 10);
+const sentences = (s) => s.split(/(?<=[.!?:])\s+(?=\S)/);
+
+function mergeEssays(code, blocks, list = MERGE.merge) {
+  const parts = [];
+  for (const b of blocks) if (b.t === "h2" || !parts.length) parts.push([b]); else parts.at(-1).push(b);
+  const sigs = parts.map(([h, ...body]) => hash([h, ...body.filter((b) => b.t !== "msg"), ...body.filter((b) => b.t === "msg")].map((b) => b.x).join("\n")));
+  const drop = new Set();
+  for (const m of list[code] ?? []) {
+    const at = sigs.indexOf(m.base);
+    if (at < 0) continue;
+    parts[at] = [parts[at][0], ...m.blocks.map((b) => ({ ...b }))];
+    for (const s of m.drop) { const d = sigs.indexOf(s); if (d >= 0 && d !== at) drop.add(d); else if (hash([parts[at][0].x, ...m.blocks.map((b) => b.x)].join("\n")) !== m.base) console.warn("לא נמצא מאמר לאיחוד:", code, parts[at][0].x); }
+  }
+  return parts.filter((_, i) => !drop.has(i)).flatMap((p) => {
+    const e = p[0].essay && MERGE.edit[code]?.[p[0].x];
+    if (!e) return p;
+    let changed = false;
+    const body = [];
+    for (const b of p.slice(1)) {
+      const k = hash(b.x);
+      if (k in e) { changed = true; if (e[k]) body.push({ ...b, x: e[k] }); continue; }
+      const all = sentences(b.x), left = all.filter((_, n) => !(hash(`${b.x}|${n}`) in e));
+      if (left.length === all.length) { body.push(b); continue; }
+      changed = true;
+      if (left.length) body.push({ ...b, x: left.join(" ") });
+    }
+    // כותרת משנה שכל מה שתחתיה ירד
+    return changed ? [p[0], ...body.filter((b, i) => b.t !== "h3" || body[i + 1]?.t === "p")] : p;
+  });
 }
 
 export function fixBlocks(code, ch, blocks) {
@@ -35,7 +75,8 @@ export function fixBlocks(code, ch, blocks) {
   }
   const more = EXTRA[`${code} ${ch}`];
   if (more && !out.some((b) => b.x === more[0].x)) { const at = out.findIndex((b) => b.t === "h2" && b.x === "סיכום"); out.splice(at < 0 ? out.length : at, 0, ...more); }
-  return out;
+  // הסבב השני מאחד מאמרונים שכותרתם חוזרת על מאמר מלא, על הנוסח שאחרי הסבב הראשון
+  return mergeEssays(code, mergeEssays(code, out), MERGE.merge2);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

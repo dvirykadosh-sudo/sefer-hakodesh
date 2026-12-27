@@ -53,10 +53,11 @@ const STYLES = `${X}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts
 
 const pic = (rid: string, cx: number, cy: number) => `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="2" behindDoc="0" locked="1" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="${cx}" cy="${cy}"/><wp:wrapNone/><wp:docPr id="1" name="cover" descr="כריכת הפרשה"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="cover.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
 
-interface Part { title: string; opening: string; ch: number; blocks: Block[] }
+interface Part { code?: string; en?: string; title: string; opening: string; ch: number; blocks: Block[] }
 function docx(o: { cover: Buffer; book: string; title: string; note: string; code: string; en: string; parts: Part[] }): Buffer {
-  const verses = getVerseMap(o.code);
-  const inline = (t: string, ch: number) => pieces(t, verses, o.en, ch).map((p) => {
+  const maps = new Map<string, ReturnType<typeof getVerseMap>>();
+  const verses = (c: string) => { if (!maps.has(c)) maps.set(c, getVerseMap(c)); return maps.get(c)!; };
+  const inline = (t: string, s: Part) => pieces(t, verses(s.code ?? o.code), s.en ?? o.en, s.ch).map((p) => {
     if (p.k !== "q") return run(p.x);
     const label = (p as { label?: string }).label;
     return run(`«${p.x}»`) + (label ? run(` (${label})`, SMALL) : "");
@@ -76,8 +77,8 @@ function docx(o: { cover: Buffer; book: string; title: string; note: string; cod
       ...s.blocks.map((b) =>
         b.t === "h2" ? para("Heading2", run(b.x))
           : b.t === "h3" ? para("Heading3", run(b.x))
-            : b.t === "msg" ? para("Message", `${run("המסר", bold + color(BLUE) + size(22))}<w:r><w:br/></w:r>${inline(b.x, s.ch)}`)
-              : para("Normal", inline(b.x, s.ch))),
+            : b.t === "msg" ? para("Message", `${run("המסר", bold + color(BLUE) + size(22))}<w:r><w:br/></w:r>${inline(b.x, s)}`)
+              : para("Normal", inline(b.x, s))),
     ]),
   ].join("");
   const foot = `<w:p><w:pPr><w:pStyle w:val="Foot"/></w:pPr>${run(`${o.title} · `)}<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p>`;
@@ -93,6 +94,24 @@ function docx(o: { cover: Buffer; book: string; title: string; note: string; cod
     ["word/document.xml", `${X}<w:document ${W}><w:body>${body}<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="${PW}" w:h="${PH}"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="0" w:footer="480" w:gutter="0"/><w:titlePg/><w:bidi/></w:sectPr></w:body></w:document>`],
   ]);
 }
+
+/** כרכי ה-PDF של הספרים: [שם הקובץ, ספר, מפרק, עד פרק][]. הטווח כתוב גם על הכריכה (art/volumes) */
+const VOLUMES: Record<string, [string, number, number][]> = {
+  "yehoshua-1": [["ys", 1, 10]], "yehoshua-2": [["ys", 11, 24]], "shoftim-1": [["sf", 1, 10]], "shoftim-2": [["sf", 11, 21]],
+  "shmuel-a-1": [["sa", 1, 10]], "shmuel-a-2": [["sa", 11, 19]], "shmuel-a-3": [["sa", 20, 31]], "shmuel-b-1": [["sb", 1, 7]], "shmuel-b-2": [["sb", 8, 16]], "shmuel-b-3": [["sb", 17, 24]],
+  "melachim-1": [["ma", 1, 6]], "melachim-2": [["ma", 7, 18]], "melachim-3": [["ma", 19, 22], ["mb", 1, 9]], "melachim-4": [["mb", 10, 25]],
+  "yeshayahu-1": [["is", 1, 11]], "yeshayahu-2": [["is", 12, 23]], "yeshayahu-3": [["is", 24, 33]], "yeshayahu-4": [["is", 34, 44]], "yeshayahu-5": [["is", 45, 55]], "yeshayahu-6": [["is", 56, 66]],
+  "yirmiyahu-1": [["jr", 1, 11]], "yirmiyahu-2": [["jr", 12, 24]], "yirmiyahu-3": [["jr", 25, 37]], "yirmiyahu-4": [["jr", 38, 52]],
+  "yechezkel-1": [["ez", 1, 15]], "yechezkel-2": [["ez", 16, 31]], "yechezkel-3": [["ez", 32, 48]],
+  "trei-asar-1": [["ho", 1, 14], ["jl", 1, 4]], "trei-asar-2": [["am", 1, 9], ["ob", 1, 1], ["jn", 1, 4]], "trei-asar-3": [["mi", 1, 7], ["na", 1, 3], ["hb", 1, 3], ["zp", 1, 3], ["hg", 1, 2]], "trei-asar-4": [["zc", 1, 8]], "trei-asar-5": [["zc", 9, 14], ["ml", 1, 3]],
+  "tehillim-1": [["ps", 1, 23]], "tehillim-2": [["ps", 24, 40]], "tehillim-3": [["ps", 41, 58]], "tehillim-4": [["ps", 59, 82]], "tehillim-5": [["ps", 83, 105]], "tehillim-6": [["ps", 106, 128]], "tehillim-7": [["ps", 129, 150]],
+  "mishlei-1": [["pr", 1, 16]], "mishlei-2": [["pr", 17, 31]], "iyov-1": [["jb", 1, 21]], "iyov-2": [["jb", 22, 42]],
+  "megillot-1": [["ss", 1, 8], ["ru", 1, 4], ["lm", 1, 5]], "megillot-2": [["ec", 1, 12]], "megillot-3": [["es", 1, 10]], daniel: [["dn", 1, 12]],
+  "ezra-nechemya-1": [["er", 1, 10]], "ezra-nechemya-2": [["ne", 1, 13]], "ezra-nechemya": [["er", 1, 10], ["ne", 1, 13]],
+  "divrei-hayamim-1": [["ca", 1, 20]], "divrei-hayamim-2": [["ca", 21, 29], ["cb", 1, 11]], "divrei-hayamim-3": [["cb", 12, 36]],
+  "sefer-bereshit-1": [["gn", 1, 27]], "sefer-bereshit-2": [["gn", 28, 50]], "sefer-bereshit": [["gn", 1, 50]], "sefer-shemot-1": [["ex", 1, 24]], "sefer-shemot-2": [["ex", 25, 40]], "sefer-shemot": [["ex", 1, 40]],
+  "sefer-vayikra": [["lv", 1, 27]], "sefer-bamidbar": [["nu", 1, 36]], "sefer-devarim": [["dt", 1, 34]],
+};
 
 /** הכריכה כולה על עמוד 17×24: הציור צר מעט מן הדף, ובצדדים ממשיך אותו עותק מטושטש שלו */
 async function page(art: string) {
@@ -113,6 +132,25 @@ async function main() {
   }
   fs.mkdirSync(out, { recursive: true });
   let n = 0;
+  if (ids === "--volumes") {
+    const only = process.argv[4]?.split(",");
+    for (const [name, ranges] of Object.entries(VOLUMES)) {
+      if (only && !only.includes(name)) continue;
+      const books = ranges.map(([code]) => getBook(code)!), many = books.length > 1;
+      const parts: Part[] = ranges.flatMap(([code, from, to], k) => {
+        const b = books[k], pre = many ? `${b.he}, ` : "", at = { code, en: b.en };
+        return b.parashot.length
+          ? b.parashot.flatMap((p) => p.items.filter((i) => i.ch >= from && i.ch <= to).map((i) => ({ ...at, title: `פרשת ${p.he}, פרק ${hebNum(i.ch)}${PART[(i.part ?? "full") as keyof typeof PART]}`, opening: i.opening, ch: i.ch, blocks: i.blocks })))
+          : b.chapters.filter((c) => c.ch >= from && c.ch <= to).map((c) => ({ ...at, title: `${pre}${code === "ps" ? "מזמור" : "פרק"} ${hebNum(c.ch)}`, opening: c.opening, ch: c.ch, blocks: c.blocks }));
+      });
+      const blocks = parts.flatMap((p) => p.blocks), words = blocks.reduce((k, x) => k + x.x.split(/\s+/).length, 0);
+      const range = ranges.map(([, from, to], k) => `${books[k].he}${from === to ? "" : ` ${hebNum(from)}–${hebNum(to)}`}`).join(", ");
+      const cover = await page(`${process.env.ART ?? "art"}/volumes/${name}.jpg`);
+      fs.writeFileSync(path.join(out, `${name}.docx`), docx({ cover, book: "ספר הקודש", title: range, code: ranges[0][0], en: books[0].en, note: `${countOf(blocks.filter((x) => x.essay).length, "מאמרים")}, כ-${countOf(Math.round(words / 12000), "שעות")} קריאה`, parts }));
+      n++;
+    }
+    return console.log("volumes", n);
+  }
   for (const bk of getIndex()!.sections.flatMap((s) => s.books)) {
     const b = getBook(bk.code)!;
     for (const p of b.parashot) {

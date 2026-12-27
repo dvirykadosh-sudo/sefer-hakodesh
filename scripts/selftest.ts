@@ -432,7 +432,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
 }
 eq("stam: only the special verses", [isStam("Deuteronomy.6", 4), isStam("Deuteronomy.6", 10), isStam("Exodus.15", 19), isStam("Exodus.20", 1), isStam("Genesis.1", 1)], [true, false, true, false, false]);
 eq("stam: letters only", lettersOnly("שְׁמַ֖<big>ע</big> כׇּל־לְבָבְךָ֥׃"), "שמ<big>ע</big> כל לבבך");
-eq("changelog newest first", CHANGELOG[0].version, "13לא");
+eq("changelog newest first", CHANGELOG[0].version, "13לב");
 {
   const hy = JSON.parse(readFileSync("src/data/halacha-year.json", "utf8")) as { months: { days: { date: string }[] }[] }, days = hy.months.flatMap((m) => m.days);
   eq("halacha year: every day once, in order", [days.length, days.filter((x, i) => i && Date.parse(x.date) - Date.parse(days[i - 1].date) !== 86_400_000).length], [385, 0]);

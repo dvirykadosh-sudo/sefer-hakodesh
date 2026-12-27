@@ -68,6 +68,23 @@ const NAV = [
 
 /** עמודים משניים בתפריט הטלפון, לפי הקבוצות שב-MENU_GROUPS */
 const MORE_PAGES = [
+  { href: "/disputes/mishnah", label: "מאה מחלוקות במשנה", icon: "scales" },
+  { href: "/disputes/rashi-ramban", label: "רש״י ורמב״ן לפי פרשה", icon: "columns" },
+  { href: "/halacha/roots", label: "מן הפסוק אל הפסק", icon: "sprout" },
+  { href: "/sages/amoraim", label: "אמוראים", icon: "people" },
+  { href: "/sages/lands", label: "חכמים לפי ארצות", icon: "globe" },
+  { href: "/sages/century", label: "מאה אחר מאה", icon: "history" },
+  { href: "/sages/poskim", label: "איך כל פוסק מכריע", icon: "scales" },
+  { href: "/sages/quotes", label: "משפט מכל חכם", icon: "chat" },
+  { href: "/targum", label: "ארמית עם אונקלוס", icon: "letters" },
+  { href: "/dictionary/abbr", label: "אלף ראשי תיבות", icon: "letters" },
+  { href: "/dictionary/synonyms", label: "מילים קרובות", icon: "letters" },
+  { href: "/dictionary/sky", label: "חודשים, כוכבים ורוחות", icon: "moon" },
+  { href: "/dictionary/greek", label: "יוונית במשנה", icon: "globe" },
+  { href: "/words/mine", label: "המילון שלי", icon: "bookmark" },
+  { href: "/read/course", label: "קורס קריאה", icon: "letters" },
+  { href: "/teamim/course", label: "קורס טעמי המקרא", icon: "music" },
+  { href: "/alef-bet/ancient", label: "הכתב העתיק", icon: "pencil" },
   { href: "/concepts", label: "מושגי יסוד", icon: "book" },
   { href: "/why", label: "למה עושים כך?", icon: "help" },
   { href: "/when", label: "מתי מותר?", icon: "scales" },
@@ -281,10 +298,10 @@ const MORE_PAGES = [
 const QUICK_PAGES = [...NAV, ...MORE_PAGES];
 const MENU_GROUPS: [string, string[]][] = [
   ["שבת, חג ותפילה", ["/kits", "/kits/quarter", "/kits/bulletin", "/kits/month", "/kits/azkara", "/kits/newcomer", "/kits/chavruta", "/world/prayers", "/tehillim/together", "/recipes", "/tefila", "/haggadah", "/haggadah/questions", "/bedika", "/minim", "/shmita", "/bracha/order", "/siddur/now", "/baal-kore", "/tehillim/parts", "/tehillim/sick", "/calendar/parashot", "/week", "/shabbat", "/family/bless", "/family-days", "/calendar/wall", "/gabbai", "/questions", "/bracha", "/holidays", "/year", "/tehillim", "/tehillim/share", "/tefilot", "/moon", "/compass", "/remembrance", "/mishnah/name", "/calendar", "/display", "/bar-mitzvah"]],
-  ["לילדים ולכיתה", ["/teach/vote", "/teach/daf", "/teach/reading", "/teach/rashi-script", "/teach/comprehension", "/teach/debate", "/teach/gan", "/teach/sunday", "/teach/guide", "/kids/tonight", "/kids/chazal", "/kids/questions", "/kids/riddle", "/kids/letters", "/kids/noah", "/kids/basket", "/kids/mitzvah", "/kids/mishnah", "/kids/rashi", "/bar-mitzvah/weeks", "/bat-mitzvah", "/family/together", "/family/talks", "/haggadah/kids", "/bracha/game", "/kids", "/kids/world", "/play", "/bank", "/who", "/decks", "/choshen", "/learn", "/timer", "/print", "/teach", "/teach/lesson", "/teach/score", "/teach/race", "/teach/board", "/alon/fold", "/verse-video", "/teach/class", "/teach/wait", "/alef-bet", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
+  ["לילדים ולכיתה", ["/read/course", "/teamim/course", "/teach/vote", "/teach/daf", "/teach/reading", "/teach/rashi-script", "/teach/comprehension", "/teach/debate", "/teach/gan", "/teach/sunday", "/teach/guide", "/kids/tonight", "/kids/chazal", "/kids/questions", "/kids/riddle", "/kids/letters", "/kids/noah", "/kids/basket", "/kids/mitzvah", "/kids/mishnah", "/kids/rashi", "/bar-mitzvah/weeks", "/bat-mitzvah", "/family/together", "/family/talks", "/haggadah/kids", "/bracha/game", "/kids", "/kids/world", "/play", "/bank", "/who", "/decks", "/choshen", "/learn", "/timer", "/print", "/teach", "/teach/lesson", "/teach/score", "/teach/race", "/teach/board", "/alon/fold", "/verse-video", "/teach/class", "/teach/wait", "/alef-bet", "/dvar/write", "/alon", "/stories", "/maps", "/camp", "/verse-cards", "/families", "/teamim"]],
   ["לימוד יומי", ["/avot", "/musar", "/musar/ramban", "/daily/story", "/start", "/daf-yomi", "/mishnah/day", "/find", "/lashon-quiz", "/pace", "/halacha", "/daily", "/chok", "/cycles", "/plans", "/plans/map", "/wall", "/dvar", "/random"]],
-  ["ספרים ועיון", ["/concepts", "/why", "/when", "/feel", "/situations", "/nicknames", "/where", "/ask/hundred", "/commentators/intro", "/sages/tannaim", "/musar/taamim", "/musar/rambam-ramban", "/minhagim", "/shulchan-arukh/rema", "/library", "/sugyot", "/aggadot", "/disputes/hillel", "/disputes/abaye-rava", "/roots", "/roots/verbs", "/hapax", "/verse-index", "/haftarot", "/torah-measures", "/parallels/verses", "/desk", "/disputes/paper", "/disputes/map", "/ask/compare", "/library/room", "/library/time", "/library/sizes", "/hold", "/library/stars", "/scroll", "/mishnah", "/characters", "/said", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/chain", "/tribes", "/jerusalem", "/maps/works", "/models/mishkan", "/models/mikdash", "/models/land", "/models/sizes", "/numbers", "/places", "/names", "/parasha-numbers", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
-  ["האתר ואני", ["/braille", "/guide/simple", "/packs", "/demos", "/wallpaper", "/me/notes", "/me/board", "/flashcards", "/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/forms", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/status", "/about"]],
+  ["ספרים ועיון", ["/disputes/mishnah", "/disputes/rashi-ramban", "/halacha/roots", "/sages/amoraim", "/sages/lands", "/sages/century", "/sages/poskim", "/sages/quotes", "/targum", "/dictionary/abbr", "/dictionary/synonyms", "/dictionary/sky", "/dictionary/greek", "/alef-bet/ancient", "/concepts", "/why", "/when", "/feel", "/situations", "/nicknames", "/where", "/ask/hundred", "/commentators/intro", "/sages/tannaim", "/musar/taamim", "/musar/rambam-ramban", "/minhagim", "/shulchan-arukh/rema", "/library", "/sugyot", "/aggadot", "/disputes/hillel", "/disputes/abaye-rava", "/roots", "/roots/verbs", "/hapax", "/verse-index", "/haftarot", "/torah-measures", "/parallels/verses", "/desk", "/disputes/paper", "/disputes/map", "/ask/compare", "/library/room", "/library/time", "/library/sizes", "/hold", "/library/stars", "/scroll", "/mishnah", "/characters", "/said", "/shulchan-arukh", "/topics", "/pesukim", "/parallels", "/verse-diff", "/chain", "/tribes", "/jerusalem", "/maps/works", "/models/mishkan", "/models/mikdash", "/models/land", "/models/sizes", "/numbers", "/places", "/names", "/parasha-numbers", "/mishlei", "/kings", "/gates", "/sayings", "/mitzvot", "/sages", "/timeline", "/dictionary", "/sheet", "/sifrei/essays", "/sifrei/mefarshim", "/disputes/quiz", "/disputes/stats"]],
+  ["האתר ואני", ["/words/mine", "/braille", "/guide/simple", "/packs", "/demos", "/wallpaper", "/me/notes", "/me/board", "/flashcards", "/sifrei/marks", "/offline", "/siyum-together", "/gallery", "/card", "/invite", "/maaser", "/forms", "/tools", "/settings", "/world/en", "/guide", "/help", "/changelog", "/status", "/about"]],
 ];
 
 /** ציור לכל תחום בתפריט */

@@ -4,6 +4,7 @@ import { settingsStore } from "@/lib/reader";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { noteWord } from "@/lib/my-words";
 import { GLOSS_KIND_LABELS, GLOSSARY, searchGlossary, type GlossKind } from "@/data/glossary";
 import { itemOfDay } from "@/lib/extras";
 import { createLocalStore, useClientValue } from "@/lib/local-store";
@@ -93,6 +94,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
       if (id !== reqId.current) return;
       if (!res.ok) throw new Error(data.error ?? "המילון לא נטען");
       setEntries(data.entries ?? []);
+      noteWord(word.split(/\s+/)[0], (data.entries ?? []).flatMap((e) => e.definitions));
     } catch (e) {
       if (id === reqId.current) {
         setError((e as Error).message);
@@ -170,6 +172,7 @@ export default function DictionaryClient({ initialQ = "" }: { initialQ?: string 
           ) : (
             <p className="mt-2 text-sm text-muted">אין במילון המובנה. נסו את המילונים של Sefaria למטה.</p>
           )}
+          <nav aria-label="עוד מילונים" className="mt-3 flex flex-wrap gap-x-6">{([["/dictionary/abbr", "אלף ראשי תיבות"], ["/words/mine", "המילון שלי"], ["/dictionary/synonyms", "מילים קרובות"], ["/dictionary/sky", "חודשים, כוכבים ורוחות"], ["/dictionary/greek", "יוונית ולטינית במשנה"], ["/targum", "ארמית עם אונקלוס"]] as const).map(([h, t]) => <Link key={h} href={h} className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">{t}</Link>)}</nav>
         </section>
 
         <section aria-labelledby="dict-sefaria" className="mt-6" aria-busy={loading}>

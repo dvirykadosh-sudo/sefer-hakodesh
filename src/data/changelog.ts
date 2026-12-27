@@ -8,6 +8,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כג",
+    title: "חכמים, מחלוקות ולשון",
+    items: [
+      { text: "מאה מחלוקות במשנה, עם המשנה המלאה מתחת לכל אחת", href: "/disputes/mishnah" },
+      { text: "רש״י ורמב״ן בכל פרשה: השאלה, שתי הדרכים ושני הפירושים", href: "/disputes/rashi-ramban" },
+      { text: "חמישים ושתיים הלכות, מן הפסוק ועד השולחן ערוך", href: "/halacha/roots" },
+      { text: "חמישים ושלושה אמוראים, חכמים מתשע ארצות וקהילות, ועמוד לכל מאה", href: "/sages/amoraim" },
+      { text: "משפט אחד מכל חכם, גזור מן המקור", href: "/sages/quotes" },
+      { text: "קורס קריאה מאפס בשלושים שיעורים, וקורס טעמי המקרא", href: "/read/course" },
+      { text: "אונקלוס מילה מול מילה, על כל התורה", href: "/targum" },
+      { text: "אלף ראשי תיבות, מילים קרובות, חודשים וכוכבים, ומילים יווניות במשנה", href: "/dictionary/abbr" },
+      { text: "המילון שלי: כל מילה ששאלתם עליה נשמרת לחזרה", href: "/words/mine" },
+      { text: "הכתב העברי העתיק", href: "/alef-bet/ancient" },
+    ],
+  },
+  {
     version: "13כב",
     title: "שאל וחיפוש: תשובות קצרות עם מקור",
     items: [

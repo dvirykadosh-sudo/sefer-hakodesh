@@ -420,7 +420,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
   eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13כב");
+eq("changelog newest first", CHANGELOG[0].version, "13כג");
 {
   const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
   eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);

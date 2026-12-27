@@ -8,6 +8,7 @@ import NameInfo from "./NameInfo";
 import { isName } from "./WordPaint";
 import WordExtras from "./WordExtras";
 import { settingsStore } from "@/lib/reader";
+import { noteWord } from "@/lib/my-words";
 import { normalizeHebrew } from "@/lib/text-utils";
 
 interface Lookup {
@@ -103,6 +104,7 @@ export default function WordPopover({ rootRef, dictionaryMode, text }: { rootRef
       if (!res.ok) throw new Error();
       const { entries } = (await res.json()) as { entries: WordEntry[] };
       cache.set(key, entries);
+      noteWord(word, entries.flatMap((e) => e.definitions), ref);
       setLookup((l) => (l?.word === word ? { ...l, state: "done", entries } : l));
     } catch {
       setLookup((l) => (l?.word === word ? { ...l, state: "error" } : l));
@@ -208,6 +210,7 @@ export default function WordPopover({ rootRef, dictionaryMode, text }: { rootRef
       <p className="mt-2 flex flex-wrap items-center gap-3 text-xs">
         <label className="flex items-center gap-1"><input type="checkbox" checked={english} onChange={(e) => settingsStore.set((s) => ({ ...s, dictEnglish: e.target.checked }))} /> הגדרות באנגלית</label>
         <Link href={`/dictionary?q=${encodeURIComponent(lookup.word.replace(/[\u0591-\u05C7]/g, ""))}`} className="text-accent hover:underline">לדף המילון</Link>
+        <Link href="/words/mine" className="text-accent hover:underline">המילון שלי</Link>
       </p>
       <p className="mt-2 text-[11px] text-muted">מקור: מילוני Sefaria (ג׳סטרו, קליין ועוד). טיפ: הפעילו ללחיצה אחת.</p>
     </div>

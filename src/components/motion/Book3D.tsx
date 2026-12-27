@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { BackArt, SpineArt } from "@/components/ui/Binding";
 import { motionOk } from "@/lib/motion";
 
 /**
  * כריכה תלת-ממדית: נפתחת בכניסה, ואפשר לסובב אותה בגרירה עד הכריכה האחורית.
  * העובי לפי אורך הספר, רצועות וזהב על השדרה, וברק שזז עם העכבר.
  */
-export default function Book3D({ src, alt, words = 60000, title, back }: { src: string; alt: string; words?: number; title?: string; back?: string }) {
+export default function Book3D({ src, alt, words = 60000, title = "", back, color }: { src: string; alt: string; words?: number; title?: string; back?: string; color?: string }) {
   const body = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null);
   const turn = useRef(-16);
@@ -43,11 +44,17 @@ export default function Book3D({ src, alt, words = 60000, title, back }: { src: 
     el.removeAttribute("data-drag");
     el.style.setProperty("--ry", `${turn.current}deg`);
   };
+  // הכפתור שליד הספר (TurnBook) הופך אותו אל הגב ובחזרה
+  useEffect(() => {
+    const on = () => { turn.current += turn.current > 90 ? -180 : 180; body.current?.style.setProperty("--ry", `${turn.current}deg`); };
+    addEventListener("sefer:turn-book", on);
+    return () => removeEventListener("sefer:turn-book", on);
+  }, []);
   return (
     <div
       className="book3d"
       data-book3d
-      style={{ "--th": `${th}px` } as React.CSSProperties}
+      style={{ "--th": `${th}px`, "--bc": color } as React.CSSProperties}
       onPointerDown={(e) => {
         if (!motionOk()) return;
         drag.current = { x: e.clientX, from: turn.current, moved: false };
@@ -64,9 +71,9 @@ export default function Book3D({ src, alt, words = 60000, title, back }: { src: 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={alt} width={260} height={368} className="book3d-cover" draggable={false} />
         <span className="book3d-shine" aria-hidden="true" />
-        <span className="book3d-spine" aria-hidden="true">{th > 24 && <span data-text={title} />}</span>
+        <span className="book3d-spine" aria-hidden="true"><SpineArt he={title} /></span>
         <span className="book3d-pages" aria-hidden="true" />
-        <span className="book3d-back" aria-hidden="true"><b data-text={title} />{back && <i data-text={back} />}</span>
+        <span className="book3d-back" aria-hidden="true"><BackArt he={title} verse={back} /></span>
         <span className="book3d-ribbon" aria-hidden="true" />
       </div>
       <span className="book3d-shadow" aria-hidden="true" />

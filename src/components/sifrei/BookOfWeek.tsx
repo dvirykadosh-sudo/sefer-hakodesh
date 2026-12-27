@@ -10,7 +10,7 @@ export default function BookOfWeek({ books }: { books: { code: string; he: strin
   return (
     <section className="season" aria-labelledby="bow" data-book-week={b.code}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <picture style={{ display: "contents" }}><source type="image/avif" srcSet={`/scenes/${s}-s.avif 800w, /scenes/${s}.avif 1600w`} sizes="(max-width: 640px) 60vw, 100vw" /><img src={`/scenes/${s}.webp`} srcSet={`/scenes/${s}-s.webp 800w, /scenes/${s}.webp 1600w`} sizes="(max-width: 640px) 60vw, 100vw" alt="" width={1600} height={900} loading="lazy" /></picture>
+      <picture style={{ display: "contents" }}><source type="image/avif" srcSet={`/scenes/${s}-s.avif 800w, /scenes/${s}.avif 1600w`} sizes="100vw" /><img src={`/scenes/${s}.webp`} srcSet={`/scenes/${s}-s.webp 800w, /scenes/${s}.webp 1600w`} sizes="100vw" alt="" width={1600} height={900} loading="lazy" /></picture>
       <div><p className="text-lg">ספר השבוע</p><h2 id="bow" className="font-serif text-5xl font-bold sm:text-7xl">{b.he}</h2><p className="mt-3 max-w-xl font-serif text-2xl leading-relaxed">{(VERSES as Record<string, string>)[b.code]}</p>
         <Link href={`/sifrei/${b.code}`} className="press mt-6 inline-flex min-h-12 items-center rounded-lg bg-[#f4dfa6] px-6 font-semibold text-[#1d1408]">לפתוח את הספר</Link></div>
     </section>

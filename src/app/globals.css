@@ -1102,16 +1102,21 @@ body:has([data-focus-bar]) main { padding-bottom: 5.5rem; }
 .sp-top { display: none; }
 .shelf li:hover a, .shelf a:focus-visible { transform: translateZ(90px) translateX(90%) translateY(-6px) rotateY(62deg); }
 .shelf a:focus-visible .sp-spine { outline: 3px solid var(--gold); outline-offset: 2px; }
-/* טלפון וטאבלט: כריכות פונות אל הקורא, בלי תלת־ממד. ספארי באייפון לא מצייר תלת־ממד בתוך אזור נגלל, והמדף נראה ריק */
+.sp-book { display: contents; } .sp-edge { display: none; }
+/* טלפון וטאבלט: כל ספר עומד בזווית, עם שדרה ודפים. כל פאה נושאת perspective משלה סביב הקצה המשותף, בלי preserve-3d ובלי גלילה לצד */
 @media (max-width: 1100px), (hover: none) {
   .shelf ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(28%, 8.5rem), 1fr)); gap: 0; align-items: end; min-height: 0; padding: 1rem .75rem 0; perspective: none; border: 0; box-shadow: none; }
   .shelf li, .shelf li:hover { width: auto; height: 100%; display: flex; transform: none; padding: 1rem .4rem 0; }
   .shelf a, .shelf li:hover a, .shelf a:focus-visible { position: static; display: flex; flex-direction: column-reverse; justify-content: flex-start; width: 100%; transform: none; transform-style: flat; transition: none; animation: none; }
   .sp-spine, .sp-cover { position: static; backface-visibility: visible; transform: none; }
-  .sp-cover { width: 100%; height: auto; aspect-ratio: 520 / 735; border-radius: 2px 4px 4px 2px; box-shadow: 0 8px 14px -6px rgb(0 0 0 / .6); }
-  .sp-spine { min-height: 3.4rem; margin-inline: -.4rem; padding: .7rem .2rem .3rem; border-radius: 0; align-content: start; color: var(--ink); background: linear-gradient(#a87645, #6d4522 5px, #3f2510 10px, transparent 10px); padding-top: 1rem; }
-  .sp-spine > span { writing-mode: horizontal-tb; font-size: 1.0625rem; line-height: 1.2; text-align: center; white-space: normal; text-wrap: balance; }
-  .shelf a:active .sp-cover { scale: .97; }
+  .sp-book { display: block; position: relative; margin-inline-start: calc(var(--w) * .27); }
+  .sp-cover { display: block; width: 100%; height: auto; aspect-ratio: 520 / 735; transform-origin: 100% 60%; transform: perspective(620px) rotateY(-26deg); transition: transform .3s cubic-bezier(.2,.8,.2,1); border-radius: 4px 0 0 4px; box-shadow: -2px 1px 0 #efe3c4, -4px 2px 0 #b9a77c, -5px 3px 0 var(--sp), -14px 14px 16px -4px rgb(0 0 0 / .55); }
+  .sp-edge { display: block; position: absolute; inset-block: 0; left: 100%; width: calc(var(--w) * .6); transform-origin: 0 60%; transform: perspective(620px) rotateY(64deg); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .shelf .sp-spine { min-height: 3.4rem; margin-inline: -.4rem; padding: .7rem .2rem .3rem; border-radius: 0; align-content: start; color: var(--ink); background: linear-gradient(#a87645, #6d4522 5px, #3f2510 10px, transparent 10px); padding-top: 1rem; }
+  .shelf .sp-spine .bndg { position: static; display: block; container-type: normal; padding: 0; color: inherit; background: none; overflow: visible; } .shelf .sp-spine .bndg svg, .shelf .sp-spine .bndg::after { display: none; }
+  .shelf .sp-spine .bndg-in { display: contents; }
+  .shelf .sp-spine .bndg b { position: static; display: block; writing-mode: horizontal-tb; font-size: 1.0625rem; line-height: 1.2; text-align: center; white-space: normal; text-wrap: balance; text-shadow: none; }
+  .shelf a:active .sp-cover { transform: perspective(620px) rotateY(-34deg); } .shelf a:active .sp-edge { transform: perspective(620px) rotateY(56deg); }
 }
 /* כריכות */
 .cov { perspective: 900px; } .cov img { width: 100%; aspect-ratio: 520/735; object-fit: cover; border-radius: 3px; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .55); transform-origin: 100% 50%; transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motionOk } from "@/lib/motion";
+import { BackArt, SpineArt } from "@/components/ui/Binding";
 import { loadHistory } from "@/lib/progress";
 import { statsStore } from "@/lib/stats";
 import { createLocalStore } from "@/lib/local-store";
@@ -26,13 +27,13 @@ export default function HandBook({ b }: { b: Held }) {
   const B = "press min-h-12 rounded-lg border border-line bg-surface px-5 text-lg hover:border-accent";
   return (
     <div data-hand-book={open ? "open" : "closed"}>
-      <div ref={box} className="hb" data-stuff={b.stuff} data-open={open || undefined} data-small={b.small || undefined} style={{ ["--hb" as string]: b.color, ["--hd" as string]: `${b.thick}px` }} tabIndex={0} role="group" aria-label={`${b.he}. גרירה או חיצים מסובבים את הספר, Enter פותח`}
+      <div ref={box} className="hb" data-stuff={b.stuff} data-open={open || undefined} data-small={b.small || undefined} style={{ ["--hb" as string]: b.color, ["--bc" as string]: b.color, ["--hd" as string]: `${b.thick}px` }} tabIndex={0} role="group" aria-label={`${b.he}. גרירה או חיצים מסובבים את הספר, Enter פותח`}
         onKeyDown={(e) => { if (e.target !== e.currentTarget) return; const s = v.current, k = { ArrowLeft: [0, -2.4], ArrowRight: [0, 2.4], ArrowUp: [2, 0], ArrowDown: [-2, 0] }[e.key]; if (k) { e.preventDefault(); s.vx = k[0]; s.vy = k[1]; if (motionOk()) coast(); else { s.x += k[0] * 8; s.y += k[1] * 8; paint(); } } else if (e.key === "Enter") toggle(); }}
         onPointerDown={(e) => { if ((e.target as Element).closest("a, input, button")) return; const s = v.current; s.drag = true; s.px = e.clientX; s.py = e.clientY; s.moved = 0; s.vx = s.vy = 0; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => { const s = v.current; if (!s.drag) return; const dx = e.clientX - s.px, dy = e.clientY - s.py; s.px = e.clientX; s.py = e.clientY; s.moved += Math.abs(dx) + Math.abs(dy); s.vy = dx * 0.45; s.vx = -dy * 0.35; s.y += s.vy; s.x = Math.max(-75, Math.min(75, s.x + s.vx)); paint(); }}
         onPointerUp={() => { const s = v.current; if (!s.drag) return; s.drag = false; if (s.moved < 6) toggle(); else coast(); }} onPointerCancel={() => { v.current.drag = false; }}>
         <div className="hb-b">
-          <div className="hb-back" /><div className="hb-spine"><span>{b.he}</span></div><i className="hb-e hb-e1" /><i className="hb-e hb-e2" /><i className="hb-e hb-e3" />
+          <div className="hb-back"><BackArt he={b.he} /></div><div className="hb-spine"><SpineArt he={b.he} /></div><i className="hb-e hb-e1" /><i className="hb-e hb-e2" /><i className="hb-e hb-e3" />
           {/* השער: בסגנון דפוסי ונציה */}
           <div className="hb-title" inert={!open}>
             <svg viewBox="0 0 200 280" aria-hidden><path d="M8 278V66Q8 8 100 8t92 58v212M34 278V80q0-46 66-46t66 46v198" /><path d="M14 74h16M14 82h16M170 74h16M170 82h16M14 262h16M170 262h16" /><path d="M22 90q-8 20 0 40t0 40 0 40 0 44M178 90q8 20 0 40t0 40 0 40 0 44" /><path d="M100 14l-9 14 9-4 9 4z" /></svg>

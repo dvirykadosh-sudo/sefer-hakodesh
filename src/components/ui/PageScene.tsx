@@ -23,9 +23,9 @@ export const SCENE_Y: Partial<Record<SceneName, string>> = { lions: "78%", "thir
 export default function PageScene({ name, y = SCENE_Y[name] ?? "50%" }: { name: SceneName; y?: string }) {
   return (
     <div className="page-scene no-print" aria-hidden data-scene={name}>
-      <picture style={{ display: "contents" }}><source type="image/avif" srcSet={`/scenes/${name}-s.avif 800w, /scenes/${name}.avif 1600w`} sizes="(max-width: 640px) 60vw, 100vw" />
+      <picture style={{ display: "contents" }}><source type="image/avif" srcSet={`/scenes/${name}-s.avif 800w, /scenes/${name}.avif 1600w`} sizes="100vw" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/scenes/${name}.webp`} srcSet={`/scenes/${name}-s.webp 800w, /scenes/${name}.webp 1600w`} sizes="(max-width: 640px) 60vw, 100vw" alt="" width={1600} height={900} loading="lazy" style={{ objectPosition: `50% ${y}` }} /></picture>
+      <img src={`/scenes/${name}.webp`} srcSet={`/scenes/${name}-s.webp 800w, /scenes/${name}.webp 1600w`} sizes="100vw" alt="" width={1600} height={900} loading="lazy" style={{ objectPosition: `50% ${y}` }} /></picture>
     </div>
   );
 }

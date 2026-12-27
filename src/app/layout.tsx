@@ -20,6 +20,7 @@ import "./world.css";
 import "./study2.css";
 import "./library2.css";
 import "./hold.css";
+import "./binding.css";
 import "./kit.css";
 import "./search2.css";
 import "./disputes.css";

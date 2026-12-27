@@ -19,8 +19,6 @@ export default function SiteFx() {
   useEffect(() => {
     if (!document.startViewTransition) return;
     const on = (e: MouseEvent) => {
-      // בטלפון המהירות קודמת: הדף מתחלף ברגע שהוא מוכן, בלי להקפיא את המסך
-      if (matchMedia("(pointer: coarse)").matches) return;
       if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || calm()) return;
       const a = (e.target as HTMLElement | null)?.closest?.("a");
       if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin || a.pathname === location.pathname || /^\/(pdf|api|covers|scenes|disputes\/feed|sitemap|open)/.test(a.pathname) || a.closest("[data-no-vt], [data-unit-article] .sifrei-v")) return;

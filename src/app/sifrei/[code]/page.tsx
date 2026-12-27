@@ -7,11 +7,12 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import PageScene, { BOOK_SCENE } from "@/components/ui/PageScene";
 import JsonLd from "@/components/ui/JsonLd";
-import { smallCover } from "@/lib/covers";
+import { coverColor, smallCover } from "@/lib/covers";
 import { ogImage } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
 import CoverZoom from "@/components/ui/CoverZoom";
 import Book3D from "@/components/motion/Book3D";
+import TurnBook from "@/components/motion/TurnBook";
 import VisitedMark from "@/components/sifrei/VisitedMark";
 import BookProgress from "@/components/sifrei/BookProgress";
 import PdfButtons from "@/components/sifrei/PdfButtons";
@@ -47,7 +48,7 @@ export default async function SifrBookPage({ params }: Props) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Book", name: `ספר ${b.he}`, inLanguage: "he", url: `${siteUrl()}/sifrei/${b.code}`, ...(b.cover ? { image: `${siteUrl()}${b.cover}` } : {}) }} />
       <header className="book-hero mt-6 grid items-center gap-12 md:grid-cols-[auto_1fr]">
         {b.cover && !scene && <div aria-hidden className="book-haze no-print" style={{ backgroundImage: `url(${smallCover(b.cover)})` }} />}
-        {b.cover && <CoverZoom src={b.cover} he={`ספר ${b.he}`}><Book3D src={b.cover} alt="" title={b.he} words={meta?.words} back={verse} /></CoverZoom>}
+        {b.cover && <div className="justify-self-center"><CoverZoom src={b.cover} he={`ספר ${b.he}`}><Book3D src={b.cover} alt="" title={b.he} words={meta?.words} back={verse} color={coverColor(b.code)} /></CoverZoom><TurnBook /></div>}
         <div className="min-w-0">
           <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>
           {verse && <p className="mt-6 max-w-2xl font-serif text-2xl leading-relaxed sm:text-4xl sm:leading-relaxed">{verse}</p>}

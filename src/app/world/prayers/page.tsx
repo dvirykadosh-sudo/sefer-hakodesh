@@ -1,0 +1,17 @@
+import { ogPage } from "@/lib/og";
+import type { Metadata } from "next";
+import Link from "next/link";
+import PrintButton from "@/components/school/PrintButton";
+import { transliterate } from "@/lib/lashon";
+import { softName } from "@/lib/puzzles";
+import { siddurText } from "@/lib/tefila";
+const title = "Prayers in Latin letters", description = "Twelve daily prayers in Hebrew, with the sounds written in Latin letters beneath each line.";
+export const metadata: Metadata = { title: { absolute: `${title} · Sefer HaKodesh` }, description, openGraph: { title, description, images: [ogPage("/world/prayers")] } };
+const P: [string, string, string, string, number[]][] = [["On waking", "The first words of the day.", "preparatory-prayers", "modeh-ani", [3]], ["Washing the hands", "After washing the hands in the morning.", "preparatory-prayers", "morning-blessings", [2]], ["Asher yatzar", "Thanks for a body that works.", "preparatory-prayers", "morning-blessings", [4]], ["Elohai neshama", "Thanks for the soul.", "preparatory-prayers", "morning-blessings", [6]], ["Shema", "Said morning and evening. Cover the eyes for the first line.", "weekday-arvit", "the-shema", [4, 5]], ["Ve'ahavta", "The first paragraph after the Shema.", "weekday-arvit", "the-shema", [6]], ["Amida: opening blessing", "Said standing, quietly.", "weekday-shacharit", "amida", [1, 2]], ["Amida: for wisdom", "The first request.", "weekday-shacharit", "amida", [10]], ["Ashrei", "The opening verses of Ashrei.", "weekday-shacharit", "ashrei", [2]], ["Alenu", "The closing prayer.", "weekday-arvit", "alenu", [1]], ["Half Kaddish", "The congregation answers: amen. Said only with a quorum of ten.", "weekday-arvit", "the-shema", [12]], ["Hashkivenu", "Evening prayer for peace.", "weekday-arvit", "the-shema", [10]]];
+const NAME = /([ולבכמש]?)[\u0591-\u05bd]*י[\u0591-\u05c7]*ה[\u0591-\u05c7]*ו[\u0591-\u05c7]*ה[\u0591-\u05c7]*(?![א-ת])/g;
+/** שורות קצרות: כל משפט בעברית ומתחתיו ההגייה. שם ה׳ נכתב בתעתיק כפי שקוראים אותו */
+const lines = (t: string) => t.replace(/\([^)]*\)/g, " ").split(/(?<=[.:׃])\s+/).filter((s) => /[א-ת]/.test(s)).map((s) => ({ he: softName(s), la: transliterate(s.replace(NAME, "$1אֲדֹנָי")).replace(/\s+([,.:])/g, "$1").replace(/:$/, ".") }));
+export default function Page() {
+  return <main lang="en" dir="ltr" className="mx-auto max-w-4xl px-4 py-8 text-start"><p className="no-print"><Link href="/world/en" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">The Torah library in English</Link></p><h1 className="mt-4 font-serif text-4xl font-bold sm:text-6xl">{title}</h1><p className="mt-4 max-w-2xl text-lg text-muted">{description}</p><p className="mt-3 max-w-2xl text-lg">“ch” sounds like the end of “Bach”. “a” as in father, “e” as in bed, “i” as in machine, “o” as in more, “u” as in rule. The text follows the Sephardic prayer book of this site. The sounds are written by a program, so check with someone who prays from the same book.</p><div className="mt-4"><PrintButton label="Print" /></div>
+    {P.map(([t, d, g, p, i]) => <section key={t} className="mt-10 border-t border-line pt-6" data-latin><h2 className="font-serif text-3xl font-bold">{t}</h2><p className="text-muted">{d}</p>{siddurText(g, p, i).flatMap(lines).map((l, k) => <div key={k} className="mt-4 break-inside-avoid"><p lang="he" dir="rtl" className="text-source text-2xl">{l.he}</p><p className="mt-1 text-lg italic">{l.la}</p></div>)}</section>)}</main>;
+}

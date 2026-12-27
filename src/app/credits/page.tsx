@@ -2,6 +2,8 @@ import { ogPage } from "@/lib/og";
 import Icon from "@/components/ui/Icon";
 import { creditedEditions } from "@/lib/comment-store";
 import type { Metadata } from "next";
+import { prisma } from "@/lib/db";
+import { creditName } from "@/lib/feedback";
 import InfoPage, { InfoSection } from "@/components/ui/InfoPage";
 import { getAllDisputes } from "@/lib/disputes-server";
 
@@ -12,7 +14,7 @@ export const metadata: Metadata = { openGraph: { images: [ogPage("/credits")] },
 export default async function CreditsPage() {
   const disputes = await getAllDisputes();
   const credits = [...new Set(disputes.filter((d) => d.origin === "COMMUNITY" && d.credit).map((d) => d.credit!))];
-  const editions = creditedEditions();
+  const editions = creditedEditions(), thanked = await prisma.report.findMany({ where: { status: "THANKED" }, orderBy: { createdAt: "asc" }, take: 300, select: { text: true } }).catch(() => []), fixers = [...new Set(thanked.map((r) => creditName(r.text)).filter((x): x is string => !!x))];
   return (
     <InfoPage title="תודות" icon="🙏" lead="״איזהו חכם? הלומד מכל אדם״ — האתר עומד על כתפי אחרים.">
       <InfoSection title="מקורות">
@@ -55,6 +57,7 @@ export default async function CreditsPage() {
           <p>עדיין אין מחלוקות מהקהילה. אולי אתם תהיו הראשונים?</p>
         )}
       </InfoSection>
+      {fixers.length > 0 && <InfoSection title="הציעו ותיקנו"><p>{fixers.join(", ")}</p></InfoSection>}
       <InfoSection title="כלים">
         <p>Next.js, React, Tailwind CSS, Prisma, ו-Playwright ו-axe לבדיקות.</p>
       </InfoSection>

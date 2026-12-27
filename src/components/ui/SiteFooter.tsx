@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import PageFeedback from "./PageFeedback";
 
 const COLS: { title: string; art: string; links: [string, string][] }[] = [
   { title: "ספרייה", art: "book", links: [["/library", "כל הספרים"], ["/sifrei", "ספרי הקודש"], ["/siddur", "סידור עדות המזרח"], ["/machzor", "מחזור וסליחות"], ["/random", "הפתע אותי"], ["/search", "חיפוש"], ["/ask", "שאל"]] },
@@ -41,6 +42,7 @@ export default function SiteFooter({ art }: { art: Record<string, string> }) {
         ))}
       </div>
       <nav aria-label="שפות נוספות" dir="ltr" className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-6 px-4 pb-4 text-sm">{[["en", "English"], ["fr", "Français"], ["es", "Español"], ["ru", "Русский"]].map(([l, t]) => <Link key={l} href={`/world/${l}`} lang={l} className="inline-flex min-h-11 items-center text-muted hover:text-accent hover:underline">{t}</Link>)}</nav>
+      <p className="mx-auto max-w-6xl px-4 pb-4 text-center text-sm"><PageFeedback /></p>
       <p className="mx-auto max-w-6xl border-t border-line px-4 py-6 text-xs text-muted">
         הטקסטים נטענים מ-
         <a href="https://www.sefaria.org" className="underline" target="_blank" rel="noreferrer">

@@ -1,3 +1,4 @@
+import { creditName } from "@/lib/feedback";
 import Icon from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -120,8 +121,8 @@ export default async function AdminPage() {
             {reports.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
                 <div className="min-w-0">
-                  {r.disputeId === "a11y" || r.disputeId === "bug" ? (
-                    <span className="font-semibold"><Icon name={r.disputeId === "bug" ? "warning" : "access"} /> {r.topic}</span>
+                  {r.disputeId === "a11y" || r.disputeId === "bug" || r.disputeId === "page" ? (
+                    <span className="font-semibold"><Icon name={r.disputeId === "bug" ? "warning" : r.disputeId === "page" ? "note" : "access"} /> {r.topic}</span>
                   ) : (
                     <Link href={`/admin/disputes/${r.disputeId}`} className="font-semibold hover:underline">
                       {r.topic}
@@ -133,7 +134,7 @@ export default async function AdminPage() {
                     {r.contact ? ` · ליצירת קשר: ${r.contact}` : ""}
                   </p>
                 </div>
-                <CloseReportButton id={r.id} />
+                <span className="flex gap-2">{r.disputeId === "page" && creditName(r.text) && <CloseReportButton id={r.id} thanks />}<CloseReportButton id={r.id} /></span>
               </li>
             ))}
           </ul>

@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { chavrutaStore, ensureClientId, inviteUrl, roomAction, ROOM_ONLINE_EVENT, ROOM_TOGGLE_EVENT, type RoomMessage, type RoomState } from "@/lib/chavruta";
 import { heRefFromUrl, studyHref } from "@/lib/refs";
+import RoomTools from "./RoomTools";
 import RoomCall, { ROOM_SIGNAL_EVENT } from "./RoomCall";
 import { avatarColor } from "@/components/fun/Avatar";
 
@@ -282,7 +283,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
   }
 
   return (
-    <section aria-label="חדר חברותא" className={`${shell} animate-pop flex max-h-[min(32rem,70vh)] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-[var(--c-mishnah)] bg-surface shadow-2xl`}>
+    <section aria-label="חדר חברותא" className={`${shell} animate-pop flex max-h-[min(44rem,84vh)] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-y-auto overflow-x-hidden rounded-3xl border border-[var(--c-mishnah)] bg-surface shadow-2xl`}>
       <header className="flex items-center justify-between gap-2 bg-accent px-4 py-2 text-bg">
         <div>
           <p className="font-bold" data-room-title><Icon name="people" /> {signals.title ?? "חברותא"}</p>
@@ -345,6 +346,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
           })}
         </span>
       </div>
+      {local.clientId && room && <RoomTools roomId={roomId} messages={messages} names={[local.name, ...partners.map((p) => p.name)]} partners={partners} urlRef={urlRef} say={say} />}
       {signals.marks.size > 0 && (
         <style data-shared-marks-css>
           {[...signals.marks].map(([n, c]) => `[data-study-scroll] [data-seg="${n}"],main [data-seg="${n}"]{background:${HIGHLIGHT_COLORS.find((x) => x.id === c)!.css} !important}`).join("")}
@@ -363,7 +365,7 @@ export default function ChavrutaPanel({ urlRef, segment, segmentLabel, joining, 
         {messages.map((m) => {
           const system = m.name === "⭐";
           const mine = m.name === local.name;
-          if (system || m.text === HAND_UP || m.text === HAND_DOWN || m.text.startsWith("רשות הדיבור ל: ") || isSignal(m.text))
+          if (system || m.text === HAND_UP || m.text === HAND_DOWN || /^\S* ?רשות הדיבור ל: /.test(m.text) || isSignal(m.text))
             return (
               <p key={m.id} className="text-center text-[11px] text-muted" data-hand-event={system ? undefined : true}>
                 {system ? m.text : `${m.name}: ${m.text}`}

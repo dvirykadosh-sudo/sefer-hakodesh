@@ -11,6 +11,7 @@ import FR from "@/data/world/fr.json";
 import RU from "@/data/world/ru.json";
 import { parseIso, todayIso } from "@/lib/halacha-days";
 import { parashaOf, plus, utc } from "@/lib/hebrew-year";
+import { WORLD_MENU, WORLD_MENU_NOTE, WORLD_MENU_TITLE } from "@/data/world/menu";
 import { softName } from "@/lib/puzzles";
 import { CITIES, fmtTime, nextFriday, shabbatTimes } from "@/lib/zmanim";
 
@@ -37,7 +38,7 @@ export default async function WorldPage({ params }: Props) {
   const now = parashaOf(sat).map((n) => n - 1);
   const href = (i: number) => `/study/${PARASHOT[i].book}.${PARASHOT[i].start[0]}`;
   const H = "font-serif text-3xl font-bold sm:text-4xl", sec = "mt-14 border-t border-line pt-8 scroll-mt-24";
-  const parts = [["week", t.week], ["times", t.times], ["bless", t.bless], ["verses", t.verses], ["dict", t.dict], ["all", t.all]];
+  const parts = [["week", t.week], ["times", t.times], ["bless", t.bless], ["verses", t.verses], ["dict", t.dict], ["all", t.all], ["site", WORLD_MENU_TITLE[lang]]];
   return (
     <main lang={lang} dir="ltr" className="mx-auto max-w-4xl px-4 py-8 text-start" data-world={lang}>
       <nav aria-label={t.langs} className="no-print flex flex-wrap gap-x-6">{(Object.keys(ALL) as Lang[]).map((l) => <Link key={l} href={`/world/${l}`} lang={l} aria-current={l === lang ? "page" : undefined} className={`inline-flex min-h-11 items-center ${l === lang ? "font-bold" : "text-accent underline underline-offset-4"}`}>{ALL[l].ui.name}</Link>)}<Link href="/" lang="he" className="inline-flex min-h-11 items-center text-accent underline underline-offset-4">עברית</Link></nav>
@@ -62,6 +63,8 @@ export default async function WorldPage({ params }: Props) {
         <ol data-world-all>{d.parashot.map(([n, x], i) => <li key={n} className="break-inside-avoid border-b border-line py-4"><h3 className="font-serif text-xl font-bold">{i + 1}. {n} <span lang="he" className="text-muted">{PARASHOT[i].he}</span></h3><p className="mt-1 text-lg leading-relaxed">{x}</p></li>)}</ol></section>
       <p className="mt-8 text-muted">{t.help}</p>
       <div className="no-print mt-6"><PrintButton label={t.print} /></div>
+      <section id="site" className={sec} aria-labelledby="w-9"><h2 id="w-9" className={H}>{WORLD_MENU_TITLE[lang]}</h2><p className="mt-2 text-muted">{WORLD_MENU_NOTE[lang]}</p>
+        <ul className="mt-4 gap-x-10 text-lg sm:columns-2">{WORLD_MENU.map((m, i) => { const x = m[1 + ["en", "fr", "es", "ru"].indexOf(lang)]; return m[0] ? <li key={m[0]} className="break-inside-avoid"><Link href={m[0]} prefetch={false} className="inline-flex min-h-11 items-center text-accent hover:underline">{x}</Link></li> : <li key={i} className="mt-3 break-after-avoid font-serif text-2xl font-bold">{x}</li>; })}</ul></section>
     </main>
   );
 }

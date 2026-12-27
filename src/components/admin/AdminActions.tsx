@@ -125,17 +125,17 @@ export function DisputeMeta({ id, note, publishAt, featuredOn }: { id: string; n
   );
 }
 
-export function CloseReportButton({ id }: { id: string }) {
+export function CloseReportButton({ id, thanks }: { id: string; thanks?: boolean }) {
   return (
     <button
       onClick={async () => {
-        await fetch(`/api/admin/reports/${id}`, { method: "POST" });
+        await fetch(`/api/admin/reports/${id}${thanks ? "?thanks=1" : ""}`, { method: "POST" });
         window.location.reload();
       }}
       className="press rounded-lg border border-line px-3 py-1 text-xs"
       data-close-report
     >
-      סגירה (טופל)
+      {thanks ? "התקבל, לפרסם את השם בתודות" : "סגירה (טופל)"}
     </button>
   );
 }

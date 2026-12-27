@@ -158,6 +158,11 @@ import { qa, sayText, sayWord, srcIndex } from "../src/lib/pronounce";
 import { AVOT } from "../src/data/avot";
 import { act, getRoom, openRoom, view } from "../src/lib/live-room";
 import { dafExam } from "../src/lib/daf-exam";
+import { creditName, feedbackText } from "../src/lib/feedback";
+import { clockAt, clockText, roomClock, summaryOf, SUMMARY, CLOCK_OFF } from "../src/lib/room-signals";
+import { weeklyIcs } from "../src/lib/weekly-invite";
+import { KITS } from "../src/data/kits";
+import { kitText } from "../src/lib/kit-text";
 import { toBraille, toBrf } from "../src/lib/braille";
 
 let fail = 0;
@@ -415,7 +420,7 @@ eq("sitemap paths", sitemapPaths("<loc>http://x.test</loc><loc>https://y.org/lib
   eq("haggadah notes match parts", HAGGADAH.length, LIVE_BOOKS.find((b) => b.id === "haggadah")!.parts.length);
   eq("prep for every holiday", HOLIDAYS.filter((h) => !PREP[h.id]).length, 0);
 }
-eq("changelog newest first", CHANGELOG[0].version, "13כ");
+eq("changelog newest first", CHANGELOG[0].version, "13כא");
 {
   const o = openRoom("vote", "x")!, r = getRoom(o.code)!, me = "aaaaaaaaaaaa";
   eq("live: only host asks", act(r, { a: "ask", me, t: "q", o: ["1", "2"], ok: 1 }) !== null, true);
@@ -431,6 +436,17 @@ eq("changelog newest first", CHANGELOG[0].version, "13כ");
   eq("live: claimed psalm is taken", act(q, { a: "claim", me: "bbbbbbbbbbbb", name: "ב", n: 23 }), "המזמור כבר נלקח");
   eq("live: others cannot drop", act(q, { a: "drop", me: "bbbbbbbbbbbb", n: 23 }) !== null, true);
 }
+eq("kits: every source exists", KITS.flatMap((k) => k.l.map((m) => m[1])).filter((r) => { const t = kitText(r), n = r.match(/\.(\d+)-(\d+)$/); return !t || (n && t.v.length !== Number(n[2]) - Number(n[1]) + 1); }), []);
+eq("feedback credit only from last line", [creditName(feedbackText("/x", "לפרסום בתודות: דני\nעוד", "")), creditName(feedbackText("/x", "טוב", "רות"))], [null, "רות"]);
+{
+  const c = roomClock([{ text: clockText(2, ["א", "ב"]), at: 0 }])!;
+  eq("room clock turns", [clockAt(c, 1000).who, clockAt(c, 121_000), clockAt(c, 241_000).over], ["א", { who: "ב", left: 119, over: false }, true]);
+  eq("room clock stops", roomClock([{ text: clockText(2, ["א"]), at: 0 }, { text: CLOCK_OFF, at: 5 }]), null);
+  eq("room summary per page", summaryOf([{ name: "א", text: SUMMARY + "x", urlRef: "A.1" }, { name: "ב", text: SUMMARY + "y", urlRef: "A.2" }], "A.1")?.text, "x");
+  const ics = weeklyIcs({ what: "אבות, ב", day: 2, time: "20:00", min: 45, place: "", from: "" }, new Date(2026, 11, 27, 12));
+  eq("weekly ics next tuesday", [ics.includes("DTSTART:20261229T200000"), ics.includes("DTEND:20261229T204500"), ics.includes("אבות\\, ב")], [true, true, true]);
+}
+eq("softName covers prefixed name with meteg", softName("לַֽיהֹוָה֙ וַיהֹוָ֞ה"), "לַֽה׳ וַה׳");
 eq("daf exam: speaker cut from text", dafExam(["אמר רבא המתפלל צריך שיכוין את לבו לשמים כל היום כולו. מאי טעמא דכתיב"], "x").who[0]?.a, "רבא");
 eq("braille: letters, dagesh and sin", toBraille("שָׁלוֹם בְּ שׂ"), "⠩⠇⠺⠍ ⠃ ⠱");
 eq("braille: vowels", toBraille("שָׁלוֹם", true), "⠩⠣⠇⠕⠍");

@@ -8,6 +8,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כא",
+    title: "ערכות לקהילה, כלים לחברותא ושפות",
+    items: [
+      { text: "חמש סדרות של עשרה מפגשים, ליל שבועות, שמחות, אירוח ושבעה ימי אבלות", href: "/kits" },
+      { text: "שיעור מוכן של רבע שעה לכל פרשה", href: "/kits/quarter" },
+      { text: "עלון לבית הכנסת בשלושה אורכים, וערכת חודש שלמה בקובץ אחד", href: "/kits/bulletin" },
+      { text: "בחדר החברותא: סבב דוברים עם שעון, סיכום משותף ולוח ציור", href: "/partners" },
+      { text: "חברותא קבועה: הזמנה וקובץ שבועי ליומן", href: "/kits/chavruta" },
+      { text: "פסוק ליום וזמני היום להטמעה באתר הקהילה", href: "/partners" },
+      { text: "תפריט מלא באנגלית, צרפתית, ספרדית ורוסית, ותפילות באותיות לטיניות", href: "/world/prayers" },
+      { text: "הצעה או תיקון לכל דף, מתחתית הדף", href: "/credits" },
+    ],
+  },
+  {
     version: "13כ",
     title: "כלים למורים, הצבעת כיתה וחלוקת תהילים בזמן אמת",
     items: [

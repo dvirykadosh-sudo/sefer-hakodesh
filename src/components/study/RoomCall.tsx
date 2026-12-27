@@ -69,6 +69,7 @@ export default function RoomCall({ roomId, me, partners }: { roomId: string; me:
         else setMsg("מישהו פתח שיחה קולית בחדר. לחצו כדי להצטרף.");
         return;
       }
+      if ((data.kind as string).startsWith("draw")) return;
       if (data.kind === "bye") return drop(from);
       if (!mic.current) return;
       try {

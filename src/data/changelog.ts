@@ -8,6 +8,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13לג",
+    title: "המאמרים המאוחדים, מדויקים וברורים יותר",
+    items: [
+      { text: "895 מאמרים מאוחדים עברו בדיקת מקורות אוטומטית: פסוקים, מראי מקומות וייחוסים למפרשים", href: "/sifrei/essays" },
+      { text: "193 מאמרים תוקנו: סיפורי גמרא דויקו לפי המקור, משפטים מסורבלים נכתבו מחדש ומראי מקומות נוקו. כמעט מחצית התיקונים הם בספר תהילים", href: "/sifrei/ps" },
+      { text: "קובצי ה-PDF של הספרים שתוקנו נבנו מחדש", href: "/sifrei/pdf" },
+    ],
+  },
+  {
     version: "13לב",
     title: "מאמרים בלי חזרות",
     items: [

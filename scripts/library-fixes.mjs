@@ -22,6 +22,11 @@ for (const part of fs.readFileSync(new URL("./library-extra.txt", import.meta.ur
  * החתימות הן של הנוסח הישן, ולכן הרצה חוזרת אינה משנה דבר.
  */
 const MERGE = JSON.parse(fs.readFileSync(new URL("./library-merge.json", import.meta.url), "utf8"));
+/**
+ * ליטוש המאמרים המאוחדים אחרי קריאה מול המקור: { ספר: { חתימת הפסקה: נוסח חדש } } (ריק = הפסקה יורדת).
+ * חל אחרי האיחודים, ורק על גוף המאמר. הכותרות הן הכתובת של המאמר ואינן משתנות.
+ */
+const POLISH = JSON.parse(fs.readFileSync(new URL("./library-polish.json", import.meta.url), "utf8"));
 const hash = (s) => createHash("sha1").update(s).digest("hex").slice(0, 10);
 const sentences = (s) => s.split(/(?<=[.!?:])\s+(?=\S)/);
 
@@ -76,7 +81,12 @@ export function fixBlocks(code, ch, blocks) {
   const more = EXTRA[`${code} ${ch}`];
   if (more && !out.some((b) => b.x === more[0].x)) { const at = out.findIndex((b) => b.t === "h2" && b.x === "סיכום"); out.splice(at < 0 ? out.length : at, 0, ...more); }
   // הסבב השני מאחד מאמרונים שכותרתם חוזרת על מאמר מלא, על הנוסח שאחרי הסבב הראשון
-  return mergeEssays(code, mergeEssays(code, out), MERGE.merge2);
+  const merged = mergeEssays(code, mergeEssays(code, out), MERGE.merge2);
+  const p = POLISH[code] ?? {};
+  return merged.flatMap((b) => {
+    const x = b.t === "h2" ? undefined : p[hash(b.x)];
+    return x === undefined ? [b] : x ? [{ ...b, x }] : [];
+  });
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

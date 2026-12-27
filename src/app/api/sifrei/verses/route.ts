@@ -9,7 +9,7 @@ export function GET(req: Request) {
   const ch = Number(m[2]);
   const unit = unitForChapter(code, ch);
   return NextResponse.json(
-    { code, unit, essays: unit ? unitEssays(code, unit).filter((e) => e.h === ch).length : 0, verses: versesQuoted(code, ch) },
+    { code, unit: unit && String(ch), essays: unit ? unitEssays(code, String(ch)).length : 0, verses: versesQuoted(code, ch) },
     { headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" } },
   );
 }

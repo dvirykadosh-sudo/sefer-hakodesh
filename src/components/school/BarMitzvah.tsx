@@ -3,6 +3,7 @@
 import HebDate from "@/components/kit/HebDate";
 import Link from "next/link";
 import { useState } from "react";
+import { useEarlyInput } from "@/lib/early-input";
 import { hebrewDate } from "@/lib/browser-tools";
 import { mitzvah } from "@/lib/hebrew-year";
 
@@ -21,6 +22,7 @@ const greg = (d: Date) => new Intl.DateTimeFormat("he", { weekday: "long", day: 
 
 export default function BarMitzvah({ list }: { list: Par[] }) {
   const [date, setDate] = useState("");
+  const early = useEarlyInput(setDate);
   const [girl, setGirl] = useState(false);
   const [eve, setEve] = useState(false);
   const year = Number(date.slice(0, 4));
@@ -35,7 +37,7 @@ export default function BarMitzvah({ list }: { list: Par[] }) {
           <label className={radio}><input type="radio" name="who" checked={!girl} onChange={() => setGirl(false)} /> בר מצווה</label>
           <label className={radio}><input type="radio" name="who" checked={girl} onChange={() => setGirl(true)} /> בת מצווה</label>
         </fieldset>
-        <label>תאריך לידה<input type="date" min="1920-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 block min-h-12 rounded-lg border border-line bg-bg px-3" data-bm-date /></label>
+        <label>תאריך לידה<input ref={early} type="date" min="1920-01-01" max="2100-12-31" value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 block min-h-12 rounded-lg border border-line bg-bg px-3" data-bm-date /></label>
         <HebDate value={date} onChange={setDate} />
         <label className={radio}><input type="checkbox" checked={eve} onChange={(e) => setEve(e.target.checked)} /> הלידה הייתה אחרי השקיעה</label>
       </form>

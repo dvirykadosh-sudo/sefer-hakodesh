@@ -17,7 +17,7 @@ import ArtSign, { PaceTime } from "@/components/sifrei/ArtSign";
 import { THEME_SCENE } from "@/data/scenes-list";
 import FileButtons from "@/components/ui/FileButtons";
 import Dedication from "@/components/sifrei/Dedication";
-import { getBook, getPdfs, hebNum, isTorah, unitList } from "@/lib/sifrei";
+import { chapterList, getBook, getPdfs, hebNum, isTorah, torahChapter, unitList } from "@/lib/sifrei";
 import { essayHref, getEssays, getVerseMap, mefarshimOf, questionsOf, related, unitEssays, unitTitle, bookMeta } from "@/lib/sifrei-enrich";
 import { countWords, readingMinutes } from "@/lib/extras";
 import { studyHref } from "@/lib/refs";
@@ -27,10 +27,12 @@ type Props = { params: Promise<{ code: string; unit: string }> };
 function resolve(code: string, unit: string) {
   const b = getBook(code);
   if (!b) return null;
-  const list = unitList(b);
+  // בתורה אפשר לקרוא לפי פרשה (noach) או לפי פרק (6)
+  const byCh = isTorah(b) && /^\d+$/.test(unit);
+  const list = byCh ? chapterList(b).map((c) => ({ id: String(c), title: `פרק ${hebNum(c)}` })) : unitList(b);
   const i = list.findIndex((u) => u.id === unit);
   if (i < 0) return null;
-  return { b, list, i };
+  return { b, list, i, parts: byCh ? torahChapter(b, Number(unit)) : null };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -47,11 +49,11 @@ export default async function SifrUnitPage({ params }: Props) {
   const { code, unit } = await params;
   const r = resolve(code, unit);
   if (!r) notFound();
-  const { b, list, i } = r;
+  const { b, list, i, parts } = r;
   const torah = isTorah(b);
   const [prev, next] = [list[i - 1], list[i + 1]];
-  const parasha = torah ? b.parashot[i] : null;
-  const items = parasha ? parasha.items : [b.chapters[i]];
+  const parasha = torah && !parts ? b.parashot[i] : null;
+  const items = parts ? parts.map((x) => x.it) : parasha ? parasha.items : [b.chapters[i]];
   const blocks = items.flatMap((it) => it.blocks);
   const essays = unitEssays(code, unit);
   const words = countWords(blocks.map((x) => x.x));
@@ -68,7 +70,7 @@ export default async function SifrUnitPage({ params }: Props) {
     lastCh = e.h;
     return { i: e.i, t: e.t, w: e.w, ch };
   });
-  const cover = parasha?.cover ?? b.cover;
+  const cover = parasha?.cover ?? parts?.[0].p.cover ?? b.cover;
   // ציור לנושא, פעם אחת לכל היותר בכל יחידה, ומשפט אחד מן הטקסט שחוצה את העמודה
   const pics: Record<number, string> = {}, pulls: Record<number, string> = {}, used = new Set<string>([(parasha ? PARASHA_SCENE[parasha.id] : BOOK_SCENE[b.en]) ?? ""]);
   essays.slice(1).forEach((e) => { const s = THEME_SCENE[e.th]; if (s && !used.has(s) && used.size < 5) { used.add(s); pics[e.i] = s; } });
@@ -95,9 +97,10 @@ export default async function SifrUnitPage({ params }: Props) {
       <header className="ur-head">
         <div className="atz" aria-hidden><i /><i /></div>
         <div className="atz-sheet relative"><ChumashCorner code={b.code} />
-          <p>{b.he}{!torah && items[0].opening ? <> · {items[0].opening}</> : null}</p>
+          <p>{b.he}{!parasha && items[0].opening ? <> · {items[0].opening}</> : null}</p>
           <h1>{list[i].title}</h1>
           <p>{countOf(essays.length, "מאמרים")}, <PaceTime words={words} /></p>
+          {torah && <p className="sifrei-noprint ur-by" data-by>{parts ? <>לפי פרשה: {parts.map((x, k) => <Link key={x.p.id} href={`/sifrei/${b.code}/${x.p.id}`}>{k ? "ו" : ""}{x.p.he}</Link>)}</> : <>לפי פרק: {[...new Set(items.map((x) => x.ch))].map((c) => <Link key={c} href={`/sifrei/${b.code}/${c}`} aria-label={`פרק ${hebNum(c)}`}>{hebNum(c)}</Link>)}</>}</p>}
         </div>
         <div className="atz atz-end" aria-hidden><i /><i /></div>
       </header>
@@ -105,12 +108,12 @@ export default async function SifrUnitPage({ params }: Props) {
 
       <UnitReader pdf={pdf ?? undefined} code={b.code} unit={list[i].id} title={list[i].title} bookHe={b.he} cover={cover} toc={toc} next={next ? { id: next.id, title: next.title } : undefined} msgs={Object.fromEntries(essays.map((e) => [e.i, e.m]))}>
         <article lang="he" dir="rtl">
-          {items.map((it) => {
+          {items.map((it, k) => {
             const s = start;
             start += it.blocks.length;
             return (
-              <section key={`${it.ch}${it.part}`} aria-label={`פרק ${hebNum(it.ch)}`}>
-                {!parasha && <h2 className="sr-only">המאמרים</h2>}
+              <section key={`${it.ch}${it.part}`} aria-label={parts && parts.length > 1 ? `פרשת ${parts[k].p.he}` : `פרק ${hebNum(it.ch)}`}>
+                {parts && parts.length > 1 ? <div data-chap className="ur-chap"><h2>פרשת {parts[k].p.he}</h2></div> : !parasha && <h2 className="sr-only">המאמרים</h2>}
                 {parasha && (
                   <div data-chap className="ur-chap">
                     <h2>פרק {hebNum(it.ch)}{PART[it.part ?? "full"]}</h2>
@@ -130,7 +133,7 @@ export default async function SifrUnitPage({ params }: Props) {
       <div className="sifrei-noprint mx-auto mt-16 grid max-w-5xl gap-12 border-t border-line pt-12 md:grid-cols-2">
         {essays.some((e) => e.m) && (
           <section aria-labelledby="u-msg" className="min-w-0 md:col-span-2">
-            <h2 id="u-msg" className="font-serif text-3xl font-bold">המסרים של {torah ? "הפרשה" : "הפרק"}</h2>
+            <h2 id="u-msg" className="font-serif text-3xl font-bold">המסרים של {parasha ? "הפרשה" : "הפרק"}</h2>
             <ol className="ur-msgs art-cards" tabIndex={0} aria-label="כרטיסי המסרים, גוללים לצד">
               {essays.filter((e) => e.m).map((e) => (
                 <li key={e.i}><p>{e.m}</p><a href={`#b${e.i}`}>{e.t}</a></li>

@@ -9,14 +9,14 @@ import ContinueReading from "@/components/sifrei/ContinueReading";
 import Shelf3D from "@/components/sifrei/Shelf3D";
 import BookOfWeek from "@/components/sifrei/BookOfWeek";
 import Dedication from "@/components/sifrei/Dedication";
-import { getIndex } from "@/lib/sifrei";
+import { chapterList, getBook, getIndex } from "@/lib/sifrei";
 import { bookMeta, essayHref, getEssays, unitTitle } from "@/lib/sifrei-enrich";
 import { itemOfDay } from "@/lib/extras";
 import { weekParasha } from "@/lib/week-parasha";
 
 export const metadata: Metadata = { openGraph: { images: [ogPage("/sifrei")] },
   title: "ספרי הקודש: כל התנ״ך בעיון",
-  description: "ספרי עיון על כל התנ״ך: פתיחה, מאמרים על פי חז״ל והמפרשים, ״המסר״ וסיכום לכל פרק; חומשי התורה לפי פרשות.",
+  description: "ספרי עיון על כל התנ״ך: פתיחה, מאמרים על פי חז״ל והמפרשים, ״המסר״ וסיכום לכל פרק; חומשי התורה לפי פרשה או לפי פרק.",
 };
 // נבנה מראש ומתחדש ברקע, ולכן נפתח מיד גם כשהשרת עמוס
 export const revalidate = 1800;
@@ -37,8 +37,9 @@ export default async function SifreiPage() {
           <div>
             <h1 className="font-serif text-6xl font-bold sm:text-7xl">ספרי הקודש</h1>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted">
-              ספר עיון על כל אחד מספרי התנ״ך. לכל פרק פתיחה, מאמרים על פי חז״ל והמפרשים והמסר שלו. חמשת החומשים מחולקים לפרשות השבוע.
+              ספר עיון על כל אחד מספרי התנ״ך. לכל פרק פתיחה, מאמרים על פי חז״ל והמפרשים והמסר שלו. את חמשת החומשים אפשר לקרוא לפי פרשה או לפי פרק.
             </p>
+            <Link href="/tanakh" className="press mt-5 inline-flex min-h-12 items-center rounded-lg border border-line bg-surface px-6 font-semibold hover:border-accent">לבחור ספר ופרק</Link>
             <p className="mt-2 text-sm text-muted" data-sifrei-stats>
               {essays.length.toLocaleString("he-IL")} מאמרים, {idx.totalChapters.toLocaleString("he-IL")} פרקים ופרשות, {idx.totalWords.toLocaleString("he-IL")} מילים
             </p>
@@ -90,7 +91,7 @@ export default async function SifreiPage() {
             ))}
           </ul>
           <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-semibold text-accent">
-            {[["/library/covers", "קיר הכריכות"], ["/sifrei/essays", "מפתח כל המאמרים"], ["/sifrei/mefarshim", "מפתח המפרשים"], ["/sifrei/msarim", "המסרים של כל התנ״ך"], ["/sifrei/marks", "הסימונים וההערות שלי"], ["/sifrei/pdf", "הורדת הספרים כ-PDF"], ["/sifrei/random", "פרק אקראי"]].map(([href, t]) => (
+            {[["/tanakh", "לפי ספר ופרק"], ["/library/covers", "קיר הכריכות"], ["/sifrei/essays", "מפתח כל המאמרים"], ["/sifrei/mefarshim", "מפתח המפרשים"], ["/sifrei/msarim", "המסרים של כל התנ״ך"], ["/sifrei/marks", "הסימונים וההערות שלי"], ["/sifrei/pdf", "הורדת הספרים כ-PDF"], ["/sifrei/random", "פרק אקראי"]].map(([href, t]) => (
               <li key={href}><Link href={href} prefetch={false} className="inline-block py-2 underline-offset-4 hover:underline">{t}</Link></li>
             ))}
           </ul>
@@ -110,7 +111,7 @@ export default async function SifreiPage() {
                       <span className="grid aspect-[520/735] place-items-center bg-surface-2 font-serif text-3xl font-bold">{b.he}</span>
                     )}
                     <span className="mt-3 block font-serif text-lg font-bold group-hover:text-accent">{b.he}</span>
-                    <span className="text-sm text-muted">{b.parashot ? `${b.parashot.length} פרשות` : b.count === 1 ? "פרק אחד" : `${b.count} פרקים`}</span>
+                    <span className="text-sm text-muted">{b.parashot ? `${b.parashot.length} פרשות, ${chapterList(getBook(b.code)!).length} פרקים` : b.count === 1 ? "פרק אחד" : `${b.count} פרקים`}</span>
                   </Link>
                 </li>
               ))}

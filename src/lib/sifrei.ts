@@ -31,6 +31,16 @@ export function getBook(code: string): SifrBook | null {
 }
 export const isTorah = (b: SifrBook) => b.parashot.length > 0;
 
+/** פרק אחד בתורה, גם כשהוא מתחלק בין שתי פרשות: החלקים לפי הסדר, והפרשה ומספר הבלוק שבהם כל חלק מתחיל */
+export function torahChapter(b: SifrBook, ch: number): { p: Parasha; it: Unit; base: number }[] {
+  return b.parashot.flatMap((p) => {
+    let base = 0;
+    return p.items.flatMap((it) => { const at = base; base += it.blocks.length; return it.ch === ch ? [{ p, it, base: at }] : []; });
+  });
+}
+/** רשימת הפרקים של ספר, בתורה ובנ״ך כאחד */
+export const chapterList = (b: SifrBook): number[] => (isTorah(b) ? [...new Set(b.parashot.flatMap((p) => p.items.map((i) => i.ch)))].sort((x, y) => x - y) : b.chapters.map((c) => c.ch));
+
 /** יחידת קריאה: פרק (נביאים/כתובים) או פרשה (תורה) */
 export function unitList(b: SifrBook): { id: string; title: string }[] {
   return isTorah(b) ? b.parashot.map((p) => ({ id: p.id, title: `פרשת ${p.he}` })) : b.chapters.map((c) => ({ id: String(c.ch), title: `פרק ${hebNum(c.ch)}` }));

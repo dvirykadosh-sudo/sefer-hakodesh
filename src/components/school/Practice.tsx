@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
+import { useEarlyInput } from "@/lib/early-input";
 import { reviewPlan } from "@/lib/review-plan";
 import PickQuiz from "./PickQuiz";
 import PrintButton from "./PrintButton";
@@ -13,11 +14,12 @@ const day = (iso: string) => new Intl.DateTimeFormat("he-IL", { weekday: "long",
 export default function Practice({ list, today }: { list: Unit[]; today: string }) {
   const known = done.use(), books = [...new Set(list.map((u) => u.book))];
   const [book, setBook] = useState(books[0]), [exam, setExam] = useState("");
+  const early = useEarlyInput(setExam);
   const units = list.filter((u) => u.book === book), plan = exam ? reviewPlan(units, today, exam) : [];
   const box = "mt-1 block min-h-12 rounded-lg border border-line bg-bg px-3";
   return (
     <>
-      <div className="no-print mt-6 flex flex-wrap items-end gap-3"><label>חומש<select className={box} value={book} onChange={(e) => setBook(e.target.value)}>{books.map((b) => <option key={b}>{b}</option>)}</select></label><label>יום המבחן<input type="date" min={today} className={box} value={exam} onChange={(e) => setExam(e.target.value)} data-exam-day /></label><PrintButton label="הדפסה" /></div>
+      <div className="no-print mt-6 flex flex-wrap items-end gap-3"><label>חומש<select className={box} value={book} onChange={(e) => setBook(e.target.value)}>{books.map((b) => <option key={b}>{b}</option>)}</select></label><label>יום המבחן<input ref={early} type="date" min={today} className={box} value={exam} onChange={(e) => setExam(e.target.value)} data-exam-day /></label><PrintButton label="הדפסה" /></div>
       {exam && !plan.length && <p role="alert" className="mt-4 text-lg">בחרו תאריך ממחר ועד שנה קדימה.</p>}
       {plan.length > 0 && <section className="mt-10" aria-labelledby="pr-p"><h2 id="pr-p" className="font-serif text-3xl font-bold">לוח החזרה</h2><ol className="tl mt-3" data-plan>{plan.map((d) => <li key={d.iso}><b className="text-accent">{day(d.iso)}</b><span className="text-lg">{d.units.length ? d.units.map((u) => u.he).join(", ") : "חזרה כללית על כל השאלות"}</span></li>)}</ol></section>}
       <PickQuiz key={book} title={`מבחן לדוגמה, חומש ${book}`} ask="עשר דקות לכל המבחן." minutes={10} count={12} pairs={units.flatMap((u) => u.q.map(([q, a]) => ({ q: `פרשת ${u.he}: ${q}`, a })))} />

@@ -1,7 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { getBook, getIndex, hebNum, stripNikud, type Block } from "./sifrei";
+import { getBook, getIndex, hebNum, stripNikud, torahChapter, type Block } from "./sifrei";
 import { parseHebrewRef, parseUrlRef, studyHref } from "./refs";
 
 const DIR = path.join(process.cwd(), "content", "library");
@@ -67,7 +67,17 @@ function essayByKey(): Map<string, Essay> {
   return cache.get(k) as Map<string, Essay>;
 }
 export const essayHref = (e: Pick<Essay, "c" | "u" | "i">) => `/sifrei/${e.c}/${e.u}#b${e.i}`;
-export const unitEssays = (code: string, unit: string) => getEssays().essays.filter((e) => e.c === code && e.u === unit);
+export function unitEssays(code: string, unit: string): Essay[] {
+  const mine = getEssays().essays.filter((e) => e.c === code), b = /^\d+$/.test(unit) ? getBook(code) : null;
+  if (!b?.parashot.length) return mine.filter((e) => e.u === unit);
+  // פרק בתורה: המאמרים שמורים לפי פרשה, ולכן מספר הבלוק מחושב מחדש לפי מקומו בפרק
+  let start = 0;
+  return torahChapter(b, Number(unit)).flatMap(({ p, it, base }) => {
+    const at = start, n = it.blocks.length;
+    start += n;
+    return mine.filter((e) => e.u === p.id && e.i >= base && e.i < base + n).map((e) => ({ ...e, u: unit, i: e.i - base + at }));
+  });
+}
 
 /** היחידה בספרי הקודש שמכסה פרק (בתורה: הפרשה שהפרק מתחיל בה או נמצא בה) */
 export function unitForChapter(code: string, ch: number): string | null {

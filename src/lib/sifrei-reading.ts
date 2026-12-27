@@ -44,7 +44,7 @@ export function savePos(e: { code: string; unit: string }, pct: number): void {
   if (sifreiReadStore.get().pos[k] === v) return;
   const pos = { ...sifreiReadStore.get().pos, [k]: v };
   const keys = Object.keys(pos);
-  if (keys.length > 300) delete pos[keys[0]];
+  if (keys.length > 1200) delete pos[keys[0]];
   sifreiReadStore.set((s) => ({ ...s, pos }));
 }
 

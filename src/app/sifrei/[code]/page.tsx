@@ -17,8 +17,9 @@ import VisitedMark from "@/components/sifrei/VisitedMark";
 import BookProgress from "@/components/sifrei/BookProgress";
 import PdfButtons from "@/components/sifrei/PdfButtons";
 import Dedication from "@/components/sifrei/Dedication";
-import { getBook, getIndex, hebNum, isTorah } from "@/lib/sifrei";
-import { getEssays } from "@/lib/sifrei-enrich";
+import ByTabs from "@/components/sifrei/ByTabs";
+import { chapterList, getBook, getIndex, hebNum, isTorah, torahChapter } from "@/lib/sifrei";
+import { getEssays, unitEssays } from "@/lib/sifrei-enrich";
 import OPENINGS from "@/data/book-openings.json";
 
 type Props = { params: Promise<{ code: string }> };
@@ -39,6 +40,8 @@ export default async function SifrBookPage({ params }: Props) {
   const essays = getEssays().essays.filter((e) => e.c === b.code);
   const units = torah ? b.parashot.map((p) => p.id) : b.chapters.map((c) => String(c.ch));
   const { themes } = getEssays();
+  // שורת פרק: בנ״ך מן הספר, ובתורה מן הפרשות שהפרק נמצא בהן
+  const rows = torah ? chapterList(b).map((ch) => { const p = torahChapter(b, ch); return { ch, opening: p[0].it.opening, of: p.map((x) => x.p.he).join(" ו"), es: unitEssays(b.code, String(ch)) }; }) : b.chapters.map((c) => ({ ch: c.ch, opening: c.opening, of: "", es: essays.filter((e) => e.u === String(c.ch)) }));
   const top = Object.entries(themes).map(([id, he]) => ({ id, he, n: essays.filter((e) => e.th === id).length })).filter((t) => t.n > 1).sort((a, c) => c.n - a.n).slice(0, 6);
   const verse = (OPENINGS as Record<string, string[]>)[b.code]?.[0];
   return (
@@ -53,7 +56,7 @@ export default async function SifrBookPage({ params }: Props) {
           <h1 className="font-serif text-7xl font-bold sm:text-8xl">{b.he}</h1>
           {verse && <p className="mt-6 max-w-2xl font-serif text-2xl leading-relaxed sm:text-4xl sm:leading-relaxed">{verse}</p>}
           <p className="mt-4 text-muted">
-            {torah ? `${b.parashot.length} פרשות` : b.chapters.length === 1 ? "פרק אחד" : `${b.chapters.length} פרקים`}, {countOf(essays.length, "מאמרים")}, כ-{Math.max(1, Math.round((meta?.words ?? 0) / 200 / 60))} שעות קריאה
+            {torah ? `${b.parashot.length} פרשות, ${rows.length} פרקים` : b.chapters.length === 1 ? "פרק אחד" : `${b.chapters.length} פרקים`}, {countOf(essays.length, "מאמרים")}, כ-{Math.max(1, Math.round((meta?.words ?? 0) / 200 / 60))} שעות קריאה
           </p>
           <BookProgress code={b.code} units={units} />
           <div className="mt-6 flex flex-wrap gap-3">
@@ -75,7 +78,7 @@ export default async function SifrBookPage({ params }: Props) {
         </section>
       )}
       {torah ? (
-        <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:grid-cols-4">
+        <ByTabs parasha={<ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:grid-cols-4">
           {b.parashot.map((p) => (
             <li key={p.id}>
               <Link href={`/sifrei/${b.code}/${p.id}`} className="cov cov-p group block">
@@ -88,32 +91,35 @@ export default async function SifrBookPage({ params }: Props) {
               </Link>
             </li>
           ))}
-        </ul>
-      ) : (
-        <ol className="mt-12 border-t border-line">
-          {b.chapters.map((c) => {
-            const es = essays.filter((e) => e.u === String(c.ch));
-            return (
-              <li key={c.ch} className="cv-auto border-b border-line">
-                <Link href={`/sifrei/${b.code}/${c.ch}`} className="group grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-5">
-                  <span className="font-serif text-4xl font-bold text-accent">{hebNum(c.ch).replace("׳", "")}</span>
-                  <span className="min-w-0">
-                    <span className="block font-serif text-xl font-bold group-hover:text-accent">{c.opening || `פרק ${hebNum(c.ch)}`}</span>
-                    <span className="mt-1 line-clamp-2 block leading-relaxed text-muted">{es.slice(0, 4).map((e) => e.t.replace(/\s*[–—-]\s.*$/, "")).join(" · ")}</span>
-                  </span>
-                  <span className="text-sm text-muted"><VisitedMark code={b.code} unit={String(c.ch)} /> {countOf(es.length, "מאמרים")}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+        </ul>} chapters={<ChapterRows code={b.code} rows={rows} />} />
+      ) : <div className="mt-12"><ChapterRows code={b.code} rows={rows} /></div>}
       <Dedication />
       <nav aria-label="ספרים סמוכים" className="mt-10 flex justify-between gap-4 font-serif text-xl font-bold">
         {before ? <Link href={`/sifrei/${before.code}`} className="flex items-center gap-4 py-2 hover:text-accent"><NearCover code={before.code} />→ {before.he}</Link> : <span />}
         {after ? <Link href={`/sifrei/${after.code}`} className="flex items-center gap-4 py-2 hover:text-accent">{after.he} ←<NearCover code={after.code} /></Link> : <span />}
       </nav>
     </main>
+  );
+}
+
+/** פרקי הספר, כל פרק בשורה עם פתיחתו ומאמריו */
+function ChapterRows({ code, rows }: { code: string; rows: { ch: number; opening: string; of: string; es: { t: string }[] }[] }) {
+  return (
+    <ol className="border-t border-line" data-chapter-rows>
+      {rows.map((c) => (
+        <li key={c.ch} className="cv-auto border-b border-line">
+          <Link href={`/sifrei/${code}/${c.ch}`} prefetch={false} className="group grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 py-5">
+            <span className="font-serif text-4xl font-bold text-accent">{hebNum(c.ch).replace("׳", "")}</span>
+            <span className="min-w-0">
+              <span className="block font-serif text-xl font-bold group-hover:text-accent">{c.opening || `פרק ${hebNum(c.ch)}`}</span>
+              <span className="mt-1 line-clamp-2 block leading-relaxed text-muted">{c.es.slice(0, 4).map((e) => e.t.replace(/\s*[–—-]\s.*$/, "")).join(" · ")}</span>
+              {c.of && <span className="mt-1 block text-sm text-muted">פרשת {c.of}</span>}
+            </span>
+            <span className="text-sm text-muted"><VisitedMark code={code} unit={String(c.ch)} /> {countOf(c.es.length, "מאמרים")}</span>
+          </Link>
+        </li>
+      ))}
+    </ol>
   );
 }
 

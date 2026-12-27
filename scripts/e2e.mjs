@@ -479,6 +479,22 @@ await check("עלון אישי, מילון, הכנה למבחן וחבילות �
   await p.getByText("סידור ליום חול: הכול שמור במכשיר.").waitFor({ timeout: 90000 });
 });
 
+await check("תנ״ך לפי ספר ופרק, וחומש לפי פרשה ולפי פרק", async (p) => {
+  await p.goto(`${BASE}/tanakh`);
+  await p.locator("[data-tanakh][data-live]").waitFor();
+  if ((await p.locator("[data-chapters] a").count()) !== 50 || (await p.locator("[data-parashot] a").count()) !== 12) throw new Error("חסרים פרקים או פרשות בבראשית");
+  await p.getByRole("button", { name: "ישעיהו", exact: true }).click();
+  await p.locator('[data-picked="is"]').waitFor();
+  if ((await p.locator("[data-chapters] a").count()) !== 66) throw new Error("חסרים פרקים בישעיהו");
+  await p.getByRole("button", { name: "מאמרי העיון" }).click();
+  await p.locator('[data-chapters] a[href="/sifrei/is/40"]').waitFor();
+  await p.goto(`${BASE}/sifrei/gn`);
+  await p.locator("[data-by-tabs]").getByRole("button", { name: "לפי פרק" }).click();
+  if ((await p.locator("[data-chapter-rows] li:visible").count()) !== 50) throw new Error("חסרים פרקים בחומש");
+  await p.goto(`${BASE}/sifrei/gn/6`);
+  if ((await p.locator("[data-by] a").count()) !== 2) throw new Error("פרק ו׳ נמצא בשתי פרשות");
+});
+
 await check("חק לישראל, בוחן בשער, מעקב מצוות ובינגו", async (p) => {
   await p.goto(`${BASE}/chok?p=vayetze&d=1`);
   if ((await p.locator("[data-part]").count()) !== 4) throw new Error("חסרים חלקים בחק");

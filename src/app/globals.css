@@ -1045,6 +1045,7 @@ body:has([data-focus-bar]) main { padding-bottom: 5.5rem; }
 .ur-toc a small { white-space: nowrap; font-size: .875rem; } .ur-toc a:hover { color: var(--ink); }
 .ur-toc a[aria-current] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .ur-toc-m { margin-bottom: 1.5rem; border-block: 1px solid var(--line); } .ur-toc-m summary { min-height: 3rem; display: flex; align-items: center; font-weight: 600; cursor: pointer; } .ur-toc-m[open] { padding-bottom: 1rem; }
+.ur-by { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .1rem .3rem; } .ur-by a { display: inline-grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; padding-inline: .3rem; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
 .ur-chap { margin: 5rem auto 1rem; max-width: 66ch; } section:first-child > .ur-chap { margin-top: 0; }
 .ur-chap h2 { font-family: var(--font-serif); font-size: 3.125rem; font-weight: 700; } .ur-open { font-family: var(--font-serif); font-size: 1.375rem; color: var(--muted); }
 .ur-src { margin: 1.5rem auto 0; max-width: 66ch; } .ur-src a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; } .ur-src a:hover { text-decoration: underline; }

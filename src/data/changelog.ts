@@ -8,6 +8,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "13כו",
+    title: "אבטחה מחמירה וסיכומי דף",
+    items: [
+      { text: "קוד שאינו של האתר נחסם בכל דף, גם אם מישהו יצליח להכניס אותו", href: "/trust" },
+      { text: "סיכום וחמש שאלות לדף היומי עד תמורה י״ט", href: "/daf-yomi" },
+    ],
+  },
+  {
     version: "13כה",
     title: "אטלס ציורים, מהירות ועיצוב",
     items: [

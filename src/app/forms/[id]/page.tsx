@@ -8,6 +8,7 @@ import { softName } from "@/lib/puzzles";
 import { cardVerse } from "@/lib/tanakh-sets";
 
 type P = { params: Promise<{ id: string }> };
+export const dynamicParams = false;
 export const generateStaticParams = () => FORMS.map((f) => ({ id: f.id }));
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params, f = FORMS.find((x) => x.id === id);

@@ -6,8 +6,7 @@ import TopHead from "@/components/ui/TopHead";
 import { siman } from "@/lib/shulchan-local";
 import { hebNumeral } from "@/lib/story-labels";
 type Props = { params: Promise<{ n: string }> };
-export const revalidate = 604800;
-export const generateStaticParams = () => [];
+export const dynamic = "force-dynamic";
 const get = async (p: Props["params"]) => { const { n } = await p; return /^[1-9]\d{0,2}$/.test(n) ? siman(+n) : null; };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = await get(params); if (!s) return { title: "הסימן לא נמצא" };

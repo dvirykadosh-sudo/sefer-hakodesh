@@ -9,6 +9,7 @@ import { countOf } from "@/lib/count";
 import { readerNotes, type At } from "@/lib/reader-notes";
 import { hebNumeral } from "@/lib/story-labels";
 type Props = { params: Promise<{ n: string }> };
+export const dynamicParams = false;
 export const generateStaticParams = () => PARASHOT.map((_, i) => ({ n: String(i + 1) }));
 const get = async (p: Props["params"]) => { const { n } = await p; return /^\d{1,2}$/.test(n) ? readerNotes(Number(n)) : null; };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

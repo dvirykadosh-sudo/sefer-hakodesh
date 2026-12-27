@@ -28,7 +28,7 @@ import "./desk.css";
 import SiteHeader from "@/components/SiteHeader";
 import ReminderWatcher from "@/components/progress/ReminderWatcher";
 import { SuggestionWatcher } from "@/components/progress/MySuggestions";
-import { themeInitScript } from "@/components/ThemeSwitcher";
+import { themeInitScript } from "@/lib/theme-init";
 import PwaRegister from "@/components/pwa/PwaRegister";
 import { WebVitalsRecorder } from "@/components/pwa/WebVitals";
 import SuggestionFlusher from "@/components/pwa/SuggestionFlusher";

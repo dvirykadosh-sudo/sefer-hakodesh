@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/client-ip";
+import { cspFor } from "@/lib/csp-hashes";
 import { asksSefaria, countHit, isCrossSiteWrite, MAX_URL, singleParams } from "@/lib/request-guard";
 
 /**
@@ -54,12 +55,17 @@ export function proxy(req: NextRequest) {
     return new NextResponse(BUSY_HTML, { status: 429, headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "60", "Cache-Control": "no-store" } });
   }
   // הכתובת שבדפדפן לא משתנה, רק מה שהדף מקבל
+  const { csp, nonce } = cspFor(path), headers = new Headers(req.headers);
+  // Next קורא את ה-nonce מהכותרת הזאת. בלי nonce מוחקים אותה, כדי שמבקר לא יוכל לקבוע אותה בעצמו
+  if (nonce) headers.set("Content-Security-Policy", csp); else headers.delete("Content-Security-Policy");
+  let res = NextResponse.next({ request: { headers } });
   if (single) {
     const url = req.nextUrl.clone();
     url.search = single.toString();
-    return NextResponse.rewrite(url);
+    res = NextResponse.rewrite(url, { request: { headers } });
   }
-  return NextResponse.next();
+  res.headers.set("Content-Security-Policy", csp);
+  return res;
 }
 
 export const config = {

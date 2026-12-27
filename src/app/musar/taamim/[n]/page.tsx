@@ -6,8 +6,7 @@ import TopHead from "@/components/ui/TopHead";
 import { taam, TAAMIM } from "@/lib/musar";
 import { softName } from "@/lib/puzzles";
 type Props = { params: Promise<{ n: string }> };
-export const revalidate = 604800;
-export const generateStaticParams = () => [];
+export const dynamic = "force-dynamic";
 const get = async (p: Props["params"]) => { const { n } = await p; return /^[1-9]\d{0,2}$/.test(n) ? taam(+n) : null; };
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const t = await get(params); if (!t) return { title: "המצווה לא נמצאה" }; const title = `מצווה ${t.n}: טעם`, description = t.t.replace(/[\u0591-\u05c7]/g, ""); return { title, description, openGraph: { title, description, images: [ogPage("/musar")] } }; }
 const LINK = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";

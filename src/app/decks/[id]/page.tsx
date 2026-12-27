@@ -6,6 +6,7 @@ import TopHead from "@/components/ui/TopHead";
 import { DECKS } from "@/data/decks";
 
 type P = { params: Promise<{ id: string }> };
+export const dynamicParams = false;
 export const generateStaticParams = () => DECKS.map((d) => ({ id: d.id }));
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params, d = DECKS.find((x) => x.id === id);

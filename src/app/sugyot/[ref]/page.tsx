@@ -9,6 +9,7 @@ import sages from "@/data/sages-list.json";
 import { STEP, SUGYOT, sugyaSages, sugyaOf, sugyaPlace, sugyaStudy } from "@/lib/sugyot";
 import "../sugyot.css";
 type Props = { params: Promise<{ ref: string }> };
+export const dynamicParams = false;
 export const generateStaticParams = () => SUGYOT.map((x) => ({ ref: x.r }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const x = sugyaOf((await params).ref); if (!x) return { title: "הסוגיה לא נמצאה" };

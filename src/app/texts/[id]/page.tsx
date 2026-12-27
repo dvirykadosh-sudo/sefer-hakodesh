@@ -15,6 +15,7 @@ const COVER: Record<string, { en?: string; he: string; corpus: Corpus; group: st
 };
 
 type Props = { params: Promise<{ id: string }> };
+export const dynamicParams = false;
 export const generateStaticParams = () => LIVE_BOOKS.map((b) => ({ id: b.id }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;

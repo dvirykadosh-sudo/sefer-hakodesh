@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { buildCsp } from "./src/lib/csp";
 
 /** כותרות אבטחה לכל הדפים */
 const securityHeaders = [
@@ -13,30 +14,6 @@ const securityHeaders = [
   ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
 ];
 
-/**
- * Content-Security-Policy. 'unsafe-inline' בסקריפטים נדרש לסקריפט הקטן שמחיל את ערכת הצבעים לפני הציור
- * (בלי הבהוב) ולנתוני ה-JSON-LD; אין eval ואין סקריפטים מאתרים אחרים. תמונות מחברים מגיעות מ-https.
- */
-const csp = (frameAncestors: string) =>
-  [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"),
-    "style-src 'self' 'unsafe-inline'",
-    "font-src 'self' data:",
-    "img-src 'self' data: blob: https:",
-    "media-src 'self' blob:",
-    "connect-src 'self'",
-    "worker-src 'self'",
-    "manifest-src 'self'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    `frame-ancestors ${frameAncestors}`,
-    "frame-src 'self'",
-    "script-src-attr 'none'",
-    // באתר החי בלבד: כל משאב נטען ב-https. במחשב הביתי האתר רץ ב-http
-    ...(process.env.RENDER ? ["upgrade-insecure-requests"] : []),
-  ].join("; ");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -62,10 +39,11 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       // מניעת הטמעה במסגרת — חוץ מ-/embed (כרטיסי מחלוקת להטמעה באתרים אחרים)
-      { source: "/:path((?!embed/).*)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: csp("'self'") }] },
+      { source: "/:path((?!embed/).*)", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
+      // ה-CSP של הדפים נקבע ב-src/proxy.ts לכל דף לפי הקוד שבו. כאן: קבצים שאינם עוברים שם, ובהם ה-Service Worker
+      { source: "/:file(sw\\.js|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|favicon.*|icon.*|apple-touch-icon.*)", headers: [{ key: "Content-Security-Policy", value: buildCsp([]) }] },
       // דפי הניהול: לא נשמרים בשום מטמון ולא נסרקים
       ...["/admin/:path*", "/api/admin/:path*"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "no-store, private" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Referrer-Policy", value: "no-referrer" }] })),
-      { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: csp("*") }] },
       // קובצי PDF וכריכות ספרייה — מטמון חכם: יום בדפדפן, שבוע ב-CDN, ורענון ברקע
       { source: "/pdf/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" }] },
       { source: "/covers/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },

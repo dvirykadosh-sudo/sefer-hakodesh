@@ -20,8 +20,7 @@ import { LifeLines, LifeStations, StudyFamily, WorksShelf } from "@/components/c
 import { knownYears } from "@/lib/commentator-profiles";
 
 // נבנה בביקור הראשון ונשמר לעשר דקות; נתוני Sefaria נשמרים ליממה
-export const revalidate = 600;
-export const generateStaticParams = () => [];
+export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ slug: string }> };
 

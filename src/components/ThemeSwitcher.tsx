@@ -1,4 +1,5 @@
 "use client";
+import { THEME_STORAGE_KEY } from "@/lib/theme-init";
 
 import Icon from "@/components/ui/Icon";
 import { useEffect, useRef, useState } from "react";
@@ -11,10 +12,8 @@ export const THEMES: { id: Theme; label: string; short: string; icon: string }[]
   { id: "night", label: "מצב לילה", short: "לילה", icon: "🌙" },
 ];
 
-export const THEME_STORAGE_KEY = "sefer:theme";
 
 /** סקריפט שרץ לפני ציור הדף כדי למנוע הבהוב של ערכת נושא שגויה */
-export const themeInitScript = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="day"&&t!=="sepia"&&t!=="night"){t="night"}document.documentElement.setAttribute("data-theme",t);var r=JSON.parse(localStorage.getItem("sefer:reader")||"{}");if(r&&r.dataSaver)document.documentElement.classList.add("data-saver")}catch(e){}})();`;
 
 const THEME_EVENT = "sefer:theme-change";
 

@@ -6,8 +6,7 @@ import TopHead from "@/components/ui/TopHead";
 import { onkelos, targumChapter } from "@/lib/onkelos";
 import { heRefFromUrl, toHebrewNumeral } from "@/lib/refs";
 type P = { params: Promise<{ book: string; n: string }> };
-export const dynamic = "force-static";
-export const generateStaticParams = () => [];
+export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: P): Promise<Metadata> { const { book, n } = await params, t = `${heRefFromUrl(`${book}.${n}`)} עם אונקלוס`, description = "הפסוק, התרגום, ומילה מול מילה."; return { title: t, description, openGraph: { title: t, description, images: [ogPage("/targum")] } }; }
 export default async function Page({ params }: P) {
   const { book, n } = await params, c = Number(n), l = /^[1-9]\d?$/.test(n) ? targumChapter(book, c) : null;

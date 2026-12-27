@@ -8,8 +8,7 @@ import TopHead from "@/components/ui/TopHead";
 import { softName } from "@/lib/puzzles";
 import { COURSES, lesson } from "@/lib/musar";
 type Props = { params: Promise<{ id: string; n: string }> };
-export const revalidate = 604800;
-export const generateStaticParams = () => [];
+export const dynamic = "force-dynamic";
 const get = async (p: Props["params"]) => { const { id, n } = await p, c = COURSES.find((x) => x.id === id), l = /^\d{1,2}$/.test(n) ? lesson(id, +n) : null; return c && l ? { c, l, n: +n } : null; };
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const f = await get(params); if (!f) return { title: "הדף לא נמצא" }; const title = `${f.c.t}: ${f.l.t}`; return { title, description: f.c.d, openGraph: { title, description: f.c.d, images: [ogPage("/musar")] } }; }
 const LINK = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";

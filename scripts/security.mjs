@@ -35,6 +35,7 @@ for (const p of ["/", "/study/Genesis.1", "/api/health", "/admin"]) {
   const { headers: h } = await go("GET", p);
   is(`${p} nosniff`, h["x-content-type-options"] === "nosniff");
   is(`${p} csp`, /object-src 'none'/.test(h["content-security-policy"]) && /base-uri 'self'/.test(h["content-security-policy"]) && !/unsafe-eval/.test(PROD ? h["content-security-policy"] : ""));
+  if (PROD) is(`${p} no inline code`, !/unsafe-inline/.test(/script-src ([^;]*)/.exec(h["content-security-policy"])?.[1] ?? "unsafe-inline"));
   is(`${p} framing`, h["x-frame-options"] === "SAMEORIGIN" && /frame-ancestors 'self'/.test(h["content-security-policy"]));
   is(`${p} server name hidden`, !h["x-powered-by"]);
   if (PROD) is(`${p} hsts`, /max-age=\d{8}/.test(h["strict-transport-security"] ?? ""));

@@ -18,6 +18,7 @@
     "extract": "tsx scripts/extract-disputes.ts",
     "postinstall": "prisma generate",
     "check:secrets": "node scripts/check-secrets.mjs",
+    "check:csp": "node scripts/check-csp.mjs",
     "covers": "node scripts/gen-covers.mjs",
     "covers:parashot": "node scripts/gen-covers.mjs parashot",
     "covers:scenes": "node scripts/gen-scenes.mjs",

@@ -29,7 +29,9 @@ const MERGE = JSON.parse(fs.readFileSync(new URL("./library-merge.json", import.
  */
 const POLISH = JSON.parse(fs.readFileSync(new URL("./library-polish.json", import.meta.url), "utf8"));
 /** כותרת מאמר שהוחלפה אחרי הקריאה, כשהתוכן שתחתיה נכתב מחדש */
-const TITLES = { is: {
+const TITLES = { jr: {
+  "מה מצאו אבותיכם בעוול ויטמאו את ארצי": "מה מצאו אבותיכם בי עוול",
+}, is: {
   "ואת מי דאגת — הזונה שאינה יראה": "ואת מי דאגת — למי נתנו את הפחד",
   "אני אגיד צדקתך — הצדקה שלא תועיל": "אני אגיד צדקתך — העצה שאינה נשמעת",
   "ישא רוח יקח הבל — ואין שלום לרשעים": "שלום לרחוק ולקרוב — ואין שלום לרשעים",

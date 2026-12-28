@@ -56,7 +56,7 @@ export default function ComponentsPage() {
       <InfoSection title="אייקונים">
         <ul className="grid grid-cols-4 gap-3 sm:grid-cols-8">{ICON_NAMES.map((n) => <li key={n} className="grid justify-items-center gap-1 text-xs"><Icon name={n} className="text-2xl" /><code>{n}</code></li>)}</ul>
       </InfoSection>
-      <InfoSection title="קוד QR"><div className="w-40"><QrCode value="https://sefer-hakodesh.onrender.com" label="קוד QR לדוגמה" /></div></InfoSection>
+      <InfoSection title="קוד QR"><div className="w-40"><QrCode value="https://sefer-hakodesh.vercel.app" label="קוד QR לדוגמה" /></div></InfoSection>
     </main>
   );
 }

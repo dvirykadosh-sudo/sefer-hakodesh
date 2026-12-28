@@ -7,7 +7,7 @@ const { spawn } = require("node:child_process");
 
 const HOST = "127.0.0.1";
 /** האתר החי, שממנו מורידים את קובצי ה-PDF (הם גדולים מדי לאריזה) */
-const SITE = "https://sefer-hakodesh.onrender.com";
+const SITE = "https://sefer-hakodesh.vercel.app";
 let serverProc = null;
 let mainWindow = null;
 let chosenPort = 0;

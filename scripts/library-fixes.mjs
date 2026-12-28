@@ -25,9 +25,15 @@ for (const part of fs.readFileSync(new URL("./library-extra.txt", import.meta.ur
 const MERGE = JSON.parse(fs.readFileSync(new URL("./library-merge.json", import.meta.url), "utf8"));
 /**
  * ליטוש המאמרים המאוחדים אחרי קריאה מול המקור: { ספר: { חתימת הפסקה: נוסח חדש } } (ריק = הפסקה יורדת).
- * חל אחרי האיחודים, ורק על גוף המאמר. הכותרות הן הכתובת של המאמר ואינן משתנות.
+ * חל אחרי האיחודים, ורק על גוף המאמר. הכותרות הן הכתובת של המאמר, ומשתנות רק דרך TITLES.
  */
 const POLISH = JSON.parse(fs.readFileSync(new URL("./library-polish.json", import.meta.url), "utf8"));
+/** כותרת מאמר שהוחלפה אחרי הקריאה, כשהתוכן שתחתיה נכתב מחדש */
+const TITLES = { is: {
+  "ואת מי דאגת — הזונה שאינה יראה": "ואת מי דאגת — למי נתנו את הפחד",
+  "אני אגיד צדקתך — הצדקה שלא תועיל": "אני אגיד צדקתך — העצה שאינה נשמעת",
+  "ישא רוח יקח הבל — ואין שלום לרשעים": "שלום לרחוק ולקרוב — ואין שלום לרשעים",
+} };
 const hash = (s) => createHash("sha1").update(s).digest("hex").slice(0, 10);
 const sentences = (s) => s.split(/(?<=[.!?:])\s+(?=\S)/);
 
@@ -89,7 +95,7 @@ export function fixBlocks(code, ch, blocks) {
     // תיקון על תיקון: ממשיכים עד הנוסח האחרון
     for (let n = 0, nx; x && n < 5 && (nx = p[hash(x)]) !== undefined; n++) x = nx;
     if (x === "") return [];
-    const y = b.t === "h2" ? b.x : tidy(x ?? b.x);
+    const y = b.t === "h2" ? TITLES[code]?.[b.x] ?? b.x : tidy(x ?? b.x);
     return [y === b.x ? b : { ...b, x: y }];
   });
 }

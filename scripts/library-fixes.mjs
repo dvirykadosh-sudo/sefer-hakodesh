@@ -36,6 +36,8 @@ const TITLES = { jr: {
   "אני אגיד צדקתך — הצדקה שלא תועיל": "אני אגיד צדקתך — העצה שאינה נשמעת",
   "ישא רוח יקח הבל — ואין שלום לרשעים": "שלום לרחוק ולקרוב — ואין שלום לרשעים",
 } };
+/** מערכים ארוכים שעברו ביקורת: { ספר: { חתימת המאמר: הבלוקים החדשים, או [] כשנבלע במערך } } */
+const LONG = JSON.parse(fs.readFileSync(new URL("./library-long.json", import.meta.url), "utf8"));
 const hash = (s) => createHash("sha1").update(s).digest("hex").slice(0, 10);
 const sentences = (s) => s.split(/(?<=[.!?:])\s+(?=\S)/);
 
@@ -92,14 +94,22 @@ export function fixBlocks(code, ch, blocks) {
   // הסבב השני מאחד מאמרונים שכותרתם חוזרת על מאמר מלא, על הנוסח שאחרי הסבב הראשון
   const merged = mergeEssays(code, mergeEssays(code, out), MERGE.merge2);
   const p = POLISH[code] ?? {};
-  return merged.flatMap((b) => {
+  return longLessons(code, merged.flatMap((b) => {
     let x = b.t === "h2" ? undefined : p[hash(b.x)];
     // תיקון על תיקון: ממשיכים עד הנוסח האחרון
     for (let n = 0, nx; x && n < 5 && (nx = p[hash(x)]) !== undefined; n++) x = nx;
     if (x === "") return [];
     const y = b.t === "h2" ? TITLES[code]?.[b.x] ?? b.x : tidy(x ?? b.x);
     return [y === b.x ? b : { ...b, x: y }];
-  });
+  }));
+}
+
+function longLessons(code, blocks) {
+  const list = LONG[code];
+  if (!list) return blocks;
+  const parts = [];
+  for (const b of blocks) if (b.t === "h2" || !parts.length) parts.push([b]); else parts.at(-1).push(b);
+  return parts.flatMap(([h, ...body]) => list[hash([h, ...body.filter((b) => b.t !== "msg"), ...body.filter((b) => b.t === "msg")].map((b) => b.x).join("\n"))] ?? [h, ...body]);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

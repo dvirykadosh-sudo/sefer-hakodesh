@@ -76,6 +76,40 @@ export default function UnitReader({ code, unit, title, bookHe, cover, toc, next
     return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); if (timer) clearTimeout(timer); };
   }, [code, unit, title, bookHe, key]);
 
+  // תתי-פרקים מתקפלים: לחיצה על כותרת משנה מסתירה את מה שתחתיה עד הכותרת הבאה
+  useEffect(() => {
+    const heads = [...(art.current?.querySelectorAll<HTMLElement>("h4.sifrei-h3") ?? [])];
+    const under = (h: Element) => {
+      const out: HTMLElement[] = [];
+      for (let n = h.nextElementSibling as HTMLElement | null; n && !/^H[234]$/.test(n.tagName); n = n.nextElementSibling as HTMLElement | null) out.push(n);
+      return out;
+    };
+    const set = (h: HTMLElement, open: boolean) => {
+      h.querySelector("button")?.setAttribute("aria-expanded", String(open));
+      under(h).forEach((el) => (el.hidden = !open));
+    };
+    const undo = heads.map((h) => {
+      if (!under(h).length) return () => {};
+      const text = h.textContent ?? "", b = document.createElement("button");
+      b.type = "button";
+      b.className = "ur-fold";
+      b.textContent = text;
+      b.setAttribute("aria-expanded", "true");
+      b.onclick = () => set(h, b.getAttribute("aria-expanded") !== "true");
+      h.replaceChildren(b);
+      return () => { set(h, true); h.textContent = text; };
+    });
+    // קישור אל פסקה מקופלת פותח אותה
+    const reveal = () => {
+      const t = location.hash && art.current?.querySelector<HTMLElement>(`[id="${CSS.escape(location.hash.slice(1))}"]`);
+      if (!t || !t.hidden) return;
+      const h = heads.find((x) => under(x).includes(t));
+      if (h) { set(h, true); t.scrollIntoView(); }
+    };
+    addEventListener("hashchange", reveal);
+    return () => { removeEventListener("hashchange", reveal); undo.forEach((f) => f()); };
+  }, [code, unit]);
+
   // סימונים שמורים על הפסקאות
   useEffect(() => {
     art.current?.querySelectorAll<HTMLElement>("[data-b]").forEach((el) => {

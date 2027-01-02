@@ -66,3 +66,9 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
   [data-site-header]:not([data-clear]), dialog[open], .menu-all { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--surface); }
   body { background-image: none; }
 }
+
+/* תתי-פרקים מתקפלים */
+.ur-fold { display: flex; width: 100%; min-height: 2.75rem; align-items: center; gap: .5rem; text-align: start; font: inherit; color: inherit; cursor: pointer; }
+.ur-fold::before { content: ""; flex: none; width: .45em; height: .45em; border-block-end: 2px solid var(--gold); border-inline-end: 2px solid var(--gold); transform: rotate(45deg); transition: transform .15s; }
+.ur-fold[aria-expanded="false"]::before { transform: rotate(-45deg); }
+@media print { .sifrei-prose [hidden] { display: revert !important; } .ur-fold::before { display: none; } }

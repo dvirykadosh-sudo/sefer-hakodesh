@@ -6,15 +6,15 @@
    דף נקי, דיו כהה, קווים דקים וצבע מוביל אחד. הצבע הנוסף היחיד הוא קוד התחומים (--c-*). */
 :root,
 [data-theme="day"] {
-  --bg: #f5f9fd;
-  --surface: #ffffff;
-  --surface-2: #e6eff8;
+  --bg: #f8f5ec;
+  --surface: #fffdf8;
+  --surface-2: #efe9da;
   --ink: #13233b;
   --muted: #4a5c75;
-  --line: #cbd9e8;
-  --accent: #1a5a9a;
-  --accent-soft: #d9e8f7;
-  --gold: #83560a;
+  --line: #ddd3bd;
+  --accent: #17457a;
+  --accent-soft: #dde7f2;
+  --gold: #7a5612;
   --pos-a: #1f5f8b;
   --pos-b: #9a4526;
   --pos-c: #3f6b2e;
@@ -110,15 +110,15 @@
 }
 
 [data-theme="night"] {
-  --bg: #0f1a34;
-  --surface: #17243f;
-  --surface-2: #1f2e50;
+  --bg: #0b1122;
+  --surface: #141d33;
+  --surface-2: #1d2842;
   --ink: #f3eddf;
   --muted: #b0bbd4;
-  --line: #33456d;
+  --line: #303d5e;
   --accent: #a9cbf7;
   --accent-soft: #223a62;
-  --gold: #f2c97c;
+  --gold: #e3bd72;
   --pos-a: #84bbdc;
   --pos-b: #e59b80;
   --pos-c: #a2c78c;
@@ -147,7 +147,7 @@
   --hl-stone: rgba(150, 150, 150, 0.3);
   --hl-rose: rgba(190, 60, 60, 0.4);
   --search: rgba(214, 170, 70, 0.5);
-  --pop: #1c2a49;
+  --pop: #18223b;
   --pop-shadow: 0 0 0 1px rgba(170,200,250,.08), 0 18px 44px -10px rgba(3,7,20,.8);
   color-scheme: dark;
   --paper: #f1e6cc;

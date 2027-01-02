@@ -53,35 +53,6 @@ function Retry({ error, retry }: { error: string; retry: () => void }) {
 }
 
 /** ביאור שטיינזלץ: מהפירושים שכבר נטענו, או לפי דרישה כשהקטע מגיע למסך */
-function Steinsaltz({ text, n }: { text: StudyText; n: number }) {
-  const loaded = text.commentary[n]?.find((g) => g.en === "Steinsaltz");
-  const pending = !loaded && text.pending[n]?.some((g) => g.en === "Steinsaltz");
-  const ref = useRef<HTMLSpanElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || seen) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin: "200px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [seen, pending]);
-  const remote = useRemote<{ groups: CommentatorGroup[] }>(pending && seen ? `/api/commentary/${encodeURIComponent(text.urlRef)}?segment=${n}&names=Steinsaltz` : null);
-  if (!loaded && !pending) return null;
-  const comments = (loaded ?? remote.data?.groups[0])?.comments;
-  return (
-    <span ref={ref} className="mt-2 block rounded-e-lg border-s-4 border-gold/50 bg-surface-2/60 px-3 py-2 font-sans text-sm leading-relaxed" data-steinsaltz>
-      <span className="mb-1 block text-sm font-semibold text-muted">ביאור שטיינזלץ</span>
-      {comments ? (
-        <span className="sefaria-html" dangerouslySetInnerHTML={{ __html: comments.map((c) => c.bodyHtml).join(" ") }} />
-      ) : remote.error ? (
-        <Retry error={remote.error} retry={remote.retry} />
-      ) : (
-        <span className="shimmer block h-8 rounded" />
-      )}
-    </span>
-  );
-}
-
 function VerseWindow({ urlRef, item, segmentHtml, onClose }: { urlRef: string; item: ConnectionItem; segmentHtml: string; onClose: () => void }) {
   const { data, error, retry } = useRemote<{ html: string }>(`/api/preview?from=${encodeURIComponent(urlRef)}&ref=${encodeURIComponent(item.ref)}`);
   const quote = data ? quotedWords(segmentHtml, data.html) : "";
@@ -131,11 +102,10 @@ function Verses({ text, n }: { text: StudyText; n: number }) {
   );
 }
 
-export default function SegmentLayers({ text, n, selected, steinsaltz }: { text: StudyText; n: number; selected: boolean; steinsaltz: boolean }) {
+export default function SegmentLayers({ text, n, selected }: { text: StudyText; n: number; selected: boolean }) {
   const talmud = text.corpus === "BAVLI" || text.corpus === "YERUSHALMI";
   return (
     <>
-      {steinsaltz && <Steinsaltz text={text} n={n} />}
       {selected && text.corpus === "TANAKH" && <SifreiVerseLink urlRef={text.urlRef} n={n} />}
       {talmud && selected && !!text.connectionCounts[n] && <Verses text={text} n={n} />}
     </>

@@ -255,7 +255,7 @@ export const CleanView = memo(function CleanView({ text, selected, onSelect, dis
                   dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }}
                 />
                 {settings.targumLine && <TargumLine text={text} n={s.n} />}
-                <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />
+                <SegmentLayers text={text} n={s.n} selected={isSel} />
                 {settings.english && s.en && <span lang="en" dir="ltr" className="en-text sefaria-html mt-2 block border-s-2 border-line ps-3 text-ink/80" dangerouslySetInnerHTML={{ __html: s.en }} />}
                 {note?.note && (
                   <span className="mt-2 flex items-start gap-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm">
@@ -309,7 +309,7 @@ export const ContinuousView = memo(function ContinuousView({ text, selected, onS
                   data-seg={s.n} className={`sefaria-html ${settings.stam !== false && isStam(text.urlRef, s.n) ? "stam" : ""}`} style={bg ? { background: bg } : undefined} dangerouslySetInnerHTML={{ __html: displayHtml(text, s.html, settings, s.n === 1 || starts.has(s.n)) }} />
             </p>
             {settings.targumLine && <TargumLine text={text} n={s.n} />}
-            <SegmentLayers text={text} n={s.n} selected={isSel} steinsaltz={!!settings.steinsaltz} />
+            <SegmentLayers text={text} n={s.n} selected={isSel} />
             {settings.english && s.en && <p lang="en" dir="ltr" className="en-text sefaria-html mt-2 text-ink/75" dangerouslySetInnerHTML={{ __html: s.en }} />}
             {note?.note && <p className="mt-2 rounded-xl bg-accent-soft/70 px-3 py-2 text-sm"><Icon name="note" /> <NoteText>{note.note}</NoteText></p>}
             {commentaryLoading && isSel && <div className="shimmer mt-3 h-16 rounded-2xl" />}

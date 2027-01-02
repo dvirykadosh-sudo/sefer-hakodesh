@@ -25,7 +25,7 @@ export default async function CreditsPage() {
             <a href="https://www.sefaria.org" className="underline" target="_blank" rel="noreferrer">
               Sefaria
             </a>{" "}
-            — הטקסטים, המפרשים, המילונים (ג׳סטרו, קליין, BDB), הנושאים ולוח הלימוד היומי, ברישיונות פתוחים.
+            — הטקסטים, המפרשים, המילונים (ג׳סטרו, קליין, BDB), הנושאים ולוח הלימוד היומי. לכל מהדורה רישיון משלה: נחלת הכלל, CC BY, CC BY-SA, ויש מהדורות ברישיון CC BY-NC (שימוש לא מסחרי בלבד), ובהן נוסח הגמרא המנוקד ותרגומים לאנגלית של מהדורת ויליאם דוידסון (הרב עדין אבן־ישראל שטיינזלץ, הוצאת קורן).
           </li>
           <li>
             <a href="https://he.wikisource.org" className="underline" target="_blank" rel="noreferrer">ויקיטקסט</a>, סידור עדות המזרח במהדורת מרדכי שליח ציבור: מחזור ראש השנה, יום הכיפורים, שלוש רגלים, חנוכה ופורים, הצומות ותשעה באב, ברישיון{" "}
@@ -39,6 +39,7 @@ export default async function CreditsPage() {
             רוב הפירושים המרכזיים שמורים באתר, במהדורות שהן נחלת הכלל או ברישיון פתוח, כפי שפורסמו ב-Sefaria ובלי שינוי בנוסח.{" "}
             {editions.length > 0 && <>המהדורות שדורשות ייחוס: {editions.map((e, i) => <span key={e.version}>{i > 0 && ", "}<bdi>{e.version}</bdi> (<bdi>{e.license}</bdi>)</span>)}.</>}
           </li>
+          <li>המשנה: מהדורת ראם, וילנא 1913 (נחלת הכלל), מתוך Sefaria.</li>
           <li>אל מלא רחמים ומי שברך לחולה: סידור נוסח ספרד, מהדורת תורת אמת (Torat Emet 357), מתוך Sefaria, ברישיון CC BY-NC.</li>
           <li>המהדורות הדיגיטליות שעליהן Sefaria נשענת — לכל טקסט מצוינת המהדורה שלו ב-Sefaria.</li>
         </ul>

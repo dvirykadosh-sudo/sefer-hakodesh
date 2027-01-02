@@ -14,6 +14,7 @@ import { classifyCommentator, type Era } from "./commentators";
 import { parseUrlRef, sefariaRefToUrl, toHebrewNumeral } from "./refs";
 import { BOOKS, type Corpus } from "./catalog";
 import { SEFARIA_BASE, sanitizeHtml, splitDibur, stripHtml } from "./text-utils";
+import { PROTECTED_COMMENTATORS, isProtectedRef, openMishnah, withOpenHebrew } from "./protected-texts";
 import { isOpenLicense, type VersionInfo, type VersionSegment } from "./versions";
 
 export { SEFARIA_BASE, sanitizeHtml, splitDibur, stripHtml, sefariaSiteUrl } from "./text-utils";
@@ -301,7 +302,7 @@ export async function getWeekReading(): Promise<WeekReading> {
 // טיפוסים
 // ---------------------------------------------------------------------------
 
-interface RawText {
+export interface RawText {
   ref?: string;
   heRef?: string;
   book?: string;
@@ -550,7 +551,8 @@ function slimLinks(raw: unknown): LinkMeta[] {
 
 /** כל הקישורים הרלוונטיים של פרק/עמוד (מפרשים + מקבילות) */
 export async function getLinks(urlRef: string): Promise<LinkMeta[]> {
-  return getJson(`${SEFARIA_BASE}/api/links/${encodeURIComponent(urlRef)}?with_text=0`, slimLinks);
+  const links = await getJson(`${SEFARIA_BASE}/api/links/${encodeURIComponent(urlRef)}?with_text=0`, slimLinks);
+  return links.filter((l) => !PROTECTED_COMMENTATORS.has(l.en) && !isProtectedRef(l.sourceRef));
 }
 
 /** רק מפרשים ותרגומים */
@@ -660,6 +662,12 @@ export async function fetchTexts(refs: string[], texts: Record<string, string> =
   const byChapter = new Map<string, { ref: string; path: number[] }[]>();
   const rest: string[] = [];
   for (const r of unique) {
+    if (isProtectedRef(r)) continue;
+    if (/^(Mishnah[ _]|Pirkei[ _]Avot)/.test(r)) {
+      const he = await openMishnah(r);
+      if (he) texts[r] = sanitizeHtml([he].flat().join(" "));
+      continue;
+    }
     const sp = splitCommentRef(r);
     if (!sp) {
       rest.push(r);
@@ -773,8 +781,9 @@ export function buildGroups(assignments: Assignment[], texts: Record<string, str
 // ---------------------------------------------------------------------------
 
 export async function getRawText(urlRef: string): Promise<RawText> {
+  if (isProtectedRef(urlRef)) throw new Error("הטקסט אינו זמין מטעמי רישיון");
   try {
-    return await getJson<RawText>(`${SEFARIA_BASE}/api/texts/${encodeURIComponent(urlRef)}?context=0&pad=0`, slimRawText);
+    return await withOpenHebrew(urlRef, await getJson<RawText>(`${SEFARIA_BASE}/api/texts/${encodeURIComponent(urlRef)}?context=0&pad=0`, slimRawText));
   } catch (e) {
     // כש-Sefaria אינה זמינה: פרקי התנ״ך מוגשים מהעותק ששמור אצלנו, בלי התרגום לאנגלית
     const saved = await savedChapter(urlRef);

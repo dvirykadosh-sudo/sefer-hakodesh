@@ -21,7 +21,7 @@ export function buildCsp(scripts: string[], frameAncestors = "'self'"): string {
     "base-uri 'self'",
     "form-action 'self'",
     `frame-ancestors ${frameAncestors}`,
-    "frame-src 'self'",
+    "frame-src 'self' https://www.youtube-nocookie.com",
     // באתר החי בלבד: כל משאב נטען ב-https. במחשב הביתי האתר רץ ב-http
     ...(process.env.RENDER || process.env.VERCEL ? ["upgrade-insecure-requests"] : []),
   ].join("; ");

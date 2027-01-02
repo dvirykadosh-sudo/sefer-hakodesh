@@ -72,3 +72,21 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), se
 .ur-fold::before { content: ""; flex: none; width: .45em; height: .45em; border-block-end: 2px solid var(--gold); border-inline-end: 2px solid var(--gold); transform: rotate(45deg); transition: transform .15s; }
 .ur-fold[aria-expanded="false"]::before { transform: rotate(-45deg); }
 @media print { .sifrei-prose [hidden] { display: revert !important; } .ur-fold::before { display: none; } }
+
+/* ערכת קלף: זכוכית חמה */
+[data-theme="sepia"] {
+  --glass: color-mix(in oklab, var(--surface) 88%, transparent);
+  --glass-shadow: inset 0 1px 0 rgba(255, 249, 232, 0.5), 0 14px 30px -18px rgba(82, 52, 18, 0.42);
+  --ambient-a: rgba(151, 103, 30, 0.14);
+  --ambient-b: rgba(123, 42, 19, 0.08);
+}
+
+/* ייחוס, הערות שוליים ושיעור מוטמע */
+.src-by { margin-block: -.25rem 1rem; color: var(--muted); font-size: .875rem; }
+.src-by a, .src-fnote a, .src-yt a { color: var(--accent); text-decoration: underline; }
+.src-fn { vertical-align: super; min-width: 1.5rem; min-height: 1.5rem; font-size: .7em; color: var(--accent); cursor: pointer; }
+.src-fnote { max-width: min(28rem, 92vw); margin: auto; padding: 1rem 1.25rem; border: 1px solid var(--glass-edge); border-radius: 1rem; background: var(--pop); color: var(--ink); box-shadow: var(--pop-shadow); }
+.src-yt { margin-block: 1rem 1.5rem; }
+.src-yt iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: .75rem; }
+.src-yt button { width: 100%; min-height: 3.5rem; padding: .75rem 1rem; border: 1px solid var(--glass-edge); border-radius: .75rem; background: var(--glass); color: var(--ink); cursor: pointer; }
+.src-yt figcaption { margin-block-start: .35rem; color: var(--muted); font-size: .8rem; }

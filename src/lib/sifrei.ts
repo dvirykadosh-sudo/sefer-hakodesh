@@ -3,7 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** ספריית הספרים הכתובים — נבנית ע״י scripts/build-library.mjs אל content/library/*.json */
-export type Block = { t: "h2" | "h3" | "p" | "msg"; x: string; essay?: boolean };
+/** ייחוס והערות מוצגים רק כשסומנו verified: true — כלומר נבדקו מול המקור */
+export type Attribution = { said: string; inName?: string; url?: string; verified: boolean };
+export type Footnote = { x: string; url?: string; verified: boolean };
+/** הטמעה רשמית של YouTube, לפי מזהה הסרטון */
+export type Video = { id: string; title: string; channel?: string; verified: boolean };
+export type Block = { t: "h2" | "h3" | "p" | "msg"; x: string; essay?: boolean; by?: Attribution; notes?: Footnote[]; video?: Video };
 export type Unit = { ch: number; part?: "full" | "a" | "b"; opening: string; blocks: Block[] };
 export type Parasha = { id: string; he: string; from: [number, number]; cover?: string; items: Unit[] };
 export type SifrBook = { code: string; he: string; en: string; section: string; cover: string | null; chapters: Unit[]; parashot: Parasha[] };

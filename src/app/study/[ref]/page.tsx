@@ -113,6 +113,13 @@ export default async function StudyPage({ params, searchParams }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {!parsed.focus.length && <span hidden data-open-at={initialSegment} />}
       <StudyClient key={text.urlRef} base={text} commentary={commentary.first} late={commentary.late} disputes={disputes} initialSegment={initialSegment} initialView={initialView} nextVerse={nextVerse} brief={parsed.book.corpus === "TANAKH" ? chapterBrief(parsed.book.en, Number(parsed.section)) : null} />
+      {parsed.book.corpus === "BAVLI" && (
+        <p className="no-print mx-auto max-w-3xl px-4 pb-6 text-center text-xs text-muted" data-talmud-credit>
+          נוסח הגמרא: <bdi>William Davidson Edition - Vocalized Aramaic</bdi> (ניקוד ופיסוק: הרב עדין אבן־ישראל שטיינזלץ, הוצאת קורן), מתוך{" "}
+          <a href={`https://www.sefaria.org/${text.urlRef}`} className="underline" target="_blank" rel="noreferrer">Sefaria</a>, ברישיון{" "}
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-NC</a>. מוצג לצרכים לימודיים לא־מסחריים בלבד.
+        </p>
+      )}
     </>
   );
 }

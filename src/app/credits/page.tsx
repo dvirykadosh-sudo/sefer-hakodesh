@@ -39,6 +39,11 @@ export default async function CreditsPage() {
             רוב הפירושים המרכזיים שמורים באתר, במהדורות שהן נחלת הכלל או ברישיון פתוח, כפי שפורסמו ב-Sefaria ובלי שינוי בנוסח.{" "}
             {editions.length > 0 && <>המהדורות שדורשות ייחוס: {editions.map((e, i) => <span key={e.version}>{i > 0 && ", "}<bdi>{e.version}</bdi> (<bdi>{e.license}</bdi>)</span>)}.</>}
           </li>
+          <li>
+            האתר חינמי ולא־מסחרי. נוסח הגמרא (<bdi>William Davidson Edition - Vocalized Aramaic</bdi>, ניקוד ופיסוק: הרב עדין אבן־ישראל שטיינזלץ, הוצאת קורן) מוצג לצרכים לימודיים לא־מסחריים בלבד, מתוך{" "}
+            <a href="https://www.sefaria.org/texts/Talmud" className="underline" target="_blank" rel="noreferrer">Sefaria</a>, ברישיון{" "}
+            <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.he" className="underline" target="_blank" rel="noreferrer">CC BY-NC</a>. הנוסח לא שונה.
+          </li>
           <li>המשנה: מהדורת ראם, וילנא 1913 (נחלת הכלל), מתוך Sefaria.</li>
           <li>אל מלא רחמים ומי שברך לחולה: סידור נוסח ספרד, מהדורת תורת אמת (Torat Emet 357), מתוך Sefaria, ברישיון CC BY-NC.</li>
           <li>המהדורות הדיגיטליות שעליהן Sefaria נשענת — לכל טקסט מצוינת המהדורה שלו ב-Sefaria.</li>
